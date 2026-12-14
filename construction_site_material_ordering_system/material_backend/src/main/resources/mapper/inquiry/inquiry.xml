@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.material.inquiry.mapper.InquiryMapper">
+    <insert id="insertInquiry" useGeneratedKeys="true" keyProperty="req.inquiryId">
+        INSERT INTO inquiry (
+                             status,
+                             writer_name,
+                             writer_phone_number,
+                             writer_email,
+                             content
+        ) VALUES (
+                  "1",
+                  #{req.writerName},
+                  #{req.writerPhoneNumber},
+                  #{req.writerEmail},
+                  #{req.content}
+        )
+    </insert>
+
+    <select id="getInquiryDetail">
+        SELECT
+            i.inquiry_id AS inquiryId,
+            i.status AS status,
+            i.created_at AS createdAt,
+            i.content AS content,
+            i.writer_name AS writerName,
+            i.writer_phone_number AS writerPhoneNumber,
+            i.writer_email AS writerEmail
+        FROM inquiry i
+        WHERE i.inquiry_id = #{inquiryId}
+    </select>
+
+    <select id="getInquiryList">
+        SELECT
+            i.inquiry_id AS inquiryId,
+            i.status AS status,
+            i.created_at AS createdAt,
+            i.content AS content,
+            i.writer_name AS writerName,
+            i.writer_phone_number AS writerPhoneNumber,
+            i.writer_email AS writerEmail,
+            COUNT(*) OVER() AS totalCount
+        FROM inquiry i
+        <where>
+            <!-- 확인완료 -->
+            <if test="req.gubun != null and req.gubun == 2">
+                AND i.status = "2"
+            </if>
+            <!-- 대기 -->
+            <if test="req.gubun != null and req.gubun == 3">
+                AND i.status = "1"
+            </if>
+        </where>
+        LIMIT #{req.limit} OFFSET #{req.offset}
+    </select>
+
+    <update id="updateStatus">
+        UPDATE inquiry
+        <set>
+            <if test="status != null and status != ''">
+                status = #{status},
+            </if>
+        </set>
+        WHERE inquiry_id = #{inquiryId}
+    </update>
+    
+    
+    <delete id="deleteInquiry" parameterType="Long">
+        DELETE FROM inquiry WHERE inquiry_id = #{inquiryId}
+    </delete>
+
+    <select id="getInquiryCount" resultType="Long">
+        SELECT COUNT(*)
+        FROM inquiry
+        WHERE status = #{status}
+    </select>
+
+    <select id="getInquiryCountBefore" resultType="Long">
+        SELECT COUNT(*)
+        FROM inquiry
+        WHERE status = #{status}
+          AND created_at &lt; #{todayStart}
+    </select>
+</mapper>

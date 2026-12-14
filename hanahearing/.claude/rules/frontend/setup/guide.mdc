@@ -1,0 +1,72 @@
+---
+description: 본부 시스템 설정 — `setup/*`·`api/systemSetting`·읽기/수정 2모드·`routeAccess` 전역 허용·백엔드 systemsetting 교차
+globs: "hanahearing_frontend/src/page/setup/**/*.tsx","hanahearing_frontend/src/page/setup/**/*.ts","hanahearing_frontend/src/api/setup/**/*.ts"
+alwaysApply: false
+---
+
+# setup — 프론트엔드 가이드
+
+**라우트**: `RouterConfig.tsx` → `PrivateLayout` 하위 **`setup/*`** → `page/setup/Setup.tsx` (`<Routes>`).  
+`path: '/'` → `main/Main.tsx`·하위 `Setup` / `SetupModify` 뷰; `path: '*'` → `not_found`. **하위 URL 세그먼트는 없음** (단일 화면).
+
+**백엔드 정본**: GET/POST `/api/systemSetting`·INSERT+이력 비활성 정책·`system_setting` 은 [`backend/systemsetting/guide.mdc`](../../backend/systemsetting/guide.mdc). 세금 발행일·스케줄은 [`backend/taxinvoice/guide.mdc`](../../backend/taxinvoice/guide.mdc) 와 연동.
+
+**접근**: `common/utils/routeAccess/menuPrefixes.ts` 의 `desktopGlobalAllowPrefixes()` 가 `${URL}/setup` 을 **역할과 무관하게** 허용(UX; 백엔드는 인증 전제). `pageInfoList.ts` 에 `${path}/setup` 브레드크럼 항목 있음. `menuList.ts` 의 설정 메뉴 엔트리는 **주석 처리** — 사이드 메뉴가 아닌 URL·즐겨찾기·내부 링크로 진입하는 흐름.
+
+---
+
+## 1. API — `src/api/setup/main.ts`
+
+`const url = 'api/systemSetting'`
+
+| 함수                   | HTTP | 요약                                                                                                    |
+| ---------------------- | ---- | ------------------------------------------------------------------------------------------------------- |
+| `getSystemSettingApi`  | GET  | `url` — 현재 활성 설정 1건                                                                              |
+| `postSystemSettingApi` | POST | `url` + `PostSystemSettingApiForm` — **백엔드는 “수정”이 아닌 INSERT+이전 비활성** (백엔드 가이드 참고) |
+
+오류 시 `catch` 에서 `err?.response` 반환 패턴 (`axiosConfig` 공통).
+
+---
+
+## 2. 타입 — `page/setup/interface/main.ts`
+
+| 인터페이스                 | 용도                                                         |
+| -------------------------- | ------------------------------------------------------------ |
+| `GetSystemSettingApiForm`  | 조회 결과 매핑 (`settingId`, 발행일 필드들·`cardFeeRate`, …) |
+| `PostSystemSettingApiForm` | 저장 폼 (`react-hook-form` 기본값과 동일 필드)               |
+
+건강보험공단 팩스 필드는 타입에 남아 있으나 **`Setup.tsx` / `SetupModify.tsx` 에서 UI 주석 처리** — 서버 필드와 불일치 시 백엔드 DTO·응답을 따른다.
+
+---
+
+## 3. React Query — `page/setup/main/hooks/`
+
+| 훅                     | queryKey / 동작                                                       | 비고                                                                                                         |
+| ---------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `useGetSystemSetting`  | `['getSystemSetting']` · `select: (data) => data?.data?.result ?? []` | 성공 시 `result` 는 **단일 객체**(백엔드 `DefaultRes`); 없을 때만 `[]`. 소비처는 객체 필드 접근(`?.`)로 동작 |
+| `usePostSystemSetting` | mutation · 성공 시 `invalidateQueries(['getSystemSetting'])`          | UI 성공 분기는 응답 `res?.data?.code === '0000'`                                                             |
+
+---
+
+## 4. 화면 — `main/Main.tsx` 및 `features/`
+
+| 파일                       | 역할                                                                                                                               |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `Main.tsx`                 | 단일 탭 `"설정"` · 로컬 상태 `selectTab1Mode` — **1**: 읽기 전용 `Setup`, **2**: 편집 `SetupModify`                                |
+| `features/Setup.tsx`       | 표로 보여줌: 세금계산서 발행일(예치금)·카드 수수료·청구서 발행일·월간 거래명세서 발행일 · **수정** → 모드 2                        |
+| `features/SetupModify.tsx` | `react-hook-form` + `register` · 일 단위 `<select>` 1~31일 · 저장 시 `postSystemSetting` · 성공 모달 후 모드 1 · **취소** → 모드 1 |
+
+---
+
+## 5. 미연결 자산
+
+| 파일                             | 상태                                                                                               |
+| -------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `features/AccessSetupDetail.tsx` | **라우트·부모에서 미사용**. “권한 설정 상세” 목업 UI만 존재 — 변경 시 라우팅 추가 여부를 별도 검토 |
+
+---
+
+## 6. 관련 규칙·로드맵
+
+- 백엔드 L1·테이블 L0: [`backend/systemsetting/guide.mdc`](../../backend/systemsetting/guide.mdc), [`backend/systemsetting/tables.mdc`](../../backend/systemsetting/tables.mdc)
+- 도메인 완료 정의: 레포 루트 [`DOMAIN_RULES_ROADMAP.md`](../../../../DOMAIN_RULES_ROADMAP.md)

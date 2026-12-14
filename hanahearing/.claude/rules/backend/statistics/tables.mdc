@@ -1,0 +1,34 @@
+---
+description: "통계 모듈에서 참조하는 DB 테이블 목록"
+globs: "hanahearing_backend/**/statistics/**/*.java","hanahearing_backend/**/resources/mapper/statistics/**/*.xml"
+alwaysApply: false
+---
+
+# 통계 — 테이블 참조
+
+본 모듈의 Mapper XML에서 참조하는 DB 테이블 목록입니다. (모듈 내 영향 범위 파악용)
+
+## 테이블 목록
+
+| 테이블명 | 참조 위치 | 용도(한 줄) |
+|----------|-----------|-------------|
+| sales_purchase_history | `getTurnoverFragment`, `getTurnoverDetailFragment`, `getProfitFragment` 등 | 매출·매입·손익 원장 집계·상세 |
+| franchise | `getTurnoverFragment`, `getProfitItem`, `getCustomerRegisterStat`, `getCustomerTaskFranchise` 등 | 가맹명·고객 등록·업무 건수 가맹축 |
+| product | `getMarginManufacturerFragment`, `getMarginFranchiseFragment` | 제조사·상품별 마진(hq_price) |
+| sale_detail | 동일 마진 fragment | 결제 금액·판매 건수 |
+| sale | 마진 fragment, `sale_daily` CTE | `PAID` 필터·가맹 필터·일별 건수 |
+| reserve | `reserve_daily` CTE, `getCustomerTaskFranchise` 서브쿼리 | 예약 일별·가맹별 건수 |
+| repair | `repair_daily` CTE, 가맹 서브쿼리 | 수리 건수 |
+| experience | `experience_daily` CTE, 가맹 서브쿼리 | 체험 건수 |
+| customer | `getCustomerRegisterStat` | 기간 내 고객 등록 집계 |
+
+### Mapper XML 검증 근거
+
+- **`getTurnoverFragment` / `getTurnover` / `getTurnoverItem`**: `FROM sales_purchase_history h` → 서브쿼리 후 `LEFT JOIN franchise f`; `type` CASE로 매출·매입 분리.
+- **`getTurnoverDetail` / `getTurnoverDetailItem`**: `FROM sales_purchase_history h`, `type` 분기·일자 범위·페이지네이션.
+- **`getMarginManufacturerFragment`** (+ Item/Count/Manufacturer): `FROM product p` → `JOIN sale_detail sd` → `JOIN sale s`, `manufacturer_id`, `sale_status = 'PAID'`.
+- **`getMarginFranchiseFragment`**: 동일 조인에 `s.franchise_id` 분기.
+- **`getProfit` / `getProfitItem` / `getProfitCount`**: `sales_purchase_history`; `getProfitItem` 에서 `GROUP BY h.franchise_id` 후 `LEFT JOIN franchise`.
+- **`getCustomerRegisterStat`**: `FROM franchise f JOIN customer c ON c.franchise_id = f.franchise_id`.
+- **`getCustomerTaskDaily`**: CTE `reserve`·`sale`·`repair`·`experience`; 바깥 `generate_series(startDate,endDate)` 와 일별 LEFT JOIN.
+- **`getCustomerTaskFranchise`**: `FROM franchise f` → 네 개 서브쿼리가 각각 `reserve`·`sale`·`repair`·`experience` 에서 `GROUP BY franchise_id`.

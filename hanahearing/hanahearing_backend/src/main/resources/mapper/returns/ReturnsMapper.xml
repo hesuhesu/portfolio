@@ -1,0 +1,328 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.returns.mapper.ReturnsMapper">
+
+	<insert id="insertReturns" useGeneratedKeys="true" keyProperty="returnsId">
+		INSERT INTO returns(manager_id,
+		<if test="saleId != 0 and saleId != null">
+			sale_id,
+		</if>
+		<if test="experienceId != 0 and experienceId != null">
+			experience_id,
+		</if>
+		franchise_id,
+		returns_type)
+		VALUES (#{managerId},
+		<if test="saleId != 0 and saleId != null">
+			#{saleId},
+		</if>
+		<if test="experienceId != 0 and experienceId != null">
+			#{experienceId},
+		</if>
+		#{franchiseId},
+		#{returnsType})
+	</insert>
+
+	<insert id="insertReturnsItem">
+		INSERT INTO returns_item(returns_id, inventory_id, remark)
+		VALUES
+		<foreach collection="returnsItemData" item="item" separator=",">
+			(#{returnsId}, #{item.inventoryId}, #{item.remark})
+		</foreach>
+	</insert>
+
+	<resultMap id="getReturnsDetailMap"
+		type="com.hanahearing.returns.dto.response.GetReturnsDetailRes">
+		<id property="returnsId" column="returns_id"/>
+		<association property="returnsDetailData" resultMap="getReturnsDetailReturnsDataMap"/>
+		<collection property="returnsDetailItemList" resultMap="getReturnsDetailReturnsItemListMap"/>
+	</resultMap>
+	<resultMap id="getReturnsDetailReturnsDataMap"
+		type="com.hanahearing.returns.dto.model.ReturnsDetailData">
+		<result property="returnsId" column="returns_id"/>
+		<result property="returnsCode" column="returns_code"/>
+		<result property="managerId" column="manager_id"/>
+		<result property="managerName" column="manager_name"/>
+		<result property="saleId" column="sale_id"/>
+		<result property="experienceId" column="experience_id"/>
+		<result property="franchiseId" column="franchise_id"/>
+		<result property="franchiseName" column="franchise_name"/>
+		<result property="returnsAt" column="returns_at"/>
+		<result property="returnsAcceptAt" column="returns_accept_at"/>
+		<result property="returnsRejectAt" column="returns_reject_at"/>
+		<result property="returnsDonePostpaidAt" column="returns_done_postpaid_at"/>
+		<result property="returnsCancelAt" column="returns_cancel_at"/>
+		<result property="returnsType" column="returns_type"/>
+		<result property="handlerId" column="handler_id"/>
+		<result property="handlerName" column="handler_name"/>
+	</resultMap>
+	<resultMap id="getReturnsDetailReturnsItemListMap"
+		type="com.hanahearing.returns.dto.model.ReturnsDetailItemData">
+		<result property="returnsItemId" column="returns_item_id"/>
+		<result property="inventoryId" column="inventory_id"/>
+		<result property="serialNumber" column="serial_number"/>
+		<result property="ordersItemId" column="orders_item_id"/>
+		<result property="ordersId" column="orders_id"/>
+		<result property="ordersItemPurchaseUnitPrice" column="purchase_unit_price"/>
+		<result property="hearingAidRoyalty" column="hearing_aid_royalty"/>
+		<result property="quantity" column="quantity"/>
+		<result property="productId" column="product_id"/>
+		<result property="remark" column="remark"/>
+		<result property="returnDday" column="return_dday"/>
+	</resultMap>
+	<select id="getReturnsDetail" resultMap="getReturnsDetailMap">
+		SELECT r.returns_id,
+					 r.returns_code,
+					 r.manager_id,
+					 u.name        AS manager_name,
+					 r.sale_id,
+					 r.experience_id,
+					 r.franchise_id,
+					 f.center_name AS franchise_name,
+					 r.returns_at,
+					 r.returns_accept_at,
+					 r.returns_reject_at,
+					 r.returns_done_postpaid_at,
+					 r.returns_cancel_at,
+					 r.returns_type,
+					 r.handler_id,
+					 ru.name       AS handler_name,
+
+					 ri.returns_item_id,
+					 ri.inventory_id,
+					 ri.remark,
+
+					 i.serial_number,
+					 i.orders_item_id,
+					 oi.purchase_unit_price,
+					 oi.hearing_aid_royalty,
+					 oi.quantity,
+					 o.orders_id,
+					 i.product_id,
+					 CASE
+						 WHEN op.payment_at IS NULL OR p.returnable_months IS NULL THEN NULL
+						 ELSE (op.payment_at::date + (p.returnable_months * INTERVAL '1 month'))::date - CURRENT_DATE
+					 END AS return_dday
+		FROM returns r
+					 LEFT JOIN "user" u ON u.user_id = r.manager_id
+					 LEFT JOIN sale s ON s.sale_id = r.sale_id
+					 LEFT JOIN franchise f ON f.franchise_id = r.franchise_id
+
+					 LEFT JOIN "user" ru ON ru.user_id = r.handler_id
+
+					 LEFT JOIN returns_item ri ON ri.returns_id = r.returns_id
+					 LEFT JOIN inventory i ON i.inventory_id = ri.inventory_id
+					 LEFT JOIN orders_item oi ON oi.orders_item_id = i.orders_item_id
+					 LEFT JOIN orders o ON o.orders_id = oi.orders_id
+					 LEFT JOIN product p ON p.product_id = i.product_id
+					 LEFT JOIN orders_payment op ON op.orders_id = o.orders_id AND op.is_deleted = false
+		WHERE r.returns_id = #{returnsId}
+	</select>
+
+	<sql id="getReturnsFragment">
+		FROM returns r
+		LEFT JOIN "user" u ON u.user_id = r.manager_id
+		LEFT JOIN sale s ON s.sale_id = r.sale_id
+		LEFT JOIN experience e ON e.experience_id = r.experience_id
+		LEFT JOIN customer c ON c.customer_id = s.customer_id
+
+		LEFT JOIN returns_item ri ON ri.returns_id = r.returns_id
+		LEFT JOIN inventory i ON i.inventory_id = ri.inventory_id
+		<!-- 금액(purchase_unit_price 등)용 — orders_item_id 가 null 이어도 목록은 유지 -->
+		LEFT JOIN orders_item oi ON oi.orders_item_id = i.orders_item_id
+		<!-- 상품명/카테고리: 상세(getReturnsDetail)와 동일하게 inventory.product_id → product -->
+		LEFT JOIN product p ON p.product_id = i.product_id
+		LEFT JOIN franchise f ON f.franchise_id = r.franchise_id
+		<where>
+			<if test="franchiseId != null and franchiseId != -1">
+				AND r.franchise_id = #{franchiseId}
+			</if>
+			<if test="startDate != null and startDate != ''">
+				AND r.returns_at::date <![CDATA[>=]]> #{startDate}::date
+			</if>
+			<if test="endDate != null and endDate != ''">
+				AND r.returns_at::date <![CDATA[<=]]> #{endDate}::date
+			</if>
+			<if test="keyword != null and keyword != ''">
+				AND (c.alias ILIKE CONCAT('%', #{keyword}, '%')
+				OR c.name ILIKE CONCAT('%', #{keyword}, '%')
+				OR EXISTS (
+				SELECT 1
+				FROM returns_item ri2
+				JOIN inventory i2 ON i2.inventory_id = ri2.inventory_id
+				<!-- 키워드 상품명 검색도 inventory.product_id 경로 (orders_item_id null 대응) -->
+				JOIN product p2 ON p2.product_id = i2.product_id
+				WHERE ri2.returns_id = r.returns_id
+				AND (
+					REPLACE(p2.product_name, ' ', '') ILIKE CONCAT('%', REPLACE(#{keyword}, ' ', ''), '%')
+					OR EXISTS (
+						SELECT 1 FROM unnest(string_to_array(p2.alias, CHR(28))) AS kw
+						WHERE REPLACE(kw, ' ', '') ILIKE CONCAT('%', REPLACE(#{keyword}, ' ', ''), '%')
+					)
+					OR REPLACE(p2.product_name_kor, ' ', '') ILIKE CONCAT('%', REPLACE(#{keyword}, ' ', ''), '%')
+				)))
+			</if>
+
+			<!-- 보청기 포함만 체크 -->
+			<if test="hearingAidInclude == true and hearingAidExclude == false">
+				AND EXISTS (
+				SELECT 1
+				FROM returns_item ri2
+				JOIN inventory i2 ON i2.inventory_id = ri2.inventory_id
+				JOIN product p2 ON p2.product_id = i2.product_id
+				WHERE ri2.returns_id = r.returns_id
+				AND p2.category_id = 1
+				)
+			</if>
+
+			<!-- 보청기 제외만 체크 -->
+			<if test="hearingAidInclude == false and hearingAidExclude == true">
+				AND NOT EXISTS (
+				SELECT 1
+				FROM returns_item ri2
+				JOIN inventory i2 ON i2.inventory_id = ri2.inventory_id
+				JOIN product p2 ON p2.product_id = i2.product_id
+				WHERE ri2.returns_id = r.returns_id
+				AND p2.category_id = 1
+				)
+			</if>
+
+		</where>
+		GROUP BY
+		r.returns_id, r.returns_code, r.manager_id, u.name, r.sale_id, r.experience_id,
+		r.returns_at, r.returns_accept_at, r.returns_reject_at,
+		r.returns_done_postpaid_at, r.returns_type, f.center_name
+	</sql>
+
+	<select id="getReturns">
+		SELECT r.returns_id,
+		r.returns_code,
+		r.manager_id,
+		u.name AS manager_name,
+		r.sale_id,
+		r.experience_id,
+		r.returns_at,
+		r.returns_accept_at,
+		r.returns_reject_at,
+		r.returns_done_postpaid_at,
+		r.returns_cancel_at,
+		r.returns_type,
+		r.franchise_id,
+		f.center_name AS franchise_name,
+
+		CONCAT(MIN(p.product_name),
+		(CASE WHEN (COUNT(p.product_id) > 1)
+		THEN CONCAT(' 외 ', (COUNT(p.product_id) - 1)::varchar, '개')
+		ELSE ''
+		END)) AS product_name,
+		SUM(COALESCE(oi.purchase_unit_price + oi.hearing_aid_royalty, 0)) AS amount,
+		count(*) as count
+		<include refid="getReturnsFragment"/>
+		ORDER BY
+		<choose>
+			<when test="orderBy != null and orderBy != ''">
+				${orderBy}
+			</when>
+			<otherwise>
+				r.returns_id DESC, r.returns_at DESC
+			</otherwise>
+		</choose>
+		LIMIT #{limit} OFFSET #{offset}
+	</select>
+
+	<select id="getReturnsCount">
+		SELECT COUNT(*)
+		FROM (SELECT r.returns_id
+		<include refid="getReturnsFragment"/>) AS t
+	</select>
+
+	<update id="updateReturnsStatus">
+		UPDATE returns
+		<choose>
+			<when test="newStatus == 1">
+				SET returns_accept_at = NOW(),
+				handler_id = #{handlerId}
+			</when>
+			<when test="newStatus == 2">
+				SET returns_reject_at = NOW(),
+				handler_id = #{handlerId}
+			</when>
+			<when test="newStatus == 3">
+				SET returns_done_postpaid_at = NOW()
+			</when>
+			<when test="newStatus == 4">
+				SET returns_cancel_at = NOW(),
+				handler_id = #{handlerId}
+			</when>
+			<when test="newStatus == 5">
+				SET returns_accept_at = null,
+				handler_id = #{handlerId}
+			</when>
+		</choose>
+		<where>
+			returns_id IN
+			<foreach collection="returnsIdList" item="returnsId" open="(" separator="," close=")">
+				#{returnsId}
+			</foreach>
+			<!-- 승인(1)·거절(2)·취소(4)는 "대기" 상태에서만 허용 -->
+			<if test="newStatus == 1 or newStatus == 2 or newStatus == 4">
+				AND returns_accept_at IS NULL
+				AND returns_reject_at IS NULL
+				AND returns_done_postpaid_at IS NULL
+				AND returns_cancel_at IS NULL
+			</if>
+			<!-- 처리완료(3)·승인취소(5)는 "승인" 상태에서만 허용 -->
+			<if test="newStatus == 3 or newStatus == 5">
+				AND returns_accept_at IS NOT NULL
+				AND returns_reject_at IS NULL
+				AND returns_done_postpaid_at IS NULL
+				AND returns_cancel_at IS NULL
+			</if>
+		</where>
+	</update>
+
+	<resultMap id="getReturnsInventoryMap"
+		type="com.hanahearing.returns.dto.model.ReturnsDetailItemData">
+		<result property="inventoryId" column="inventory_id"/>
+		<result property="serialNumber" column="serial_number"/>
+		<result property="ordersItemId" column="orders_item_id"/>
+		<result property="ordersItemPurchaseUnitPrice" column="purchase_unit_price"/>
+		<result property="hearingAidRoyalty" column="hearing_aid_royalty"/>
+		<result property="quantity" column="quantity"/>
+		<result property="ordersId" column="orders_id"/>
+		<result property="productId" column="product_id"/>
+	</resultMap>
+	<select id="getReturnsInventory" resultMap="getReturnsInventoryMap">
+		SELECT i.inventory_id,
+					 i.serial_number,
+					 i.orders_item_id,
+					 oi.purchase_unit_price,
+					 oi.hearing_aid_royalty,
+					 oi.quantity,
+					 o.orders_id,
+					 i.product_id
+		FROM inventory i
+					 LEFT JOIN orders_item oi ON oi.orders_item_id = i.orders_item_id
+					 LEFT JOIN orders o ON o.orders_id = oi.orders_id
+		WHERE i.inventory_id = #{inventoryId}
+	</select>
+
+	<update id="updateReturnsBankTransferInquiryCode">
+		UPDATE returns
+		SET bank_transfer_inquiry_code = #{bankTransferInquiryCode}
+		WHERE returns_id = #{returnsId}
+	</update>
+
+	<select id="findActiveReturnsByOrdersItemId" resultType="java.lang.Long">
+		SELECT r.returns_id
+		FROM returns r
+					 JOIN returns_item ri ON r.returns_id = ri.returns_id
+					 JOIN inventory i ON ri.inventory_id = i.inventory_id
+		WHERE i.orders_item_id = #{ordersItemId}
+			AND r.returns_cancel_at IS NULL
+			AND r.returns_reject_at IS NULL
+		LIMIT 1
+	</select>
+</mapper>

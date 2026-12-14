@@ -1,0 +1,570 @@
+import HeaderPublish from "../../prior2/common2/HeaderPublish";
+import MainMenuPublish from "../../prior2/common2/MainMenuPublish";
+
+
+function PromotionExaminationListView() {
+    return (
+        <div className="bootstrap_wrapper">
+            <MainMenuPublish />
+            <div className="main-container">
+                <HeaderPublish />
+                <div className="body-box">
+                    <div className="promotion_examination promotion_examination_list_view">
+                        <div className="promotion_examination_header">
+                            <div className="d-flex align-items-center justify-content-between">
+                                <div className="promotion_examination_header_links">
+                                    <ul>
+                                        <li>
+                                            <a href="#" className="width_95 active">기본 동작</a>
+                                        </li>
+                                        <li>
+                                            <a href="#" className="width_64">품세</a>
+                                        </li>
+                                        <li>
+                                            <a href="#" className="width_78">겨루기</a>
+                                        </li>
+                                        <li>
+                                            <a href="#" className="width_64">격파</a>
+                                        </li>
+                                        <li>
+                                            <a href="#" className="width_78">줄넘기</a>
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div className="promotion_examination_header_btn">
+                                    <button className="all_btn blue_btn height_46 width_92">심사완료</button>
+                                </div>
+                            </div>
+                            <div className="list_top">
+                                <div className="d-flex gap-10px">
+                                    <div role="group" className="btn-group list_type">
+                                        <button type="button" className="btn btn-light type_grid"></button>
+                                        <button type="button" className="btn btn-light active type_list"></button>
+                                    </div>
+                                </div>
+                                <div className="list_top_select_field">
+                                    <select class="form-select formSelectField width_124">
+                                        <option>정렬 선택</option>
+                                        <option>정렬 선택</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="promotion_examination_body">
+                            <div className="promotion_examination_body_inner">
+                                <div className="promotion_examination_body_header">
+                                    <p>심사 인원 수<strong>36</strong><span>명</span></p>
+                                    <div className="d-flex align-items-center">
+                                        <button className="all_btn height_38 width_144 p10 fs14">심사 대상자 수정하기</button>
+                                        <button className="all_btn height_38 width_108 p10 fs14 ml10">일괄 합격 처리</button>
+                                    </div>
+                                </div>
+                                <div className="promotion_examination_reviewer_list">
+                                    <ul>
+                                        <li>
+                                            <div className="promotion_examination_reviewer_box">
+                                                <div className="d-flex align-items-center">
+                                                    <div className="p_exam_reviewer_box_header">
+                                                        <div className="p_exam_reviewer_box_img">
+                                                            <img
+                                                                alt=""
+                                                                src={`${import.meta.env.VITE_URL_PATH}/assets/images/filter_candidates_img.png`}
+                                                            />
+                                                        </div>
+                                                        <h4>홍길동</h4>
+                                                    </div> 
+                                                    <div className="list_view_birth_date">
+                                                        <span>생년월일</span>
+                                                        <strong>1980. 01. 23</strong>
+                                                    </div>
+                                                </div> 
+                                                <div className="p_exam_reviewer_box_body">
+                                                    <div className="p_exam_reviewer_box_body_detail">
+                                                        <span>1품 10급</span>
+
+                                                        <div className="polygone_group_icon">
+                                                            <img
+                                                                alt=""
+                                                                src={`${import.meta.env.VITE_URL_PATH}/assets/icons/polygone_group_icon.png`}
+                                                            />
+                                                        </div>
+
+                                                        <strong>1품 / 12급</strong>
+                                                    </div>
+                                                </div>
+                                                <div className="p_exam_reviewer_box_footer">
+                                                    <div className='alphabet_digits_box_main'>
+                                                        <div className='alphabet_digits_box_li'>
+                                                            <div className='alphabet_digits_box active'>
+                                                                <span>A</span>
+                                                            </div>
+                                                        </div>
+                                                        <div className='alphabet_digits_box_li'>
+                                                            <div className='alphabet_digits_box'>
+                                                                <span>B</span>
+                                                            </div>
+                                                        </div>
+                                                        <div className='alphabet_digits_box_li'>
+                                                            <div className='alphabet_digits_box'>
+                                                                <span>C</span>
+                                                            </div>
+                                                        </div>
+                                                        <div className='alphabet_digits_box_li'>
+                                                            <div className='alphabet_digits_box'>
+                                                                <span>D</span>
+                                                            </div>
+                                                        </div>
+                                                        <div className='alphabet_digits_box_li'>
+                                                            <div className='alphabet_digits_box'>
+                                                                <span>F</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div className="promotion_examination_reviewer_box">
+                                                <div className="d-flex align-items-center">
+                                                    <div className="p_exam_reviewer_box_header">
+                                                        <div className="p_exam_reviewer_box_img">
+                                                            <img
+                                                                alt=""
+                                                                src={`${import.meta.env.VITE_URL_PATH}/assets/images/filter_candidates_img.png`}
+                                                            />
+                                                        </div>
+                                                        <h4>홍길동</h4>
+                                                    </div> 
+                                                    <div className="list_view_birth_date">
+                                                        <span>생년월일</span>
+                                                        <strong>1980. 01. 23</strong>
+                                                    </div>
+                                                </div> 
+                                                <div className="p_exam_reviewer_box_body">
+                                                    <div className="p_exam_reviewer_box_body_detail">
+                                                        <span>1품 10급</span>
+
+                                                        <div className="polygone_group_icon">
+                                                            <img
+                                                                alt=""
+                                                                src={`${import.meta.env.VITE_URL_PATH}/assets/icons/polygone_group_icon.png`}
+                                                            />
+                                                        </div>
+
+                                                        <strong>1품 / 12급</strong>
+                                                    </div>
+                                                </div>
+                                                <div className="p_exam_reviewer_box_footer">
+                                                    <div className='alphabet_digits_box_main'>
+                                                        <div className='alphabet_digits_box_li'>
+                                                            <div className='alphabet_digits_box active'>
+                                                                <span>A</span>
+                                                            </div>
+                                                        </div>
+                                                        <div className='alphabet_digits_box_li'>
+                                                            <div className='alphabet_digits_box'>
+                                                                <span>B</span>
+                                                            </div>
+                                                        </div>
+                                                        <div className='alphabet_digits_box_li'>
+                                                            <div className='alphabet_digits_box'>
+                                                                <span>C</span>
+                                                            </div>
+                                                        </div>
+                                                        <div className='alphabet_digits_box_li'>
+                                                            <div className='alphabet_digits_box'>
+                                                                <span>D</span>
+                                                            </div>
+                                                        </div>
+                                                        <div className='alphabet_digits_box_li'>
+                                                            <div className='alphabet_digits_box'>
+                                                                <span>F</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div className="promotion_examination_reviewer_box">
+                                                <div className="d-flex align-items-center">
+                                                    <div className="p_exam_reviewer_box_header">
+                                                        <div className="p_exam_reviewer_box_img">
+                                                            <img
+                                                                alt=""
+                                                                src={`${import.meta.env.VITE_URL_PATH}/assets/images/filter_candidates_img.png`}
+                                                            />
+                                                        </div>
+                                                        <h4>홍길동</h4>
+                                                    </div> 
+                                                    <div className="list_view_birth_date">
+                                                        <span>생년월일</span>
+                                                        <strong>1980. 01. 23</strong>
+                                                    </div>
+                                                </div> 
+                                                <div className="p_exam_reviewer_box_body">
+                                                    <div className="p_exam_reviewer_box_body_detail">
+                                                        <span>1품 10급</span>
+
+                                                        <div className="polygone_group_icon">
+                                                            <img
+                                                                alt=""
+                                                                src={`${import.meta.env.VITE_URL_PATH}/assets/icons/polygone_group_icon.png`}
+                                                            />
+                                                        </div>
+
+                                                        <strong>1품 / 12급</strong>
+                                                    </div>
+                                                </div>
+                                                <div className="p_exam_reviewer_box_footer">
+                                                    <div className='alphabet_digits_box_main'>
+                                                        <div className='alphabet_digits_box_li'>
+                                                            <div className='alphabet_digits_box active'>
+                                                                <span>A</span>
+                                                            </div>
+                                                        </div>
+                                                        <div className='alphabet_digits_box_li'>
+                                                            <div className='alphabet_digits_box'>
+                                                                <span>B</span>
+                                                            </div>
+                                                        </div>
+                                                        <div className='alphabet_digits_box_li'>
+                                                            <div className='alphabet_digits_box'>
+                                                                <span>C</span>
+                                                            </div>
+                                                        </div>
+                                                        <div className='alphabet_digits_box_li'>
+                                                            <div className='alphabet_digits_box'>
+                                                                <span>D</span>
+                                                            </div>
+                                                        </div>
+                                                        <div className='alphabet_digits_box_li'>
+                                                            <div className='alphabet_digits_box'>
+                                                                <span>F</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div className="promotion_examination_reviewer_box">
+                                                <div className="d-flex align-items-center">
+                                                    <div className="p_exam_reviewer_box_header">
+                                                        <div className="p_exam_reviewer_box_img">
+                                                            <img
+                                                                alt=""
+                                                                src={`${import.meta.env.VITE_URL_PATH}/assets/images/filter_candidates_img.png`}
+                                                            />
+                                                        </div>
+                                                        <h4>홍길동</h4>
+                                                    </div> 
+                                                    <div className="list_view_birth_date">
+                                                        <span>생년월일</span>
+                                                        <strong>1980. 01. 23</strong>
+                                                    </div>
+                                                </div> 
+                                                <div className="p_exam_reviewer_box_body">
+                                                    <div className="p_exam_reviewer_box_body_detail">
+                                                        <span>1품 10급</span>
+
+                                                        <div className="polygone_group_icon">
+                                                            <img
+                                                                alt=""
+                                                                src={`${import.meta.env.VITE_URL_PATH}/assets/icons/polygone_group_icon.png`}
+                                                            />
+                                                        </div>
+
+                                                        <strong>1품 / 12급</strong>
+                                                    </div>
+                                                </div>
+                                                <div className="p_exam_reviewer_box_footer">
+                                                    <div className='alphabet_digits_box_main'>
+                                                        <div className='alphabet_digits_box_li'>
+                                                            <div className='alphabet_digits_box active'>
+                                                                <span>A</span>
+                                                            </div>
+                                                        </div>
+                                                        <div className='alphabet_digits_box_li'>
+                                                            <div className='alphabet_digits_box'>
+                                                                <span>B</span>
+                                                            </div>
+                                                        </div>
+                                                        <div className='alphabet_digits_box_li'>
+                                                            <div className='alphabet_digits_box'>
+                                                                <span>C</span>
+                                                            </div>
+                                                        </div>
+                                                        <div className='alphabet_digits_box_li'>
+                                                            <div className='alphabet_digits_box'>
+                                                                <span>D</span>
+                                                            </div>
+                                                        </div>
+                                                        <div className='alphabet_digits_box_li'>
+                                                            <div className='alphabet_digits_box'>
+                                                                <span>F</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div className="promotion_examination_reviewer_box">
+                                                <div className="d-flex align-items-center">
+                                                    <div className="p_exam_reviewer_box_header">
+                                                        <div className="p_exam_reviewer_box_img">
+                                                            <img
+                                                                alt=""
+                                                                src={`${import.meta.env.VITE_URL_PATH}/assets/images/filter_candidates_img.png`}
+                                                            />
+                                                        </div>
+                                                        <h4>홍길동</h4>
+                                                    </div> 
+                                                    <div className="list_view_birth_date">
+                                                        <span>생년월일</span>
+                                                        <strong>1980. 01. 23</strong>
+                                                    </div>
+                                                </div> 
+                                                <div className="p_exam_reviewer_box_body">
+                                                    <div className="p_exam_reviewer_box_body_detail">
+                                                        <span>1품 10급</span>
+
+                                                        <div className="polygone_group_icon">
+                                                            <img
+                                                                alt=""
+                                                                src={`${import.meta.env.VITE_URL_PATH}/assets/icons/polygone_group_icon.png`}
+                                                            />
+                                                        </div>
+
+                                                        <strong>1품 / 12급</strong>
+                                                    </div>
+                                                </div>
+                                                <div className="p_exam_reviewer_box_footer">
+                                                    <div className='alphabet_digits_box_main'>
+                                                        <div className='alphabet_digits_box_li'>
+                                                            <div className='alphabet_digits_box active'>
+                                                                <span>A</span>
+                                                            </div>
+                                                        </div>
+                                                        <div className='alphabet_digits_box_li'>
+                                                            <div className='alphabet_digits_box'>
+                                                                <span>B</span>
+                                                            </div>
+                                                        </div>
+                                                        <div className='alphabet_digits_box_li'>
+                                                            <div className='alphabet_digits_box'>
+                                                                <span>C</span>
+                                                            </div>
+                                                        </div>
+                                                        <div className='alphabet_digits_box_li'>
+                                                            <div className='alphabet_digits_box'>
+                                                                <span>D</span>
+                                                            </div>
+                                                        </div>
+                                                        <div className='alphabet_digits_box_li'>
+                                                            <div className='alphabet_digits_box'>
+                                                                <span>F</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div className="promotion_examination_reviewer_box">
+                                                <div className="d-flex align-items-center">
+                                                    <div className="p_exam_reviewer_box_header">
+                                                        <div className="p_exam_reviewer_box_img">
+                                                            <img
+                                                                alt=""
+                                                                src={`${import.meta.env.VITE_URL_PATH}/assets/images/filter_candidates_img.png`}
+                                                            />
+                                                        </div>
+                                                        <h4>홍길동</h4>
+                                                    </div> 
+                                                    <div className="list_view_birth_date">
+                                                        <span>생년월일</span>
+                                                        <strong>1980. 01. 23</strong>
+                                                    </div>
+                                                </div> 
+                                                <div className="p_exam_reviewer_box_body">
+                                                    <div className="p_exam_reviewer_box_body_detail">
+                                                        <span>1품 10급</span>
+
+                                                        <div className="polygone_group_icon">
+                                                            <img
+                                                                alt=""
+                                                                src={`${import.meta.env.VITE_URL_PATH}/assets/icons/polygone_group_icon.png`}
+                                                            />
+                                                        </div>
+
+                                                        <strong>1품 / 12급</strong>
+                                                    </div>
+                                                </div>
+                                                <div className="p_exam_reviewer_box_footer">
+                                                    <div className='alphabet_digits_box_main'>
+                                                        <div className='alphabet_digits_box_li'>
+                                                            <div className='alphabet_digits_box active'>
+                                                                <span>A</span>
+                                                            </div>
+                                                        </div>
+                                                        <div className='alphabet_digits_box_li'>
+                                                            <div className='alphabet_digits_box'>
+                                                                <span>B</span>
+                                                            </div>
+                                                        </div>
+                                                        <div className='alphabet_digits_box_li'>
+                                                            <div className='alphabet_digits_box'>
+                                                                <span>C</span>
+                                                            </div>
+                                                        </div>
+                                                        <div className='alphabet_digits_box_li'>
+                                                            <div className='alphabet_digits_box'>
+                                                                <span>D</span>
+                                                            </div>
+                                                        </div>
+                                                        <div className='alphabet_digits_box_li'>
+                                                            <div className='alphabet_digits_box'>
+                                                                <span>F</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div className="promotion_examination_reviewer_box">
+                                                <div className="d-flex align-items-center">
+                                                    <div className="p_exam_reviewer_box_header">
+                                                        <div className="p_exam_reviewer_box_img">
+                                                            <img
+                                                                alt=""
+                                                                src={`${import.meta.env.VITE_URL_PATH}/assets/images/filter_candidates_img.png`}
+                                                            />
+                                                        </div>
+                                                        <h4>홍길동</h4>
+                                                    </div> 
+                                                    <div className="list_view_birth_date">
+                                                        <span>생년월일</span>
+                                                        <strong>1980. 01. 23</strong>
+                                                    </div>
+                                                </div> 
+                                                <div className="p_exam_reviewer_box_body">
+                                                    <div className="p_exam_reviewer_box_body_detail">
+                                                        <span>1품 10급</span>
+
+                                                        <div className="polygone_group_icon">
+                                                            <img
+                                                                alt=""
+                                                                src={`${import.meta.env.VITE_URL_PATH}/assets/icons/polygone_group_icon.png`}
+                                                            />
+                                                        </div>
+
+                                                        <strong>1품 / 12급</strong>
+                                                    </div>
+                                                </div>
+                                                <div className="p_exam_reviewer_box_footer">
+                                                    <div className='alphabet_digits_box_main'>
+                                                        <div className='alphabet_digits_box_li'>
+                                                            <div className='alphabet_digits_box active'>
+                                                                <span>A</span>
+                                                            </div>
+                                                        </div>
+                                                        <div className='alphabet_digits_box_li'>
+                                                            <div className='alphabet_digits_box'>
+                                                                <span>B</span>
+                                                            </div>
+                                                        </div>
+                                                        <div className='alphabet_digits_box_li'>
+                                                            <div className='alphabet_digits_box'>
+                                                                <span>C</span>
+                                                            </div>
+                                                        </div>
+                                                        <div className='alphabet_digits_box_li'>
+                                                            <div className='alphabet_digits_box'>
+                                                                <span>D</span>
+                                                            </div>
+                                                        </div>
+                                                        <div className='alphabet_digits_box_li'>
+                                                            <div className='alphabet_digits_box'>
+                                                                <span>F</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div className="promotion_examination_reviewer_box">
+                                                <div className="d-flex align-items-center">
+                                                    <div className="p_exam_reviewer_box_header">
+                                                        <div className="p_exam_reviewer_box_img">
+                                                            <img
+                                                                alt=""
+                                                                src={`${import.meta.env.VITE_URL_PATH}/assets/images/filter_candidates_img.png`}
+                                                            />
+                                                        </div>
+                                                        <h4>홍길동</h4>
+                                                    </div> 
+                                                    <div className="list_view_birth_date">
+                                                        <span>생년월일</span>
+                                                        <strong>1980. 01. 23</strong>
+                                                    </div>
+                                                </div> 
+                                                <div className="p_exam_reviewer_box_body">
+                                                    <div className="p_exam_reviewer_box_body_detail">
+                                                        <span>1품 10급</span>
+
+                                                        <div className="polygone_group_icon">
+                                                            <img
+                                                                alt=""
+                                                                src={`${import.meta.env.VITE_URL_PATH}/assets/icons/polygone_group_icon.png`}
+                                                            />
+                                                        </div>
+
+                                                        <strong>1품 / 12급</strong>
+                                                    </div>
+                                                </div>
+                                                <div className="p_exam_reviewer_box_footer">
+                                                    <div className='alphabet_digits_box_main'>
+                                                        <div className='alphabet_digits_box_li'>
+                                                            <div className='alphabet_digits_box active'>
+                                                                <span>A</span>
+                                                            </div>
+                                                        </div>
+                                                        <div className='alphabet_digits_box_li'>
+                                                            <div className='alphabet_digits_box'>
+                                                                <span>B</span>
+                                                            </div>
+                                                        </div>
+                                                        <div className='alphabet_digits_box_li'>
+                                                            <div className='alphabet_digits_box'>
+                                                                <span>C</span>
+                                                            </div>
+                                                        </div>
+                                                        <div className='alphabet_digits_box_li'>
+                                                            <div className='alphabet_digits_box'>
+                                                                <span>D</span>
+                                                            </div>
+                                                        </div>
+                                                        <div className='alphabet_digits_box_li'>
+                                                            <div className='alphabet_digits_box'>
+                                                                <span>F</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    )
+}
+export default PromotionExaminationListView;

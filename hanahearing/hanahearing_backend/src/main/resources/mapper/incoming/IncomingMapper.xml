@@ -1,0 +1,544 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.incoming.mapper.IncomingMapper">
+
+
+	<!--	입고 검색 -->
+	<select id="getIncomingList">
+		SELECT
+		i.incoming_id,
+		i.incoming_code,
+		o.order_code,
+		i.incoming_date,
+		i.remark,
+		f.center_name,
+		u.name AS charge,
+
+		-- 상품 요약: 대표 상품명 + 외 x건
+		COALESCE(
+		s.product_name ||
+		CASE WHEN s.cnt > 1 THEN ' 외 ' || (s.cnt - 1) || '건' ELSE '' END,
+		'-'
+		) AS product_summary
+
+		FROM incoming i
+		LEFT JOIN orders o ON o.orders_id = i.orders_id
+		LEFT JOIN "user" u ON u.user_id = i.user_id
+		LEFT JOIN franchise f ON f.franchise_id = i.franchise_id
+
+		-- 서브쿼리: 입고별 대표 상품명 + 상품 수
+		LEFT JOIN (
+		SELECT
+		iv.incoming_id,
+		MIN(p.product_name) AS product_name, -- 대표 상품명
+		COUNT(*) AS cnt -- 입고된 전체 수량 (중복 포함)
+		FROM inventory iv
+		JOIN product p ON p.product_id = iv.product_id
+		WHERE iv.product_id IS NOT NULL
+		GROUP BY iv.incoming_id
+		) s ON s.incoming_id = i.incoming_id
+
+		<where>
+			<if test="franchiseId != null and franchiseId != -1 ">
+				AND i.franchise_id = #{franchiseId}
+			</if>
+
+			<if test="keyword != null and keyword != ''">
+				AND (
+				s.product_name ILIKE CONCAT('%', #{keyword}, '%')
+				OR EXISTS (
+				SELECT 1
+				FROM inventory iv2
+				JOIN product p2 ON p2.product_id = iv2.product_id
+				JOIN manufacturer m2 ON m2.manufacturer_id = p2.manufacturer_id
+				WHERE iv2.incoming_id = i.incoming_id
+				AND (
+					m2.manufacturer_name ILIKE CONCAT('%', #{keyword}, '%')
+					OR REPLACE(p2.product_name, ' ', '') ILIKE CONCAT('%', REPLACE(#{keyword}, ' ', ''), '%')
+					OR EXISTS (
+						SELECT 1 FROM unnest(string_to_array(p2.alias, CHR(28))) AS kw
+						WHERE REPLACE(kw, ' ', '') ILIKE CONCAT('%', REPLACE(#{keyword}, ' ', ''), '%')
+					)
+					OR REPLACE(p2.product_name_kor, ' ', '') ILIKE CONCAT('%', REPLACE(#{keyword}, ' ', ''), '%')
+				)
+				)
+				)
+			</if>
+
+			<if test="orderCode != null and orderCode != ''">
+				AND o.order_code LIKE CONCAT('%', #{orderCode}, '%')
+			</if>
+
+			<if test="fromDate != null and fromDate != ''">
+				AND i.incoming_date <![CDATA[>=]]> #{fromDate}::date
+			</if>
+			<if test="toDate != null and toDate != ''">
+				AND i.incoming_date <![CDATA[<=]]> #{toDate}::date
+			</if>
+			and i.is_deleted = false
+		</where>
+
+		ORDER BY
+		<choose>
+			<when test="orderBy != null and orderBy != ''">
+				${orderBy}
+			</when>
+			<otherwise>
+				i.incoming_date DESC, i.created_at DESC
+			</otherwise>
+		</choose>
+		LIMIT #{limit} OFFSET #{offset}
+	</select>
+
+	<select id="getIncomingListCount">
+		select
+		count(*)
+		FROM incoming i
+		LEFT JOIN orders o ON o.orders_id = i.orders_id
+		LEFT JOIN "user" u ON u.user_id = i.user_id
+		LEFT JOIN franchise f ON f.franchise_id = i.franchise_id
+
+		-- 서브쿼리: 입고별 대표 상품명 + 상품 수
+		LEFT JOIN (
+		SELECT
+		iv.incoming_id,
+		MIN(p.product_name) AS product_name,
+		COUNT(DISTINCT iv.product_id) AS cnt
+		FROM inventory iv
+		JOIN product p ON p.product_id = iv.product_id
+		WHERE iv.product_id IS NOT NULL
+		GROUP BY iv.incoming_id
+		) s ON s.incoming_id = i.incoming_id
+
+		<where>
+			<if test="franchiseId != null and franchiseId != -1 ">
+				AND i.franchise_id = #{franchiseId}
+			</if>
+
+			<if test="keyword != null and keyword != ''">
+				AND (
+				s.product_name ILIKE CONCAT('%', #{keyword}, '%')
+				OR EXISTS (
+				SELECT 1
+				FROM inventory iv2
+				JOIN product p2 ON p2.product_id = iv2.product_id
+				JOIN manufacturer m2 ON m2.manufacturer_id = p2.manufacturer_id
+				WHERE iv2.incoming_id = i.incoming_id
+				AND (
+					m2.manufacturer_name ILIKE CONCAT('%', #{keyword}, '%')
+					OR REPLACE(p2.product_name, ' ', '') ILIKE CONCAT('%', REPLACE(#{keyword}, ' ', ''), '%')
+					OR EXISTS (
+						SELECT 1 FROM unnest(string_to_array(p2.alias, CHR(28))) AS kw
+						WHERE REPLACE(kw, ' ', '') ILIKE CONCAT('%', REPLACE(#{keyword}, ' ', ''), '%')
+					)
+					OR REPLACE(p2.product_name_kor, ' ', '') ILIKE CONCAT('%', REPLACE(#{keyword}, ' ', ''), '%')
+				)
+				)
+				)
+			</if>
+
+			<if test="orderCode != null and orderCode != ''">
+				AND o.order_code LIKE CONCAT('%', #{orderCode}, '%')
+			</if>
+
+			<if test="fromDate != null and fromDate != ''">
+				AND i.incoming_date <![CDATA[>=]]> #{fromDate}::date
+			</if>
+			<if test="toDate != null and toDate != ''">
+				AND i.incoming_date <![CDATA[<=]]> #{toDate}::date
+			</if>
+			and i.is_deleted = false
+		</where>
+	</select>
+
+	<!-- 입고 상세 -->
+	<select id="getIncomingDetail">
+		select i.incoming_id,
+					 i.incoming_code,
+					 o.order_code,
+					 i.user_id,
+					 o.orders_at   as order_date,
+					 i.incoming_date,
+					 i.orders_id,
+					 i.remark,
+					 i.franchise_id,
+					 f.center_name as center_name,
+					 u.name        as charge
+		from incoming i
+					 left join orders o on o.orders_id = i.orders_id
+					 left join "user" u on u.user_id = i.user_id
+					 left join franchise f on f.franchise_id = i.franchise_id
+		where i.incoming_id = #{incomingId}
+
+	</select>
+
+	<!-- 입고 품목 리스트 -->
+	<select id="getInventoryListByIncomingId">
+		select iv.inventory_id,
+					 iv.product_id,
+					 iv.incoming_id,
+					 iv.orders_item_id,
+					 iv.serial_number,
+					 p.product_code                                as product_code,
+					 p.product_name                                as product_name,
+					 (select m.manufacturer_name
+						from manufacturer m
+						where m.manufacturer_id = p.manufacturer_id) as manufacturer_name,
+					 iv.ear_side,
+					 iv.remarks,
+					 iv.franchise_id,
+					 iv.inventory_status_incoming,
+					 CAST(iv.inventory_status_sale AS VARCHAR)     as inventory_status_sale,
+					 iv.inventory_type,
+					 iv.color,
+					 (select f.center_name
+						from franchise f
+						where f.franchise_id = iv.franchise_id)      as center_name
+		from inventory iv
+					 left join product p on p.product_id = iv.product_id
+		where iv.incoming_id = #{incomingId}
+
+	</select>
+
+
+	<!-- 입고 정보 등록-->
+	<insert id="insertIncoming" useGeneratedKeys="true" keyProperty="incomingId">
+		INSERT INTO incoming (incoming_date, orders_id, user_id, remark, is_deleted, incoming_code,
+													franchise_id)
+		VALUES (#{incomingDate}, #{ordersId}, #{userId}, #{remark}, #{isDeleted}, #{incomingCode},
+						#{franchiseId})
+	</insert>
+
+	<!--입고 수정 -->
+	<update id="updateIncoming">
+		UPDATE incoming
+		SET incoming_date = #{incomingDate},
+				user_id       = #{userId},
+				remark        = #{remark},
+				updated_at    = now()
+		WHERE incoming_id = #{incomingId}
+	</update>
+
+
+	<!--	입고 품목 list 등록/수정 -->
+	<!--	<insert id="saveInventoryList" >-->
+	<!--		INSERT INTO inventory (-->
+	<!--		<trim suffixOverrides=",">-->
+	<!--			<if test="list[0].inventoryId != null and list[0].inventoryId != 0">inventory_id,</if>-->
+	<!--			incoming_id,-->
+	<!--			franchise_id,-->
+	<!--			inventory_status,-->
+	<!--			inventory_type,-->
+	<!--			out_flag,-->
+	<!--			remarks,-->
+	<!--			serial_number,-->
+	<!--			side,-->
+	<!--			product_id,-->
+	<!--			orders_item_id-->
+	<!--		</trim>-->
+	<!--		)-->
+	<!--		VALUES-->
+	<!--		<foreach collection="list" item="item" separator=",">-->
+	<!--			(-->
+	<!--			<trim suffixOverrides=",">-->
+	<!--				<if test="item.inventoryId != null and item.inventoryId != 0">#{item.inventoryId},</if>-->
+	<!--				#{item.incomingId},-->
+	<!--				#{item.franchiseId},-->
+	<!--				#{item.inventoryStatus},-->
+	<!--				#{item.inventoryType},-->
+	<!--				#{item.outFlag},-->
+	<!--				#{item.remarks},-->
+	<!--				#{item.serialNumber},-->
+	<!--				#{item.side},-->
+	<!--				#{item.productId},-->
+	<!--				#{item.ordersItemId}-->
+	<!--			</trim>-->
+	<!--			)-->
+	<!--		</foreach>-->
+	<!--		<if test="list[0].inventoryId != null and list[0].inventoryId != 0">-->
+	<!--			ON CONFLICT (inventory_id)-->
+	<!--			DO UPDATE SET-->
+	<!--			incoming_id = EXCLUDED.incoming_id,-->
+	<!--			franchise_id = EXCLUDED.franchise_id,-->
+	<!--			inventory_status = EXCLUDED.inventory_status,-->
+	<!--			inventory_type = EXCLUDED.inventory_type,-->
+	<!--			out_flag = EXCLUDED.out_flag,-->
+	<!--			remarks = EXCLUDED.remarks,-->
+	<!--			serial_number = EXCLUDED.serial_number,-->
+	<!--			side = EXCLUDED.side,-->
+	<!--			product_id = EXCLUDED.product_id,-->
+	<!--			orders_item_id = EXCLUDED.orders_item_id-->
+	<!--		</if>-->
+	<!--	</insert>-->
+
+	<update id="updateInventoryForIncoming">
+		<foreach collection="list" item="item" separator=";">
+			UPDATE inventory
+			SET
+			incoming_id = #{item.incomingId},
+			franchise_id = #{item.franchiseId},
+			serial_number = #{item.serialNumber},
+			inventory_status_incoming = #{item.inventoryStatusIncoming},
+			inventory_type = #{item.inventoryType},
+			remarks = #{item.remarks},
+			color = #{item.color}
+
+			WHERE inventory_id = #{item.inventoryId}
+		</foreach>
+	</update>
+
+	<!--	입고 하면서 재고 업데이트 시 고객 보청기도 업데이트 -->
+	<update id="updateCustomerHearingAidSerialByInventory">
+		UPDATE customer_hearing_aid cha
+		SET serial_number = #{serialNumber} FROM sale_detail sd
+		WHERE cha.sale_detail_id = sd.sale_detail_id
+			AND sd.inventory_id = #{inventoryId}
+	</update>
+
+	<update id="updateCustomerHearingAidSideByInventory">
+		UPDATE customer_hearing_aid cha
+		SET side = #{side} FROM sale_detail sd
+		WHERE cha.sale_detail_id = sd.sale_detail_id
+			AND sd.inventory_id = #{inventoryId}
+	</update>
+
+	<!--	기존 입고 품목(재고) 조회 -->
+	<select id="getInventoryIdListByIncomingId">
+		SELECT inventory_id
+		FROM inventory
+		WHERE incoming_id = #{incomingId}
+	</select>
+
+	<!--	빠진 입고 품목(재고) 삭제 -->
+	<!--	<delete id="deleteInventoriesByIds">-->
+	<!--		DELETE FROM inventory-->
+	<!--		WHERE inventory_id IN-->
+	<!--		<foreach collection="list" item="id" open="(" separator="," close=")">-->
+	<!--			#{id}-->
+	<!--		</foreach>-->
+	<!--	</delete>-->
+
+
+	<!-- 주문 상품 및 입고 대기 수량 조회 -->
+
+	<select id="getOrderItemListByOrdersId">
+		SELECT oi.orders_item_id,
+					 oi.product_id,
+					 p.product_name      AS product_name,
+					 p.product_code,
+					 oi.ear_side,
+					 c.category_name     AS category_name,
+					 m.manufacturer_name AS manufacturer_name,
+					 oi.quantity         AS ordered_quantity,
+
+					 -- 입고 완료 수량 (반품 재고 제외)
+					 COALESCE(SUM(CASE WHEN inv.inventory_status_incoming = '2' AND (inv.inventory_status_sale IS NULL OR inv.inventory_status_sale NOT IN ('4','5','8')) THEN 1 ELSE 0 END),
+										0)         AS received_quantity,
+
+					 -- 입고 대기 수량 (반품 재고 제외)
+					 COALESCE(SUM(CASE WHEN inv.inventory_status_incoming = '1' AND (inv.inventory_status_sale IS NULL OR inv.inventory_status_sale NOT IN ('4','5','8')) THEN 1 ELSE 0 END),
+										0)         AS pending_quantity
+
+		FROM orders_item oi
+					 JOIN orders o ON o.orders_id = oi.orders_id
+					 LEFT JOIN inventory inv ON oi.orders_item_id = inv.orders_item_id
+					 LEFT JOIN product p ON oi.product_id = p.product_id
+					 LEFT JOIN product_category c ON p.category_id = c.product_category_id
+					 LEFT JOIN manufacturer m ON m.manufacturer_id = p.manufacturer_id
+		WHERE oi.orders_id = #{ordersId}
+			AND oi.is_deleted = FALSE
+			AND o.status = '1'
+		GROUP BY oi.orders_item_id, oi.product_id, oi.quantity,
+						 p.product_name, p.product_code, c.category_name, m.manufacturer_name, oi.ear_side
+		ORDER BY oi.orders_item_id
+	</select>
+
+	<!--	주문 목록 조회 -->
+	<select id="getOrderActiveList">
+		SELECT
+		o.orders_id,
+		-- o.order_code,
+		COALESCE(oi.names, '') AS customerName,
+		o.orders_at,
+		u.name AS charge_name,
+		COALESCE(
+		oi.product_name ||
+		CASE
+		WHEN item_cnt > 1 THEN ' 외 ' || (item_cnt - 1) || '건'
+		ELSE ''
+		END,
+		'-'
+		) AS order_product_summary
+		FROM orders o
+		LEFT JOIN "user" u ON u.user_id = o.manager_id
+		LEFT JOIN (
+		SELECT
+		oi.orders_id,
+		MIN(oi.product_name) AS product_name,
+		STRING_AGG(DISTINCT oid.customer_name, ', ' ORDER BY oid.customer_name) AS names,
+		COUNT(*) AS item_cnt
+		FROM orders_item oi
+		LEFT JOIN orders_item_document oid ON oi.orders_item_id = oid.orders_item_id
+		WHERE oi.is_deleted = FALSE
+		GROUP BY oi.orders_id
+		) oi ON oi.orders_id = o.orders_id
+
+
+		WHERE o.status = '1'
+		AND o.franchise_id = #{franchiseId}
+		AND EXISTS (
+		SELECT 1
+		FROM orders_item oi2
+		JOIN inventory i ON oi2.orders_item_id = i.orders_item_id
+		WHERE oi2.orders_id = o.orders_id
+		AND oi2.is_deleted = FALSE
+		AND i.inventory_status_incoming = '1'
+		AND i.inventory_status_sale not in ('4','5','8')
+		)
+		<if test="orderCode != null and orderCode != ''">
+			AND o.order_code LIKE CONCAT('%', #{orderCode}, '%')
+		</if>
+		ORDER BY o.orders_at DESC, o.order_code desc
+		LIMIT #{limit} OFFSET #{offset}
+	</select>
+
+
+	<select id="getOrderActiveListCount">
+		select
+		count(*)
+		from orders o
+		left join "user" u on u.user_id = o.manager_id
+		WHERE o.status = '1'
+		AND o.franchise_id = #{franchiseId}
+		AND EXISTS (
+		SELECT 1
+		FROM orders_item oi2
+		JOIN inventory i ON oi2.orders_item_id = i.orders_item_id
+		WHERE oi2.orders_id = o.orders_id
+		AND oi2.is_deleted = FALSE
+		AND i.inventory_status_incoming = '1'
+		AND i.inventory_status_sale not in ('4','5','8')
+		)
+		<if test="orderCode != null and orderCode != ''">
+			AND o.order_code LIKE CONCAT('%', #{orderCode}, '%')
+		</if>
+
+	</select>
+
+	<!-- 입고 안된 주문 품목 조회 -->
+	<select id="countPendingQuantityByOrdersId" resultType="int">
+		SELECT COUNT(DISTINCT oi.orders_item_id)
+		FROM orders_item oi
+					 JOIN inventory i ON oi.orders_item_id = i.orders_item_id
+		WHERE oi.orders_id = #{ordersId}
+			AND oi.is_deleted = FALSE
+			AND i.inventory_status_incoming = '1'
+	</select>
+
+
+	<!--주문 상태 변경 -->
+	<update id="updateOrderStatus">
+		UPDATE orders
+		SET status = #{status}
+		WHERE orders_id = #{ordersId}
+	</update>
+
+	<select id="getPendingOrderItemList">
+		SELECT i.inventory_id,
+					 oi.orders_item_id,
+					 oi.product_id,
+					 p.product_name      AS product_name,
+					 p.product_code      as product_code,
+					 c.category_name     AS category_name,
+					 m.manufacturer_name AS manufacturer_name,
+					 oi.ear_side         AS ear_side,
+					 COALESCE(oid.shell_color, oid.faceplate_color, oid.ric_shell_color, oid.open_color,
+										NULL)      as color
+		FROM inventory i
+					 JOIN orders_item oi ON i.orders_item_id = oi.orders_item_id
+					 JOIN orders o ON o.orders_id = oi.orders_id
+					 JOIN product p ON oi.product_id = p.product_id
+					 LEFT JOIN product_category c ON p.category_id = c.product_category_id
+					 LEFT JOIN manufacturer m ON p.manufacturer_id = m.manufacturer_id
+					 LEFT JOIN orders_item_document oid ON oi.orders_item_id = oid.orders_item_id
+		WHERE oi.orders_id = #{ordersId}
+			AND oi.is_deleted = FALSE
+			AND o.status = '1'
+			AND (i.inventory_status_sale IS NULL OR i.inventory_status_sale NOT IN ('4','5','8'))
+			AND i.inventory_status_incoming = '1'
+		ORDER BY oi.orders_item_id;
+
+	</select>
+
+	<select id="getIncomingHistoryByProduct">
+		SELECT i.inventory_id,
+					 i.serial_number,
+					 i.inventory_status_incoming,
+					 CAST(i.inventory_status_sale AS VARCHAR) as inventory_status_sale,
+					 i.incoming_id,
+					 inc.incoming_code,
+					 inc.incoming_date,
+					 i.product_id,
+					 i.orders_item_id
+		FROM inventory i
+					 left JOIN incoming inc ON i.incoming_id = inc.incoming_id
+		WHERE i.franchise_id = #{franchiseId}
+			AND i.product_id = #{productId}
+		ORDER BY i.inventory_id DESC
+			LIMIT #{limit}
+		OFFSET #{offset}
+	</select>
+
+	<select id="getIncomingHistoryByProductCount">
+		SELECT count(*)
+		FROM inventory i
+					 left JOIN incoming inc ON i.incoming_id = inc.incoming_id
+		WHERE i.franchise_id = #{franchiseId}
+			AND i.product_id = #{productId}
+
+	</select>
+
+
+	<select id="getIncomingTodayIndex">
+		SELECT COUNT(*)
+		FROM incoming
+		WHERE DATE (created_at) = CURRENT_DATE
+			AND franchise_id = #{franchiseId}
+	</select>
+
+	<!-- 판매된 재고 개수 확인 -->
+	<select id="countSoldInventoryByIncomingId" resultType="int">
+		SELECT COUNT(*)
+		FROM inventory
+		WHERE incoming_id = #{incomingId}
+			AND inventory_status_sale != '1'
+	</select>
+
+	<!--입고건 주문 id 조회 -->
+	<select id="getOrdersIdByIncoming" resultType="int">
+		SELECT orders_id
+		FROM incoming
+		WHERE incoming_id = #{incomingId}
+	</select>
+
+	<!-- 입고 취소 (is_deleted 처리) -->
+	<update id="markIncomingAsDeleted">
+		UPDATE incoming
+		SET is_deleted = true,
+				updated_at = NOW()
+		WHERE incoming_id = #{incomingId}
+	</update>
+
+	<!-- (선택) 해당 입고 연결 재고 상태 초기화 -->
+	<update id="nullifyInventoryByIncomingId">
+		UPDATE inventory
+		SET incoming_id               = NULL,
+				inventory_status_incoming = '1'
+		WHERE incoming_id = #{incomingId}
+	</update>
+
+
+</mapper>

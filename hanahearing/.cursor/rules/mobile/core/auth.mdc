@@ -1,0 +1,82 @@
+---
+description: "hanahearing_mobile 백엔드 JWT·Spring Security — 컨트롤러 인증 위임·테스트"
+globs: "hanahearing_mobile/backend/**/*.java"
+alwaysApply: false
+tags: [pinned]
+---
+
+# hanahearing_mobile 백엔드 — JWT·인증 (L0)
+
+근거 코드: `com.hanahearing_mobile.common.config.SecurityConfig`, `common.config.security.*`.
+
+미인증·토큰 오류는 **Spring Security 필터 체인**에서 처리한다. 컨트롤러·서비스에 `principal == null` 가드를 두지 않는다.
+
+---
+
+## 1. 정본 파일
+
+| 파일                       | 역할                                                                     |
+| -------------------------- | ------------------------------------------------------------------------ |
+| `SecurityConfig`           | `.anyRequest().authenticated()`, 화이트리스트 `SECURITY_WHITELIST`       |
+| `JwtAuthenticationFilter`  | Bearer JWT → `MobileAppPrincipal` → `SecurityContext`                    |
+| `AuthenticationEntryPoint` | 미인증 시 HTTP 401, `CommonExceptionCode.INVALID_TOKEN` (`E000012`) JSON |
+| `MobileAppPrincipal`       | `@AuthenticationPrincipal` 타입                                          |
+
+---
+
+## 2. 컨트롤러 규칙
+
+| 항목           | 규칙                                                                          |
+| -------------- | ----------------------------------------------------------------------------- |
+| Principal 주입 | `@AuthenticationPrincipal MobileAppPrincipal principal`                       |
+| null 체크      | **금지** — 필터가 보장                                                        |
+| 화이트리스트   | `/api/auth/**` 등 공개 API만 `SecurityConfig.SECURITY_WHITELIST`에 추가       |
+| 비교           | 메인 백엔드 `@AuthenticationPrincipal User`와 동일 — null if 없이 필터에 위임 |
+
+```java
+// ❌ 금지 — 컨트롤러·서비스
+if (principal == null) {
+    throw new CommonException(CommonExceptionCode.INVALID_TOKEN);
+}
+if (principal == null) {
+    throw new CommonException(PointExceptionCode.INVALID_AUTHENTICATION);
+}
+
+// ✅ 보호 API 컨트롤러
+public XxxResponse getXxx(@AuthenticationPrincipal MobileAppPrincipal principal) {
+    return xxxService.getXxx(principal.getAppCodeId());
+}
+```
+
+`PointExceptionCode.INVALID_AUTHENTICATION` 등 **도메인 enum을 principal null 가드용으로 쓰지 않는다.** 미인증은 `CommonExceptionCode.INVALID_TOKEN` + EntryPoint 정본.
+
+---
+
+## 3. 요청 흐름
+
+```
+Client → JwtAuthenticationFilter → SecurityFilterChain.authenticated()
+  ├─ 인증 없음/invalid → AuthenticationEntryPoint → 401 E000012 (컨트롤러 미진입)
+  └─ 유효 JWT → MobileAppPrincipal 주입 → Controller
+```
+
+---
+
+## 4. 테스트
+
+| 종류                                 | 규칙                                                                         |
+| ------------------------------------ | ---------------------------------------------------------------------------- |
+| `@WebMvcTest` + `addFilters = false` | 슬라이스 — **인증 실패(무 principal) 시나리오 테스트하지 않음**              |
+| 성공 케이스                          | `SecurityMockMvcRequestPostProcessors.authentication(...)` 로 principal 주입 |
+| 인증 E2E                             | `@SpringBootTest` MockMvc + 실제 SecurityConfig (선택)                       |
+
+컨트롤러 null 가드를 테스트 통과용으로 추가하는 것은 **금지**. 테스트는 필터 비활성화 한계를 인정하고 성공 경로만 검증한다.
+
+---
+
+## 5. 관련 규칙
+
+- 공통 패키지·계층: [`guide.mdc`](guide.mdc)
+- 예외·응답: [`exception-guide.mdc`](exception-guide.mdc)
+- JWT 구현 상세(TokenProvider·claims): [`security-jwt-guide.mdc`](security-jwt-guide.mdc)
+- 도메인 API: 각 `mobile/{domain}/guide.mdc`

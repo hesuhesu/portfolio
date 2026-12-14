@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.healingsam.angeljournal.user.statistics.all.mapper.StatisticsMapper">
+
+    <!-- 1. 카테고리 목록 조회 (commcode.category='SC') -->
+    <select id="selectSymptomCategories" resultType="com.healingsam.angeljournal.user.statistics.all.dto.row.SymptomCategoryRow">
+        SELECT
+            code AS categoryCode,
+            code_value AS categoryName
+        FROM commcode
+        WHERE category = 'SC'
+        ORDER BY code
+    </select>
+
+    <!-- 6. 모든 원천 데이터 통계 조회 (성별, 학생/교직원 항상 포함, WHERE 필터만 사용) -->
+   <select id="selectAllSymptomStatistics"
+        resultType="com.healingsam.angeljournal.user.statistics.all.dto.row.SymptomStatisticsRow">
+        SELECT r.*, COUNT(*) AS patient_count FROM
+            (SELECT
+                        d.school_oid,
+                        d.school_sub,
+                        SUBSTRING(d.ddate, 1, 4) AS year,
+                SUBSTRING(d.ddate, 6, 2) AS month,
+                dl.flag,
+                CASE
+                    WHEN dl.flag = 'S' THEN s.gender
+                    WHEN dl.flag = 'W' THEN w.gender
+                    WHEN dl.flag IN ('EP', 'ES') THEN ep.gender
+                    ELSE NULL
+                END AS gender,
+                sl.symptom_oid,
+                c.code_value AS symptom_name,
+                0 AS order_num,
+                c.code AS category_code
+            FROM
+                diary_log dl
+            JOIN diary d ON
+                d.oid = dl.diary_oid
+            JOIN symptom_log sl ON
+                sl.idx = (
+                SELECT
+                    IFNULL(idx, -1)
+                FROM
+                    symptom_log sl2
+                WHERE
+                    sl2.dbsts = 'A'
+                    AND sl2.diarylog_oid = dl.oid
+                ORDER BY
+                    sl2.idx
+                LIMIT 1)
+            JOIN commcode c ON
+                c.category = 'SC'
+                AND c.idx = sl.symptom_oid
+            LEFT JOIN student s ON
+                s.oid = dl.patient_oid AND dl.flag ='S' AND d.school_oid = s.school_oid AND d.school_sub = s.school_sub
+            LEFT JOIN worker w ON
+                w.oid = dl.patient_oid  AND dl.flag = 'W' AND d.school_oid = w.school_oid
+            LEFT JOIN external_person ep ON
+                ep.oid = dl.patient_oid AND dl.flag IN ('EP', 'ES') AND d.school_oid = ep.school_oid AND d.school_sub = ep.school_sub
+            WHERE
+                dl.dbsts = 'A'
+                AND d.ddate BETWEEN DATE_FORMAT(CONCAT(#{req.startYearMonth}, '01'), '%Y-%m-%d') AND LAST_DAY(CONCAT(#{req.endYearMonth}, '01'))
+                AND d.school_oid = #{req.schoolOid}
+                AND d.school_sub = #{req.schoolSub}
+                <if test="req.workerIncluded == false">
+                    AND dl.flag NOT IN ('W')
+                </if>
+                <if test="req.externalStudentIncluded != null and req.externalStudentIncluded == false">
+                    AND dl.flag NOT IN ('ES')
+                </if>
+                <if test="req.externalPersonIncluded != null and req.externalPersonIncluded == false">
+                    AND dl.flag NOT IN ('EP')
+                </if>
+            ) r
+        WHERE r.gender IN ('M', 'F')
+        GROUP BY r.year, r.month, r.category_code, r.gender
+   </select>
+
+    <select id="selectSymptomDetailRank">
+        SELECT sl.symptom,
+               COUNT(*) AS cnt,
+               sl.symp_catcode AS symptomCategoryCode
+        FROM diary_log dl
+                 JOIN diary d ON
+            d.oid = dl.diary_oid
+                 JOIN symptom_log sl ON
+            sl.symp_catcode IN
+            <foreach collection="symptomCategoryCode" item="i" open="(" close=")" separator=",">
+                #{i, jdbcType=VARCHAR}
+            </foreach>
+                AND sl.dbsts = 'A'
+                AND sl.diarylog_oid = dl.oid
+        WHERE dl.dbsts = 'A'
+          AND d.school_oid = #{schoolOid}
+          AND d.school_sub = #{schoolSub}
+          AND d.ddate BETWEEN #{startDate} AND #{endDate}
+        GROUP BY sl.symptom
+        ORDER BY cnt DESC LIMIT 5
+    </select>
+
+</mapper>

@@ -1,0 +1,37 @@
+---
+description: KTComBridge 규칙 (STA/COM 초기화, 이벤트 핸들러, 스레드 게이트)
+globs:
+  - "callManager/callManager/WebServer/Services/KTComBridge*.cs"
+  - "callManager/callManager/WebServer/Services/Interfaces/IKTComBridge.cs"
+  - "callManager/callManager/WebServer/Utilities/CallStatusMapper.cs"
+alwaysApply: false
+---
+
+# KTComBridge 모듈 규칙
+
+## 참조 문서
+
+- KT 통화매니저 COM 계약·폐기 API 대조표: [callManager/docs/kt-com-api-matrix.md](../../../callManager/docs/kt-com-api-matrix.md) (매뉴얼 정본: **v1.33-20250616** — PDF는 `callManager/` 배포본 등과 교차 확인).
+- 허용 이벤트: `EventConnect`, `EventLogin`, `EventV2CID`, `EventCTC`, `EventCallTerminate`, **`EventSyncRecord`**, **`EventV2Record`**, **`EventRecord`**, `EventDTC`, `EventSMS`. **v1 `EventCID`는 등록하지 않음** (`EventV2CID` 단일 경로).
+
+## 스레딩/COM
+
+- COM 호출은 `InvokeOnSTAThread` 또는 기존 STA 초기화 루트로만 실행한다.
+- **COM은 전용 STA**(`KT COM STA Thread` + 비가시 Form + `Application.Run`)에서만 생성·호출한다. LoginForm UI STA에 AxHost를 붙이거나, `ApartmentState.STA`라는 이유만으로 UI 스레드에서 인라인 실행하지 않는다.
+- `EventLogin` → `LoginStatusChanged`는 COM STA를 막지 않는다(구독자는 `BeginInvoke`/비동기). `Login()` await 중 UI `Invoke` 동기 대기는 교착을 만든다.
+- Controller/Hubs/BackgroundService에서 `_ktApi.*` 직접 호출을 추가하지 않는다.
+- `SetApiMode(0x000001000, 1)` + `EventV2CID` 중심 계약을 유지한다.
+- `EventV2CID`는 `GetPhoneList`에서 고른 **메인 외부번호**(TelnumPrt/Telnum 중 **070이 아닌** 번호, `Mainnum` 우선) Callee만 EventManager/UI로 올린다. 전 회선 `SetRecvPhone`·`RememberCidResult`는 유지하고, 팬아웃 내선(070) leg는 스킵 로그만 남긴다.
+
+## 이벤트 처리
+
+- 신규 이벤트 타입 추가 시 `CallStatusMapper`(status→event/status)를 함께 갱신한다.
+- `Event*` 핸들러에서 `GenerateNextEventId` → `AddEvent` → `CallEventReceived` 순서를 깨지 않는다.
+- `EventSyncRecord`는 종료 직후 메타 보완용이다. **CID 이력이 없는** SyncRecord(로그인 직후 과거 동기화 폭주)는 업로드하지 않는다. COM 녹음 수집(`GetRecord`/`GetRecordFile`)은 `_recordingComGate`로 **한 건씩**만 수행한다.
+- `GetRecord` 메타 폴링은 Information 폭주 금지(빈 배열·항목 덤프는 Trace, ID 선택 성공만 Information). KT 레코딩 이벤트 디스패치는 `_recordingUploadInFlight.TryAdd`를 **`Task.Run` 전**에 한다.
+
+## 오류/정리
+
+- 로그 스팸 방지를 위한 throttle 로깅 패턴을 유지한다.
+- `Dispose`에서 핸들러 해제, 로그아웃, COM 객체 해제, 메시지 루프 종료 순서를 누락하지 않는다.
+- 예외가 나도 포트/스레드/큐 정리 단계가 건너뛰지 않도록 `finally` 중심으로 유지한다.

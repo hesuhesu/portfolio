@@ -1,0 +1,1003 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.insurance.accessory.mapper.InsuranceAccessoryMapper">
+    <resultMap id="InsuranceAccessoryDetailResultMap"
+        type="com.hanahearing.insurance.accessory.controller.res.InsuranceAccessoryDetailRes"
+        autoMapping="true">
+        <!-- 각 파일 타입별 매핑 -->
+        <association property="prescriptionFile"
+            javaType="com.hanahearing.insurance.accessory.controller.res.InsuranceAccessoryDetailRes$FileInfo"
+            autoMapping="true" columnPrefix="prescription_file_"/>
+
+        <association property="prescriptionTestFile"
+            javaType="com.hanahearing.insurance.accessory.controller.res.InsuranceAccessoryDetailRes$FileInfo"
+            autoMapping="true" columnPrefix="prescription_test_file_"/>
+
+        <association property="paymentReceiptFile"
+            javaType="com.hanahearing.insurance.accessory.controller.res.InsuranceAccessoryDetailRes$FileInfo"
+            autoMapping="true" columnPrefix="payment_receipt_file_"/>
+
+        <association property="taxInvoiceFile"
+            javaType="com.hanahearing.insurance.accessory.controller.res.InsuranceAccessoryDetailRes$FileInfo"
+            autoMapping="true" columnPrefix="tax_invoice_file_"/>
+
+        <association property="hearingAidBarcodeFile"
+            javaType="com.hanahearing.insurance.accessory.controller.res.InsuranceAccessoryDetailRes$FileInfo"
+            autoMapping="true" columnPrefix="hearing_aid_barcode_file_"/>
+
+        <association property="identificationFile"
+            javaType="com.hanahearing.insurance.accessory.controller.res.InsuranceAccessoryDetailRes$FileInfo"
+            autoMapping="true" columnPrefix="identification_file_"/>
+
+        <association property="inspectionConfirmationFile"
+            javaType="com.hanahearing.insurance.accessory.controller.res.InsuranceAccessoryDetailRes$FileInfo"
+            autoMapping="true" columnPrefix="inspection_confirmation_file_"/>
+
+        <association property="inspectionConfirmationTestFile"
+            javaType="com.hanahearing.insurance.accessory.controller.res.InsuranceAccessoryDetailRes$FileInfo"
+            autoMapping="true" columnPrefix="inspection_confirmation_test_file_"/>
+
+        <association property="otherDocumentsFile"
+            javaType="com.hanahearing.insurance.accessory.controller.res.InsuranceAccessoryDetailRes$FileInfo"
+            autoMapping="true" columnPrefix="other_documents_file_"/>
+
+        <association property="paymentClaimFile"
+            javaType="com.hanahearing.insurance.accessory.controller.res.InsuranceAccessoryDetailRes$FileInfo"
+            autoMapping="true" columnPrefix="payment_claim_file_"/>
+
+        <association property="standardContractFile"
+            javaType="com.hanahearing.insurance.accessory.controller.res.InsuranceAccessoryDetailRes$FileInfo"
+            autoMapping="true" columnPrefix="standard_contract_file_"/>
+
+        <association property="authorizationFile"
+            javaType="com.hanahearing.insurance.accessory.controller.res.InsuranceAccessoryDetailRes$FileInfo"
+            autoMapping="true" columnPrefix="authorization_file_"/>
+
+        <!-- 지급청구서 정보 -->
+        <association property="paymentClaim" javaType="com.hanahearing.domain.InsurancePaymentClaim"
+            autoMapping="true" columnPrefix="payment_claim_"/>
+
+        <!-- 표준계약서 정보 -->
+        <association property="standardContract"
+            javaType="com.hanahearing.domain.InsuranceStandardContract" autoMapping="true"
+            columnPrefix="standard_contract_"/>
+
+        <!-- 위임장 정보 -->
+        <association property="authorization"
+            javaType="com.hanahearing.domain.InsuranceAuthorization" autoMapping="true"
+            columnPrefix="authorization_"/>
+    </resultMap>
+
+
+    <select id="getDetail" resultMap="InsuranceAccessoryDetailResultMap">
+        SELECT
+            -- 기본 정보 (camelCase로 alias)
+            ia.insurance_document_id          as insuranceDocumentId,
+            ia.sale_id                         as saleId,
+            p.product_name                     as productName,
+            ia.product_id                      as productId,
+            ia.franchise_id                    as franchiseId,
+            ia.customer_id                     as customerId,
+            c.name                             as customerName,
+            c.alias AS customerAlias,
+            ia.created_at                      as createdAt,
+            ia.updated_at                      as updatedAt,
+
+            -- 처방전 파일 (prefix: prescription_file_)
+            pf.insurance_accessory_file_id     as prescription_file_insuranceAccessoryFileId,
+            pf.file_key                        as prescription_file_fileKey,
+            pf.file_url                        as prescription_file_fileUrl,
+            pf.file_org_name                   as prescription_file_fileOrgName,
+            pf.created_at                      as prescription_file_createdAt,
+            pf.updated_at                      as prescription_file_updatedAt,
+
+            -- 처방전 검사지 파일 (prefix: prescription_test_file_)
+            ptf.insurance_accessory_file_id    as prescription_test_file_insuranceAccessoryFileId,
+            ptf.file_key                       as prescription_test_file_fileKey,
+            ptf.file_url                       as prescription_test_file_fileUrl,
+            ptf.file_org_name                  as prescription_test_file_fileOrgName,
+            ptf.created_at                     as prescription_test_file_createdAt,
+            ptf.updated_at                     as prescription_test_file_updatedAt,
+
+            -- 본인부담 영수증 파일 (prefix: payment_receipt_file_)
+            prf.insurance_accessory_file_id    as payment_receipt_file_insuranceAccessoryFileId,
+            prf.file_key                       as payment_receipt_file_fileKey,
+            prf.file_url                       as payment_receipt_file_fileUrl,
+            prf.file_org_name                  as payment_receipt_file_fileOrgName,
+            prf.created_at                     as payment_receipt_file_createdAt,
+            prf.updated_at                     as payment_receipt_file_updatedAt,
+
+            -- 세금계산서 파일 (prefix: tax_invoice_file_)
+            tif.insurance_accessory_file_id    as tax_invoice_file_insuranceAccessoryFileId,
+            tif.file_key                       as tax_invoice_file_fileKey,
+            tif.file_url                       as tax_invoice_file_fileUrl,
+            tif.file_org_name                  as tax_invoice_file_fileOrgName,
+            tif.created_at                     as tax_invoice_file_createdAt,
+            tif.updated_at                     as tax_invoice_file_updatedAt,
+
+            -- 보청기 바코드 파일 (prefix: hearing_aid_barcode_file_)
+            habf.insurance_accessory_file_id   as hearing_aid_barcode_file_insuranceAccessoryFileId,
+            habf.file_key                      as hearing_aid_barcode_file_fileKey,
+            habf.file_url                      as hearing_aid_barcode_file_fileUrl,
+            habf.file_org_name                 as hearing_aid_barcode_file_fileOrgName,
+            habf.created_at                    as hearing_aid_barcode_file_createdAt,
+            habf.updated_at                    as hearing_aid_barcode_file_updatedAt,
+
+            -- 신분증 파일 (prefix: identification_file_)
+            idf.insurance_accessory_file_id    as identification_file_insuranceAccessoryFileId,
+            idf.file_key                       as identification_file_fileKey,
+            idf.file_url                       as identification_file_fileUrl,
+            idf.file_org_name                  as identification_file_fileOrgName,
+            idf.created_at                     as identification_file_createdAt,
+            idf.updated_at                     as identification_file_updatedAt,
+
+            -- 검수확인서 파일 (prefix: inspection_confirmation_file_)
+            icf.insurance_accessory_file_id    as inspection_confirmation_file_insuranceAccessoryFileId,
+            icf.file_key                       as inspection_confirmation_file_fileKey,
+            icf.file_url                       as inspection_confirmation_file_fileUrl,
+            icf.file_org_name                  as inspection_confirmation_file_fileOrgName,
+            icf.created_at                     as inspection_confirmation_file_createdAt,
+            icf.updated_at                     as inspection_confirmation_file_updatedAt,
+
+            -- 검수확인서 검사지 (prefix: inspection_confirmation_test_file_)
+            ictf.insurance_accessory_file_id   as inspection_confirmation_test_file_insuranceAccessoryFileId,
+            ictf.file_key                      as inspection_confirmation_test_file_fileKey,
+            ictf.file_url                      as inspection_confirmation_test_file_fileUrl,
+            ictf.file_org_name                 as inspection_confirmation_test_file_fileOrgName,
+            ictf.created_at                    as inspection_confirmation_test_file_createdAt,
+            ictf.updated_at                    as inspection_confirmation_test_file_updatedAt,
+
+            -- 기타서류 (prefix: other_documents_file_)
+            odf.insurance_accessory_file_id    as other_documents_file_insuranceAccessoryFileId,
+            odf.file_key                       as other_documents_file_fileKey,
+            odf.file_url                       as other_documents_file_fileUrl,
+            odf.file_org_name                  as other_documents_file_fileOrgName,
+            odf.created_at                     as other_documents_file_createdAt,
+            odf.updated_at                     as other_documents_file_updatedAt,
+
+            pcf.insurance_accessory_file_id    as payment_claim_file_insuranceDeviceFileId,
+            pcf.file_key                       as payment_claim_file_fileKey,
+            pcf.file_url                       as payment_claim_file_fileUrl,
+            pcf.file_org_name                  as payment_claim_file_fileOrgName,
+            pcf.created_at                     as payment_claim_file_createdAt,
+            pcf.updated_at                     as payment_claim_file_updatedAt,
+
+            scf.insurance_accessory_file_id    as standard_contract_file_insuranceDeviceFileId,
+            scf.file_key                       as standard_contract_file_fileKey,
+            scf.file_url                       as standard_contract_file_fileUrl,
+            scf.file_org_name                  as standard_contract_file_fileOrgName,
+            scf.created_at                     as standard_contract_file_createdAt,
+            scf.updated_at                     as standard_contract_file_updatedAt,
+
+            auf.insurance_accessory_file_id    as authorization_file_insuranceDeviceFileId,
+            auf.file_key                       as authorization_file_fileKey,
+            auf.file_url                       as authorization_file_fileUrl,
+            auf.file_org_name                  as authorization_file_fileOrgName,
+            auf.created_at                     as authorization_file_createdAt,
+            auf.updated_at                     as authorization_file_updatedAt,
+
+            -- 지급청구서 정보 (prefix: payment_claim_)
+            ipc.insurance_payment_claim_id     as payment_claim_insurancePaymentClaimId,
+            ipc.insurance_document_id          as payment_claim_insuranceDocumentId,
+            ipc.type                           as payment_claim_type,
+            ipc.form10_account_type            as payment_claim_accountType,
+            ipc.form1_name                     as payment_claim_form1Name,
+            ipc.form1_jumin                    as payment_claim_form1Jumin,
+            ipc.form1_tel                      as payment_claim_form1Tel,
+            ipc.form1_phone                    as payment_claim_form1Phone,
+            ipc.form1_disable                  as payment_claim_form1Disable,
+            ipc.form1_disable_degree           as payment_claim_form1DisableDegree,
+            ipc.form2_name                     as payment_claim_form2Name,
+            ipc.form2_buy_dt                   as payment_claim_form2BuyDt,
+            ipc.form2_model                    as payment_claim_form2Model,
+            ipc.form2_company                  as payment_claim_form2Company,
+            ipc.form2_made_dt                  as payment_claim_form2MadeDt,
+            ipc.form2_serial                   as payment_claim_form2Serial,
+            ipc.form2_code                     as payment_claim_form2Code,
+            ipc.form3_name                     as payment_claim_form3Name,
+            ipc.form3_jumin                    as payment_claim_form3Jumin,
+            ipc.form3_relation                 as payment_claim_form3Relation,
+            ipc.form3_tel                      as payment_claim_form3Tel,
+            ipc.form3_phone                    as payment_claim_form3Phone,
+            ipc.form3_company_name             as payment_claim_form3CompanyName,
+            ipc.form3_company_number           as payment_claim_form3CompanyNumber,
+            ipc.form3_representative           as payment_claim_form3Representative,
+            ipc.form3_company_tel              as payment_claim_form3CompanyTel,
+            ipc.form3_company_phone            as payment_claim_form3CompanyPhone,
+            ipc.form4_name                     as payment_claim_form4Name,
+            ipc.form4_representative           as payment_claim_form4Representative,
+            ipc.form4_number                   as payment_claim_form4Number,
+            ipc.form4_tel                      as payment_claim_form4Tel,
+            ipc.form4_address                  as payment_claim_form4Address,
+            ipc.form5_standard1                as payment_claim_form5Standard1,
+            ipc.form5_standard2                as payment_claim_form5Standard2,
+            ipc.form5_standard3                as payment_claim_form5Standard3,
+            ipc.form5_standard4                as payment_claim_form5Standard4,
+            ipc.form6_notice1                  as payment_claim_form6Notice1,
+            ipc.form6_notice2                  as payment_claim_form6Notice2,
+            ipc.form6_notice3                  as payment_claim_form6Notice3,
+            ipc.form6_notice4                  as payment_claim_form6Notice4,
+            ipc.form7_amount1                  as payment_claim_form7Amount1,
+            ipc.form7_amount2                  as payment_claim_form7Amount2,
+            ipc.form7_amount3                  as payment_claim_form7Amount3,
+            ipc.form7_amount4                  as payment_claim_form7Amount4,
+            ipc.form8_amount1                  as payment_claim_form8Amount1,
+            ipc.form8_amount2                  as payment_claim_form8Amount2,
+            ipc.form8_amount3                  as payment_claim_form8Amount3,
+            ipc.form8_amount4                  as payment_claim_form8Amount4,
+            ipc.form9_amount1                  as payment_claim_form9Amount1,
+            ipc.form9_amount2                  as payment_claim_form9Amount2,
+            ipc.form9_amount3                  as payment_claim_form9Amount3,
+            ipc.form9_amount4                  as payment_claim_form9Amount4,
+            ipc.form10_bank                    as payment_claim_form10Bank,
+            ipc.form10_account                 as payment_claim_form10Account,
+            ipc.form10_account_type            as payment_claim_form10AccountType,
+            ipc.form10_owner                   as payment_claim_form10Owner,
+            ipc.form10_number                  as payment_claim_form10Number,
+            ipc.form11_name                    as payment_claim_form11Name,
+            ipc.form11_jumin                   as payment_claim_form11Jumin,
+            ipc.form11_relation                as payment_claim_form11Relation,
+            ipc.form11_phone                   as payment_claim_form11Phone,
+            ipc.form11_date                    as payment_claim_form11Date,
+            ipc.form11_sign_file_key           as payment_claim_form11SignFileKey,
+            ipc.form11_sign_file_url           as payment_claim_form11SignFileUrl,
+            ipc.form11_sign_file_org_name      as payment_claim_form11SignFileOrgName,
+            ipc.form11_sign_updated_at         as payment_claim_form11SignUpdatedAt,
+            ipc.sign_file_key                  as payment_claim_signFileKey,
+            ipc.sign_file_url                  as payment_claim_signFileUrl,
+            ipc.sign_file_org_name             as payment_claim_signFileOrgName,
+            ipc.sign_updated_at                as payment_claim_signUpdatedAt,
+            ipc.created_at                     as payment_claim_createdAt,
+            ipc.updated_at                     as payment_claim_updatedAt,
+            ipc.file_key                       as payment_claim_fileKey,
+            ipc.file_url                       as payment_claim_fileUrl,
+            ipc.file_org_name                  as payment_claim_fileOrgName,
+            ipc.file_updated_at                as payment_claim_fileUpdatedAt,
+
+            -- 표준계약서 정보 (prefix: standard_contract_)
+            isc.insurance_standard_contract_id as standard_contract_insuranceStandardContractId,
+            isc.insurance_document_id          as standard_contract_insuranceDocumentId,
+            isc.right_model as standard_contract_rightModel,
+            isc.right_price as standard_contract_rightPrice,
+            isc.right_manufacturer as standard_contract_rightManufacturer,
+            isc.right_type as standard_contract_rightType,
+            isc.left_model as standard_contract_leftModel,
+            isc.left_price as standard_contract_leftPrice,
+            isc.left_manufacturer as standard_contract_leftManufacturer,
+            isc.left_type as standard_contract_leftType,
+            isc.total as standard_contract_total,
+            isc.contract_dt                    as standard_contract_contractDt,
+            isc.form1_name                     as standard_contract_form1Name,
+            isc.form1_birth_date               as standard_contract_form1BirthDate,
+            isc.form1_phone_number             as standard_contract_form1PhoneNumber,
+            isc.form1_address                  as standard_contract_form1Address,
+            isc.form1_sign_file_url            as standard_contract_form1SignFileUrl,
+            isc.form1_sign_file_key            as standard_contract_form1SignFileKey,
+            isc.form1_sign_file_org_name       as standard_contract_form1SignFileOrgName,
+            isc.form1_sign_updated_at                  as standard_contract_form1SignUpdatedAt,
+            isc.form2_name                     as standard_contract_form2Name,
+            isc.form2_business_number          as standard_contract_form2BusinessNumber,
+            isc.form2_owner_name               as standard_contract_form2OwnerName,
+            isc.form2_phone_number             as standard_contract_form2PhoneNumber,
+            isc.form2_address                  as standard_contract_form2Address,
+            isc.form2_sign_file_url            as standard_contract_form2SignFileUrl,
+            isc.form2_sign_file_key            as standard_contract_form2SignFileKey,
+            isc.form2_sign_file_org_name       as standard_contract_form2SignFileOrgName,
+            isc.form2_sign_updated_at          as standard_contract_form2SignUpdatedAt,
+            isc.form3_name                     as standard_contract_form3Name,
+            isc.form3_relationship             as standard_contract_form3Relationship,
+            isc.form3_birth_date               as standard_contract_form3BirthDate,
+            isc.form3_phone_number             as standard_contract_form3PhoneNumber,
+            isc.form3_address                  as standard_contract_form3Address,
+            isc.form3_sign_file_url            as standard_contract_form3SignFileUrl,
+            isc.form3_sign_file_key            as standard_contract_form3SignFileKey,
+            isc.form3_sign_file_org_name       as standard_contract_form3SignFileOrgName,
+            isc.form3_sign_updated_at          as standard_contract_form3SignUpdatedAt,
+            isc.created_at                     as standard_contract_createdAt,
+            isc.updated_at                     as standard_contract_updatedAt,
+            isc.file_key                       as standard_contract_fileKey,
+            isc.file_url                       as standard_contract_fileUrl,
+            isc.file_org_name                  as standard_contract_fileOrgName,
+            isc.file_updated_at                as standard_contract_fileUpdatedAt,
+
+            -- 위임장 정보 (prefix: authorization_)
+            iau.insurance_authorization_id     as authorization_insuranceAuthorizationId,
+            iau.insurance_document_id          as authorization_insuranceDocumentId,
+            iau.contract_dt                    as authorization_contractDt,
+            iau.form1_name                     as authorization_form1Name,
+            iau.form1_jumin                    as authorization_form1Jumin,
+            iau.form1_legal_name               as authorization_form1LegalName,
+            iau.form1_legal_birth_date         as authorization_form1LegalBirthDate,
+            iau.form1_legal_relation           as authorization_form1LegalRelation,
+            iau.form1_phone_number             as authorization_form1PhoneNumber,
+            iau.form1_sms_agree                as authorization_form1SmsAgree,
+            iau.form2_name                     as authorization_form2Name,
+            iau.form2_business_number          as authorization_form2BusinessNumber,
+            iau.form2_owner_name               as authorization_form2OwnerName,
+            iau.form2_phone_number             as authorization_form2PhoneNumber,
+            iau.form3_remark                   as authorization_form3Remark,
+            iau.written_date                   as authorization_writtenDate,
+            iau.sign_file_key                  as authorization_signFileKey,
+            iau.sign_file_url                  as authorization_signFileUrl,
+            iau.sign_file_org_name             as authorization_signFileOrgName,
+            iau.sign_updated_at                as authorization_signUpdatedAt,
+            iau.created_at                     as authorization_createdAt,
+            iau.updated_at                     as authorization_updatedAt,
+            iau.file_key                       as authorization_fileKey,
+            iau.file_url                       as authorization_fileUrl,
+            iau.file_org_name                  as authorization_fileOrgName,
+            iau.file_updated_at                as authorization_fileUpdatedAt
+
+        FROM insurance_document ia
+                 -- 각 파일 타입별 LEFT JOIN
+                -- 다건 업로드 이후 selectOne 보장을 위해 각 타입의 최신 1건만 조인한다.
+                LEFT JOIN insurance_accessory_file pf
+                          ON pf.insurance_accessory_file_id = (
+                              SELECT f.insurance_accessory_file_id
+                              FROM insurance_accessory_file f
+                              WHERE f.insurance_document_id = ia.insurance_document_id
+                                AND f.file_type = 'PRESCRIPTION'
+                              ORDER BY f.created_at DESC, f.insurance_accessory_file_id DESC
+                              LIMIT 1
+                          )
+                LEFT JOIN insurance_accessory_file ptf
+                          ON ptf.insurance_accessory_file_id = (
+                              SELECT f.insurance_accessory_file_id
+                              FROM insurance_accessory_file f
+                              WHERE f.insurance_document_id = ia.insurance_document_id
+                                AND f.file_type = 'PRESCRIPTION_TEST'
+                              ORDER BY f.created_at DESC, f.insurance_accessory_file_id DESC
+                              LIMIT 1
+                          )
+                LEFT JOIN insurance_accessory_file prf
+                          ON prf.insurance_accessory_file_id = (
+                              SELECT f.insurance_accessory_file_id
+                              FROM insurance_accessory_file f
+                              WHERE f.insurance_document_id = ia.insurance_document_id
+                                AND f.file_type = 'PAYMENT_RECEIPT'
+                              ORDER BY f.created_at DESC, f.insurance_accessory_file_id DESC
+                              LIMIT 1
+                          )
+                LEFT JOIN insurance_accessory_file tif
+                          ON tif.insurance_accessory_file_id = (
+                              SELECT f.insurance_accessory_file_id
+                              FROM insurance_accessory_file f
+                              WHERE f.insurance_document_id = ia.insurance_document_id
+                                AND f.file_type = 'TAX_INVOICE'
+                              ORDER BY f.created_at DESC, f.insurance_accessory_file_id DESC
+                              LIMIT 1
+                          )
+                LEFT JOIN insurance_accessory_file habf
+                          ON habf.insurance_accessory_file_id = (
+                              SELECT f.insurance_accessory_file_id
+                              FROM insurance_accessory_file f
+                              WHERE f.insurance_document_id = ia.insurance_document_id
+                                AND f.file_type = 'HEARING_AID_BARCODE'
+                              ORDER BY f.created_at DESC, f.insurance_accessory_file_id DESC
+                              LIMIT 1
+                          )
+                LEFT JOIN insurance_accessory_file idf
+                          ON idf.insurance_accessory_file_id = (
+                              SELECT f.insurance_accessory_file_id
+                              FROM insurance_accessory_file f
+                              WHERE f.insurance_document_id = ia.insurance_document_id
+                                AND f.file_type = 'IDENTIFICATION'
+                              ORDER BY f.created_at DESC, f.insurance_accessory_file_id DESC
+                              LIMIT 1
+                          )
+                LEFT JOIN insurance_accessory_file icf
+                          ON icf.insurance_accessory_file_id = (
+                              SELECT f.insurance_accessory_file_id
+                              FROM insurance_accessory_file f
+                              WHERE f.insurance_document_id = ia.insurance_document_id
+                                AND f.file_type = 'INSPECTION_CONFIRMATION'
+                              ORDER BY f.created_at DESC, f.insurance_accessory_file_id DESC
+                              LIMIT 1
+                          )
+                LEFT JOIN insurance_accessory_file ictf
+                          ON ictf.insurance_accessory_file_id = (
+                              SELECT f.insurance_accessory_file_id
+                              FROM insurance_accessory_file f
+                              WHERE f.insurance_document_id = ia.insurance_document_id
+                                AND f.file_type = 'INSPECTION_CONFIRMATION_TEST'
+                              ORDER BY f.created_at DESC, f.insurance_accessory_file_id DESC
+                              LIMIT 1
+                          )
+                LEFT JOIN insurance_accessory_file odf
+                          ON odf.insurance_accessory_file_id = (
+                              SELECT f.insurance_accessory_file_id
+                              FROM insurance_accessory_file f
+                              WHERE f.insurance_document_id = ia.insurance_document_id
+                                AND f.file_type = 'OTHER_DOCUMENTS'
+                              ORDER BY f.created_at DESC, f.insurance_accessory_file_id DESC
+                              LIMIT 1
+                          )
+                 LEFT JOIN insurance_accessory_file pcf
+                           ON ia.insurance_document_id = pcf.insurance_document_id
+                               AND pcf.file_type = 'PAYMENT_CLAIM'
+                 LEFT JOIN insurance_accessory_file scf
+                           ON ia.insurance_document_id = scf.insurance_document_id
+                               AND scf.file_type = 'STANDARD_CONTRACT'
+                 LEFT JOIN insurance_accessory_file auf
+                           ON ia.insurance_document_id = auf.insurance_document_id
+                               AND auf.file_type = 'AUTHORIZATION'
+            -- 다른 테이블들과 LEFT JOIN
+                 LEFT JOIN insurance_payment_claim ipc
+                           ON ia.insurance_document_id = ipc.insurance_document_id
+                 LEFT JOIN insurance_standard_contract isc
+                           ON ia.insurance_document_id = isc.insurance_document_id
+                 LEFT JOIN insurance_authorization iau
+                           ON ia.insurance_document_id = iau.insurance_document_id
+                 LEFT JOIN product p on ia.product_id = p.product_id
+                 LEFT JOIN customer c on ia.customer_id = c.customer_id
+        WHERE ia.insurance_document_id = #{insuranceDocumentId}
+    </select>
+
+
+    <!-- 파일 관련 쿼리들 -->
+    <insert id="insertFile" keyProperty="insuranceAccessoryFileId" useGeneratedKeys="true">
+        INSERT INTO insurance_accessory_file (insurance_document_id,
+                                              file_type,
+                                              file_key,
+                                              file_url,
+                                              file_org_name,
+                                              created_at,
+                                              updated_at)
+        VALUES (#{insuranceDocumentId},
+                #{fileType},
+                #{fileKey},
+                #{fileUrl},
+                #{fileOrgName},
+                NOW(),
+                NOW())
+    </insert>
+
+    <delete id="deleteFileByTypeAndDocumentId">
+        DELETE
+        FROM insurance_accessory_file
+        WHERE insurance_document_id = #{insuranceDocumentId}
+          AND file_type = #{fileType}
+    </delete>
+
+    <delete id="deleteFileByTypeAndFileKey">
+        DELETE
+        FROM insurance_accessory_file
+        WHERE insurance_document_id = #{insuranceDocumentId}
+          AND file_type = #{fileType}
+          AND file_key = #{fileKey}
+    </delete>
+
+    <select id="findFileByTypeAndDocumentId"
+        resultType="com.hanahearing.domain.InsuranceAccessoryFile">
+        SELECT insurance_accessory_file_id as insuranceAccessoryFileId,
+               insurance_document_id      as insuranceDocumentId,
+               file_type                   as fileType,
+               file_key                    as fileKey,
+               file_url                    as fileUrl,
+               file_org_name               as fileOrgName,
+               created_at                  as createdAt,
+               updated_at                  as updatedAt
+        FROM insurance_accessory_file
+        WHERE insurance_document_id = #{insuranceDocumentId}
+          AND file_type = #{fileType}
+        ORDER BY created_at DESC, insurance_accessory_file_id DESC
+        LIMIT 1
+    </select>
+
+    <select id="findFilesByTypeAndDocumentId"
+            resultType="com.hanahearing.domain.InsuranceAccessoryFile">
+        SELECT insurance_accessory_file_id as insuranceAccessoryFileId,
+               insurance_document_id      as insuranceDocumentId,
+               file_type                   as fileType,
+               file_key                    as fileKey,
+               file_url                    as fileUrl,
+               file_org_name               as fileOrgName,
+               created_at                  as createdAt,
+               updated_at                  as updatedAt
+        FROM insurance_accessory_file
+        WHERE insurance_document_id = #{insuranceDocumentId}
+          AND file_type = #{fileType}
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 급여지급청구서 관련 쿼리들 -->
+    <select id="findById" resultType="com.hanahearing.domain.InsuranceDocument">
+        SELECT insurance_document_id as insuranceDocumentId,
+               sale_id                as saleId,
+               customer_id            as customerId,
+               created_at             as createdAt,
+               updated_at             as updatedAt,
+               franchise_id           as franchiseId
+        FROM insurance_document
+        WHERE insurance_document_id = #{insuranceDocumentId}
+    </select>
+
+    <select id="findPaymentClaimByDocumentId"
+        resultType="com.hanahearing.domain.InsurancePaymentClaim">
+        SELECT *
+        FROM insurance_payment_claim
+        WHERE insurance_document_id = #{insuranceDocumentId}
+    </select>
+
+    <update id="updatePaymentClaim">
+        UPDATE insurance_payment_claim
+        SET updated_at                = current_timestamp,
+            form1_name                = #{form1Name},
+            form1_jumin               = #{form1Jumin},
+            form1_tel                 = #{form1Tel},
+            form1_phone               = #{form1Phone},
+            form1_disable             = #{form1Disable},
+            form1_disable_degree      = #{form1DisableDegree},
+            form2_name                = #{form2Name},
+            form2_buy_dt              = #{form2BuyDt},
+            form2_model               = #{form2Model},
+            form2_company             = #{form2Company},
+            form2_made_dt             = #{form2MadeDt},
+            form2_serial              = #{form2Serial},
+            form2_code                = #{form2Code},
+            form3_name                = #{form3Name},
+            form3_jumin               = #{form3Jumin},
+            form3_relation            = #{form3Relation},
+            form3_tel                 = #{form3Tel},
+            form3_phone               = #{form3Phone},
+            form3_company_name        = #{form3CompanyName},
+            form3_company_number      = #{form3CompanyNumber},
+            form3_representative      = #{form3Representative},
+            form3_company_tel         = #{form3CompanyTel},
+            form3_company_phone       = #{form3CompanyPhone},
+            form4_name                = #{form4Name},
+            form4_representative      = #{form4Representative},
+            form4_number              = #{form4Number},
+            form4_tel                 = #{form4Tel},
+            form4_address             = #{form4Address},
+            form5_standard1           = #{form5Standard1},
+            form5_standard2           = #{form5Standard2},
+            form5_standard3           = #{form5Standard3},
+            form5_standard4           = #{form5Standard4},
+            form6_notice1             = #{form6Notice1},
+            form6_notice2             = #{form6Notice2},
+            form6_notice3             = #{form6Notice3},
+            form6_notice4             = #{form6Notice4},
+            form7_amount1             = #{form7Amount1},
+            form7_amount2             = #{form7Amount2},
+            form7_amount3             = #{form7Amount3},
+            form7_amount4             = #{form7Amount4},
+            form8_amount1             = #{form8Amount1},
+            form8_amount2             = #{form8Amount2},
+            form8_amount3             = #{form8Amount3},
+            form8_amount4             = #{form8Amount4},
+            form9_amount1             = #{form9Amount1},
+            form9_amount2             = #{form9Amount2},
+            form9_amount3             = #{form9Amount3},
+            form9_amount4             = #{form9Amount4},
+            form10_account_type       = #{form10AccountType},
+            form10_bank               = #{form10Bank},
+            form10_account            = #{form10Account},
+            form10_owner              = #{form10Owner},
+            form10_number             = #{form10Number},
+            form11_name               = #{form11Name},
+            form11_jumin              = #{form11Jumin},
+            form11_relation           = #{form11Relation},
+            form11_phone              = #{form11Phone},
+            form11_date               = #{form11Date},
+            form11_sign_file_key      = #{form11SignFileKey},
+            form11_sign_file_url      = #{form11SignFileUrl},
+            form11_sign_file_org_name = #{form11SignFileOrgName},
+            form11_sign_updated_at    = #{form11SignUpdatedAt},
+            sign_file_key             = #{signFileKey},
+            sign_file_url             = #{signFileUrl},
+            sign_file_org_name        = #{signFileOrgName},
+            sign_updated_at           = #{signUpdatedAt},
+            written_year              = #{writtenYear},
+            written_month             = #{writtenMonth},
+            written_day               = #{writtenDay},
+            file_key                  = #{fileKey},
+            file_url                  = #{fileUrl},
+            file_org_name             = #{fileOrgName},
+            file_updated_at           = #{fileUpdatedAt}
+        WHERE insurance_payment_claim_id = #{insurancePaymentClaimId}
+    </update>
+
+    <update id="updatePaymentClaimOption">
+        UPDATE insurance_payment_claim
+        SET updated_at                = current_timestamp,
+            form1_name                = #{form1Name},
+            form1_jumin               = #{form1Jumin},
+            form1_tel                 = #{form1Tel},
+            form1_phone               = #{form1Phone},
+            form1_disable             = #{form1Disable},
+            form1_disable_degree      = #{form1DisableDegree},
+            form2_name                = #{form2Name},
+            form2_buy_dt              = #{form2BuyDt},
+            form2_model               = #{form2Model},
+            form2_company             = #{form2Company},
+            form2_made_dt             = #{form2MadeDt},
+            form2_serial              = #{form2Serial},
+            form2_code                = #{form2Code},
+            form3_name                = #{form3Name},
+            form3_jumin               = #{form3Jumin},
+            form3_relation            = #{form3Relation},
+            form3_tel                 = #{form3Tel},
+            form3_phone               = #{form3Phone},
+            form3_company_name        = #{form3CompanyName},
+            form3_company_number      = #{form3CompanyNumber},
+            form3_representative      = #{form3Representative},
+            form3_company_tel         = #{form3CompanyTel},
+            form3_company_phone       = #{form3CompanyPhone},
+            form4_name                = #{form4Name},
+            form4_representative      = #{form4Representative},
+            form4_number              = #{form4Number},
+            form4_tel                 = #{form4Tel},
+            form4_address             = #{form4Address},
+            form5_standard1           = #{form5Standard1},
+            form5_standard2           = #{form5Standard2},
+            form5_standard3           = #{form5Standard3},
+            form5_standard4           = #{form5Standard4},
+            form6_notice1             = #{form6Notice1},
+            form6_notice2             = #{form6Notice2},
+            form6_notice3             = #{form6Notice3},
+            form6_notice4             = #{form6Notice4},
+            form7_amount1             = #{form7Amount1},
+            form7_amount2             = #{form7Amount2},
+            form7_amount3             = #{form7Amount3},
+            form7_amount4             = #{form7Amount4},
+            form8_amount1             = #{form8Amount1},
+            form8_amount2             = #{form8Amount2},
+            form8_amount3             = #{form8Amount3},
+            form8_amount4             = #{form8Amount4},
+            form9_amount1             = #{form9Amount1},
+            form9_amount2             = #{form9Amount2},
+            form9_amount3             = #{form9Amount3},
+            form9_amount4             = #{form9Amount4},
+            form10_account_type       = #{form10AccountType},
+            form10_bank               = #{form10Bank},
+            form10_account            = #{form10Account},
+            form10_owner              = #{form10Owner},
+            form10_number             = #{form10Number},
+            form11_name               = #{form11Name},
+            form11_jumin              = #{form11Jumin},
+            form11_relation           = #{form11Relation},
+            form11_phone              = #{form11Phone},
+            form11_date               = #{form11Date},
+            written_year              = #{writtenYear},
+            written_month             = #{writtenMonth},
+            written_day               = #{writtenDay},
+            form11_sign_file_key      = #{form11SignFileKey},
+            form11_sign_file_url      = #{form11SignFileUrl},
+            form11_sign_file_org_name = #{form11SignFileOrgName},
+            form11_sign_updated_at    = #{form11SignUpdatedAt},
+            sign_file_key             = #{signFileKey},
+            sign_file_url             = #{signFileUrl},
+            sign_file_org_name        = #{signFileOrgName},
+            sign_updated_at           = #{signUpdatedAt},
+            file_key                  = #{fileKey},
+            file_url                  = #{fileUrl},
+            file_org_name             = #{fileOrgName},
+            file_updated_at           = #{fileUpdatedAt}
+        WHERE insurance_payment_claim_id = #{insurancePaymentClaimId}
+    </update>
+
+    <select id="findStandardContract">
+        SELECT *
+        FROM insurance_standard_contract
+        WHERE insurance_document_id = #{insuranceDocumentId}
+    </select>
+
+    <insert id="insertPaymentClaim" keyProperty="insurancePaymentClaimId" useGeneratedKeys="true">
+        INSERT INTO insurance_payment_claim (insurance_document_id,
+                                             type,
+                                             form10_account_type,
+                                             form1_name,
+                                             form1_jumin,
+                                             form1_tel,
+                                             form1_phone,
+                                             form1_disable,
+                                             form1_disable_degree,
+                                             form2_name,
+                                             form2_buy_dt,
+                                             form2_model,
+                                             form2_company,
+                                             form2_made_dt,
+                                             form2_serial,
+                                             form2_code,
+                                             form3_name,
+                                             form3_jumin,
+                                             form3_relation,
+                                             form3_tel,
+                                             form3_phone,
+                                             form3_company_name,
+                                             form3_company_number,
+                                             form3_representative,
+                                             form3_company_tel,
+                                             form3_company_phone,
+                                             form4_name,
+                                             form4_representative,
+                                             form4_number,
+                                             form4_tel,
+                                             form4_address,
+                                             form5_standard1,
+                                             form5_standard2,
+                                             form5_standard3,
+                                             form5_standard4,
+                                             form6_notice1,
+                                             form6_notice2,
+                                             form6_notice3,
+                                             form6_notice4,
+                                             form7_amount1,
+                                             form7_amount2,
+                                             form7_amount3,
+                                             form7_amount4,
+                                             form8_amount1,
+                                             form8_amount2,
+                                             form8_amount3,
+                                             form8_amount4,
+                                             form9_amount1,
+                                             form9_amount2,
+                                             form9_amount3,
+                                             form9_amount4,
+                                             form10_bank,
+                                             form10_account,
+                                             form10_owner,
+                                             form10_number,
+                                             form11_name,
+                                             form11_jumin,
+                                             form11_relation,
+                                             form11_phone,
+                                             form11_date,
+                                             created_at,
+                                             updated_at)
+        VALUES (#{insuranceDocumentId},
+                #{type},
+                #{form10AccountType},
+                #{form1Name},
+                #{form1Jumin},
+                #{form1Tel},
+                #{form1Phone},
+                #{form1Disable},
+                #{form1DisableDegree},
+                #{form2Name},
+                #{form2BuyDt},
+                #{form2Model},
+                #{form2Company},
+                #{form2MadeDt},
+                #{form2Serial},
+                #{form2Code},
+                #{form3Name},
+                #{form3Jumin},
+                #{form3Relation},
+                #{form3Tel},
+                #{form3Phone},
+                #{form3CompanyName},
+                #{form3CompanyNumber},
+                #{form3Representative},
+                #{form3CompanyTel},
+                #{form3CompanyPhone},
+                #{form4Name},
+                #{form4Representative},
+                #{form4Number},
+                #{form4Tel},
+                #{form4Address},
+                #{form5Standard1},
+                #{form5Standard2},
+                #{form5Standard3},
+                #{form5Standard4},
+                #{form6Notice1},
+                #{form6Notice2},
+                #{form6Notice3},
+                #{form6Notice4},
+                #{form7Amount1},
+                #{form7Amount2},
+                #{form7Amount3},
+                #{form7Amount4},
+                #{form8Amount1},
+                #{form8Amount2},
+                #{form8Amount3},
+                #{form8Amount4},
+                #{form9Amount1},
+                #{form9Amount2},
+                #{form9Amount3},
+                #{form9Amount4},
+                #{form10Bank},
+                #{form10Account},
+                #{form10Owner},
+                #{form10Number},
+                #{form11Name},
+                #{form11Jumin},
+                #{form11Relation},
+                #{form11Phone},
+                #{form11Date},
+                NOW(),
+                NOW())
+    </insert>
+
+    <delete id="deletePaymentClaim">
+        DELETE
+        FROM insurance_payment_claim
+        WHERE insurance_document_id = #{insuranceDocumentId}
+    </delete>
+
+    <insert id="insertStandardContract" keyProperty="insuranceStandardContractId"
+        useGeneratedKeys="true">
+        INSERT INTO insurance_standard_contract (insurance_document_id,
+                                                 contract_dt,
+                                                 form1_name,
+                                                 form1_birth_date,
+                                                 form1_phone_number,
+                                                 form1_address,
+                                                 form2_name,
+                                                 form2_business_number,
+                                                 form2_owner_name,
+                                                 form2_phone_number,
+                                                 form2_address,
+                                                 form3_name,
+                                                 form3_relationship,
+                                                 form3_birth_date,
+                                                 form3_phone_number,
+                                                 form3_address,
+                                                 created_at,
+                                                 updated_at,
+                                                 right_model, right_price, right_manufacturer,
+                                                 right_type, left_model, left_price,
+                                                 left_manufacturer, left_type, total)
+
+        VALUES (#{insuranceDocumentId},
+                #{contractDt},
+                #{form1Name},
+                #{form1BirthDate},
+                #{form1PhoneNumber},
+                #{form1Address},
+                #{form2Name},
+                #{form2BusinessNumber},
+                #{form2OwnerName},
+                #{form2PhoneNumber},
+                #{form2Address},
+                #{form3Name},
+                #{form3Relationship},
+                #{form3BirthDate},
+                #{form3PhoneNumber},
+                #{form3Address},
+                CURRENT_TIMESTAMP,
+                CURRENT_TIMESTAMP,
+                #{rightModel},
+                #{rightPrice},
+                #{rightManufacturer},
+                #{rightType},
+                #{leftModel},
+                #{leftPrice},
+                #{leftManufacturer},
+                #{leftType},
+                #{total})
+    </insert>
+
+    <update id="updateStandardContract">
+        UPDATE insurance_standard_contract
+        SET right_model             = #{rightModel},
+            right_price             = #{rightPrice},
+            right_manufacturer      = #{rightManufacturer},
+            right_type              = #{rightType},
+            left_model              = #{leftModel},
+            left_price              = #{leftPrice},
+            left_manufacturer       = #{leftManufacturer},
+            left_type               = #{leftType},
+            total                   = #{total},
+            contract_dt              = #{contractDt},
+            form1_name               = #{form1Name},
+            form1_birth_date         = #{form1BirthDate},
+            form1_phone_number       = #{form1PhoneNumber},
+            form1_address            = #{form1Address},
+            form2_name               = #{form2Name},
+            form2_business_number    = #{form2BusinessNumber},
+            form2_owner_name         = #{form2OwnerName},
+            form2_phone_number       = #{form2PhoneNumber},
+            form2_address            = #{form2Address},
+            form3_name               = #{form3Name},
+            form3_relationship       = #{form3Relationship},
+            form3_birth_date         = #{form3BirthDate},
+            form3_phone_number       = #{form3PhoneNumber},
+            form3_address            = #{form3Address},
+            updated_at               = CURRENT_TIMESTAMP,
+            file_key                 = #{fileKey},
+            file_url                 = #{fileUrl},
+            file_org_name            = #{fileOrgName},
+            file_updated_at          = #{fileUpdatedAt},
+            form1_sign_file_key      = #{form1SignFileKey},
+            form1_sign_file_url      = #{form1SignFileUrl},
+            form1_sign_file_org_name = #{form1SignFileOrgName},
+            form1_sign_updated_at    = #{form1SignUpdatedAt},
+            form2_sign_file_key      = #{form2SignFileKey},
+            form2_sign_file_url      = #{form2SignFileUrl},
+            form2_sign_file_org_name = #{form2SignFileOrgName},
+            form2_sign_updated_at    = #{form2SignUpdatedAt},
+            form3_sign_file_key      = #{form3SignFileKey},
+            form3_sign_file_url      = #{form3SignFileUrl},
+            form3_sign_file_org_name = #{form3SignFileOrgName},
+            form3_sign_updated_at    = #{form3SignUpdatedAt}
+        WHERE insurance_standard_contract_id = #{insuranceStandardContractId}
+    </update>
+
+    <delete id="deleteStandardContract">
+        DELETE
+        FROM insurance_standard_contract
+        WHERE insurance_document_id = #{insuranceDocumentId}
+    </delete>
+
+    <insert id="insertAuthorization" keyProperty="insuranceAuthorizationId" useGeneratedKeys="true">
+        INSERT INTO insurance_authorization (insurance_document_id,
+                                             contract_dt,
+                                             form1_name,
+                                             form1_jumin,
+                                             form1_legal_name,
+                                             form1_legal_birth_date,
+                                             form1_legal_relation,
+                                             form1_phone_number,
+                                             form1_sms_agree,
+                                             form2_name,
+                                             form2_business_number,
+                                             form2_owner_name,
+                                             form2_phone_number,
+                                             form3_remark,
+                                             written_date,
+                                             created_at,
+                                             updated_at)
+        VALUES (#{insuranceDocumentId},
+                #{contractDt},
+                #{form1Name},
+                #{form1Jumin},
+                #{form1LegalName},
+                #{form1LegalBirthDate},
+                #{form1LegalRelation},
+                #{form1PhoneNumber},
+                #{form1SmsAgree},
+                #{form2Name},
+                #{form2BusinessNumber},
+                #{form2OwnerName},
+                #{form2PhoneNumber},
+                #{form3Remark},
+                #{writtenDate},
+                NOW(),
+                NOW())
+    </insert>
+
+    <select id="findAuthorization">
+        SELECT *
+        FROM insurance_authorization
+        WHERE insurance_document_id = #{insuranceDocumentId}
+    </select>
+
+    <update id="updateAuthorization">
+        UPDATE insurance_authorization
+        SET updated_at             = CURRENT_TIMESTAMP,
+            contract_dt            = #{contractDt},
+            form1_name             = #{form1Name},
+            form1_jumin            = #{form1Jumin},
+            form1_legal_name       = #{form1LegalName},
+            form1_legal_birth_date = #{form1LegalBirthDate},
+            form1_legal_relation   = #{form1LegalRelation},
+            form1_phone_number     = #{form1PhoneNumber},
+            form1_sms_agree        = #{form1SmsAgree},
+            form2_name             = #{form2Name},
+            form2_business_number  = #{form2BusinessNumber},
+            form2_owner_name       = #{form2OwnerName},
+            form2_phone_number     = #{form2PhoneNumber},
+            form3_remark           = #{form3Remark},
+            written_date           = #{writtenDate},
+            sign_file_key          = #{signFileKey},
+            sign_file_url          = #{signFileUrl},
+            sign_file_org_name     = #{signFileOrgName},
+            sign_updated_at        = #{signUpdatedAt},
+            file_key               = #{fileKey},
+            file_url               = #{fileUrl},
+            file_org_name          = #{fileOrgName},
+            file_updated_at        = #{fileUpdatedAt}
+        WHERE insurance_authorization_id = #{insuranceAuthorizationId}
+    </update>
+
+    <delete id="deleteAuthorization">
+        DELETE
+        FROM insurance_authorization
+        WHERE insurance_document_id = #{insuranceDocumentId}
+    </delete>
+</mapper>

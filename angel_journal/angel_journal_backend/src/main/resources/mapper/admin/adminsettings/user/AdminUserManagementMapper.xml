@@ -1,0 +1,592 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.healingsam.angeljournal.owner.adminsettings.user.mapper.AdminUserManagementMapper">
+
+    <resultMap id="adminUserSearchResMap" type="com.healingsam.angeljournal.owner.adminsettings.user.dto.res.AdminUserSearchRes">
+        <id column="member_oid" property="memberOid"/>
+        <result column="member_id" property="memberId"/>
+        <result column="member_name" property="memberName"/>
+        <result column="school_name" property="schoolName"/>
+        <result column="business_num" property="businessNum"/>
+        <result column="region01" property="region01"/>
+        <result column="level" property="level"/>
+        <result column="tel" property="tel"/>
+        <result column="login_cnt" property="loginCnt"/>
+        <result column="regist_dt" property="registDt"/>
+        <result column="login_status" property="loginStatus"/>
+        <result column="login_dt" property="loginDt"/>
+        <result column="dbsts" property="dbsts"/>
+        <result column="quit_feedback" property="quitFeedback"/>
+        <result column="quit_feedback_regist_dt" property="quitFeedbackRegistDt"/>
+        <result column="admin_memo" property="adminMemo"/>
+        <result column="email" property="email"/>
+        <result column="admin_yn" property="adminYn"/>
+        <result column="bang_1004_member_oid" property="bang1004MemberOid"/>
+        <result column="using_menu" property="usingMenu"/>
+        <collection property="schoolList" ofType="com.healingsam.angeljournal.owner.adminsettings.user.dto.res.AdminUserSchoolRes">
+            <id column="school_oid" property="oid"/>
+            <result column="school_name" property="schoolName"/>
+            <result column="business_num" property="businessNum"/>
+            <result column="region01" property="region01"/>
+            <result column="school_admin_yn" property="adminYn"/>
+            <result column="school_approved_yn" property="approvedYn"/>
+            <result column="school_admin_waiting_yn" property="adminWaitingYn"/>
+        </collection>
+    </resultMap>
+
+    <sql id="searchCondition">
+        <where>
+            <!-- 사용여부 필터: dbsts (null이면 전체, 'A' 또는 'D') -->
+            <if test="request.dbsts != null and request.dbsts != ''">
+                AND m.dbsts = #{request.dbsts}
+            </if>
+            
+            <!-- 통합 검색: 아이디, 학교명, 사업자번호, 관리자메모 -->
+            <if test="request.keyword != null and request.keyword != ''">
+                <bind name="searchKeyword" value="'%' + request.keyword + '%'"/>
+                AND (
+                    m.member_id LIKE #{searchKeyword}
+                    OR IFNULL(s.school_name, '') LIKE #{searchKeyword}
+                    OR IFNULL(s.business_num, '') LIKE #{searchKeyword}
+                    OR IFNULL(m.admin_memo, '') LIKE #{searchKeyword}
+                    <if test="request.nameHpFiltered != null and !request.nameHpFiltered.isEmpty()">
+                        OR m.bang_1004_member_oid IN
+                        <foreach collection="request.nameHpFiltered" item="i" open="(" close=")" separator=",">
+                            #{i}
+                        </foreach>
+                    </if>
+                )
+            </if>
+            AND m.integrate_yn = 'Y'
+        </where>
+    </sql>
+
+    <sql id="memberUnionForPagination">
+        SELECT
+            m.oid AS member_oid,
+            m.regist_dt AS regist_dt_sort,
+            IFNULL(s.school_name, '') AS school_name_sort,
+            IFNULL(m.level, 0) AS level_sort,
+            IFNULL(m.login_cnt, 0) AS login_cnt_sort,
+            CASE
+                WHEN m.loginsts = 'Y'
+                     AND m.lastview_dt >= DATE_SUB(NOW(), INTERVAL 30 MINUTE) THEN '접속중'
+                WHEN m.lastview_dt IS NOT NULL THEN DATE_FORMAT(m.lastview_dt, '%Y%m%d')
+                ELSE ''
+            END AS login_status_sort
+        FROM member m
+        LEFT JOIN member_school ms on m.oid = ms.member_oid
+        LEFT JOIN school s ON ms.school_oid = s.oid
+        <include refid="searchCondition"/>
+
+        UNION ALL
+
+        SELECT
+            m.oid AS member_oid,
+            m.regist_dt AS regist_dt_sort,
+            IFNULL(s.school_name, '') AS school_name_sort,
+            IFNULL(m.level, 0) AS level_sort,
+            IFNULL(m.login_cnt, 0) AS login_cnt_sort,
+            CASE
+                WHEN m.loginsts = 'Y'
+                     AND m.lastview_dt >= DATE_SUB(NOW(), INTERVAL 30 MINUTE) THEN '접속중'
+                WHEN m.lastview_dt IS NOT NULL THEN DATE_FORMAT(m.lastview_dt, '%Y%m%d')
+                ELSE ''
+            END AS login_status_sort
+        FROM member m
+        LEFT JOIN member_school_waiting ms on m.oid = ms.member_oid
+        LEFT JOIN school s ON ms.school_oid = s.oid
+        <include refid="searchCondition"/>
+    </sql>
+
+    <!-- 회원 검색 (유저 기준 페이지네이션 포함) -->
+    <select id="searchMembers" resultMap="adminUserSearchResMap">
+        SELECT t.*
+        FROM (
+            SELECT
+            m.oid AS member_oid,
+            SUBSTRING(m.member_id, 5) AS member_id,
+            CONVERT(
+			    AES_DECRYPT(
+			        UNHEX(m.member_name),
+			        '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+			    )
+			USING utf8mb4) AS member_name,
+            s.school_name AS school_name,
+            s.business_num AS business_num,
+            s.region01 AS region01,
+            s.oid AS school_oid,
+            m.level AS level,
+            CONVERT(
+			    AES_DECRYPT(
+			        UNHEX(m.tel),
+			        '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+			    )
+			USING utf8mb4) AS tel,
+            m.login_cnt AS login_cnt,
+            DATE_FORMAT(m.regist_dt, '%Y%m%d') AS regist_dt,
+            CASE
+                WHEN m.loginsts = 'Y'
+                     AND m.lastview_dt >= DATE_SUB(NOW(), INTERVAL 30 MINUTE) THEN '접속중'
+                WHEN m.lastview_dt IS NOT NULL THEN DATE_FORMAT(m.lastview_dt, '%Y%m%d')
+                ELSE ''
+            END AS login_status,
+            IFNULL(DATE_FORMAT(COALESCE(m.lastview_dt, m.login_dt, m.logout_dt, NULL), '%Y%m%d'), '') AS login_dt,
+            m.dbsts AS dbsts,
+            IFNULL(m.admin_memo, '') AS admin_memo,
+            IFNULL(m.email, '') AS email,
+            IFNULL(ms.admin_yn, 'N') AS admin_yn,
+            IFNULL(ms.admin_yn, 'N') AS school_admin_yn,
+            IFNULL(ms.approved_yn, 'N') AS school_approved_yn,
+            'N' AS school_admin_waiting_yn,
+            m.bang_1004_member_oid,
+            m.using_menu,
+            IFNULL((
+                SELECT qf.feedback
+                FROM quit_feedback qf
+                WHERE m.bang_1004_member_oid IS NOT NULL
+                  AND qf.bang_1004_member_oid = m.bang_1004_member_oid
+                ORDER BY qf.regist_dt DESC, qf.update_dt DESC
+                LIMIT 1
+            ), '') AS quit_feedback,
+            IFNULL((
+                SELECT DATE_FORMAT(qf.regist_dt, '%Y-%m-%d %H:%i:%s')
+                FROM quit_feedback qf
+                WHERE m.bang_1004_member_oid IS NOT NULL
+                  AND qf.bang_1004_member_oid = m.bang_1004_member_oid
+                ORDER BY qf.regist_dt DESC, qf.update_dt DESC
+                LIMIT 1
+            ), '') AS quit_feedback_regist_dt
+            FROM member m
+            LEFT JOIN member_school ms on m.oid = ms.member_oid
+            LEFT JOIN school s ON ms.school_oid = s.oid
+            <include refid="searchCondition"/>
+
+            UNION ALL
+
+            SELECT
+                m.oid AS member_oid,
+                SUBSTRING(m.member_id, 5) AS member_id,
+                CONVERT(
+                    AES_DECRYPT(
+                        UNHEX(m.member_name),
+                        '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+                    )
+                USING utf8mb4) AS member_name,
+                s.school_name AS school_name,
+                s.business_num AS business_num,
+                s.region01 AS region01,
+                s.oid AS school_oid,
+                m.level AS level,
+                CONVERT(
+                    AES_DECRYPT(
+                        UNHEX(m.tel),
+                        '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+                    )
+                USING utf8mb4) AS tel,
+                m.login_cnt AS login_cnt,
+                DATE_FORMAT(m.regist_dt, '%Y%m%d') AS regist_dt,
+                CASE
+                    WHEN m.loginsts = 'Y'
+                         AND m.lastview_dt >= DATE_SUB(NOW(), INTERVAL 30 MINUTE) THEN '접속중'
+                    WHEN m.lastview_dt IS NOT NULL THEN DATE_FORMAT(m.lastview_dt, '%Y%m%d')
+                    ELSE ''
+                END AS login_status,
+                IFNULL(DATE_FORMAT(COALESCE(m.lastview_dt, m.login_dt, m.logout_dt, NULL), '%Y%m%d'), '') AS login_dt,
+                m.dbsts AS dbsts,
+                IFNULL(m.admin_memo, '') AS admin_memo,
+                IFNULL(m.email, '') AS email,
+                'N' AS admin_yn,
+                'N' AS school_admin_yn,
+                'N' AS school_approved_yn,
+                'Y' AS school_admin_waiting_yn,
+                m.bang_1004_member_oid,
+                m.using_menu,
+                IFNULL((
+                    SELECT qf.feedback
+                    FROM quit_feedback qf
+                    WHERE m.bang_1004_member_oid IS NOT NULL
+                      AND qf.bang_1004_member_oid = m.bang_1004_member_oid
+                    ORDER BY qf.regist_dt DESC, qf.update_dt DESC
+                    LIMIT 1
+                ), '') AS quit_feedback,
+                IFNULL((
+                    SELECT DATE_FORMAT(qf.regist_dt, '%Y-%m-%d %H:%i:%s')
+                    FROM quit_feedback qf
+                    WHERE m.bang_1004_member_oid IS NOT NULL
+                      AND qf.bang_1004_member_oid = m.bang_1004_member_oid
+                    ORDER BY qf.regist_dt DESC, qf.update_dt DESC
+                    LIMIT 1
+                ), '') AS quit_feedback_regist_dt
+            FROM member m
+            LEFT JOIN member_school_waiting ms on m.oid = ms.member_oid
+            LEFT JOIN school s ON ms.school_oid = s.oid
+            <include refid="searchCondition"/>
+        ) t
+        INNER JOIN (
+            SELECT
+                p.member_oid,
+                p.regist_dt_sort,
+                p.school_name_first_asc,
+                p.school_name_first_desc,
+                p.level_sort,
+                p.login_cnt_sort,
+                p.login_status_sort
+            FROM (
+                SELECT
+                    up.member_oid,
+                    MAX(up.regist_dt_sort) AS regist_dt_sort,
+                    (
+                        SELECT s1.school_name
+                        FROM (
+                            SELECT TRIM(IFNULL(s.school_name, '')) AS school_name
+                            FROM member_school ms
+                            LEFT JOIN school s ON ms.school_oid = s.oid
+                            WHERE ms.member_oid = up.member_oid
+                            UNION ALL
+                            SELECT TRIM(IFNULL(s.school_name, '')) AS school_name
+                            FROM member_school_waiting ms
+                            LEFT JOIN school s ON ms.school_oid = s.oid
+                            WHERE ms.member_oid = up.member_oid
+                        ) s1
+                        WHERE s1.school_name != ''
+                        ORDER BY s1.school_name COLLATE utf8_general_ci ASC
+                        LIMIT 1
+                    ) AS school_name_first_asc,
+                    (
+                        SELECT s1.school_name
+                        FROM (
+                            SELECT TRIM(IFNULL(s.school_name, '')) AS school_name
+                            FROM member_school ms
+                            LEFT JOIN school s ON ms.school_oid = s.oid
+                            WHERE ms.member_oid = up.member_oid
+                            UNION ALL
+                            SELECT TRIM(IFNULL(s.school_name, '')) AS school_name
+                            FROM member_school_waiting ms
+                            LEFT JOIN school s ON ms.school_oid = s.oid
+                            WHERE ms.member_oid = up.member_oid
+                        ) s1
+                        WHERE s1.school_name != ''
+                        ORDER BY s1.school_name COLLATE utf8_general_ci DESC
+                        LIMIT 1
+                    ) AS school_name_first_desc,
+                    MAX(up.level_sort) AS level_sort,
+                    MAX(up.login_cnt_sort) AS login_cnt_sort,
+                    MAX(up.login_status_sort) AS login_status_sort
+                FROM (
+                    <include refid="memberUnionForPagination"/>
+                ) up
+                WHERE up.member_oid IS NOT NULL
+                GROUP BY up.member_oid
+            ) p
+            <choose>
+                <when test="request.sortColumn == 'sort1'">
+                    ORDER BY
+                    <choose>
+                        <when test="request.sortDirection == 'up'">
+                            (p.school_name_first_asc IS NULL) ASC,
+                            p.school_name_first_asc COLLATE utf8_general_ci ASC,
+                            p.member_oid ASC
+                        </when>
+                        <otherwise>
+                            (p.school_name_first_desc IS NULL) ASC,
+                            p.school_name_first_desc COLLATE utf8_general_ci DESC,
+                            p.member_oid DESC
+                        </otherwise>
+                    </choose>
+                </when>
+                <when test="request.sortColumn == 'sort3'">
+                    ORDER BY
+                    <choose>
+                        <when test="request.sortDirection == 'up'">
+                            p.level_sort ASC, p.member_oid ASC
+                        </when>
+                        <otherwise>
+                            p.level_sort DESC, p.member_oid DESC
+                        </otherwise>
+                    </choose>
+                </when>
+                <when test="request.sortColumn == 'sort4'">
+                    ORDER BY
+                    <choose>
+                        <when test="request.sortDirection == 'up'">
+                            p.login_cnt_sort ASC, p.member_oid ASC
+                        </when>
+                        <otherwise>
+                            p.login_cnt_sort DESC, p.member_oid DESC
+                        </otherwise>
+                    </choose>
+                </when>
+                <when test="request.sortColumn == 'sort5'">
+                    ORDER BY
+                    <choose>
+                        <when test="request.sortDirection == 'up'">
+                            p.regist_dt_sort ASC, p.member_oid ASC
+                        </when>
+                        <otherwise>
+                            p.regist_dt_sort DESC, p.member_oid DESC
+                        </otherwise>
+                    </choose>
+                </when>
+                <when test="request.sortColumn == 'sort6'">
+                    ORDER BY
+                    <choose>
+                        <when test="request.sortDirection == 'up'">
+                            p.login_status_sort ASC, p.member_oid ASC
+                        </when>
+                        <otherwise>
+                            p.login_status_sort DESC, p.member_oid DESC
+                        </otherwise>
+                    </choose>
+                </when>
+                <otherwise>
+                    ORDER BY p.regist_dt_sort DESC, p.member_oid DESC
+                </otherwise>
+            </choose>
+            <if test="request.limit != null and request.offset != null">
+                LIMIT #{request.offset}, #{request.limit}
+            </if>
+        ) paged ON t.member_oid = paged.member_oid
+        WHERE t.member_oid IS NOT NULL
+        <choose>
+            <when test="request.sortColumn == 'sort1'">
+                ORDER BY
+                <choose>
+                    <when test="request.sortDirection == 'up'">
+                        (paged.school_name_first_asc IS NULL) ASC,
+                        paged.school_name_first_asc COLLATE utf8_general_ci ASC,
+                        paged.member_oid ASC
+                    </when>
+                    <otherwise>
+                        (paged.school_name_first_desc IS NULL) ASC,
+                        paged.school_name_first_desc COLLATE utf8_general_ci DESC,
+                        paged.member_oid DESC
+                    </otherwise>
+                </choose>,
+                <choose>
+                    <when test="request.sortDirection == 'up'">
+                        TRIM(IFNULL(t.school_name, '')) COLLATE utf8_general_ci ASC,
+                        t.school_oid ASC
+                    </when>
+                    <otherwise>
+                        TRIM(IFNULL(t.school_name, '')) COLLATE utf8_general_ci DESC,
+                        t.school_oid DESC
+                    </otherwise>
+                </choose>
+            </when>
+            <when test="request.sortColumn == 'sort3'">
+                ORDER BY
+                <choose>
+                    <when test="request.sortDirection == 'up'">
+                        paged.level_sort ASC, paged.member_oid ASC
+                    </when>
+                    <otherwise>
+                        paged.level_sort DESC, paged.member_oid DESC
+                    </otherwise>
+                </choose>,
+                t.school_oid ASC
+            </when>
+            <when test="request.sortColumn == 'sort4'">
+                ORDER BY
+                <choose>
+                    <when test="request.sortDirection == 'up'">
+                        paged.login_cnt_sort ASC, paged.member_oid ASC
+                    </when>
+                    <otherwise>
+                        paged.login_cnt_sort DESC, paged.member_oid DESC
+                    </otherwise>
+                </choose>,
+                t.school_oid ASC
+            </when>
+            <when test="request.sortColumn == 'sort5'">
+                ORDER BY
+                <choose>
+                    <when test="request.sortDirection == 'up'">
+                        paged.regist_dt_sort ASC, paged.member_oid ASC
+                    </when>
+                    <otherwise>
+                        paged.regist_dt_sort DESC, paged.member_oid DESC
+                    </otherwise>
+                </choose>,
+                t.school_oid ASC
+            </when>
+            <when test="request.sortColumn == 'sort6'">
+                ORDER BY
+                <choose>
+                    <when test="request.sortDirection == 'up'">
+                        paged.login_status_sort ASC, paged.member_oid ASC
+                    </when>
+                    <otherwise>
+                        paged.login_status_sort DESC, paged.member_oid DESC
+                    </otherwise>
+                </choose>,
+                t.school_oid ASC
+            </when>
+            <otherwise>
+                ORDER BY paged.regist_dt_sort DESC, paged.member_oid DESC, t.school_oid ASC
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="selectAllUserOid">
+        SELECT bang_1004_member_oid
+        FROM member
+        WHERE integrate_yn = 'Y'
+    </select>
+    
+    <select id="selectRealUserCount">
+        SELECT count(*)
+        FROM member
+        WHERE loginsts = 'Y'
+          AND lastview_dt >= DATE_SUB(NOW(), INTERVAL 30 MINUTE)
+          AND integrate_yn = 'Y'
+          AND dbsts = 'A'
+    </select>
+
+    <select id="selectByInfo">
+        SELECT *
+        FROM nhealingsam.g5_member
+        WHERE mb_no IN
+        <foreach collection="list" item="i" open="(" close=")" separator=",">
+            #{i}
+        </foreach>
+        <if test='keyword != null and !keyword.equals("")'>
+            AND ( REPLACE(mb_hp, '-', '') LIKE CONCAT('%', REPLACE(#{keyword}, '-', '') ,'%')
+                OR mb_name LIKE CONCAT('%', #{keyword} ,'%')
+            )
+        </if>
+    </select>
+
+    <!-- 회원 검색 결과 개수 (유저 기준) -->
+    <select id="countMembers" resultType="int">
+        SELECT COUNT(*)
+        FROM (
+            SELECT up.member_oid
+            FROM (
+                <include refid="memberUnionForPagination"/>
+            ) up
+            WHERE up.member_oid IS NOT NULL
+            GROUP BY up.member_oid
+        ) c
+    </select>
+
+    <!-- 회원 다중 삭제 (소프트 삭제) -->
+    <update id="deleteMembers">
+        UPDATE member
+        SET dbsts = 'D',
+            update_dt = NOW()
+        WHERE oid IN
+        <foreach collection="memberOids" item="oid" open="(" separator="," close=")">
+            #{oid}
+        </foreach>
+        AND dbsts = 'A'
+    </update>
+
+    <!-- 회원 상태 조회 (oid로만 검색) -->
+    <select id="selectMemberStatus" resultType="com.healingsam.angeljournal.owner.adminsettings.user.dto.res.AdminMemberStatusRes">
+        SELECT
+            oid AS memberOid,
+            dbsts
+        FROM member
+        WHERE oid = #{memberOid}
+    </select>
+
+    <!-- 회원 복구 -->
+    <update id="restoreMember">
+        UPDATE member
+        SET dbsts = 'A',
+            update_dt = NOW()
+        WHERE oid = #{memberOid}
+    </update>
+
+    <!-- 학교 정보 수정 -->
+    <update id="updateSchool">
+        UPDATE school
+        <set>
+            <if test="schoolInfo.schoolName != null and schoolInfo.schoolName != ''">
+                school_name = #{schoolInfo.schoolName},
+            </if>
+            <if test="schoolInfo.businessNum != null and schoolInfo.businessNum != ''">
+                business_num = #{schoolInfo.businessNum},
+            </if>
+            update_dt = NOW()
+        </set>
+        WHERE oid = #{schoolInfo.schoolOid}
+    </update>
+
+    <!-- 회원-학교 권한 수정 -->
+    <update id="updateMemberSchoolAdminYn">
+        UPDATE member_school
+        SET admin_yn = #{adminYn},
+            update_dt = NOW()
+        WHERE member_oid = #{memberOid}
+          AND school_oid = #{schoolOid}
+          AND approved_yn = 'Y'
+    </update>
+
+    <!-- 회원 기본 정보 수정 (이메일, 관리자메모) -->
+    <update id="updateMemberBasicInfo">
+        UPDATE member
+        <set>
+            <if test="request.email != null and request.email != ''">
+                email = #{request.email},
+            </if>
+            <if test="request.adminMemo != null">
+                admin_memo = #{request.adminMemo},
+            </if>
+            update_dt = NOW()
+        </set>
+        WHERE oid = #{memberOid}
+    </update>
+
+    <!-- 회원 비밀번호 수정 -->
+    <update id="updateMemberPassword">
+        UPDATE member
+        SET member_pass_enc = #{encryptedPassword},
+            update_dt = NOW()
+        WHERE oid = #{memberOid}
+    </update>
+
+    <!-- 회원 로그인 이력 조회 (최근 1년) -->
+    <select id="selectLoginHistory" resultType="com.healingsam.angeljournal.owner.adminsettings.user.dto.res.AdminUserLoginHistoryRes">
+        SELECT
+            DATE_FORMAT(ll.login_dt, '%Y%m%d%H%i') AS loginDt,
+            ll.login_ip AS loginIp,
+            IFNULL(c_region.code_value, '') AS region,
+            IFNULL(c_browser.code_value, '') AS browser,
+            IFNULL(c_country.code_value, '') AS country
+        FROM login_log ll
+        INNER JOIN member m ON ll.member_id = m.member_id
+        LEFT JOIN commcode c_country ON c_country.idx = ll.country_code_oid
+        LEFT JOIN commcode c_browser ON c_browser.idx = ll.browser_code_oid
+        LEFT JOIN commcode c_region ON c_region.idx = ll.region_code_oid
+        WHERE m.oid = #{memberOid}
+          AND ll.login_result = '1'
+          AND ll.login_dt >= DATE_SUB(NOW(), INTERVAL 1 YEAR)
+        ORDER BY ll.login_dt DESC
+    </select>
+
+    <select id="existsApproveWaitingInfo" resultType="boolean">
+        SELECT COUNT(*) > 0
+        FROM member_school ms
+            JOIN member m ON m.oid = ms.member_oid
+            JOIN school s ON s.oid = ms.school_oid
+        WHERE m.oid = #{memberOid}
+            AND s.oid = #{schoolOid}
+            AND ms.approved_yn = 'N'
+            AND ms.admin_yn = 'N'
+    </select>
+
+    <update id="approveWaiting">
+        UPDATE member_school ms
+            JOIN member m ON m.oid = ms.member_oid
+            JOIN school s ON s.oid = ms.school_oid
+        SET ms.approved_yn = 'Y'
+        WHERE m.oid = #{memberOid}
+            AND s.oid = #{schoolOid}
+            AND ms.approved_yn = 'N'
+            AND ms.admin_yn = 'N'
+    </update>
+
+</mapper>

@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.common.valid.AuthValidatorMapper">
+	<select id="validateCustomerId" resultType="int">
+		select count(*)
+		from public.user u
+					 join user_franchise uf on uf.user_id = u.user_id
+					 join franchise f on uf.franchise_id = f.franchise_id
+				   left join customer c on c.franchise_id = f.franchise_id
+		where u.user_id = #{userId}
+			and (c.customer_id = #{customerId} or uf.franchise_id = 9999)
+	</select>
+
+	<select id="validateinsuranceDocumentId" resultType="int">
+		select count(*)
+		from sale s
+		where s.sale_id = (select sale_id
+											 from insurance_document ia
+											 where ia.insurance_document_id = #{insuranceDocumentId})
+			and s.franchise_id in (select franchise_id from user_franchise where user_id = #{userId});
+	</select>
+
+	<select id="validateInsuranceDeviceId" resultType="int">
+		select count(*)
+		from sale s
+		where s.sale_id = (select sale_id
+											 from insurance_document id
+											 where id.insurance_document_id = #{insuranceDeviceId})
+			and s.franchise_id in (select franchise_id from user_franchise where user_id = #{userId});
+	</select>
+
+	<select id="validateOrderId" resultType="int">
+		select case
+						 when exists (select 1
+													from user_franchise uf2
+													where uf2.user_id = #{userId}
+														and uf2.franchise_id = 9999) then 1
+						 else count(*) end as cnt
+		from "user" u
+					 join user_franchise uf on u.user_id = uf.user_id
+					 join orders o on uf.franchise_id = o.franchise_id
+		where u.user_id = #{userId}
+			and o.orders_id = #{orderId};
+	</select>
+
+  <select id="validateFranchisePrintAuthority" resultType="int">
+    SELECT COUNT(*)
+    FROM franchise_print_authority f
+    WHERE franchise_id = #{franchiseId}
+      AND authority_name = #{authorityName}
+  </select>
+
+	<select id="getFranchiseIdByInsuranceDocumentId" resultType="java.lang.Integer">
+		SELECT franchise_id
+		FROM insurance_document
+		WHERE insurance_document_id = #{insuranceDocumentId}
+		  AND is_deleted = false
+	</select>
+	
+	<select id="validateInsuranceDocumentIds" resultType="int">
+		SELECT COUNT(DISTINCT id.insurance_document_id)
+		FROM insurance_document id
+		WHERE id.insurance_document_id IN
+			<foreach collection="insuranceDocumentIds" item="id" open="(" close=")" separator=",">
+				#{id}
+			</foreach>
+		AND id.is_deleted = false
+		AND (
+			id.franchise_id IN (
+				SELECT franchise_id 
+				FROM user_franchise 
+				WHERE user_id = #{userId}
+			)
+			OR EXISTS (
+				SELECT 1 
+				FROM user_franchise 
+				WHERE user_id = #{userId} 
+				AND franchise_id = 9999
+			)
+		)
+	</select>
+</mapper>

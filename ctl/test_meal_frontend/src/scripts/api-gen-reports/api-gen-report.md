@@ -1,0 +1,235 @@
+# API Generator Diagnostics
+
+Generated: 2026-06-30T01:56:35.971Z
+
+- errors: 0
+- warnings: 215
+- info: 12
+
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponseCompanyInstructionDetailRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — CompanyInstructionDetailRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — CompanyMemberRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponseRuleDetailRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — RuleDetailRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — TemplateCompanyRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponseVoid)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponseListDangerDegreeRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — DangerDegreeRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponseMemberDetailRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — MemberDetailRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — MemberMenuPermissionRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponseCompanyDetailRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — CompanyDetailRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponseTemplateDetailRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — OcrColumnRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — TemplateDetailRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponseOcrColumnRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponseListOcrColumnRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponsePartMasterDetailRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — PartMasterDetailRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponseInstructionDetailRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — InstructionDetailRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponseDecisionLogDetailRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — DecisionLogDetailRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponseOcrExtractRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — BillOfLandingOcr)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — InvoiceOcrLineRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — InvoiceOcrRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — OcrExtractRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — OcrUploadRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — PackingListOcr)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ShippingDocumentUploadOcrReq)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponseShippingDocumentUploadRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ShippingDocumentRuleEvaluationRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ShippingDocumentUploadItemRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ShippingDocumentUploadRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponseMemberCreateRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — MemberCreateRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponseDailyReportUploadRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — DailyReportUploadRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponseDailyReportUploadPreviewRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — DailyReportUploadPreviewRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponseCompanyCreateRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — CompanyCreateRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponseTemplateCreateRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — TemplateCreateRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponsePartMasterCreateRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — PartMasterCreateRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponsePartMasterUploadRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — PartMasterUploadRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponseLoginRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — LoginRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponseTemplateTypeCountRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — TemplateTypeCountRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponseListTemplateOcrColumnNamesRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — TemplateOcrColumnNamesRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponsePageResDecisionLogListItemRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — DecisionLogListItemRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — PageResDecisionLogListItemRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponsePageResCompanyInstructionListItemRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — CompanyInstructionListItemRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — PageResCompanyInstructionListItemRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponsePageResRuleListItemRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — PageResRuleListItemRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — RuleListItemRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — WorkProgressListReq)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponseWorkProgressListRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — WorkProgressListItemRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — WorkProgressListRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — WorkProgressRuleDecisionItemRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — WorkProgressRuleDecisionRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — WorkProgressStatisticsRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponseWorkProgressDetailRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — WorkProgressDetailInfoRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — WorkProgressDetailRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — WorkProgressInvDrComparisonRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — WorkProgressInvDrMaterialLineComparisonRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — WorkProgressOriginDataComparisonItemRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — WorkProgressOriginDataComparisonRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — WorkProgressOriginDataComparisonSummaryRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ShippingDocumentListReq)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponsePageResShippingDocumentListItemRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — PageResShippingDocumentListItemRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ShippingDocumentListItemRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponseShippingDocumentDetailRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ShippingDocumentDetailRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponsePageResOcrTemplateSelectRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — OcrTemplateSelectRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — PageResOcrTemplateSelectRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponsePageResCompanyListItemRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — CompanyListItemRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — PageResCompanyListItemRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — MemberListReq)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponsePageResMemberListItemRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — MemberListItemRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — PageResMemberListItemRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponseListPosition)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — Position)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponseListDepartment)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — Department)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — DashboardWorkListReq)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponsePageResDashboardWorkListItemRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — DashboardWorkListItemRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — PageResDashboardWorkListItemRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponseDashboardSummaryRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — DashboardSummaryRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — DailyReportListReq)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponsePageResDailyReportListItemRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — DailyReportListItemRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — PageResDailyReportListItemRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponsePageResTemplateListItemRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — PageResTemplateListItemRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — TemplateListItemRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponseListString)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponsePageResPartMasterListItemRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — PageResPartMasterListItemRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — PartMasterListItemRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponsePageResInstructionListItemRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — InstructionListItemRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — PageResInstructionListItemRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponsePageResApprovalDocumentListItemRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApprovalDocumentListItemRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — PageResApprovalDocumentListItemRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponseApprovalDocumentDetailRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApprovalDocumentDetailRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApprovalMemberRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApprovalOutOfRangeRuleRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApprovalRuleDetailRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApiResponseListApprovalApproverCandidateRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(components.schemas — ApprovalApproverCandidateRes)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(GET /api/specials/company-instructions — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(PUT /api/specials/company-instructions — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(POST /api/specials/company-instructions — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(DELETE /api/specials/company-instructions/{id} — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(GET /api/rules — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(PUT /api/rules — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(POST /api/rules — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(PUT /api/rules/risk-weights — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(GET /api/rules/danger-degrees — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(PUT /api/rules/danger-degrees — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(DELETE /api/rules/{id} — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(GET /api/my — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(PUT /api/my — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(GET /api/member — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(PUT /api/member — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(POST /api/member — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(PATCH /api/member/password — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(GET /api/member/positions — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(GET /api/member/detail — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(GET /api/member/departments — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(GET /api/company — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(PUT /api/company — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(POST /api/company — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(GET /api/company/{id} — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(DELETE /api/company/{id} — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(GET /api/company/{companyId}/templates — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(PUT /api/company/{companyId}/templates — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(POST /api/company/{companyId}/templates — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(PUT /api/company/{companyId}/templates/ocr-columns — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(POST /api/company/{companyId}/templates/ocr-columns — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(PUT /api/company/{companyId}/templates/ocr-columns/reorder — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(GET /api/templates/type-counts — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(GET /api/templates/ocr-column-names/by-document-type — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(GET /api/company/{companyId}/templates/{templateId}/ocr-column-names — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(GET /api/company/{companyId}/templates/{id} — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(DELETE /api/company/{companyId}/templates/{id} — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(DELETE /api/company/{companyId}/templates/ocr-columns/{ocrColumnId} — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(GET /api/company/{companyId}/rules — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(PUT /api/company/{companyId}/rules — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(POST /api/company/{companyId}/rules — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(GET /api/company/{companyId}/rules/danger-degrees — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(PUT /api/company/{companyId}/rules/danger-degrees — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(GET /api/company/{companyId}/rules/{id} — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(DELETE /api/company/{companyId}/rules/{id} — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(GET /api/company/{companyId}/part-masters — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(PUT /api/company/{companyId}/part-masters — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(POST /api/company/{companyId}/part-masters — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(POST /api/company/{companyId}/part-masters/upload — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(GET /api/company/{companyId}/part-masters/{id} — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(DELETE /api/company/{companyId}/part-masters/{id} — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(GET /api/company/{companyId}/instructions — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(PUT /api/company/{companyId}/instructions — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(POST /api/company/{companyId}/instructions — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(GET /api/company/{companyId}/instructions/{id} — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(DELETE /api/company/{companyId}/instructions/{id} — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(GET /api/company/{companyId}/decision-logs — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(PUT /api/company/{companyId}/decision-logs — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(POST /api/company/{companyId}/decision-logs — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(GET /api/company/{companyId}/decision-logs/{id} — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(DELETE /api/company/{companyId}/decision-logs/{id} — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(POST /api/ocr — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(POST /api/ocr/upload — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(GET /api/ocr/uploads — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(GET /api/ocr/uploads/detail — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(GET /api/ocr/templates — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(GET /api/ocr/companies — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(POST /api/daily/upload — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(POST /api/daily/upload/preview — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(GET /api/daily — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(POST /api/auth/password-reset/verify-code — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(POST /api/auth/password-reset/send-code — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(POST /api/auth/password-reset/confirm — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(POST /api/auth/login — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(POST /api/approval/documents/{id}/request — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(POST /api/approval/documents/{id}/approve — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(GET /api/approval/documents — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(GET /api/approval/documents/{id} — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(GET /api/approval/documents/{id}/members — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(GET /api/specials/decision-logs — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(GET /api/specials/decision-logs/{id} — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(GET /api/progress — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(GET /api/progress/{id}/detail — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(GET /api/dashboard/works — responses.200)_
+- **WARN** `MISSING_REQUIRED_ARRAY`: object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다 _(GET /api/dashboard/summary — responses.200)_
+- **INFO** `RESULT_WRAPPER_ASSUMED`: DefaultRes result 래퍼를 unwrap 합니다 _(POST /api/ocr — response.result)_
+- **INFO** `RESULT_WRAPPER_ASSUMED`: DefaultRes result 래퍼를 unwrap 합니다 _(POST /api/ocr/upload — response.result)_
+- **INFO** `RESULT_WRAPPER_ASSUMED`: DefaultRes result 래퍼를 unwrap 합니다 _(GET /api/ocr/uploads — response.result)_
+- **INFO** `RESULT_WRAPPER_ASSUMED`: DefaultRes result 래퍼를 unwrap 합니다 _(GET /api/ocr/uploads/detail — response.result)_
+- **INFO** `RESULT_WRAPPER_ASSUMED`: DefaultRes result 래퍼를 unwrap 합니다 _(GET /api/ocr/templates — response.result)_
+- **INFO** `RESULT_WRAPPER_ASSUMED`: DefaultRes result 래퍼를 unwrap 합니다 _(GET /api/ocr/companies — response.result)_
+- **INFO** `RESULT_WRAPPER_ASSUMED`: DefaultRes result 래퍼를 unwrap 합니다 _(response.result)_
+- **INFO** `RESULT_WRAPPER_ASSUMED`: DefaultRes result 래퍼를 unwrap 합니다 _(response.result)_
+- **INFO** `RESULT_WRAPPER_ASSUMED`: DefaultRes result 래퍼를 unwrap 합니다 _(response.result)_
+- **INFO** `RESULT_WRAPPER_ASSUMED`: DefaultRes result 래퍼를 unwrap 합니다 _(response.result)_
+- **INFO** `RESULT_WRAPPER_ASSUMED`: DefaultRes result 래퍼를 unwrap 합니다 _(response.result)_
+- **INFO** `RESULT_WRAPPER_ASSUMED`: DefaultRes result 래퍼를 unwrap 합니다 _(response.result)_

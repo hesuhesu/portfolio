@@ -1,0 +1,5 @@
+.react-datepicker__input-container {
+  display: flex !important;
+  justify-content: start !important;
+  /** justify-content 가 end 로 되어있었는데, 문제 생기면 다시 수정 **/
+}

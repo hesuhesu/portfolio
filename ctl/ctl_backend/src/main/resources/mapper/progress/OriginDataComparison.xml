@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ctl.progress.comparison.mapper.OriginDataComparisonMapper">
+
+    <select id="findProgressCaseById" resultType="com.ctl.progress.comparison.domain.ProgressCase">
+        SELECT
+            id,
+            invoice_no AS invoiceNo,
+            bill_of_landing_number AS billOfLandingNumber,
+            company_id AS companyId
+        FROM progress_status
+        WHERE id = #{id}
+    </select>
+
+    <select id="findInvoiceOcrByInvoiceNo" resultType="com.ctl.common.entity.InvoiceOcr">
+        SELECT
+            iom.id,
+            io.id AS invoiceOcrId,
+            io.invoice_no AS invoiceNo,
+            iom.material_no AS materialNo,
+            iom.quantity,
+            iom.uom,
+            iom.unit_price AS unitPrice,
+            iom.extended_price AS extendedPrice,
+            iom.coo,
+            io.invoice_total AS invoiceTotal,
+            iom.hs_code AS hsCode,
+            io.exporter,
+            io.consignee,
+            iom.line_no AS lineNo,
+            io.shipping_documents_id AS shippingDocumentsId
+        FROM invoice_ocr io
+        INNER JOIN invoice_ocr_material iom ON iom.invoice_ocr_id = io.id
+        WHERE io.invoice_no = #{invoiceNo}
+        ORDER BY iom.line_no, iom.id
+    </select>
+
+    <select id="findRecentImportDeclarationsBySpec1"
+            resultType="com.ctl.progress.dto.RecentImportDeclarationMatchSource">
+        SELECT
+            s.id,
+            s.management_no AS managementNo,
+            h.declaration_no AS declarationNo,
+            h.approval_date AS approvalDate,
+            s.line_no AS lineNo,
+            s.row_no AS rowNo,
+            s.spec_1 AS spec1,
+            s.unit_price AS unitPrice,
+            l.hs_code AS hsCode
+        FROM import_declaration_spec s
+        INNER JOIN import_declaration_header h
+            ON h.file_id = s.file_id
+           AND h.management_no = s.management_no
+           AND h.line_no = s.line_no
+           AND h.row_no = s.row_no
+        INNER JOIN import_declaration_line l
+            ON l.file_id = s.file_id
+           AND l.management_no = s.management_no
+           AND l.line_no = s.line_no
+           AND l.row_no = s.row_no
+        WHERE s.spec_1 IS NOT NULL
+          AND TRIM(s.spec_1) != ''
+          AND s.component_1 IS NOT NULL
+          AND TRIM(s.component_1) != ''
+          AND s.component_1 = #{invoiceNo}
+          AND LOWER(TRIM(s.spec_1)) IN
+          <foreach collection="materialNos" item="materialNo" open="(" separator="," close=")">
+              LOWER(TRIM(#{materialNo}))
+          </foreach>
+          AND COALESCE(
+                CASE
+                    WHEN h.approval_date REGEXP '^[0-9]{8}$'
+                        THEN STR_TO_DATE(h.approval_date, '%Y%m%d')
+                    ELSE NULL
+                END,
+                DATE(h.created_at),
+                DATE(s.created_at)
+              ) BETWEEN #{fromDate} AND #{toDate}
+        ORDER BY
+            COALESCE(
+                CASE
+                    WHEN h.approval_date REGEXP '^[0-9]{8}$'
+                        THEN STR_TO_DATE(h.approval_date, '%Y%m%d')
+                    ELSE NULL
+                END,
+                DATE(h.created_at),
+                DATE(s.created_at)
+            ) DESC,
+            s.id DESC
+    </select>
+
+    <select id="findBillOfLandingOcrByBlNo" resultType="com.ctl.common.entity.BillOfLandingOcr">
+        SELECT
+            id,
+            invoice_no AS invoiceNo,
+            bl_no AS blNo,
+            weight,
+            pieces,
+            shipper,
+            consignee,
+            type,
+            shipping_documents_id AS shippingDocumentsId
+        FROM bill_of_landing_ocr
+        WHERE bl_no = #{blNo}
+        ORDER BY id DESC
+        LIMIT 1
+    </select>
+
+    <select id="findBillOfLandingOcrByInvoiceNo" resultType="com.ctl.common.entity.BillOfLandingOcr">
+        SELECT
+            id,
+            invoice_no AS invoiceNo,
+            bl_no AS blNo,
+            weight,
+            pieces,
+            shipper,
+            consignee,
+            type,
+            shipping_documents_id AS shippingDocumentsId
+        FROM bill_of_landing_ocr
+        WHERE invoice_no = #{invoiceNo}
+        ORDER BY id DESC
+        LIMIT 1
+    </select>
+
+    <select id="findPackingListOcrByInvoiceNo" resultType="com.ctl.common.entity.PackingListOcr">
+        SELECT
+            id,
+            invoice_no AS invoiceNo,
+            pieces,
+            shipping_documents_id AS shippingDocumentsId
+        FROM packing_list_ocr
+        WHERE invoice_no = #{invoiceNo}
+        ORDER BY id ASC
+    </select>
+
+    <select id="findDailyReportByDeliveryNo" resultType="com.ctl.common.entity.DailyReportData">
+        SELECT
+            id,
+            delivery_no AS deliveryNo,
+            line_no AS lineNo,
+            order_no AS orderNo,
+            material_no AS materialNo,
+            description,
+            qty,
+            uom,
+            unit_price AS unitPrice,
+            extended_price AS extendedPrice,
+            coo,
+            hts,
+            track_number AS trackNumber,
+            ship_to_name AS shipToName
+        FROM daily_report_data
+        WHERE delivery_no = #{deliveryNo}
+        ORDER BY id ASC
+    </select>
+
+    <select id="findDailyReportByTrackNumber" resultType="com.ctl.common.entity.DailyReportData">
+        SELECT
+            id,
+            delivery_no AS deliveryNo,
+            line_no AS lineNo,
+            order_no AS orderNo,
+            material_no AS materialNo,
+            description,
+            qty,
+            uom,
+            unit_price AS unitPrice,
+            extended_price AS extendedPrice,
+            coo,
+            hts,
+            track_number AS trackNumber
+        FROM daily_report_data
+        WHERE track_number = #{trackNumber}
+        ORDER BY id ASC
+    </select>
+
+    <!-- TODO: 신규 EAV part_master 스키마 전환 후 재구현
+    <select id="findPartMastersByCompanyIdAndMaterialNumbers" resultType="com.ctl.common.entity.PartMaster">
+        SELECT
+            id,
+            company_id AS companyId,
+            material_number AS materialNumber,
+            material_name AS materialName,
+            hs,
+            status,
+            notes
+        FROM part_master
+        WHERE company_id = #{companyId}
+          AND material_number IN
+        <foreach collection="materialNumbers" item="materialNumber" open="(" separator="," close=")">
+            #{materialNumber}
+        </foreach>
+    </select>
+    -->
+
+</mapper>

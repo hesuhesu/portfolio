@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.healingsam.angeljournal.owner.adminsettings.user.mapper.ConfigMapper">
+
+    <resultMap id="configResMap" type="com.healingsam.angeljournal.user.domain.Config">
+        <id column="idx" property="idx"/>
+        <result column="type" property="type"/>
+        <result column="value" property="value"/>
+        <result column="created_dt" property="createdDt"/>
+        <result column="updated_dt" property="updatedDt"/>
+    </resultMap>
+
+    <!-- type='AUTH_WAY'인 설정 조회 -->
+    <select id="selectAuthWayConfig" resultMap="configResMap">
+        SELECT idx, type, value, created_dt, updated_dt
+        FROM config
+        WHERE type = 'AUTH_WAY'
+        LIMIT 1
+    </select>
+
+    <!-- 인증 방식 설정 업데이트 -->
+    <update id="updateConfigValue">
+        UPDATE config
+        SET value = #{value},
+            updated_dt = CURRENT_TIMESTAMP
+        WHERE type = #{type}
+    </update>
+
+</mapper>

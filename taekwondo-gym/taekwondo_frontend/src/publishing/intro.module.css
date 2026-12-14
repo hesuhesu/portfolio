@@ -1,0 +1,474 @@
+/* 기본 컨테이너 */
+.introContainer {
+  width: 100%;
+  height: 100vh;
+  /* min-width: 1080px; */
+  max-width: 1920px;
+  /* overflow: auto; */
+  overflow: hidden;
+  background-color: #ffffff;
+}
+
+.introSubContainer {
+  width: 100%;
+  /* min-width: 1440px; */
+  max-width: 1920px;
+  height: 100%;
+  /* min-height: 1024px; */
+  margin: 0 auto;
+  display: flex;
+  /* padding: 20px 0; */
+  padding: 20px;
+}
+
+/* 메인 섹션 */
+.mainSection {
+  width: 100%;
+  height: 100%;
+}
+
+/* 배경 이미지 컨테이너 */
+.bgImageContainer {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background: linear-gradient(135deg, #5892FF 25%, #D2E2FF 75%);
+  overflow: hidden;
+  min-height: 100vh;
+  border-radius: 16px 0 0 16px;
+}
+
+/* 로고 영역 */
+.logoArea {
+  top: 60px;
+  left: 60px;
+  z-index: 1002;
+}
+
+.logo {
+  width: auto;
+  height: 60px;
+}
+
+/* 텍스트 콘텐츠 영역 */
+.textContent {
+  top: 120px;
+  left: 60px;
+  max-width: 600px;
+  z-index: 1002;
+}
+
+.title {
+  font-family: Pretendard, sans-serif;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.4;
+  margin-bottom: 24px;
+  color: #FFFFFF;
+}
+
+.description {
+  font-family: Pretendard, sans-serif;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #FFFFFF;
+}
+
+/* 인트로 이미지 영역 */
+.introRightImageContainer {
+  /* padding: 103px 0 0 64px; */
+  /* height: 100vh; */
+  width: 52%;
+  height: 100%;
+  background: url(../images/intro_right.png) no-repeat center;
+  background-size: cover;
+  background-position: 0 center;
+  background-repeat: no-repeat;
+  position: relative;
+  /* margin: 20px 0; */
+  border-radius: 15px;
+}
+
+.introRightImageContainer h3 {
+  color: #fff;
+  font-size: 30px;
+  line-height: 140%;
+  /* margin-bottom: 37px; */
+  font-weight: 700;
+  margin: 0;
+}
+
+.introRightImageContainer h2 {
+  color: #fff;
+  font-size: 60px;
+  line-height: 140%;
+  margin-bottom: 31px;
+  font-weight: 700;
+}
+
+.introRightImageContainer p {
+  color: #fff;
+  font-size: 20px;
+  line-height: 30px;
+}
+
+.introRightImageContainer2 {
+  /* padding: 103px 0 0 64px; */
+  /* height: 100vh; */
+  width: 52%;
+  height: 100%;
+  background: url(../images/intro_screen2.png) no-repeat center;
+  background-size: cover;
+  background-position: 0 center;
+  background-repeat: no-repeat;
+  position: relative;
+  border-radius: 15px;
+}
+
+.introRightImageContainer2 h3 {
+  color: #010101;
+  font-size: 30px;
+  line-height: 140%;
+  /* margin-bottom: 37px; */
+  font-weight: 700;
+  margin: 0;
+}
+
+.introRightImageContainer2 h2 {
+  color: #010101;
+  font-size: 60px;
+  line-height: 140%;
+  margin-bottom: 31px;
+  font-weight: 700;
+}
+
+.introRightImageContainer2 p {
+  color: #010101;
+  font-size: 20px;
+  line-height: 30px;
+}
+
+.introRightImage {
+  width: 100%;
+  max-width: 748px;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* DAM 반응형을 위한 css 추가 수정 */
+div.intro_imagetext_wrapper{
+  position: absolute;
+  top: 10%;
+  left: 7%;
+}
+
+/* 로그인 섹션 */
+.loginSection {
+  width: 48%;
+  padding: 0;
+  background-color: #FFFFFF;
+  z-index: 1001;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.loginContent {
+  width: 100%;
+  max-width: 433px;
+  height: fit-content;
+  min-height: 509px;
+  padding: 0 0;
+  margin: 0 auto;
+}
+
+/* 로그인 헤더 */
+.loginHeader {
+  margin-bottom: 35px;
+  text-align: center;
+}
+
+.logoWrapper {
+  width: 70px;
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 12px;
+}
+
+.headerLogo {
+  width: 70px;
+  height: 70px;
+}
+
+.loginText {
+  font-family: Pretendard, sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: #010101;
+  margin: 0;
+}
+
+/* 탭 영역 */
+.tabsArea {
+  width: 100%;
+  margin-bottom: 40px;
+}
+
+.tabWrapper {
+  display: flex;
+  width: 100%;
+  height: 56px;
+}
+
+.tab {
+  width: 50%;
+  padding: 20px 0;
+  font-size: 16px;
+  font-weight: 400;
+  color: #666666;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.activeTab {
+  color: #2B73FB;
+  font-weight: 700;
+}
+
+.tabIndicator {
+  width: 100%;
+  height: 1px;
+  background-color: #E7EAF3;
+  position: relative;
+}
+
+.tabLine {
+  width: 50%;
+  height: 2px;
+  background-color: #2B73FB;
+  position: absolute;
+  bottom: 0;
+  transition: all 0.2s ease;
+}
+
+.leftActive {
+  left: 0;
+}
+
+.rightActive {
+  left: 50%;
+}
+
+/* 아바타 영역 */
+.avatarArea {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 30px;
+}
+
+.avatarCircle {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background-color: #F6F6F6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 로그인 정보 텍스트 영역 */
+.loginInfoArea {
+  margin-bottom: 30px;
+  width: 100%;
+  text-align: center;
+}
+
+.loginInfoText {
+  font-family: Pretendard, sans-serif;
+  font-size: 15.9px;
+  font-weight: 400;
+  line-height: 140%;
+  color: #666;
+  margin-bottom: 40px;
+  letter-spacing: 0%;
+}
+
+/* 버튼 그룹 */
+.buttonGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.primaryButton {
+  width: 100%;
+  height: 46px;
+  padding: 0 18px;
+  border-radius: 8px;
+  background: #2B73FB;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: #FFFFFF;
+  font-family: Pretendard, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.secondaryButton {
+  width: 100%;
+  height: 46px;
+  padding: 0 18px;
+  border-radius: 8px;
+  background: #FFFFFF;
+  border: 1px solid #E7EAF3;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: #666666;
+  font-family: Pretendard, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.primaryButton:hover {
+  background: #1D52DA;
+  /* transform: translateY(-2px);
+  box-shadow: 0px 6px 12px rgba(45, 98, 234, 0.3); */
+}
+
+.secondaryButton:hover {
+  background: #F5F8FF;
+  /* transform: translateY(-2px); */
+}
+
+.primaryButton:active,
+.secondaryButton:active {
+  transform: translateY(0);
+}
+
+@media (min-width: 1920px) {
+  .introSubContainer {
+    padding: 20px 48px;
+  }
+
+  .introRightImageContainer {
+    background: url(../images/intro_right_lg.png) no-repeat center;
+    background-size: contain;
+    background-position: 0 center;
+  }
+
+  .introRightImageContainer2 {
+    background: url(../images/intro_screen2_bg.png) no-repeat center;
+    background-size: contain;
+    background-position: 0 center;
+  }
+}
+
+/* 반응형 스타일 */
+@media (max-width: 1440px) {
+  .textContent {
+    top: 80px;
+    left: 40px;
+  }
+
+  .title {
+    font-size: 32px;
+  }
+
+  .description {
+    font-size: 18px;
+  }
+
+}
+
+@media (max-width: 1200px) {
+  .loginSection {
+    padding: 30px 20px;
+  }
+}
+
+@media (max-width: 991px) {
+  .textContent {
+    top: 60px;
+    left: 30px;
+    max-width: 460px;
+  }
+}
+
+@media (max-width: 767px) {
+  .loginSection {
+    width: 100%;
+  }
+
+  .bgImageContainer {
+    min-height: auto;
+    height: 60vh;
+    border-radius: 0;
+  }
+
+  .textContent {
+    padding: 20px;
+    top: 30px;
+    left: 0;
+    max-width: 100%;
+  }
+
+  .title {
+    font-size: 28px;
+  }
+
+  .description {
+    font-size: 16px;
+  }
+
+  /* .introRightImageContainer {
+    width: 100%;
+    height: auto;
+    right: 0;
+    bottom: 20px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .introRightImage {
+    width: 80%;
+    height: auto;
+  } */
+}
+
+/** DAM 반응형 수정  */
+/* 1080px ~ 1440px 반응형 조정 */
+/* @media (min-width: 1080px) and (max-width: 1440px) {
+
+  .introRightImageContainer,
+  .introRightImageContainer2 {
+    width: 40% !important;
+    padding: 20px !important;
+  }
+
+  .introRightImageContainer h2,
+  .introRightImageContainer2 h2 {
+    font-size: 1.8rem !important;
+  }
+
+  .introRightImageContainer p,
+  .introRightImageContainer2 p {
+    font-size: 0.9rem !important;
+  }
+} */

@@ -1,0 +1,10 @@
+/** 내 보청기 카드 — 문서함 0건 시 이동 비활성 */
+.hc_wrap .contents_sec {
+  .myhearing-device-card__document-row:disabled {
+    cursor: default;
+
+    .s_arrow {
+      opacity: 0.35;
+    }
+  }
+}

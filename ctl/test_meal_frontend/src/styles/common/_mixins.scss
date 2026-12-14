@@ -1,0 +1,84 @@
+@use 'variables';
+
+@mixin font_props($weight: 400, $size: 16px, $color: #212529) {
+  font-weight: $weight;
+  font-size: $size;
+  color: $color;
+}
+
+@mixin before_props($width: 16px, $height: 16px) {
+  content: '';
+  width: $width;
+  height: $height;
+  display: inline-block;
+}
+
+@mixin flex_row {
+  display: flex;
+  flex-direction: row;
+}
+@mixin flex_row_wrap {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+@mixin flex_row_center {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+@mixin flex_row_center_wrap {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+}
+@mixin flex_row_between {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+@mixin flex_row_between_center {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@mixin flex_col {
+  display: flex;
+  flex-direction: column;
+}
+@mixin flex_col_center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+@mixin flex_col_between {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+@mixin flex_col_between_center {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+@mixin flex_end {
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+}
+
+@mixin flex_center_center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

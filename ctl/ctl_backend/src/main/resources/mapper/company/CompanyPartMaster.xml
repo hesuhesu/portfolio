@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ctl.company.mapper.CompanyPartMasterMapper">
+
+    <select id="existsCompanyById" resultType="boolean">
+        SELECT EXISTS(
+            SELECT 1
+            FROM company
+            WHERE id = #{companyId}
+        )
+    </select>
+
+    <select id="findPartMasterByCompanyId" resultType="com.ctl.common.entity.PartMaster">
+        SELECT
+            id,
+            company_id AS companyId,
+            status,
+            created_at AS createdAt,
+            updated_at AS updatedAt,
+            created_by AS createdBy,
+            updated_by AS updatedBy
+        FROM part_master
+        WHERE company_id = #{companyId}
+        ORDER BY id ASC
+        LIMIT 1
+    </select>
+
+    <insert id="insertPartMasterColumnDef" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO part_master_column_def (
+            part_master_id,
+            label,
+            data_type,
+            created_at,
+            updated_at
+        ) VALUES (
+            #{partMasterId},
+            #{label},
+            #{dataType},
+            NOW(),
+            NOW()
+        )
+    </insert>
+
+    <select id="existsByPartMasterIdAndLabel" resultType="boolean">
+        SELECT EXISTS(
+            SELECT 1
+            FROM part_master_column_def
+            WHERE part_master_id = #{partMasterId}
+              AND label = #{label}
+        )
+    </select>
+
+    <select id="existsByPartMasterIdAndLabelExcludingId" resultType="boolean">
+        SELECT EXISTS(
+            SELECT 1
+            FROM part_master_column_def
+            WHERE part_master_id = #{partMasterId}
+              AND label = #{label}
+              AND id != #{columnDefId}
+        )
+    </select>
+
+    <select id="findColumnResById" resultType="com.ctl.company.dto.res.PartMasterColumnRes">
+        SELECT
+            id,
+            part_master_id AS partMasterId,
+            label,
+            data_type AS dataType,
+            created_at AS createdAt,
+            updated_at AS updatedAt
+        FROM part_master_column_def
+        WHERE id = #{columnDefId}
+          AND part_master_id = #{partMasterId}
+    </select>
+
+    <update id="updatePartMasterColumnDef">
+        UPDATE part_master_column_def
+        SET
+            label = #{label},
+            updated_at = NOW()
+        WHERE id = #{id}
+          AND part_master_id = #{partMasterId}
+    </update>
+
+    <select id="countNonNullValuesByColumnDefId" resultType="int">
+        SELECT COUNT(*)
+        FROM part_master_value
+        WHERE column_def_id = #{columnDefId}
+          AND value IS NOT NULL
+    </select>
+
+    <delete id="deleteValuesByColumnDefId">
+        DELETE FROM part_master_value
+        WHERE column_def_id = #{columnDefId}
+    </delete>
+
+    <delete id="deleteColumnDefById">
+        DELETE FROM part_master_column_def
+        WHERE id = #{columnDefId}
+          AND part_master_id = #{partMasterId}
+    </delete>
+
+    <select id="findColumnResByIds" resultType="com.ctl.company.dto.res.PartMasterColumnRes">
+        SELECT
+            id,
+            part_master_id AS partMasterId,
+            label,
+            data_type AS dataType,
+            created_at AS createdAt,
+            updated_at AS updatedAt
+        FROM part_master_column_def
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        ORDER BY id ASC
+    </select>
+
+    <select id="findColumnsByPartMasterId" resultType="com.ctl.company.dto.res.PartMasterColumnRes">
+        SELECT
+            id,
+            part_master_id AS partMasterId,
+            label,
+            data_type AS dataType,
+            created_at AS createdAt,
+            updated_at AS updatedAt
+        FROM part_master_column_def
+        WHERE part_master_id = #{partMasterId}
+        ORDER BY id ASC
+    </select>
+
+    <insert id="insertPartMasterRow" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO part_master_row (
+            part_master_id,
+            created_at,
+            updated_at,
+            created_by,
+            updated_by
+        ) VALUES (
+            #{partMasterId},
+            NOW(),
+            NOW(),
+            #{createdBy},
+            #{updatedBy}
+        )
+    </insert>
+
+    <insert id="insertPartMasterValues">
+        INSERT INTO part_master_value (
+            part_master_row_id,
+            column_def_id,
+            value,
+            created_at,
+            updated_at
+        ) VALUES
+        <foreach collection="values" item="item" separator=",">
+            (
+                #{item.partMasterRowId},
+                #{item.columnDefId},
+                #{item.value},
+                NOW(),
+                NOW()
+            )
+        </foreach>
+    </insert>
+
+    <update id="updatePartMasterRow">
+        UPDATE part_master_row
+        SET
+            updated_at = NOW(),
+            updated_by = #{updatedBy}
+        WHERE id = #{id}
+          AND part_master_id = #{partMasterId}
+    </update>
+
+    <insert id="upsertPartMasterValue">
+        INSERT INTO part_master_value (
+            part_master_row_id,
+            column_def_id,
+            value,
+            created_at,
+            updated_at
+        ) VALUES (
+            #{partMasterRowId},
+            #{columnDefId},
+            #{value},
+            NOW(),
+            NOW()
+        )
+        ON DUPLICATE KEY UPDATE
+            value = VALUES(value),
+            updated_at = NOW()
+    </insert>
+
+    <delete id="deletePartMasterRowById">
+        DELETE FROM part_master_row
+        WHERE id = #{rowId}
+          AND part_master_id = #{partMasterId}
+    </delete>
+
+    <select id="findRowResById" resultType="com.ctl.company.dto.res.PartMasterRowRes">
+        SELECT
+            id,
+            part_master_id AS partMasterId,
+            created_at AS createdAt,
+            updated_at AS updatedAt
+        FROM part_master_row
+        WHERE id = #{rowId}
+          AND part_master_id = #{partMasterId}
+    </select>
+
+    <select id="findRowValueResByRowId" resultType="com.ctl.company.dto.res.PartMasterRowValueRes">
+        SELECT
+            cd.id AS columnDefId,
+            cd.label,
+            cd.data_type AS dataType,
+            pv.value
+        FROM part_master_value pv
+        INNER JOIN part_master_column_def cd ON cd.id = pv.column_def_id
+        WHERE pv.part_master_row_id = #{rowId}
+        ORDER BY cd.id ASC
+    </select>
+
+    <sql id="partMasterRowSearchWhereClause">
+        WHERE r.part_master_id = #{partMasterId}
+        <if test="searchKeyword != null and searchKeyword != ''">
+            AND EXISTS (
+                SELECT 1
+                FROM part_master_value v
+                WHERE v.part_master_row_id = r.id
+                  AND v.value LIKE CONCAT('%', #{searchKeyword}, '%')
+            )
+        </if>
+        <if test="searchFields != null and searchFields.size() &gt; 0">
+            <foreach collection="searchFields" item="field">
+                <choose>
+                    <when test="field.columnDefId != null">
+                        AND EXISTS (
+                            SELECT 1 FROM part_master_value v
+                            WHERE v.part_master_row_id = r.id
+                              AND v.column_def_id = #{field.columnDefId}
+                              AND v.value LIKE CONCAT('%', #{field.value}, '%')
+                        )
+                    </when>
+                    <otherwise>
+                        AND ${field.column} LIKE CONCAT('%', #{field.value}, '%')
+                    </otherwise>
+                </choose>
+            </foreach>
+        </if>
+    </sql>
+
+    <select id="countRowsByPartMasterId" resultType="int">
+        SELECT COUNT(*)
+        FROM part_master_row r
+        <include refid="partMasterRowSearchWhereClause"/>
+    </select>
+
+    <select id="findRowsByPartMasterId" resultType="com.ctl.company.dto.res.PartMasterRowRes">
+        SELECT
+            r.id,
+            r.part_master_id AS partMasterId,
+            r.created_at AS createdAt,
+            r.updated_at AS updatedAt
+        FROM part_master_row r
+        <include refid="partMasterRowSearchWhereClause"/>
+        ORDER BY r.id DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="findRowValueResByRowIds" resultType="com.ctl.company.dto.res.PartMasterRowValueRes">
+        SELECT
+            pv.part_master_row_id AS partMasterRowId,
+            cd.id AS columnDefId,
+            cd.label,
+            cd.data_type AS dataType,
+            pv.value
+        FROM part_master_value pv
+        INNER JOIN part_master_column_def cd ON cd.id = pv.column_def_id
+        WHERE pv.part_master_row_id IN
+        <foreach collection="rowIds" item="rowId" open="(" separator="," close=")">
+            #{rowId}
+        </foreach>
+        ORDER BY pv.part_master_row_id ASC, cd.id ASC
+    </select>
+
+</mapper>

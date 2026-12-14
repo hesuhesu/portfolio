@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.healingsam.angeljournal.user.statistics.wait.mapper.WaitStatusMapper">
+
+    <resultMap id="waitStatusRowMap" type="com.healingsam.angeljournal.user.statistics.wait.dto.row.WaitStatusRow">
+        <id column="oid" property="oid"/>
+        <result column="wait_date" property="waitDate"/>
+        <result column="grade" property="grade"/>
+        <result column="class_num" property="classNum"/>
+        <result column="student_number" property="studentNumber"/>
+        <result column="student_name" property="studentName"/>
+        <result column="gender" property="gender"/>
+        <result column="tocare_yn" property="tocareYn"/>
+        <result column="special_yn" property="specialYn"/>
+        <result column="status" property="status"/>
+        <result column="patient_type" property="patientType"/>
+    </resultMap>
+
+    <!-- 진료 대기자 목록 조회 (medical_survey 테이블에서 조회) - Student + Worker UNION -->
+    <select id="selectWaitStatusList" resultMap="waitStatusRowMap">
+        <!-- ===== STUDENT BRANCH ===== -->
+        <!-- ===== STUDENT BRANCH ===== -->
+                SELECT
+            ms.oid,
+            ms.regist_dt AS wait_date,
+
+            CAST(s.grade AS CHAR CHARACTER SET utf8mb4)
+                COLLATE utf8mb4_general_ci AS grade,
+
+            CAST(s.class AS CHAR CHARACTER SET utf8mb4)
+                COLLATE utf8mb4_general_ci AS class_num,
+
+            CAST(
+                AES_DECRYPT(
+                    UNHEX(s.std_no),
+                    '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+                )
+                AS CHAR CHARACTER SET utf8mb4
+            ) COLLATE utf8mb4_general_ci AS student_number,
+
+            CAST(
+                AES_DECRYPT(
+                    UNHEX(s.name),
+                    '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+                )
+                AS CHAR CHARACTER SET utf8mb4
+            ) COLLATE utf8mb4_general_ci AS student_name,
+
+            CAST(s.gender AS CHAR CHARACTER SET utf8mb4)
+                COLLATE utf8mb4_general_ci AS gender,
+
+            CAST(s.tocare_yn AS CHAR CHARACTER SET utf8mb4)
+                COLLATE utf8mb4_general_ci AS tocare_yn,
+
+            CAST(s.special_yn AS CHAR CHARACTER SET utf8mb4)
+                COLLATE utf8mb4_general_ci AS special_yn,
+
+            CAST(ms.state AS CHAR CHARACTER SET utf8mb4)
+                COLLATE utf8mb4_general_ci AS status,
+
+            CAST('S' AS CHAR CHARACTER SET utf8mb4)
+                COLLATE utf8mb4_general_ci AS patient_type
+
+        FROM medical_survey ms
+        INNER JOIN student s ON ms.patient_oid = s.oid
+        WHERE s.school_oid = #{schoolOid}
+          AND ms.dbsts = 'A'
+          AND DATE(ms.regist_dt) BETWEEN STR_TO_DATE(#{startDate}, '%Y%m%d')
+                                       AND STR_TO_DATE(#{endDate}, '%Y%m%d')
+
+        UNION ALL
+
+                <!-- ===== WORKER BRANCH ===== -->
+                SELECT
+            ms.oid,
+            ms.regist_dt AS wait_date,
+
+            CAST(NULL AS CHAR CHARACTER SET utf8mb4)
+                COLLATE utf8mb4_general_ci AS grade,
+
+            CAST(NULL AS CHAR CHARACTER SET utf8mb4)
+                COLLATE utf8mb4_general_ci AS class_num,
+
+            CAST(NULL AS CHAR CHARACTER SET utf8mb4)
+                COLLATE utf8mb4_general_ci AS student_number,
+
+            CAST(
+                AES_DECRYPT(
+                    UNHEX(w.name),
+                    '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+                )
+                AS CHAR CHARACTER SET utf8mb4
+            ) COLLATE utf8mb4_general_ci AS student_name,
+
+            CAST(w.gender AS CHAR CHARACTER SET utf8mb4)
+                COLLATE utf8mb4_general_ci AS gender,
+
+            CAST(w.tocare_yn AS CHAR CHARACTER SET utf8mb4)
+                COLLATE utf8mb4_general_ci AS tocare_yn,
+
+            CAST(NULL AS CHAR CHARACTER SET utf8mb4)
+                COLLATE utf8mb4_general_ci AS special_yn,
+
+            CAST(ms.state AS CHAR CHARACTER SET utf8mb4)
+                COLLATE utf8mb4_general_ci AS status,
+
+            CAST('W' AS CHAR CHARACTER SET utf8mb4)
+                COLLATE utf8mb4_general_ci AS patient_type
+
+        FROM medical_survey ms
+        INNER JOIN worker w ON ms.patient_oid = w.oid
+        WHERE w.school_oid = #{schoolOid}
+          AND ms.dbsts = 'A'
+          AND DATE(ms.regist_dt) BETWEEN STR_TO_DATE(#{startDate}, '%Y%m%d')
+                                       AND STR_TO_DATE(#{endDate}, '%Y%m%d')
+
+        ORDER BY wait_date DESC
+    </select>
+
+    <!-- 다중 삭제 (Soft Delete) -->
+    <update id="deleteWaitStatusByOids">
+        UPDATE medical_survey
+        SET dbsts = 'D'
+        WHERE oid IN
+        <foreach collection="waitOids" item="oid" open="(" separator="," close=")">
+            #{oid}
+        </foreach>
+    </update>
+
+</mapper>

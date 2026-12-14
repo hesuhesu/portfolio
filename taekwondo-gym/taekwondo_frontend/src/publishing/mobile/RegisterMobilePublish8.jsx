@@ -1,0 +1,215 @@
+import '../../login.css';
+import { useState } from 'react';
+
+export const RegisterMobilePublish8 = () => {
+  const [showPassword, setShowPassword] = useState(true);
+  return (
+    <>
+      <div className="container login_mob_container">
+        <div className="w-100">
+          <div className="mob_top_nav">
+            <div className="nav_holder">
+              <button className="btn btn-default p-0">
+                <img
+                  src={`${import.meta.env.VITE_URL_PATH}/assets/icons/mob_top_nav_left.png`}
+                  alt=""
+                />
+              </button>
+            </div>
+            <div className="title_top_nav">회원가입</div>
+            <div className="nav_holder"></div>
+          </div>
+
+          <img
+            className="mob_register_logo"
+            src={`${import.meta.env.VITE_URL_PATH}/assets/icons/logo_register.png`}
+            alt=""
+          />
+
+          <div className="mob_register_divider mb-30px"></div>
+
+          <div className="error_register">태권도장에 등록한 정보를 입력해 주세요</div>
+
+          <div className="frmlogin_row">
+            <label>이메일 (추후 변경 불가)</label>
+            <div className="d-flex align-items-center">
+              <input
+                placeholder="이메일을 입력해 주세요"
+                type="text"
+                className="form-control"
+                value={'hagbumo@testmail.kr '}
+                disabled
+              />
+              <button className="btn btn-primary w-90px h-40px ms-5px">이메일 변경</button>
+            </div>
+          </div>
+
+          <div className="frmlogin_row mt-30px">
+            <label>이메일 인증</label>
+            <div className="d-flex align-items-center">
+              <div className="input-group input">
+                <input
+                  placeholder="인증 코드 입력"
+                  className="form-control border-end-0"
+                  type="text"
+                  value={'010101'}
+                  disabled
+                />
+              </div>
+              <button className="btn btn-primary w-90px h-40px ms-5px" disabled>
+                인증 완료
+              </button>
+            </div>
+          </div>
+
+          <div className="frmlogin_row mt-30px">
+            <label>휴대전화 번호</label>
+            <div className="d-flex align-items-center">
+              <input
+                placeholder="-  없이 번호만 입력 해 주세요"
+                type="text"
+                className="form-control"
+                value={'01012345678'}
+                disabled
+              />
+              <button className="btn btn-primary w-90px h-40px ms-5px">번호 변경</button>
+            </div>
+          </div>
+
+          <div className="frmlogin_row mt-30px">
+            <label>휴대전화 번호 인증</label>
+            <div className="d-flex align-items-center">
+              <div className="input-group input">
+                <input
+                  placeholder="인증 코드 입력"
+                  className="form-control border-end-0"
+                  type="text"
+                  value={'010101'}
+                  disabled
+                />
+              </div>
+              <button className="btn btn-primary w-90px h-40px ms-5px" disabled>
+                인증 완료
+              </button>
+            </div>
+          </div>
+
+          <div className="frmlogin_row mt-30px">
+            <label>비밀번호</label>
+            <div className="input-group input">
+              <input
+                placeholder="8~20자리의 숫자, 영문, 특수문자 조합"
+                className="form-control border-end-0"
+                id="password"
+                name="password"
+                type={showPassword ? 'text' : 'password'}
+                value={'TESTPASSWORD123'}
+              />
+              <span className="input-group-text w-46px bg_fff" role="button">
+                <img
+                  src={`${import.meta.env.VITE_URL_PATH}/assets/icons/eye_open_icon.png`}
+                  alt="password open"
+                />
+              </span>
+            </div>
+          </div>
+
+          <div className="frmlogin_row mt-30px">
+            <label>비밀번호 확인</label>
+            <div className="input-group input">
+              <input
+                placeholder="비밀번호를 다시 한번 입력해 주세요"
+                className="form-control border-end-0"
+                id="password"
+                name="password"
+                type={showPassword ? 'text' : 'password'}
+                value={'TESTPASSWORD123'}
+              />
+              <span className="input-group-text w-46px bg_fff" role="button">
+                <img
+                  src={`${import.meta.env.VITE_URL_PATH}/assets/icons/eye_open_icon.png`}
+                  alt="password open"
+                />
+              </span>
+            </div>
+          </div>
+
+          <div className="frmlogin_row mt-30px">
+            <label>도장 초대코드</label>
+            <div className="d-flex align-items-center">
+              <input
+                placeholder="초대 코드를 입력해 주세요"
+                type="text"
+                className="form-control"
+                value={'HANA12'}
+              />
+              <button className="btn btn-primary w-90px h-40px ms-5px">도장 인증</button>
+              {/** 도장 인증 완료시 버튼 변경  */}
+              {/* <button className="btn btn-primary w-90px h-40px ms-5px" disabled>
+                인증 완료
+              </button> */}
+            </div>
+          </div>
+
+          <div className="form-check mt-30px">
+            <input
+              id="allTerms"
+              name="allTerms"
+              className="form-check-input mobile"
+              type="checkbox"
+              checked
+            />
+            <label className="form-check-label" htmlFor="allTerms">
+              전체동의
+            </label>
+          </div>
+
+          <div className="mob_register_divider mt-10px"></div>
+
+          <div className="ps-30px">
+            <div className="form-check mt-15px">
+              <input
+                id="terms1"
+                name="terms1"
+                className="form-check-input mobile"
+                type="checkbox"
+                checked
+              />
+              <label className="form-check-label" htmlFor="terms1">
+                서비스 이용 약관 (필수)
+              </label>
+            </div>
+
+            <div className="form-check mt-15px">
+              <input
+                id="terms2"
+                name="terms2"
+                className="form-check-input mobile"
+                type="checkbox"
+                checked
+              />
+              <label className="form-check-label" htmlFor="terms2">
+                개인정보 처리 방침 (필수)
+              </label>
+            </div>
+
+            <div className="form-check mt-15px">
+              <input
+                id="terms3"
+                name="terms3"
+                className="form-check-input mobile"
+                type="checkbox"
+                checked
+              />
+              <label className="form-check-label" htmlFor="terms3">
+                광고 및 마케팅 동의 (선택)
+              </label>
+            </div>
+          </div>
+
+          <button className="btn btn-primary h-46px w-100 mt-30px mb-30px">가입하기</button>
+        </div>
+      </div>
+    </>
+  );
+};

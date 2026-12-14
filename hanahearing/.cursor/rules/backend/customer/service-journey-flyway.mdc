@@ -1,0 +1,133 @@
+---
+description: 서비스 여정 Flyway 마이그레이션 파일별 체크리스트 — DDL·시드·제약·인덱스 검증
+globs:
+  - "hanahearing_backend/src/main/resources/db/migration/*journey*.sql"
+  - "hanahearing_backend/src/main/resources/db/migration/*Journey*.sql"
+  - "hanahearing_backend/src/main/resources/db/migration/V202604100001*.sql"
+  - "hanahearing_backend/src/main/resources/db/migration/V202604100002*.sql"
+alwaysApply: false
+---
+
+# 서비스 여정 Flyway 마이그레이션 체크리스트
+
+**역할**: 마이그레이션 파일 수정·추가 시 확인할 항목을 한 곳에 정리한다. 스키마 정본은 [service-journey.mdc](./service-journey.mdc) §5, 테이블 상세는 [tables.mdc](./tables.mdc) 참조.
+
+## 1. 파일 관례
+
+| 항목 | 규칙 |
+|------|------|
+| 경로 | `hanahearing_backend/src/main/resources/db/migration/` |
+| 파일명 | `V{yyyyMMdd}{nnnn}__{description}.sql` (프로젝트 관례) |
+| 멱등성 | `ON CONFLICT DO NOTHING` / `IF NOT EXISTS` 권장 |
+| ALTER/UPDATE | 코어 DDL(`V202604100001`)·시드(`V202604100002`) 내부에서는 **사용 금지** — 신규 마이그레이션으로 분리 |
+
+## 2. V202604100001 — 코어 DDL 체크리스트
+
+**파일**: `V202604100001__create_service_journey_core_tables.sql`
+
+### 2.1 테이블 생성 순서
+- [x] `customer_journey_focus` — PK `customer_id` (FK → customer)
+- [x] `service_journey` — PK `service_journey_id` (BIGSERIAL)
+- [x] `journey_step` — PK `journey_step_id`, FK → `service_journey` ON DELETE CASCADE
+- [x] `journey_checklist_item_template` — PK `template_item_id`
+- [x] `journey_step_item` — PK `journey_step_item_id`, FK → `journey_step` + `template`
+- [x] `journey_step_attachment` — PK `attachment_id`, FK → `journey_step` + `template`
+- [x] `service_journey_file` — PK `file_key` (CommonFileMapper 패턴)
+
+### 2.2 제약 & 인덱스 검증
+| 테이블 | 제약 / 인덱스 | 목적 |
+|--------|-------------|------|
+| `customer_journey_focus` | `focus_experience_id`·`focus_sale_id` + FK → experience/sale | 이중 대표(코어 DDL에 반영); `focus_context_*` 미사용 |
+| `service_journey` | `ck_..._current_step_no` CHECK 1~12 | 스텝 범위 |
+| `service_journey` | `ux_..._active_sale` UNIQUE WHERE deleted_at IS NULL AND sale_id NOT NULL | 고객당 활성 SALE 여정 1건 |
+| `service_journey` | `ux_..._active_experience` UNIQUE WHERE deleted_at IS NULL AND experience_id NOT NULL | 고객당 활성 EXP 여정 1건 |
+| `service_journey` | `ux_..._active_common` UNIQUE WHERE deleted_at IS NULL AND sale/exp IS NULL | 고객당 활성 COMMON 여정 1건 |
+| `journey_step` | `ux_..._step_no` UNIQUE (service_journey_id, step_no) | 여정당 스텝 번호 유일 |
+| `journey_step` | `ck_..._step_no` CHECK 1~12 | 스텝 범위 |
+| `journey_step` | `ck_..._context_type` CHECK IN ('COMMON','EXPERIENCE','SALE') | 컨텍스트 타입 |
+| `journey_checklist_item_template` | `uk_..._step_label` UNIQUE (step_no, item_label) | 스텝 내 라벨 유일 — 시드 ON CONFLICT 키 |
+| `journey_step_item` | `ux_..._unique` UNIQUE (journey_step_id, template_item_id) | 스텝-템플릿 쌍 유일 |
+| `journey_step_item` | `ck_..._checked_by` CHECK IN ('USER','AUTO') | 체크 주체 |
+
+### 2.3 주요 컬럼 확인
+- [ ] `journey_step.started_at` — 스텝 진입 시각 (COMMENT 확인)
+- [ ] `journey_step.force_complete_reason` — TEXT, NULL 허용 (COMMENT 확인)
+- [ ] `journey_checklist_item_template.rule_type` — VARCHAR(64) **NOT NULL**
+- [ ] `journey_checklist_item_template.rule_param_int` — INTEGER, NULL 허용
+- [ ] **`rule_json` 없음** — 규칙은 `rule_type` + `rule_param_int` 조합으로만 표현
+- [ ] `service_journey_file.file_org_name` — 단일 언더스코어 깨짐 방지 네이밍
+
+### 2.4 수정 시 주의
+- **기존 컬럼 변경 금지** — 신규 마이그레이션 `ALTER TABLE ADD COLUMN` 사용
+- **ON DELETE CASCADE** 체인: `service_journey` 삭제 → `journey_step` → `journey_step_item` + `journey_step_attachment` 연쇄 삭제
+- **소프트 삭제 정책**: `service_journey.deleted_at`, `journey_step_attachment.deleted_at`, `journey_checklist_item_template.deleted_at` — 물리 삭제 대신 timestamp 세팅
+
+## 3. V202604100002 — 시드 체크리스트
+
+**파일**: `V202604100002__seed_service_journey_checklist_template.sql`
+
+### 3.1 시드 구조
+- INSERT 대상: `journey_checklist_item_template`
+- 충돌 처리: `ON CONFLICT (step_no, item_label) DO NOTHING` — 기존 행 유지
+- 컬럼 목록: `step_no, item_label, required_yn, allow_manual_yn, points, rule_type, rule_param_int, sort_order, deleted_at, created_at, updated_at`
+
+### 3.2 스텝별 시드 항목 수
+| 스텝 | 항목 수 | 대표 rule_type |
+|------|---------|---------------|
+| 1 | 4 | MANUAL_ONLY, RESERVE_EXISTS, RESERVE_VISIT_CONFIRMED, NEW_CONSULT_RESERVE_SMS_RECORDED |
+| 2 | 9 | CUSTOMER_TERMS_AGREED, CUSTOMER_*_PRESENT, K_APHAB_FORM_A_STEP2_COMPLETE |
+| 3 | 4 | AUDIOGRAM_EXISTS/BC_PRESENT/AC_MASKING/BC_MASKING |
+| 4 | 5 | AUDIOGRAM_SRT/MCL/UCL/WRS/SRS |
+| 5 | 4 | MANUAL_ONLY x3 + CONSULTATION_CARP_PRESENT |
+| 6 | 2 | MANUAL_ONLY x2 |
+| 7 | 3 | PAYMENT_COMPLETED_BY_CONTEXT, STEP7_SIGNED_DOCS_BY_CONTEXT, MANUAL_ONLY |
+| 8 | 14 | HANACARE_APP_OTP_LOGIN_EXISTS(자동) + K_APHAB_BENEFIT_PROFILE_STEP8_COMPLETE(자동) + MANUAL_ONLY x12 |
+| 9 | 6 | MANUAL_ONLY x5 + FILE_MIN_COUNT |
+| 10 | 5 | MANUAL_ONLY x3 + RESERVE_PURPOSE_EXISTS x2 |
+| 11 | 4 | FILE_MIN_COUNT + MANUAL_ONLY x2 + RESERVE_PURPOSE_EXISTS |
+| 12 | 7 | K_IOI_HA_STEP12_COMPLETE, K_APHAB_BENEFIT_PROFILE_STEP12_POST_COMPLETE, AUDIOGRAM_AT_LEAST_TWO..., MANUAL_ONLY x4 |
+
+### 3.3 시드 수정 시 체크리스트
+- [ ] `rule_type` 문자열이 `ServiceJourneyAutoRuleEvaluator` switch 케이스와 **완전 일치**하는가?
+- [ ] `rule_param_int` 값이 Evaluator 기본값(`DEFAULT_WRS_SRS_THRESHOLD=20`, `DEFAULT_FILE_MIN_COUNT=1`)과 정합하는가?
+- [ ] `required_yn=TRUE`이면서 `allow_manual_yn=FALSE`인 항목의 `rule_type`이 AUTO 평가 가능한 타입인가?
+- [ ] `sort_order` 값이 스텝 내에서 유일하고 오름차순인가?
+- [ ] 신규 항목 추가 시 `ON CONFLICT DO NOTHING`이므로 기존 행은 변경 안 됨 — 수정 필요 시 별도 UPDATE 마이그레이션 필요
+- [ ] `deleted_at=NULL`인 항목만 활성 (인덱스 WHERE 조건)
+
+### 3.4 시드와 UI 동기화
+- 시드 `item_label`이 프론트엔드 UI에 **그대로 표시**됨 — 라벨 변경 시 프론트 확인 필수
+- `allow_manual_yn=FALSE` 항목은 프론트에서 체크박스 비활성화 처리 필요
+- `points` 값은 현재 UI 표시용/우선순위 참고용
+
+## 4. 신규 마이그레이션 추가 시
+
+### 컬럼 추가
+```sql
+-- 파일명 예: V202604XXNNNN__add_journey_step_new_column.sql
+ALTER TABLE journey_step ADD COLUMN new_column TYPE DEFAULT value;
+COMMENT ON COLUMN journey_step.new_column IS '설명';
+```
+
+### 시드 항목 추가
+```sql
+-- 파일명 예: V202604XXNNNN__add_step_N_checklist_item.sql
+INSERT INTO journey_checklist_item_template (step_no, item_label, required_yn, allow_manual_yn, points, rule_type, rule_param_int, sort_order)
+VALUES (N, '새 항목 라벨', FALSE, TRUE, 3, 'NEW_RULE_TYPE', NULL, 55)
+ON CONFLICT (step_no, item_label) DO NOTHING;
+```
+
+### 기존 시드 수정
+```sql
+-- 파일명 예: V202604XXNNNN__update_step_N_item_label.sql
+UPDATE journey_checklist_item_template
+   SET item_label = '수정된 라벨', updated_at = NOW()
+ WHERE step_no = N AND item_label = '기존 라벨';
+```
+
+## 5. Cross-ref
+
+- [service-journey.mdc](./service-journey.mdc) — API 계약·아키텍처 정본 (§5 Flyway)
+- [service-journey-rules.mdc](./service-journey-rules.mdc) — rule_type 상세·시드 동기화 체크리스트
+- [service-journey-steps.mdc](./service-journey-steps.mdc) — 스텝별 로직 요약
+- [tables.mdc](./tables.mdc) — 전체 테이블 스키마 참조

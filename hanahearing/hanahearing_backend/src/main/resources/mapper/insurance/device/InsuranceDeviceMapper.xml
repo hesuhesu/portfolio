@@ -1,0 +1,1963 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.insurance.device.mapper.InsuranceDeviceMapper">
+	<resultMap id="InsuranceDeviceDetailResultMap" type="com.hanahearing.insurance.device.dto.InsuranceDeviceDetailDTO" autoMapping="true">
+		<!-- 각 파일 타입별 매핑 -->
+		<association property="hearingTestFile" javaType="com.hanahearing.insurance.device.dto.InsuranceDeviceDetailDTO$FileInfo" autoMapping="true" columnPrefix="hearing_test_file_"/>
+
+		<association property="fittingReportFile" javaType="com.hanahearing.insurance.device.dto.InsuranceDeviceDetailDTO$FileInfo" autoMapping="true" columnPrefix="fitting_report_file_"/>
+
+		<association property="paymentReceiptFile" javaType="com.hanahearing.insurance.device.dto.InsuranceDeviceDetailDTO$FileInfo" autoMapping="true" columnPrefix="payment_receipt_file_"/>
+
+		<association property="taxInvoiceFile" javaType="com.hanahearing.insurance.device.dto.InsuranceDeviceDetailDTO$FileInfo" autoMapping="true" columnPrefix="tax_invoice_file_"/>
+
+		<association property="suitableManagementClaimFile" javaType="com.hanahearing.insurance.device.dto.InsuranceDeviceDetailDTO$FileInfo" autoMapping="true" columnPrefix="suitable_management_claim_file_"/>
+
+		<association property="suitableManagementClaimSecondFile" javaType="com.hanahearing.insurance.device.dto.InsuranceDeviceDetailDTO$FileInfo" autoMapping="true" columnPrefix="suitable_management_claim_second_file_"/>
+
+		<association property="suitableManagementClaimThirdFile" javaType="com.hanahearing.insurance.device.dto.InsuranceDeviceDetailDTO$FileInfo" autoMapping="true" columnPrefix="suitable_management_claim_third_file_"/>
+
+		<association property="suitableManagementClaimFourthFile" javaType="com.hanahearing.insurance.device.dto.InsuranceDeviceDetailDTO$FileInfo" autoMapping="true" columnPrefix="suitable_management_claim_fourth_file_"/>
+
+		<association property="authorizationFile" javaType="com.hanahearing.insurance.device.dto.InsuranceDeviceDetailDTO$FileInfo" autoMapping="true" columnPrefix="authorization_file_"/>
+
+		<association property="identificationFile" javaType="com.hanahearing.insurance.device.dto.InsuranceDeviceDetailDTO$FileInfo" autoMapping="true" columnPrefix="identification_file_"/>
+
+		<!-- 적절관리청구서 정보 -->
+		<association property="suitableManagementClaim" javaType="com.hanahearing.domain.InsuranceSuitableManagementClaim" autoMapping="true" columnPrefix="suitable_management_claim_"/>
+
+		<association property="suitableManagementClaimSecond" javaType="com.hanahearing.domain.InsuranceSuitableManagementClaimSecond" autoMapping="true" columnPrefix="suitable_management_claim_second_"/>
+
+		<association property="suitableManagementClaimThird" javaType="com.hanahearing.domain.InsuranceSuitableManagementClaimThird" autoMapping="true" columnPrefix="suitable_management_claim_third_"/>
+
+		<association property="suitableManagementClaimFourth" javaType="com.hanahearing.domain.InsuranceSuitableManagementClaimFourth" autoMapping="true" columnPrefix="suitable_management_claim_fourth_"/>
+
+		<!-- 위임장 정보 -->
+		<association property="authorization" javaType="com.hanahearing.domain.InsuranceDeviceAuthorization" autoMapping="true" columnPrefix="authorization_"/>
+	</resultMap>
+
+
+	<select id="getDetail" resultMap="InsuranceDeviceDetailResultMap">
+		SELECT
+			-- 기본 정보 (camelCase로 alias)
+			id.insurance_document_id as insuranceDocumentId,
+			id.sale_id as saleId,
+			p.product_name as productName,
+			id.product_id as productId,
+			id.franchise_id as franchiseId,
+			id.customer_id as customerId,
+			c.name as customerName,
+			c.alias AS customerAlias,
+			id.created_at as createdAt,
+			id.updated_at as updatedAt,
+
+			-- insurance_document 테이블에서 추가로 가져올 필드들
+			id.price as price,
+			id.my_charge as myCharge,
+			id.delegate_amount as delegateAmount,
+			id.charge_dt as chargeDt,
+			id.delegate as delegate,
+			id.submit_dt1 as submitDt1,
+			id.submit_dt2 as submitDt2,
+			id.submit_dt3 as submitDt3,
+			id.submit_dt4 as submitDt4,
+			id.submit_checked1 as submitChecked1,
+			id.submit_checked2 as submitChecked2,
+			id.submit_checked3 as submitChecked3,
+			id.submit_checked4 as submitChecked4,
+
+			-- 청력검사지 파일 (prefix: hearing_test_file_)
+			htf.insurance_device_file_id as hearing_test_file_insuranceDeviceFileId,
+			htf.file_key as hearing_test_file_fileKey,
+			htf.file_url as hearing_test_file_fileUrl,
+			htf.file_org_name as hearing_test_file_fileOrgName,
+			htf.created_at as hearing_test_file_createdAt,
+			htf.updated_at as hearing_test_file_updatedAt,
+
+			-- 피팅리포트 파일 (prefix: fitting_report_file_)
+			frf.insurance_device_file_id as fitting_report_file_insuranceDeviceFileId,
+			frf.file_key as fitting_report_file_fileKey,
+			frf.file_url as fitting_report_file_fileUrl,
+			frf.file_org_name as fitting_report_file_fileOrgName,
+			frf.created_at as fitting_report_file_createdAt,
+			frf.updated_at as fitting_report_file_updatedAt,
+
+			-- 본인부담 영수증 파일 (prefix: payment_receipt_file_)
+			prf.insurance_device_file_id as payment_receipt_file_insuranceDeviceFileId,
+			prf.file_key as payment_receipt_file_fileKey,
+			prf.file_url as payment_receipt_file_fileUrl,
+			prf.file_org_name as payment_receipt_file_fileOrgName,
+			prf.created_at as payment_receipt_file_createdAt,
+			prf.updated_at as payment_receipt_file_updatedAt,
+
+			-- 세금계산서 파일 (prefix: tax_invoice_file_)
+			tif.insurance_device_file_id as tax_invoice_file_insuranceDeviceFileId,
+			tif.file_key as tax_invoice_file_fileKey,
+			tif.file_url as tax_invoice_file_fileUrl,
+			tif.file_org_name as tax_invoice_file_fileOrgName,
+			tif.created_at as tax_invoice_file_createdAt,
+			tif.updated_at as tax_invoice_file_updatedAt,
+
+			-- 적합관리청구서 1차 파일 (prefix: suitable_management_claim_file_)
+			smcf.insurance_device_file_id as suitable_management_claim_file_insuranceDeviceFileId,
+			smcf.file_key as suitable_management_claim_file_fileKey,
+			smcf.file_url as suitable_management_claim_file_fileUrl,
+			smcf.file_org_name as suitable_management_claim_file_fileOrgName,
+			smcf.created_at as suitable_management_claim_file_createdAt,
+			smcf.updated_at as suitable_management_claim_file_updatedAt,
+
+			-- 적합관리청구서 2차 파일 (prefix: suitable_management_claim_second_file_)
+			smcf2.insurance_device_file_id as suitable_management_claim_second_file_insuranceDeviceFileId,
+			smcf2.file_key as suitable_management_claim_second_file_fileKey,
+			smcf2.file_url as suitable_management_claim_second_file_fileUrl,
+			smcf2.file_org_name as suitable_management_claim_second_file_fileOrgName,
+			smcf2.created_at as suitable_management_claim_second_file_createdAt,
+			smcf2.updated_at as suitable_management_claim_second_file_updatedAt,
+
+			-- 적합관리청구서 3차 파일 (prefix: suitable_management_claim_third_file_)
+			smcf3.insurance_device_file_id as suitable_management_claim_third_file_insuranceDeviceFileId,
+			smcf3.file_key as suitable_management_claim_third_file_fileKey,
+			smcf3.file_url as suitable_management_claim_third_file_fileUrl,
+			smcf3.file_org_name as suitable_management_claim_third_file_fileOrgName,
+			smcf3.created_at as suitable_management_claim_third_file_createdAt,
+			smcf3.updated_at as suitable_management_claim_third_file_updatedAt,
+
+			-- 적합관리청구서 4차 파일 (prefix: suitable_management_claim_fourth_file_)
+			smcf4.insurance_device_file_id as suitable_management_claim_fourth_file_insuranceDeviceFileId,
+			smcf4.file_key as suitable_management_claim_fourth_file_fileKey,
+			smcf4.file_url as suitable_management_claim_fourth_file_fileUrl,
+			smcf4.file_org_name as suitable_management_claim_fourth_file_fileOrgName,
+			smcf4.created_at as suitable_management_claim_fourth_file_createdAt,
+			smcf4.updated_at as suitable_management_claim_fourth_file_updatedAt,
+
+			-- 신분증 파일 (prefix: identification_file_)
+			idf.insurance_device_file_id as identification_file_insuranceDeviceFileId,
+			idf.file_key as identification_file_fileKey,
+			idf.file_url as identification_file_fileUrl,
+			idf.file_org_name as identification_file_fileOrgName,
+			idf.created_at as identification_file_createdAt,
+			idf.updated_at as identification_file_updatedAt,
+
+			-- 위임장 파일 (prefix: authorization_file_)
+			auf.insurance_device_file_id as authorization_file_insuranceDeviceFileId,
+			auf.file_key as authorization_file_fileKey,
+			auf.file_url as authorization_file_fileUrl,
+			auf.file_org_name as authorization_file_fileOrgName,
+			auf.created_at as authorization_file_createdAt,
+			auf.updated_at as authorization_file_updatedAt,
+
+			-- 적절관리청구서 1차 정보 (prefix: suitable_management_claim_)
+			ismc.insurance_suitable_management_claim_id as suitable_management_claim_insuranceSuitableManagementClaimId,
+			ismc.insurance_document_id as suitable_management_claim_insuranceDocumentId,
+
+			-- form1: 급여를 받은 사람
+			ismc.form1_name as suitable_management_claim_form1Name,
+			ismc.form1_jumin as suitable_management_claim_form1Jumin,
+			ismc.form1_phone as suitable_management_claim_form1Phone,
+
+			-- form2: 보청기 정보
+			ismc.form2_model as suitable_management_claim_form2Model,
+			ismc.form2_jejo as suitable_management_claim_form2Jejo,
+			ismc.form2_rl as suitable_management_claim_form2RL,
+			ismc.form2_comp as suitable_management_claim_form2Comp,
+			ismc.form2_corp_no as suitable_management_claim_form2CorpNo,
+			ismc.form2_buy_dt as suitable_management_claim_form2BuyDt,
+
+			-- form3: 적합관리 제공업소
+			ismc.form3_name as suitable_management_claim_form3Name,
+			ismc.form3_corp_no as suitable_management_claim_form3CorpNo,
+			ismc.form3_ceo as suitable_management_claim_form3Ceo,
+			ismc.form3_addr as suitable_management_claim_form3Addr,
+			ismc.form3_phone as suitable_management_claim_form3Phone,
+
+			-- form4: 적합관리 차수
+			ismc.form4_chasu as suitable_management_claim_form4Chasu,
+
+			-- form5: 적합관리 업소 변경
+			ismc.form5_change as suitable_management_claim_form5Change,
+			ismc.form5_option as suitable_management_claim_form5Option,
+
+			-- form6: 적합관리일자
+			ismc.form6_dt1 as suitable_management_claim_form6Dt1,
+			ismc.form6_dt2 as suitable_management_claim_form6Dt2,
+			ismc.form6_dt3 as suitable_management_claim_form6Dt3,
+			ismc.form6_dt4 as suitable_management_claim_form6Dt4,
+
+			-- form7: 적합관리 서비스 내용
+			ismc.form7_text1 as suitable_management_claim_form7Text1,
+			ismc.form7_text2 as suitable_management_claim_form7Text2,
+			ismc.form7_text3 as suitable_management_claim_form7Text3,
+			ismc.form7_text4 as suitable_management_claim_form7Text4,
+			ismc.form7_ox1 as suitable_management_claim_form7OX1,
+			ismc.form7_ox2 as suitable_management_claim_form7OX2,
+			ismc.form7_ox3 as suitable_management_claim_form7OX3,
+			ismc.form7_ox4 as suitable_management_claim_form7OX4,
+			ismc.form7_name1 as suitable_management_claim_form7Name1,
+			ismc.form7_name2 as suitable_management_claim_form7Name2,
+			ismc.form7_name3 as suitable_management_claim_form7Name3,
+			ismc.form7_name4 as suitable_management_claim_form7Name4,
+			ismc.form7_name as suitable_management_claim_form7Name,
+
+			-- form8: 서비스 금액
+			ismc.form8_price as suitable_management_claim_form8Price,
+
+			-- form9: 본인부담액
+			ismc.form9_my_spend as suitable_management_claim_form9MySpend,
+
+			-- form10: 청구금액
+			ismc.form10_charge as suitable_management_claim_form10Charge,
+
+			-- form11: 수령계좌
+			ismc.form11_option as suitable_management_claim_form11Option,
+			ismc.form11_bank as suitable_management_claim_form11Bank,
+			ismc.form11_account as suitable_management_claim_form11Account,
+			ismc.form11_account_name as suitable_management_claim_form11AccountName,
+			ismc.form11_jumin_corp_no as suitable_management_claim_form11JuminCorpNo,
+
+			-- form12: 청구인
+			ismc.form12_name as suitable_management_claim_form12Name,
+			ismc.form12_jumin as suitable_management_claim_form12Jumin,
+			ismc.form12_relation as suitable_management_claim_form12Relation,
+			ismc.form12_phone as suitable_management_claim_form12Phone,
+			ismc.form12_ceo as suitable_management_claim_form12Ceo,
+
+			-- 문서 작성일 및 서명
+			ismc.dateyyyy as suitable_management_claim_dateyyyy,
+			ismc.datemm as suitable_management_claim_datemm,
+			ismc.datedd as suitable_management_claim_datedd,
+			ismc.sign_name as suitable_management_claim_signName,
+
+      ismc.file_key as suitable_management_claim_fileKey,
+			ismc.file_url as suitable_management_claim_fileUrl,
+			ismc.file_org_name as suitable_management_claim_fileOrgName,
+			ismc.updated_at as suitable_management_claim_updatedAt,
+      ismc.sign_file_key1 as suitable_management_claim_signFileKey1,
+      ismc.sign_file_url1 as suitable_management_claim_signFileUrl1,
+      ismc.sign_file_org_name1 as suitable_management_claim_signFileOrgName1,
+      ismc.sign_updated_at1 as suitable_management_claim_signUpdatedAt1,
+      ismc.sign_file_key2 as suitable_management_claim_signFileKey2,
+      ismc.sign_file_url2 as suitable_management_claim_signFileUrl2,
+      ismc.sign_file_org_name2 as suitable_management_claim_signFileOrgName2,
+      ismc.sign_updated_at2 as suitable_management_claim_signUpdatedAt2,
+      ismc.sign_file_key3 as suitable_management_claim_signFileKey3,
+      ismc.sign_file_url3 as suitable_management_claim_signFileUrl3,
+      ismc.sign_file_org_name3 as suitable_management_claim_signFileOrgName3,
+      ismc.sign_updated_at3 as suitable_management_claim_signUpdatedAt3,
+
+			ismc.created_at as suitable_management_claim_createdAt,
+			ismc.updated_at as suitable_management_claim_updatedAt,
+			ismc.delegate as suitable_management_claim_delegate,
+
+			-- 적절관리청구서 2차 정보 (prefix: suitable_management_claim_second_)
+			ismc2.insurance_suitable_management_claim_second_id as suitable_management_claim_second_insuranceSuitableManagementClaimId,
+			ismc2.insurance_document_id as suitable_management_claim_second_insuranceDocumentId,
+			ismc2.form1_name as suitable_management_claim_second_form1Name,
+			ismc2.form1_jumin as suitable_management_claim_second_form1Jumin,
+			ismc2.form1_phone as suitable_management_claim_second_form1Phone,
+			ismc2.form2_model as suitable_management_claim_second_form2Model,
+			ismc2.form2_jejo as suitable_management_claim_second_form2Jejo,
+			ismc2.form2_rl as suitable_management_claim_second_form2RL,
+			ismc2.form2_comp as suitable_management_claim_second_form2Comp,
+			ismc2.form2_corp_no as suitable_management_claim_second_form2CorpNo,
+			ismc2.form2_buy_dt as suitable_management_claim_second_form2BuyDt,
+			ismc2.form3_name as suitable_management_claim_second_form3Name,
+			ismc2.form3_corp_no as suitable_management_claim_second_form3CorpNo,
+			ismc2.form3_ceo as suitable_management_claim_second_form3Ceo,
+			ismc2.form3_addr as suitable_management_claim_second_form3Addr,
+			ismc2.form3_phone as suitable_management_claim_second_form3Phone,
+			ismc2.form4_chasu as suitable_management_claim_second_form4Chasu,
+			ismc2.form5_change as suitable_management_claim_second_form5Change,
+			ismc2.form5_option as suitable_management_claim_second_form5Option,
+			ismc2.form6_dt1 as suitable_management_claim_second_form6Dt1,
+			ismc2.form6_dt2 as suitable_management_claim_second_form6Dt2,
+			ismc2.form6_dt3 as suitable_management_claim_second_form6Dt3,
+			ismc2.form6_dt4 as suitable_management_claim_second_form6Dt4,
+			ismc2.form7_text1 as suitable_management_claim_second_form7Text1,
+			ismc2.form7_text2 as suitable_management_claim_second_form7Text2,
+			ismc2.form7_text3 as suitable_management_claim_second_form7Text3,
+			ismc2.form7_text4 as suitable_management_claim_second_form7Text4,
+			ismc2.form7_ox1 as suitable_management_claim_second_form7OX1,
+			ismc2.form7_ox2 as suitable_management_claim_second_form7OX2,
+			ismc2.form7_ox3 as suitable_management_claim_second_form7OX3,
+			ismc2.form7_ox4 as suitable_management_claim_second_form7OX4,
+			ismc2.form7_name1 as suitable_management_claim_second_form7Name1,
+			ismc2.form7_name2 as suitable_management_claim_second_form7Name2,
+			ismc2.form7_name3 as suitable_management_claim_second_form7Name3,
+			ismc2.form7_name4 as suitable_management_claim_second_form7Name4,
+			ismc2.form7_name as suitable_management_claim_second_form7Name,
+			ismc2.form8_price as suitable_management_claim_second_form8Price,
+			ismc2.form9_my_spend as suitable_management_claim_second_form9MySpend,
+			ismc2.form10_charge as suitable_management_claim_second_form10Charge,
+			ismc2.form11_option as suitable_management_claim_second_form11Option,
+			ismc2.form11_bank as suitable_management_claim_second_form11Bank,
+			ismc2.form11_account as suitable_management_claim_second_form11Account,
+			ismc2.form11_account_name as suitable_management_claim_second_form11AccountName,
+			ismc2.form11_jumin_corp_no as suitable_management_claim_second_form11JuminCorpNo,
+			ismc2.form12_name as suitable_management_claim_second_form12Name,
+			ismc2.form12_jumin as suitable_management_claim_second_form12Jumin,
+			ismc2.form12_relation as suitable_management_claim_second_form12Relation,
+			ismc2.form12_phone as suitable_management_claim_second_form12Phone,
+			ismc2.form12_ceo as suitable_management_claim_second_form12Ceo,
+			ismc2.dateyyyy as suitable_management_claim_second_dateyyyy,
+			ismc2.datemm as suitable_management_claim_second_datemm,
+			ismc2.datedd as suitable_management_claim_second_datedd,
+			ismc2.sign_name as suitable_management_claim_second_signName,
+      ismc2.file_key as suitable_management_claim_second_fileKey,
+      ismc2.file_url as suitable_management_claim_second_fileUrl,
+      ismc2.file_org_name as suitable_management_claim_second_fileOrgName,
+      ismc2.updated_at as suitable_management_claim_second_updatedAt,
+      ismc2.sign_file_key1 as suitable_management_claim_second_signFileKey1,
+      ismc2.sign_file_url1 as suitable_management_claim_second_signFileUrl1,
+      ismc2.sign_file_org_name1 as suitable_management_claim_second_signFileOrgName1,
+      ismc2.sign_updated_at1 as suitable_management_claim_second_signUpdatedAt1,
+      ismc2.sign_file_key2 as suitable_management_claim_second_signFileKey2,
+      ismc2.sign_file_url2 as suitable_management_claim_second_signFileUrl2,
+      ismc2.sign_file_org_name2 as suitable_management_claim_second_signFileOrgName2,
+      ismc2.sign_updated_at2 as suitable_management_claim_second_signUpdatedAt2,
+      ismc2.sign_file_key3 as suitable_management_claim_second_signFileKey3,
+      ismc2.sign_file_url3 as suitable_management_claim_second_signFileUrl3,
+      ismc2.sign_file_org_name3 as suitable_management_claim_second_signFileOrgName3,
+      ismc2.sign_updated_at3 as suitable_management_claim_second_signUpdatedAt3,
+			ismc2.created_at as suitable_management_claim_second_createdAt,
+			ismc2.updated_at as suitable_management_claim_second_updatedAt,
+			ismc2.delegate as suitable_management_claim_second_delegate,
+
+			-- 적합관리청구서 3차 정보 (prefix: suitable_management_claim_third_)
+			ismc3.insurance_suitable_management_claim_third_id as suitable_management_claim_third_insuranceSuitableManagementClaimId,
+			ismc3.insurance_document_id as suitable_management_claim_third_insuranceDocumentId,
+			ismc3.form1_name as suitable_management_claim_third_form1Name,
+			ismc3.form1_jumin as suitable_management_claim_third_form1Jumin,
+			ismc3.form1_phone as suitable_management_claim_third_form1Phone,
+			ismc3.form2_model as suitable_management_claim_third_form2Model,
+			ismc3.form2_jejo as suitable_management_claim_third_form2Jejo,
+			ismc3.form2_rl as suitable_management_claim_third_form2RL,
+			ismc3.form2_comp as suitable_management_claim_third_form2Comp,
+			ismc3.form2_corp_no as suitable_management_claim_third_form2CorpNo,
+			ismc3.form2_buy_dt as suitable_management_claim_third_form2BuyDt,
+			ismc3.form3_name as suitable_management_claim_third_form3Name,
+			ismc3.form3_corp_no as suitable_management_claim_third_form3CorpNo,
+			ismc3.form3_ceo as suitable_management_claim_third_form3Ceo,
+			ismc3.form3_addr as suitable_management_claim_third_form3Addr,
+			ismc3.form3_phone as suitable_management_claim_third_form3Phone,
+			ismc3.form4_chasu as suitable_management_claim_third_form4Chasu,
+			ismc3.form5_change as suitable_management_claim_third_form5Change,
+			ismc3.form5_option as suitable_management_claim_third_form5Option,
+			ismc3.form6_dt1 as suitable_management_claim_third_form6Dt1,
+			ismc3.form6_dt2 as suitable_management_claim_third_form6Dt2,
+			ismc3.form6_dt3 as suitable_management_claim_third_form6Dt3,
+			ismc3.form6_dt4 as suitable_management_claim_third_form6Dt4,
+			ismc3.form7_text1 as suitable_management_claim_third_form7Text1,
+			ismc3.form7_text2 as suitable_management_claim_third_form7Text2,
+			ismc3.form7_text3 as suitable_management_claim_third_form7Text3,
+			ismc3.form7_text4 as suitable_management_claim_third_form7Text4,
+			ismc3.form7_ox1 as suitable_management_claim_third_form7OX1,
+			ismc3.form7_ox2 as suitable_management_claim_third_form7OX2,
+			ismc3.form7_ox3 as suitable_management_claim_third_form7OX3,
+			ismc3.form7_ox4 as suitable_management_claim_third_form7OX4,
+			ismc3.form7_name1 as suitable_management_claim_third_form7Name1,
+			ismc3.form7_name2 as suitable_management_claim_third_form7Name2,
+			ismc3.form7_name3 as suitable_management_claim_third_form7Name3,
+			ismc3.form7_name4 as suitable_management_claim_third_form7Name4,
+			ismc3.form7_name as suitable_management_claim_third_form7Name,
+			ismc3.form8_price as suitable_management_claim_third_form8Price,
+			ismc3.form9_my_spend as suitable_management_claim_third_form9MySpend,
+			ismc3.form10_charge as suitable_management_claim_third_form10Charge,
+			ismc3.form11_option as suitable_management_claim_third_form11Option,
+			ismc3.form11_bank as suitable_management_claim_third_form11Bank,
+			ismc3.form11_account as suitable_management_claim_third_form11Account,
+			ismc3.form11_account_name as suitable_management_claim_third_form11AccountName,
+			ismc3.form11_jumin_corp_no as suitable_management_claim_third_form11JuminCorpNo,
+			ismc3.form12_name as suitable_management_claim_third_form12Name,
+			ismc3.form12_jumin as suitable_management_claim_third_form12Jumin,
+			ismc3.form12_relation as suitable_management_claim_third_form12Relation,
+			ismc3.form12_phone as suitable_management_claim_third_form12Phone,
+			ismc3.form12_ceo as suitable_management_claim_third_form12Ceo,
+			ismc3.dateyyyy as suitable_management_claim_third_dateyyyy,
+			ismc3.datemm as suitable_management_claim_third_datemm,
+			ismc3.datedd as suitable_management_claim_third_datedd,
+			ismc3.sign_name as suitable_management_claim_third_signName,
+      ismc3.file_key as suitable_management_claim_third_fileKey,
+      ismc3.file_url as suitable_management_claim_third_fileUrl,
+      ismc3.file_org_name as suitable_management_claim_third_fileOrgName,
+      ismc3.updated_at as suitable_management_claim_third_updatedAt,
+      ismc3.sign_file_key1 as suitable_management_claim_third_signFileKey1,
+      ismc3.sign_file_url1 as suitable_management_claim_third_signFileUrl1,
+      ismc3.sign_file_org_name1 as suitable_management_claim_third_signFileOrgName1,
+      ismc3.sign_updated_at1 as suitable_management_claim_third_signUpdatedAt1,
+      ismc3.sign_file_key2 as suitable_management_claim_third_signFileKey2,
+      ismc3.sign_file_url2 as suitable_management_claim_third_signFileUrl2,
+      ismc3.sign_file_org_name2 as suitable_management_claim_third_signFileOrgName2,
+      ismc3.sign_updated_at2 as suitable_management_claim_third_signUpdatedAt2,
+      ismc3.sign_file_key3 as suitable_management_claim_third_signFileKey3,
+      ismc3.sign_file_url3 as suitable_management_claim_third_signFileUrl3,
+      ismc3.sign_file_org_name3 as suitable_management_claim_third_signFileOrgName3,
+      ismc3.sign_updated_at3 as suitable_management_claim_third_signUpdatedAt3,
+			ismc3.created_at as suitable_management_claim_third_createdAt,
+			ismc3.updated_at as suitable_management_claim_third_updatedAt,
+			ismc3.delegate as suitable_management_claim_third_delegate,
+
+			-- 적합관리청구서 4차 정보 (prefix: suitable_management_claim_fourth_)
+			ismc4.insurance_suitable_management_claim_fourth_id as suitable_management_claim_fourth_insuranceSuitableManagementClaimId,
+			ismc4.insurance_document_id as suitable_management_claim_fourth_insuranceDocumentId,
+			ismc4.form1_name as suitable_management_claim_fourth_form1Name,
+			ismc4.form1_jumin as suitable_management_claim_fourth_form1Jumin,
+			ismc4.form1_phone as suitable_management_claim_fourth_form1Phone,
+			ismc4.form2_model as suitable_management_claim_fourth_form2Model,
+			ismc4.form2_jejo as suitable_management_claim_fourth_form2Jejo,
+			ismc4.form2_rl as suitable_management_claim_fourth_form2RL,
+			ismc4.form2_comp as suitable_management_claim_fourth_form2Comp,
+			ismc4.form2_corp_no as suitable_management_claim_fourth_form2CorpNo,
+			ismc4.form2_buy_dt as suitable_management_claim_fourth_form2BuyDt,
+			ismc4.form3_name as suitable_management_claim_fourth_form3Name,
+			ismc4.form3_corp_no as suitable_management_claim_fourth_form3CorpNo,
+			ismc4.form3_ceo as suitable_management_claim_fourth_form3Ceo,
+			ismc4.form3_addr as suitable_management_claim_fourth_form3Addr,
+			ismc4.form3_phone as suitable_management_claim_fourth_form3Phone,
+			ismc4.form4_chasu as suitable_management_claim_fourth_form4Chasu,
+			ismc4.form5_change as suitable_management_claim_fourth_form5Change,
+			ismc4.form5_option as suitable_management_claim_fourth_form5Option,
+			ismc4.form6_dt1 as suitable_management_claim_fourth_form6Dt1,
+			ismc4.form6_dt2 as suitable_management_claim_fourth_form6Dt2,
+			ismc4.form6_dt3 as suitable_management_claim_fourth_form6Dt3,
+			ismc4.form6_dt4 as suitable_management_claim_fourth_form6Dt4,
+			ismc4.form7_text1 as suitable_management_claim_fourth_form7Text1,
+			ismc4.form7_text2 as suitable_management_claim_fourth_form7Text2,
+			ismc4.form7_text3 as suitable_management_claim_fourth_form7Text3,
+			ismc4.form7_text4 as suitable_management_claim_fourth_form7Text4,
+			ismc4.form7_ox1 as suitable_management_claim_fourth_form7OX1,
+			ismc4.form7_ox2 as suitable_management_claim_fourth_form7OX2,
+			ismc4.form7_ox3 as suitable_management_claim_fourth_form7OX3,
+			ismc4.form7_ox4 as suitable_management_claim_fourth_form7OX4,
+			ismc4.form7_name1 as suitable_management_claim_fourth_form7Name1,
+			ismc4.form7_name2 as suitable_management_claim_fourth_form7Name2,
+			ismc4.form7_name3 as suitable_management_claim_fourth_form7Name3,
+			ismc4.form7_name4 as suitable_management_claim_fourth_form7Name4,
+			ismc4.form7_name as suitable_management_claim_fourth_form7Name,
+			ismc4.form8_price as suitable_management_claim_fourth_form8Price,
+			ismc4.form9_my_spend as suitable_management_claim_fourth_form9MySpend,
+			ismc4.form10_charge as suitable_management_claim_fourth_form10Charge,
+			ismc4.form11_option as suitable_management_claim_fourth_form11Option,
+			ismc4.form11_bank as suitable_management_claim_fourth_form11Bank,
+			ismc4.form11_account as suitable_management_claim_fourth_form11Account,
+			ismc4.form11_account_name as suitable_management_claim_fourth_form11AccountName,
+			ismc4.form11_jumin_corp_no as suitable_management_claim_fourth_form11JuminCorpNo,
+			ismc4.form12_name as suitable_management_claim_fourth_form12Name,
+			ismc4.form12_jumin as suitable_management_claim_fourth_form12Jumin,
+			ismc4.form12_relation as suitable_management_claim_fourth_form12Relation,
+			ismc4.form12_phone as suitable_management_claim_fourth_form12Phone,
+			ismc4.form12_ceo as suitable_management_claim_fourth_form12Ceo,
+			ismc4.dateyyyy as suitable_management_claim_fourth_dateyyyy,
+			ismc4.datemm as suitable_management_claim_fourth_datemm,
+			ismc4.datedd as suitable_management_claim_fourth_datedd,
+			ismc4.sign_name as suitable_management_claim_fourth_signName,
+      ismc4.file_key as suitable_management_claim_fourth_fileKey,
+      ismc4.file_url as suitable_management_claim_fourth_fileUrl,
+      ismc4.file_org_name as suitable_management_claim_fourth_fileOrgName,
+      ismc4.updated_at as suitable_management_claim_fourth_updatedAt,
+      ismc4.sign_file_key1 as suitable_management_claim_fourth_signFileKey1,
+      ismc4.sign_file_url1 as suitable_management_claim_fourth_signFileUrl1,
+      ismc4.sign_file_org_name1 as suitable_management_claim_fourth_signFileOrgName1,
+      ismc4.sign_updated_at1 as suitable_management_claim_fourth_signUpdatedAt1,
+      ismc4.sign_file_key2 as suitable_management_claim_fourth_signFileKey2,
+      ismc4.sign_file_url2 as suitable_management_claim_fourth_signFileUrl2,
+      ismc4.sign_file_org_name2 as suitable_management_claim_fourth_signFileOrgName2,
+      ismc4.sign_updated_at2 as suitable_management_claim_fourth_signUpdatedAt2,
+      ismc4.sign_file_key3 as suitable_management_claim_fourth_signFileKey3,
+      ismc4.sign_file_url3 as suitable_management_claim_fourth_signFileUrl3,
+      ismc4.sign_file_org_name3 as suitable_management_claim_fourth_signFileOrgName3,
+      ismc4.sign_updated_at3 as suitable_management_claim_fourth_signUpdatedAt3,
+			ismc4.created_at as suitable_management_claim_fourth_createdAt,
+			ismc4.updated_at as suitable_management_claim_fourth_updatedAt,
+			ismc4.delegate as suitable_management_claim_fourth_delegate,
+
+			-- 위임장 정보 (prefix: authorization_)
+			ida.insurance_device_authorization_id as authorization_insuranceDeviceAuthorizationId,
+			ida.contract_dt as authorization_contractDt,
+			ida.form1_name as authorization_form1Name,
+			ida.form1_jumin as authorization_form1Jumin,
+			ida.form1_legal_name as authorization_form1LegalName,
+			ida.form1_legal_birth_date as authorization_form1LegalBirthDate,
+			ida.form1_legal_relation as authorization_form1LegalRelation,
+			ida.form1_phone_number as authorization_form1PhoneNumber,
+			ida.form1_sms_agree as authorization_form1SmsAgree,
+			ida.form2_name as authorization_form2Name,
+			ida.form2_business_number as authorization_form2BusinessNumber,
+			ida.form2_owner_name as authorization_form2OwnerName,
+			ida.form2_phone_number as authorization_form2PhoneNumber,
+			ida.form3_remark as authorization_form3Remark,
+			ida.written_date as authorization_writtenDate,
+			ida.sign_file_key as authorization_signFileKey,
+			ida.sign_file_url as authorization_signFileUrl,
+			ida.sign_file_org_name as authorization_signFileOrgName,
+			ida.sign_updated_at as authorization_signUpdatedAt,
+			ida.created_at as authorization_createdAt,
+			ida.updated_at as authorization_updatedAt,
+			ida.file_key as authorization_fileKey,
+			ida.file_url as authorization_fileUrl,
+			ida.file_org_name as authorization_fileOrgName,
+			ida.file_updated_at as authorization_fileUpdatedAt
+
+		FROM insurance_document id
+					 -- 다건 가능 타입: 행 폭증 방지를 위해 타입별 최신 1건만 LATERAL 조인
+					 LEFT JOIN LATERAL (
+						SELECT f.insurance_device_file_id, f.file_key, f.file_url, f.file_org_name, f.created_at, f.updated_at
+						FROM insurance_device_file f
+						WHERE f.insurance_document_id = id.insurance_document_id AND f.file_type = 'HEARING_TEST'
+						ORDER BY f.insurance_device_file_id DESC
+						LIMIT 1
+					 ) htf ON true
+					 LEFT JOIN LATERAL (
+						SELECT f.insurance_device_file_id, f.file_key, f.file_url, f.file_org_name, f.created_at, f.updated_at
+						FROM insurance_device_file f
+						WHERE f.insurance_document_id = id.insurance_document_id AND f.file_type = 'FITTING_REPORT'
+						ORDER BY f.insurance_device_file_id DESC
+						LIMIT 1
+					 ) frf ON true
+					 LEFT JOIN LATERAL (
+						SELECT f.insurance_device_file_id, f.file_key, f.file_url, f.file_org_name, f.created_at, f.updated_at
+						FROM insurance_device_file f
+						WHERE f.insurance_document_id = id.insurance_document_id AND f.file_type = 'PAYMENT_RECEIPT'
+						ORDER BY f.insurance_device_file_id DESC
+						LIMIT 1
+					 ) prf ON true
+					 LEFT JOIN LATERAL (
+						SELECT f.insurance_device_file_id, f.file_key, f.file_url, f.file_org_name, f.created_at, f.updated_at
+						FROM insurance_device_file f
+						WHERE f.insurance_document_id = id.insurance_document_id AND f.file_type = 'TAX_INVOICE'
+						ORDER BY f.insurance_device_file_id DESC
+						LIMIT 1
+					 ) tif ON true
+					 LEFT JOIN insurance_device_file smcf ON id.insurance_document_id = smcf.insurance_document_id AND smcf.file_type = 'SUITABLE_MANAGEMENT_CLAIM'
+					 LEFT JOIN insurance_device_file smcf2 ON id.insurance_document_id = smcf2.insurance_document_id AND smcf2.file_type = 'SUITABLE_MANAGEMENT_CLAIM_SECOND'
+					 LEFT JOIN insurance_device_file smcf3 ON id.insurance_document_id = smcf3.insurance_document_id AND smcf3.file_type = 'SUITABLE_MANAGEMENT_CLAIM_THIRD'
+					 LEFT JOIN insurance_device_file smcf4 ON id.insurance_document_id = smcf4.insurance_document_id AND smcf4.file_type = 'SUITABLE_MANAGEMENT_CLAIM_FOURTH'
+					 LEFT JOIN insurance_device_file auf ON id.insurance_document_id = auf.insurance_document_id AND auf.file_type = 'AUTHORIZATION'
+					 LEFT JOIN LATERAL (
+						SELECT f.insurance_device_file_id, f.file_key, f.file_url, f.file_org_name, f.created_at, f.updated_at
+						FROM insurance_device_file f
+						WHERE f.insurance_document_id = id.insurance_document_id AND f.file_type = 'IDENTIFICATION'
+						ORDER BY f.insurance_device_file_id DESC
+						LIMIT 1
+					 ) idf ON true
+			-- 다른 테이블들과 LEFT JOIN
+					 LEFT JOIN insurance_suitable_management_claim ismc ON id.insurance_document_id = ismc.insurance_document_id
+					 LEFT JOIN insurance_suitable_management_claim_second ismc2 ON id.insurance_document_id = ismc2.insurance_document_id
+					 LEFT JOIN insurance_suitable_management_claim_third ismc3 ON id.insurance_document_id = ismc3.insurance_document_id
+					 LEFT JOIN insurance_suitable_management_claim_fourth ismc4 ON id.insurance_document_id = ismc4.insurance_document_id
+					 LEFT JOIN insurance_device_authorization ida ON id.insurance_document_id = ida.insurance_document_id
+					 LEFT JOIN product p on id.product_id = p.product_id
+					 LEFT JOIN customer c on id.customer_id = c.customer_id
+		WHERE id.insurance_document_id = #{insuranceDocumentId}
+	</select>
+
+
+	<!-- 파일 관련 쿼리들 -->
+	<insert id="insertFile" keyProperty="insuranceDeviceFileId" useGeneratedKeys="true">
+		INSERT INTO insurance_device_file (
+			insurance_document_id,
+			file_type,
+			file_key,
+			file_url,
+			file_org_name,
+			created_at,
+			updated_at
+		) VALUES (
+			#{insuranceDocumentId},
+			#{fileType},
+			#{fileKey},
+			#{fileUrl},
+			#{fileOrgName},
+			NOW(),
+			NOW()
+		)
+	</insert>
+
+	<delete id="deleteFileByTypeAndDocumentId">
+		DELETE FROM insurance_device_file
+		WHERE insurance_document_id = #{insuranceDocumentId}
+		  AND file_type = #{fileType}
+	</delete>
+
+	<delete id="deleteFileByTypeAndFileKey">
+		DELETE FROM insurance_device_file
+		WHERE insurance_document_id = #{insuranceDocumentId}
+		  AND file_type = #{fileType}
+		  AND file_key = #{fileKey}
+	</delete>
+
+	<select id="findFileByTypeAndDocumentId" resultType="com.hanahearing.domain.InsuranceDeviceFile">
+		SELECT
+			insurance_device_file_id as insuranceDeviceFileId,
+			insurance_document_id as insuranceDocumentId,
+			file_type as fileType,
+			file_key as fileKey,
+			file_url as fileUrl,
+			file_org_name as fileOrgName,
+			created_at as createdAt,
+			updated_at as updatedAt
+		FROM insurance_device_file
+		WHERE insurance_document_id = #{insuranceDocumentId}
+		  AND file_type = #{fileType}
+		ORDER BY insurance_device_file_id DESC
+		LIMIT 1
+	</select>
+
+	<select id="findFilesByTypeAndDocumentId" resultType="com.hanahearing.domain.InsuranceDeviceFile">
+		SELECT
+			insurance_device_file_id as insuranceDeviceFileId,
+			insurance_document_id as insuranceDocumentId,
+			file_type as fileType,
+			file_key as fileKey,
+			file_url as fileUrl,
+			file_org_name as fileOrgName,
+			created_at as createdAt,
+			updated_at as updatedAt
+		FROM insurance_device_file
+		WHERE insurance_document_id = #{insuranceDocumentId}
+		  AND file_type = #{fileType}
+		ORDER BY insurance_device_file_id ASC
+	</select>
+
+	<!-- 적절관리청구서 관련 쿼리들 -->
+	<select id="findById" resultType="com.hanahearing.domain.InsuranceDocument">
+		SELECT
+			insurance_document_id as insuranceDocumentId,
+			sale_id as saleId,
+			customer_id as customerId,
+			franchise_id as franchiseId,
+			created_at as createdAt,
+			updated_at as updatedAt
+		FROM insurance_document
+		WHERE insurance_document_id = #{insuranceDocumentId}
+	</select>
+
+	<select id="findSuitableManagementClaimByDocumentId" resultType="com.hanahearing.domain.InsuranceSuitableManagementClaim">
+		SELECT *
+		FROM insurance_suitable_management_claim
+		WHERE insurance_document_id = #{insuranceDocumentId}
+	</select>
+
+	<select id="findSuitableManagementClaimSecondByDocumentId" resultType="com.hanahearing.domain.InsuranceSuitableManagementClaimSecond">
+		SELECT *
+		FROM insurance_suitable_management_claim_second
+		WHERE insurance_document_id = #{insuranceDocumentId}
+	</select>
+
+	<select id="findSuitableManagementClaimThirdByDocumentId" resultType="com.hanahearing.domain.InsuranceSuitableManagementClaimThird">
+		SELECT *
+		FROM insurance_suitable_management_claim_third
+		WHERE insurance_document_id = #{insuranceDocumentId}
+	</select>
+
+	<select id="findSuitableManagementClaimFourthByDocumentId" resultType="com.hanahearing.domain.InsuranceSuitableManagementClaimFourth">
+		SELECT *
+		FROM insurance_suitable_management_claim_fourth
+		WHERE insurance_document_id = #{insuranceDocumentId}
+	</select>
+
+	<update id="updateSuitableManagementClaim">
+        UPDATE insurance_suitable_management_claim
+        SET updated_at = current_timestamp,
+            -- form1: 급여를 받은 사람
+            form1_name = #{form1Name},
+            form1_jumin = #{form1Jumin},
+            form1_phone = #{form1Phone},
+            -- form2: 보청기 정보
+            form2_model = #{form2Model},
+            form2_jejo = #{form2Jejo},
+            form2_rl = #{form2RL},
+            form2_comp = #{form2Comp},
+            form2_corp_no = #{form2CorpNo},
+            form2_buy_dt = #{form2BuyDt},
+            -- form3: 적합관리 제공업소
+            form3_name = #{form3Name},
+            form3_corp_no = #{form3CorpNo},
+            form3_ceo = #{form3Ceo},
+            form3_addr = #{form3Addr},
+            form3_phone = #{form3Phone},
+            -- form4: 적합관리 차수
+            form4_chasu = #{form4Chasu},
+            -- form5: 적합관리 업소 변경
+            form5_change = #{form5Change},
+            form5_option = #{form5Option},
+            -- form6: 적합관리일자
+            form6_dt1 = #{form6Dt1},
+            form6_dt2 = #{form6Dt2},
+            form6_dt3 = #{form6Dt3},
+            form6_dt4 = #{form6Dt4},
+            -- form7: 적합관리 서비스 내용
+            form7_text1 = #{form7Text1},
+            form7_text2 = #{form7Text2},
+            form7_text3 = #{form7Text3},
+            form7_text4 = #{form7Text4},
+            form7_ox1 = #{form7OX1},
+            form7_ox2 = #{form7OX2},
+            form7_ox3 = #{form7OX3},
+            form7_ox4 = #{form7OX4},
+            form7_name1 = #{form7Name1},
+            form7_name2 = #{form7Name2},
+            form7_name3 = #{form7Name3},
+            form7_name4 = #{form7Name4},
+            form7_name = #{form7Name},
+            -- form8: 서비스 금액
+            form8_price = #{form8Price},
+            -- form9: 본인부담액
+            form9_my_spend = #{form9MySpend},
+            -- form10: 청구금액
+            form10_charge = #{form10Charge},
+            -- form11: 수령계좌
+            form11_option = #{form11Option},
+            form11_bank = #{form11Bank},
+            form11_account = #{form11Account},
+            form11_account_name = #{form11AccountName},
+            form11_jumin_corp_no = #{form11JuminCorpNo},
+            -- form12: 청구인
+            form12_name = #{form12Name},
+            form12_jumin = #{form12Jumin},
+            form12_relation = #{form12Relation},
+            form12_phone = #{form12Phone},
+            form12_ceo = #{form12Ceo},
+            -- 문서 작성일 및 서명
+            dateyyyy = #{dateyyyy},
+            datemm = #{datemm},
+            datedd = #{datedd},
+            sign_name = #{signName},
+            file_key = #{fileKey},
+            file_url = #{fileUrl},
+            file_org_name = #{fileOrgName},
+            file_updated_at = #{fileUpdatedAt},
+            sign_file_key1 = #{signFileKey1},
+            sign_file_url1 = #{signFileUrl1},
+            sign_file_org_name1 = #{signFileOrgName1},
+            sign_updated_at1 = #{signUpdatedAt1},
+            sign_file_key2 = #{signFileKey2},
+            sign_file_url2 = #{signFileUrl2},
+            sign_file_org_name2 = #{signFileOrgName2},
+            sign_updated_at2 = #{signUpdatedAt2},
+            sign_file_key3 = #{signFileKey3},
+            sign_file_url3 = #{signFileUrl3},
+            sign_file_org_name3 = #{signFileOrgName3},
+            sign_updated_at3 = #{signUpdatedAt3},
+            delegate = #{delegate}
+        WHERE insurance_suitable_management_claim_id = #{insuranceSuitableManagementClaimId, jdbcType=BIGINT}
+    </update>
+
+	<update id="updateSuitableManagementClaimSecond">
+		UPDATE insurance_suitable_management_claim_second
+		SET updated_at = current_timestamp,
+			-- form1: 급여를 받은 사람
+			form1_name = #{form1Name},
+			form1_jumin = #{form1Jumin},
+			form1_phone = #{form1Phone},
+			-- form2: 보청기 정보
+			form2_model = #{form2Model},
+			form2_jejo = #{form2Jejo},
+			form2_rl = #{form2RL},
+			form2_comp = #{form2Comp},
+			form2_corp_no = #{form2CorpNo},
+			form2_buy_dt = #{form2BuyDt},
+			-- form3: 적합관리 제공업소
+			form3_name = #{form3Name},
+			form3_corp_no = #{form3CorpNo},
+			form3_ceo = #{form3Ceo},
+			form3_addr = #{form3Addr},
+			form3_phone = #{form3Phone},
+			-- form4: 적합관리 차수
+			form4_chasu = #{form4Chasu},
+			-- form5: 적합관리 업소 변경
+			form5_change = #{form5Change},
+			form5_option = #{form5Option},
+			-- form6: 적합관리일자
+			form6_dt1 = #{form6Dt1},
+			form6_dt2 = #{form6Dt2},
+			form6_dt3 = #{form6Dt3},
+			form6_dt4 = #{form6Dt4},
+			-- form7: 적합관리 서비스 내용
+			form7_text1 = #{form7Text1},
+			form7_text2 = #{form7Text2},
+			form7_text3 = #{form7Text3},
+			form7_text4 = #{form7Text4},
+			form7_ox1 = #{form7OX1},
+			form7_ox2 = #{form7OX2},
+			form7_ox3 = #{form7OX3},
+			form7_ox4 = #{form7OX4},
+			form7_name1 = #{form7Name1},
+			form7_name2 = #{form7Name2},
+			form7_name3 = #{form7Name3},
+			form7_name4 = #{form7Name4},
+			form7_name = #{form7Name},
+			-- form8: 서비스 금액
+			form8_price = #{form8Price},
+			-- form9: 본인부담액
+			form9_my_spend = #{form9MySpend},
+			-- form10: 청구금액
+			form10_charge = #{form10Charge},
+			-- form11: 수령계좌
+			form11_option = #{form11Option},
+			form11_bank = #{form11Bank},
+			form11_account = #{form11Account},
+			form11_account_name = #{form11AccountName},
+			form11_jumin_corp_no = #{form11JuminCorpNo},
+			-- form12: 청구인
+			form12_name = #{form12Name},
+			form12_jumin = #{form12Jumin},
+			form12_relation = #{form12Relation},
+			form12_phone = #{form12Phone},
+			form12_ceo = #{form12Ceo},
+			-- 문서 작성일 및 서명
+			dateyyyy = #{dateyyyy},
+			datemm = #{datemm},
+			datedd = #{datedd},
+			sign_name = #{signName},
+      file_key = #{fileKey},
+      file_url = #{fileUrl},
+      file_org_name = #{fileOrgName},
+      file_updated_at = #{fileUpdatedAt},
+      sign_file_key1 = #{signFileKey1},
+      sign_file_url1 = #{signFileUrl1},
+      sign_file_org_name1 = #{signFileOrgName1},
+      sign_updated_at1 = #{signUpdatedAt1},
+      sign_file_key2 = #{signFileKey2},
+      sign_file_url2 = #{signFileUrl2},
+      sign_file_org_name2 = #{signFileOrgName2},
+      sign_updated_at2 = #{signUpdatedAt2},
+      sign_file_key3 = #{signFileKey3},
+      sign_file_url3 = #{signFileUrl3},
+      sign_file_org_name3 = #{signFileOrgName3},
+      sign_updated_at3 = #{signUpdatedAt3},
+      delegate = #{delegate}
+		WHERE insurance_suitable_management_claim_second_id = #{insuranceSuitableManagementClaimSecondId, jdbcType=BIGINT}
+	</update>
+
+	<update id="updateSuitableManagementClaimThird">
+		UPDATE insurance_suitable_management_claim_third
+		SET updated_at = current_timestamp,
+			-- form1: 급여를 받은 사람
+			form1_name = #{form1Name},
+			form1_jumin = #{form1Jumin},
+			form1_phone = #{form1Phone},
+			-- form2: 보청기 정보
+			form2_model = #{form2Model},
+			form2_jejo = #{form2Jejo},
+			form2_rl = #{form2RL},
+			form2_comp = #{form2Comp},
+			form2_corp_no = #{form2CorpNo},
+			form2_buy_dt = #{form2BuyDt},
+			-- form3: 적합관리 제공업소
+			form3_name = #{form3Name},
+			form3_corp_no = #{form3CorpNo},
+			form3_ceo = #{form3Ceo},
+			form3_addr = #{form3Addr},
+			form3_phone = #{form3Phone},
+			-- form4: 적합관리 차수
+			form4_chasu = #{form4Chasu},
+			-- form5: 적합관리 업소 변경
+			form5_change = #{form5Change},
+			form5_option = #{form5Option},
+			-- form6: 적합관리일자
+			form6_dt1 = #{form6Dt1},
+			form6_dt2 = #{form6Dt2},
+			form6_dt3 = #{form6Dt3},
+			form6_dt4 = #{form6Dt4},
+			-- form7: 적합관리 서비스 내용
+			form7_text1 = #{form7Text1},
+			form7_text2 = #{form7Text2},
+			form7_text3 = #{form7Text3},
+			form7_text4 = #{form7Text4},
+			form7_ox1 = #{form7OX1},
+			form7_ox2 = #{form7OX2},
+			form7_ox3 = #{form7OX3},
+			form7_ox4 = #{form7OX4},
+			form7_name1 = #{form7Name1},
+			form7_name2 = #{form7Name2},
+			form7_name3 = #{form7Name3},
+			form7_name4 = #{form7Name4},
+			form7_name = #{form7Name},
+			-- form8: 서비스 금액
+			form8_price = #{form8Price},
+			-- form9: 본인부담액
+			form9_my_spend = #{form9MySpend},
+			-- form10: 청구금액
+			form10_charge = #{form10Charge},
+			-- form11: 수령계좌
+			form11_option = #{form11Option},
+			form11_bank = #{form11Bank},
+			form11_account = #{form11Account},
+			form11_account_name = #{form11AccountName},
+			form11_jumin_corp_no = #{form11JuminCorpNo},
+			-- form12: 청구인
+			form12_name = #{form12Name},
+			form12_jumin = #{form12Jumin},
+			form12_relation = #{form12Relation},
+			form12_phone = #{form12Phone},
+			form12_ceo = #{form12Ceo},
+			-- 문서 작성일 및 서명
+			dateyyyy = #{dateyyyy},
+			datemm = #{datemm},
+			datedd = #{datedd},
+			sign_name = #{signName},
+      file_key = #{fileKey},
+      file_url = #{fileUrl},
+      file_org_name = #{fileOrgName},
+      file_updated_at = #{fileUpdatedAt},
+      sign_file_key1 = #{signFileKey1},
+      sign_file_url1 = #{signFileUrl1},
+      sign_file_org_name1 = #{signFileOrgName1},
+      sign_updated_at1 = #{signUpdatedAt1},
+      sign_file_key2 = #{signFileKey2},
+      sign_file_url2 = #{signFileUrl2},
+      sign_file_org_name2 = #{signFileOrgName2},
+      sign_updated_at2 = #{signUpdatedAt2},
+      sign_file_key3 = #{signFileKey3},
+      sign_file_url3 = #{signFileUrl3},
+      sign_file_org_name3 = #{signFileOrgName3},
+      sign_updated_at3 = #{signUpdatedAt3},
+      delegate = #{delegate}
+		WHERE insurance_suitable_management_claim_third_id = #{insuranceSuitableManagementClaimThirdId, jdbcType=BIGINT}
+	</update>
+
+	<update id="updateSuitableManagementClaimFourth">
+		UPDATE insurance_suitable_management_claim_fourth
+		SET updated_at = current_timestamp,
+			-- form1: 급여를 받은 사람
+			form1_name = #{form1Name},
+			form1_jumin = #{form1Jumin},
+			form1_phone = #{form1Phone},
+			-- form2: 보청기 정보
+			form2_model = #{form2Model},
+			form2_jejo = #{form2Jejo},
+			form2_rl = #{form2RL},
+			form2_comp = #{form2Comp},
+			form2_corp_no = #{form2CorpNo},
+			form2_buy_dt = #{form2BuyDt},
+			-- form3: 적합관리 제공업소
+			form3_name = #{form3Name},
+			form3_corp_no = #{form3CorpNo},
+			form3_ceo = #{form3Ceo},
+			form3_addr = #{form3Addr},
+			form3_phone = #{form3Phone},
+			-- form4: 적합관리 차수
+			form4_chasu = #{form4Chasu},
+			-- form5: 적합관리 업소 변경
+			form5_change = #{form5Change},
+			form5_option = #{form5Option},
+			-- form6: 적합관리일자
+			form6_dt1 = #{form6Dt1},
+			form6_dt2 = #{form6Dt2},
+			form6_dt3 = #{form6Dt3},
+			form6_dt4 = #{form6Dt4},
+			-- form7: 적합관리 서비스 내용
+			form7_text1 = #{form7Text1},
+			form7_text2 = #{form7Text2},
+			form7_text3 = #{form7Text3},
+			form7_text4 = #{form7Text4},
+			form7_ox1 = #{form7OX1},
+			form7_ox2 = #{form7OX2},
+			form7_ox3 = #{form7OX3},
+			form7_ox4 = #{form7OX4},
+			form7_name1 = #{form7Name1},
+			form7_name2 = #{form7Name2},
+			form7_name3 = #{form7Name3},
+			form7_name4 = #{form7Name4},
+			form7_name = #{form7Name},
+			-- form8: 서비스 금액
+			form8_price = #{form8Price},
+			-- form9: 본인부담액
+			form9_my_spend = #{form9MySpend},
+			-- form10: 청구금액
+			form10_charge = #{form10Charge},
+			-- form11: 수령계좌
+			form11_option = #{form11Option},
+			form11_bank = #{form11Bank},
+			form11_account = #{form11Account},
+			form11_account_name = #{form11AccountName},
+			form11_jumin_corp_no = #{form11JuminCorpNo},
+			-- form12: 청구인
+			form12_name = #{form12Name},
+			form12_jumin = #{form12Jumin},
+			form12_relation = #{form12Relation},
+			form12_phone = #{form12Phone},
+			form12_ceo = #{form12Ceo},
+			-- 문서 작성일 및 서명
+			dateyyyy = #{dateyyyy},
+			datemm = #{datemm},
+			datedd = #{datedd},
+			sign_name = #{signName},
+      file_key = #{fileKey},
+      file_url = #{fileUrl},
+      file_org_name = #{fileOrgName},
+      file_updated_at = #{fileUpdatedAt},
+      sign_file_key1 = #{signFileKey1},
+      sign_file_url1 = #{signFileUrl1},
+      sign_file_org_name1 = #{signFileOrgName1},
+      sign_updated_at1 = #{signUpdatedAt1},
+      sign_file_key2 = #{signFileKey2},
+      sign_file_url2 = #{signFileUrl2},
+      sign_file_org_name2 = #{signFileOrgName2},
+      sign_updated_at2 = #{signUpdatedAt2},
+      sign_file_key3 = #{signFileKey3},
+      sign_file_url3 = #{signFileUrl3},
+      sign_file_org_name3 = #{signFileOrgName3},
+      sign_updated_at3 = #{signUpdatedAt3},
+      delegate = #{delegate}
+		WHERE insurance_suitable_management_claim_fourth_id = #{insuranceSuitableManagementClaimFourthId, jdbcType=BIGINT}
+	</update>
+
+	<update id="updateSuitableManagementClaimOption">
+        UPDATE insurance_suitable_management_claim
+        SET updated_at = current_timestamp
+        <if test="form1Name != null">, form1_name = #{form1Name}</if>
+        <if test="form1Jumin != null">, form1_jumin = #{form1Jumin}</if>
+        <if test="form1Phone != null">, form1_phone = #{form1Phone}</if>
+        <if test="form2Model != null">, form2_model = #{form2Model}</if>
+        <if test="form2Jejo != null">, form2_jejo = #{form2Jejo}</if>
+        <if test="form2RL != null">, form2_rl = #{form2RL}</if>
+        <if test="form2Comp != null">, form2_comp = #{form2Comp}</if>
+        <if test="form2CorpNo != null">, form2_corp_no = #{form2CorpNo}</if>
+        <if test="form2BuyDt != null">, form2_buy_dt = #{form2BuyDt}</if>
+        <if test="form3Name != null">, form3_name = #{form3Name}</if>
+        <if test="form3CorpNo != null">, form3_corp_no = #{form3CorpNo}</if>
+        <if test="form3Ceo != null">, form3_ceo = #{form3Ceo}</if>
+        <if test="form3Addr != null">, form3_addr = #{form3Addr}</if>
+        <if test="form3Phone != null">, form3_phone = #{form3Phone}</if>
+        <if test="form4Chasu != null">, form4_chasu = #{form4Chasu}</if>
+        <if test="form5Change != null">, form5_change = #{form5Change}</if>
+        <if test="form5Option != null">, form5_option = #{form5Option}</if>
+        <if test="form6Dt1 != null">, form6_dt1 = #{form6Dt1}</if>
+        <if test="form6Dt2 != null">, form6_dt2 = #{form6Dt2}</if>
+        <if test="form6Dt3 != null">, form6_dt3 = #{form6Dt3}</if>
+        <if test="form6Dt4 != null">, form6_dt4 = #{form6Dt4}</if>
+        <if test="form7Text1 != null">, form7_text1 = #{form7Text1}</if>
+        <if test="form7Text2 != null">, form7_text2 = #{form7Text2}</if>
+        <if test="form7Text3 != null">, form7_text3 = #{form7Text3}</if>
+        <if test="form7Text4 != null">, form7_text4 = #{form7Text4}</if>
+        <if test="form7OX1 != null">, form7_ox1 = #{form7OX1}</if>
+        <if test="form7OX2 != null">, form7_ox2 = #{form7OX2}</if>
+        <if test="form7OX3 != null">, form7_ox3 = #{form7OX3}</if>
+        <if test="form7OX4 != null">, form7_ox4 = #{form7OX4}</if>
+        <if test="form7Name1 != null">, form7_name1 = #{form7Name1}</if>
+        <if test="form7Name2 != null">, form7_name2 = #{form7Name2}</if>
+        <if test="form7Name3 != null">, form7_name3 = #{form7Name3}</if>
+        <if test="form7Name4 != null">, form7_name4 = #{form7Name4}</if>
+        <if test="form7Name != null">, form7_name = #{form7Name}</if>
+        <if test="form8Price != null">, form8_price = #{form8Price}</if>
+        <if test="form9MySpend != null">, form9_my_spend = #{form9MySpend}</if>
+        <if test="form10Charge != null">, form10_charge = #{form10Charge}</if>
+        <if test="form11Option != null">, form11_option = #{form11Option}</if>
+        <if test="form11Bank != null">, form11_bank = #{form11Bank}</if>
+        <if test="form11Account != null">, form11_account = #{form11Account}</if>
+        <if test="form11AccountName != null">, form11_account_name = #{form11AccountName}</if>
+        <if test="form11JuminCorpNo != null">, form11_jumin_corp_no = #{form11JuminCorpNo}</if>
+        <if test="form12Name != null">, form12_name = #{form12Name}</if>
+        <if test="form12Jumin != null">, form12_jumin = #{form12Jumin}</if>
+        <if test="form12Relation != null">, form12_relation = #{form12Relation}</if>
+        <if test="form12Phone != null">, form12_phone = #{form12Phone}</if>
+        <if test="form12Ceo != null">, form12_ceo = #{form12Ceo}</if>
+        <if test="dateyyyy != null">, dateyyyy = #{dateyyyy}</if>
+        <if test="datemm != null">, datemm = #{datemm}</if>
+        <if test="datedd != null">, datedd = #{datedd}</if>
+        <if test="signName != null">, sign_name = #{signName}</if>
+        <if test="signFileKey != null">, sign_file_key = #{signFileKey}</if>
+        <if test="signFileUrl != null">, sign_file_url = #{signFileUrl}</if>
+        <if test="signFileOrgName != null">, sign_file_org_name = #{signFileOrgName}</if>
+        <if test="signUpdatedAt != null">, sign_updated_at = #{signUpdatedAt}</if>
+        WHERE insurance_suitable_management_claim_id = #{insuranceSuitableManagementClaimId, jdbcType=BIGINT}
+    </update>
+
+	<select id="findStandardContract">
+		SELECT *
+		FROM insurance_standard_contract
+		WHERE insurance_document_id = #{insuranceDocumentId}
+	</select>
+
+	<insert id="insertSuitableManagementClaim" keyProperty="insuranceSuitableManagementClaimId" useGeneratedKeys="true">
+		INSERT INTO insurance_suitable_management_claim (
+			insurance_document_id,
+			-- form1: 급여를 받은 사람
+			form1_name,
+			form1_jumin,
+			form1_phone,
+			-- form2: 보청기 정보
+			form2_model,
+			form2_jejo,
+			form2_rl,
+			form2_comp,
+			form2_corp_no,
+			form2_buy_dt,
+			-- form3: 적합관리 제공업소
+			form3_name,
+			form3_corp_no,
+			form3_ceo,
+			form3_addr,
+			form3_phone,
+			-- form4: 적합관리 차수
+			form4_chasu,
+			-- form5: 적합관리 업소 변경
+			form5_change,
+			form5_option,
+			-- form6: 적합관리일자
+			form6_dt1,
+			form6_dt2,
+			form6_dt3,
+			form6_dt4,
+			-- form7: 적합관리 서비스 내용
+			form7_text1,
+			form7_text2,
+			form7_text3,
+			form7_text4,
+			form7_ox1,
+			form7_ox2,
+			form7_ox3,
+			form7_ox4,
+			form7_name1,
+			form7_name2,
+			form7_name3,
+			form7_name4,
+			form7_name,
+			-- form8: 서비스 금액
+			form8_price,
+			-- form9: 본인부담액
+			form9_my_spend,
+			-- form10: 청구금액
+			form10_charge,
+			-- form11: 수령계좌
+			form11_option,
+			form11_bank,
+			form11_account,
+			form11_account_name,
+			form11_jumin_corp_no,
+			-- form12: 청구인
+			form12_name,
+			form12_jumin,
+			form12_relation,
+			form12_phone,
+			form12_ceo,
+			-- 문서 작성일 및 서명
+			dateyyyy,
+			datemm,
+			datedd,
+			sign_name,
+			file_key,
+			file_url,
+			file_org_name,
+			sign_file_key1,
+			sign_file_url1,
+			sign_file_org_name1,
+			sign_updated_at1,
+			sign_file_key2,
+			sign_file_url2,
+			sign_file_org_name2,
+			sign_updated_at2,
+			sign_file_key3,
+			sign_file_url3,
+			sign_file_org_name3,
+			sign_updated_at3,
+			delegate,
+			created_at,
+			updated_at
+		) VALUES (
+			#{insuranceDocumentId, jdbcType=BIGINT},
+			-- form1: 급여를 받은 사람
+			#{form1Name},
+			#{form1Jumin},
+			#{form1Phone},
+			-- form2: 보청기 정보
+			#{form2Model},
+			#{form2Jejo},
+			#{form2RL},
+			#{form2Comp},
+			#{form2CorpNo},
+			#{form2BuyDt},
+			-- form3: 적합관리 제공업소
+			#{form3Name},
+			#{form3CorpNo},
+			#{form3Ceo},
+			#{form3Addr},
+			#{form3Phone},
+			-- form4: 적합관리 차수
+			#{form4Chasu},
+			-- form5: 적합관리 업소 변경
+			#{form5Change},
+			#{form5Option},
+			-- form6: 적합관리일자
+			#{form6Dt1},
+			#{form6Dt2},
+			#{form6Dt3},
+			#{form6Dt4},
+			-- form7: 적합관리 서비스 내용
+			#{form7Text1},
+			#{form7Text2},
+			#{form7Text3},
+			#{form7Text4},
+			#{form7OX1},
+			#{form7OX2},
+			#{form7OX3},
+			#{form7OX4},
+			#{form7Name1},
+			#{form7Name2},
+			#{form7Name3},
+			#{form7Name4},
+			#{form7Name},
+			-- form8: 서비스 금액
+			#{form8Price},
+			-- form9: 본인부담액
+			#{form9MySpend},
+			-- form10: 청구금액
+			#{form10Charge},
+			-- form11: 수령계좌
+			#{form11Option},
+			#{form11Bank},
+			#{form11Account},
+			#{form11AccountName},
+			#{form11JuminCorpNo},
+			-- form12: 청구인
+			#{form12Name},
+			#{form12Jumin},
+			#{form12Relation},
+			#{form12Phone},
+			#{form12Ceo},
+			-- 문서 작성일 및 서명
+			#{dateyyyy},
+			#{datemm},
+			#{datedd},
+			#{signName},
+			#{fileKey},
+			#{fileUrl},
+			#{fileOrgName},
+			#{signFileKey1},
+			#{signFileUrl1},
+			#{signFileOrgName1},
+			#{signUpdatedAt1},
+			#{signFileKey2},
+			#{signFileUrl2},
+			#{signFileOrgName2},
+			#{signUpdatedAt2},
+			#{signFileKey3},
+			#{signFileUrl3},
+			#{signFileOrgName3},
+			#{signUpdatedAt3},
+			COALESCE(#{delegate}, 'D'),
+			NOW(),
+			NOW()
+		)
+	</insert>
+
+	<insert id="insertSuitableManagementClaimSecond" keyProperty="insuranceSuitableManagementClaimSecondId" useGeneratedKeys="true">
+		INSERT INTO insurance_suitable_management_claim_second (
+			insurance_document_id,
+			-- form1: 급여를 받은 사람
+			form1_name,
+			form1_jumin,
+			form1_phone,
+			-- form2: 보청기 정보
+			form2_model,
+			form2_jejo,
+			form2_rl,
+			form2_comp,
+			form2_corp_no,
+			form2_buy_dt,
+			-- form3: 적합관리 제공업소
+			form3_name,
+			form3_corp_no,
+			form3_ceo,
+			form3_addr,
+			form3_phone,
+			-- form4: 적합관리 차수
+			form4_chasu,
+			-- form5: 적합관리 업소 변경
+			form5_change,
+			form5_option,
+			-- form6: 적합관리일자
+			form6_dt1,
+			form6_dt2,
+			form6_dt3,
+			form6_dt4,
+			-- form7: 적합관리 서비스 내용
+			form7_text1,
+			form7_text2,
+			form7_text3,
+			form7_text4,
+			form7_ox1,
+			form7_ox2,
+			form7_ox3,
+			form7_ox4,
+			form7_name1,
+			form7_name2,
+			form7_name3,
+			form7_name4,
+			form7_name,
+			-- form8: 서비스 금액
+			form8_price,
+			-- form9: 본인부담액
+			form9_my_spend,
+			-- form10: 청구금액
+			form10_charge,
+			-- form11: 수령계좌
+			form11_option,
+			form11_bank,
+			form11_account,
+			form11_account_name,
+			form11_jumin_corp_no,
+			-- form12: 청구인
+			form12_name,
+			form12_jumin,
+			form12_relation,
+			form12_phone,
+			form12_ceo,
+			-- 문서 작성일 및 서명
+			dateyyyy,
+			datemm,
+			datedd,
+			sign_name,
+			file_key,
+			file_url,
+			file_org_name,
+			sign_file_key1,
+			sign_file_url1,
+			sign_file_org_name1,
+			sign_updated_at1,
+			sign_file_key2,
+			sign_file_url2,
+			sign_file_org_name2,
+			sign_updated_at2,
+			sign_file_key3,
+			sign_file_url3,
+			sign_file_org_name3,
+			sign_updated_at3,
+			delegate,
+			created_at,
+			updated_at
+		) VALUES (
+					 #{insuranceDocumentId, jdbcType=BIGINT},
+					 -- form1: 급여를 받은 사람
+					 #{form1Name},
+					 #{form1Jumin},
+					 #{form1Phone},
+					 -- form2: 보청기 정보
+					 #{form2Model},
+					 #{form2Jejo},
+					 #{form2RL},
+					 #{form2Comp},
+					 #{form2CorpNo},
+					 #{form2BuyDt},
+					 -- form3: 적합관리 제공업소
+					 #{form3Name},
+					 #{form3CorpNo},
+					 #{form3Ceo},
+					 #{form3Addr},
+					 #{form3Phone},
+					 -- form4: 적합관리 차수
+					 #{form4Chasu},
+					 -- form5: 적합관리 업소 변경
+					 #{form5Change},
+					 #{form5Option},
+					 -- form6: 적합관리일자
+					 #{form6Dt1},
+					 #{form6Dt2},
+					 #{form6Dt3},
+					 #{form6Dt4},
+					 -- form7: 적합관리 서비스 내용
+					 #{form7Text1},
+					 #{form7Text2},
+					 #{form7Text3},
+					 #{form7Text4},
+					 #{form7OX1},
+					 #{form7OX2},
+					 #{form7OX3},
+					 #{form7OX4},
+					 #{form7Name1},
+					 #{form7Name2},
+					 #{form7Name3},
+					 #{form7Name4},
+					 #{form7Name},
+					 -- form8: 서비스 금액
+					 #{form8Price},
+					 -- form9: 본인부담액
+					 #{form9MySpend},
+					 -- form10: 청구금액
+					 #{form10Charge},
+					 -- form11: 수령계좌
+					 #{form11Option},
+					 #{form11Bank},
+					 #{form11Account},
+					 #{form11AccountName},
+					 #{form11JuminCorpNo},
+					 -- form12: 청구인
+					 #{form12Name},
+					 #{form12Jumin},
+					 #{form12Relation},
+					 #{form12Phone},
+					 #{form12Ceo},
+					 -- 문서 작성일 및 서명
+					 #{dateyyyy},
+					 #{datemm},
+					 #{datedd},
+					 #{signName},
+					 #{fileKey},
+					 #{fileUrl},
+					 #{fileOrgName},
+					 #{signFileKey1},
+					 #{signFileUrl1},
+					 #{signFileOrgName1},
+					 #{signUpdatedAt1},
+					 #{signFileKey2},
+					 #{signFileUrl2},
+					 #{signFileOrgName2},
+					 #{signUpdatedAt2},
+					 #{signFileKey3},
+					 #{signFileUrl3},
+					 #{signFileOrgName3},
+					 #{signUpdatedAt3},
+					 COALESCE(#{delegate}, 'D'),
+					 NOW(),
+					 NOW()
+				 )
+	</insert>
+
+	<insert id="insertSuitableManagementClaimThird" keyProperty="insuranceSuitableManagementClaimThirdId" useGeneratedKeys="true">
+		INSERT INTO insurance_suitable_management_claim_third (
+			insurance_document_id,
+			-- form1: 급여를 받은 사람
+			form1_name,
+			form1_jumin,
+			form1_phone,
+			-- form2: 보청기 정보
+			form2_model,
+			form2_jejo,
+			form2_rl,
+			form2_comp,
+			form2_corp_no,
+			form2_buy_dt,
+			-- form3: 적합관리 제공업소
+			form3_name,
+			form3_corp_no,
+			form3_ceo,
+			form3_addr,
+			form3_phone,
+			-- form4: 적합관리 차수
+			form4_chasu,
+			-- form5: 적합관리 업소 변경
+			form5_change,
+			form5_option,
+			-- form6: 적합관리일자
+			form6_dt1,
+			form6_dt2,
+			form6_dt3,
+			form6_dt4,
+			-- form7: 적합관리 서비스 내용
+			form7_text1,
+			form7_text2,
+			form7_text3,
+			form7_text4,
+			form7_ox1,
+			form7_ox2,
+			form7_ox3,
+			form7_ox4,
+			form7_name1,
+			form7_name2,
+			form7_name3,
+			form7_name4,
+			form7_name,
+			-- form8: 서비스 금액
+			form8_price,
+			-- form9: 본인부담액
+			form9_my_spend,
+			-- form10: 청구금액
+			form10_charge,
+			-- form11: 수령계좌
+			form11_option,
+			form11_bank,
+			form11_account,
+			form11_account_name,
+			form11_jumin_corp_no,
+			-- form12: 청구인
+			form12_name,
+			form12_jumin,
+			form12_relation,
+			form12_phone,
+			form12_ceo,
+			-- 문서 작성일 및 서명
+			dateyyyy,
+			datemm,
+			datedd,
+			sign_name,
+			file_key,
+			file_url,
+			file_org_name,
+			sign_file_key1,
+			sign_file_url1,
+			sign_file_org_name1,
+			sign_updated_at1,
+			sign_file_key2,
+			sign_file_url2,
+			sign_file_org_name2,
+			sign_updated_at2,
+			sign_file_key3,
+			sign_file_url3,
+			sign_file_org_name3,
+			sign_updated_at3,
+			delegate,
+			created_at,
+			updated_at
+		) VALUES (
+					 #{insuranceDocumentId, jdbcType=BIGINT},
+					 -- form1: 급여를 받은 사람
+					 #{form1Name},
+					 #{form1Jumin},
+					 #{form1Phone},
+					 -- form2: 보청기 정보
+					 #{form2Model},
+					 #{form2Jejo},
+					 #{form2RL},
+					 #{form2Comp},
+					 #{form2CorpNo},
+					 #{form2BuyDt},
+					 -- form3: 적합관리 제공업소
+					 #{form3Name},
+					 #{form3CorpNo},
+					 #{form3Ceo},
+					 #{form3Addr},
+					 #{form3Phone},
+					 -- form4: 적합관리 차수
+					 #{form4Chasu},
+					 -- form5: 적합관리 업소 변경
+					 #{form5Change},
+					 #{form5Option},
+					 -- form6: 적합관리일자
+					 #{form6Dt1},
+					 #{form6Dt2},
+					 #{form6Dt3},
+					 #{form6Dt4},
+					 -- form7: 적합관리 서비스 내용
+					 #{form7Text1},
+					 #{form7Text2},
+					 #{form7Text3},
+					 #{form7Text4},
+					 #{form7OX1},
+					 #{form7OX2},
+					 #{form7OX3},
+					 #{form7OX4},
+					 #{form7Name1},
+					 #{form7Name2},
+					 #{form7Name3},
+					 #{form7Name4},
+					 #{form7Name},
+					 -- form8: 서비스 금액
+					 #{form8Price},
+					 -- form9: 본인부담액
+					 #{form9MySpend},
+					 -- form10: 청구금액
+					 #{form10Charge},
+					 -- form11: 수령계좌
+					 #{form11Option},
+					 #{form11Bank},
+					 #{form11Account},
+					 #{form11AccountName},
+					 #{form11JuminCorpNo},
+					 -- form12: 청구인
+					 #{form12Name},
+					 #{form12Jumin},
+					 #{form12Relation},
+					 #{form12Phone},
+					 #{form12Ceo},
+					 -- 문서 작성일 및 서명
+					 #{dateyyyy},
+					 #{datemm},
+					 #{datedd},
+					 #{signName},
+					 #{fileKey},
+					 #{fileUrl},
+					 #{fileOrgName},
+					 #{signFileKey1},
+					 #{signFileUrl1},
+					 #{signFileOrgName1},
+					 #{signUpdatedAt1},
+					 #{signFileKey2},
+					 #{signFileUrl2},
+					 #{signFileOrgName2},
+					 #{signUpdatedAt2},
+					 #{signFileKey3},
+					 #{signFileUrl3},
+					 #{signFileOrgName3},
+					 #{signUpdatedAt3},
+					 COALESCE(#{delegate}, 'D'),
+					 NOW(),
+					 NOW()
+				 )
+	</insert>
+
+	<insert id="insertSuitableManagementClaimFourth" keyProperty="insuranceSuitableManagementClaimFourthId" useGeneratedKeys="true">
+		INSERT INTO insurance_suitable_management_claim_fourth (
+			insurance_document_id,
+			-- form1: 급여를 받은 사람
+			form1_name,
+			form1_jumin,
+			form1_phone,
+			-- form2: 보청기 정보
+			form2_model,
+			form2_jejo,
+			form2_rl,
+			form2_comp,
+			form2_corp_no,
+			form2_buy_dt,
+			-- form3: 적합관리 제공업소
+			form3_name,
+			form3_corp_no,
+			form3_ceo,
+			form3_addr,
+			form3_phone,
+			-- form4: 적합관리 차수
+			form4_chasu,
+			-- form5: 적합관리 업소 변경
+			form5_change,
+			form5_option,
+			-- form6: 적합관리일자
+			form6_dt1,
+			form6_dt2,
+			form6_dt3,
+			form6_dt4,
+			-- form7: 적합관리 서비스 내용
+			form7_text1,
+			form7_text2,
+			form7_text3,
+			form7_text4,
+			form7_ox1,
+			form7_ox2,
+			form7_ox3,
+			form7_ox4,
+			form7_name1,
+			form7_name2,
+			form7_name3,
+			form7_name4,
+			form7_name,
+			-- form8: 서비스 금액
+			form8_price,
+			-- form9: 본인부담액
+			form9_my_spend,
+			-- form10: 청구금액
+			form10_charge,
+			-- form11: 수령계좌
+			form11_option,
+			form11_bank,
+			form11_account,
+			form11_account_name,
+			form11_jumin_corp_no,
+			-- form12: 청구인
+			form12_name,
+			form12_jumin,
+			form12_relation,
+			form12_phone,
+			form12_ceo,
+			-- 문서 작성일 및 서명
+			dateyyyy,
+			datemm,
+			datedd,
+			sign_name,
+			file_key,
+			file_url,
+			file_org_name,
+			sign_file_key1,
+			sign_file_url1,
+			sign_file_org_name1,
+			sign_updated_at1,
+			sign_file_key2,
+			sign_file_url2,
+			sign_file_org_name2,
+			sign_updated_at2,
+			sign_file_key3,
+			sign_file_url3,
+			sign_file_org_name3,
+			sign_updated_at3,
+			delegate,
+			created_at,
+			updated_at
+		) VALUES (
+					 #{insuranceDocumentId, jdbcType=BIGINT},
+					 -- form1: 급여를 받은 사람
+					 #{form1Name},
+					 #{form1Jumin},
+					 #{form1Phone},
+					 -- form2: 보청기 정보
+					 #{form2Model},
+					 #{form2Jejo},
+					 #{form2RL},
+					 #{form2Comp},
+					 #{form2CorpNo},
+					 #{form2BuyDt},
+					 -- form3: 적합관리 제공업소
+					 #{form3Name},
+					 #{form3CorpNo},
+					 #{form3Ceo},
+					 #{form3Addr},
+					 #{form3Phone},
+					 -- form4: 적합관리 차수
+					 #{form4Chasu},
+					 -- form5: 적합관리 업소 변경
+					 #{form5Change},
+					 #{form5Option},
+					 -- form6: 적합관리일자
+					 #{form6Dt1},
+					 #{form6Dt2},
+					 #{form6Dt3},
+					 #{form6Dt4},
+					 -- form7: 적합관리 서비스 내용
+					 #{form7Text1},
+					 #{form7Text2},
+					 #{form7Text3},
+					 #{form7Text4},
+					 #{form7OX1},
+					 #{form7OX2},
+					 #{form7OX3},
+					 #{form7OX4},
+					 #{form7Name1},
+					 #{form7Name2},
+					 #{form7Name3},
+					 #{form7Name4},
+					 #{form7Name},
+					 -- form8: 서비스 금액
+					 #{form8Price},
+					 -- form9: 본인부담액
+					 #{form9MySpend},
+					 -- form10: 청구금액
+					 #{form10Charge},
+					 -- form11: 수령계좌
+					 #{form11Option},
+					 #{form11Bank},
+					 #{form11Account},
+					 #{form11AccountName},
+					 #{form11JuminCorpNo},
+					 -- form12: 청구인
+					 #{form12Name},
+					 #{form12Jumin},
+					 #{form12Relation},
+					 #{form12Phone},
+					 #{form12Ceo},
+					 -- 문서 작성일 및 서명
+					 #{dateyyyy},
+					 #{datemm},
+					 #{datedd},
+					 #{signName},
+					 #{fileKey},
+					 #{fileUrl},
+					 #{fileOrgName},
+					 #{signFileKey1},
+					 #{signFileUrl1},
+					 #{signFileOrgName1},
+					 #{signUpdatedAt1},
+					 #{signFileKey2},
+					 #{signFileUrl2},
+					 #{signFileOrgName2},
+					 #{signUpdatedAt2},
+					 #{signFileKey3},
+					 #{signFileUrl3},
+					 #{signFileOrgName3},
+					 #{signUpdatedAt3},
+					 COALESCE(#{delegate}, 'D'),
+					 NOW(),
+					 NOW()
+				 )
+	</insert>
+
+	<insert id="insertStandardContract" keyProperty="insuranceStandardContractId" useGeneratedKeys="true">
+		INSERT INTO insurance_standard_contract (insurance_document_id,
+												 contract_dt,
+												 form1_name,
+												 form1_birth_date,
+												 form1_phone_number,
+												 form1_address,
+												 form2_name,
+												 form2_business_number,
+												 form2_owner_name,
+												 form2_phone_number,
+												 form2_address,
+												 form3_name,
+												 form3_relationship,
+												 form3_birth_date,
+												 form3_phone_number,
+												 form3_address,
+												 created_at,
+												 updated_at,
+												 right_model, right_price, right_manufacturer,
+												 right_type, left_model, left_price,
+												 left_manufacturer, left_type, total)
+
+		VALUES (#{insuranceDocumentId},
+				#{contractDt},
+				#{form1Name},
+				#{form1BirthDate},
+				#{form1PhoneNumber},
+				#{form1Address},
+				#{form2Name},
+				#{form2BusinessNumber},
+				#{form2OwnerName},
+				#{form2PhoneNumber},
+				#{form2Address},
+				#{form3Name},
+				#{form3Relationship},
+				#{form3BirthDate},
+				#{form3PhoneNumber},
+				#{form3Address},
+				CURRENT_TIMESTAMP,
+				CURRENT_TIMESTAMP,
+				#{rightModel},
+				#{rightPrice},
+				#{rightManufacturer},
+				#{rightType},
+				#{leftModel},
+				#{leftPrice},
+				#{leftManufacturer},
+				#{leftType},
+				#{total})
+	</insert>
+
+	<update id="updateStandardContract" >
+		UPDATE insurance_standard_contract
+		SET contract_dt                = #{contractDt},
+			form1_name                 = #{form1Name},
+			form1_birth_date           = #{form1BirthDate},
+			form1_phone_number         = #{form1PhoneNumber},
+			form1_address              = #{form1Address},
+			form2_name                 = #{form2Name},
+			form2_business_number      = #{form2BusinessNumber},
+			form2_owner_name           = #{form2OwnerName},
+			form2_phone_number         = #{form2PhoneNumber},
+			form2_address              = #{form2Address},
+			form3_name                 = #{form3Name},
+			form3_relationship         = #{form3Relationship},
+			form3_birth_date           = #{form3BirthDate},
+			form3_phone_number         = #{form3PhoneNumber},
+			form3_address              = #{form3Address},
+			updated_at                 = CURRENT_TIMESTAMP,
+			file_key                   = #{fileKey},
+			file_url                   = #{fileUrl},
+			file_org_name              = #{fileOrgName},
+			file_updated_at            = #{fileUpdatedAt},
+			form1_sign_file_key        = #{form1SignFileKey},
+			form1_sign_file_url        = #{form1SignFileUrl},
+			form1_sign_file_org_name   = #{form1SignFileOrgName},
+			form1_sign_file_updated_at = #{form1SignFileUpdatedAt},
+			form2_sign_file_key        = #{form2SignFileKey},
+			form2_sign_file_url        = #{form2SignFileUrl},
+			form2_sign_file_org_name   = #{form2SignFileOrgName},
+			form2_sign_file_updated_at = #{form2SignFileUpdatedAt},
+			form3_sign_file_key        = #{form3SignFileKey},
+			form3_sign_file_url        = #{form3SignFileUrl},
+			form3_sign_file_org_name   = #{form3SignFileOrgName},
+			form3_sign_file_updated_at = #{form3SignFileUpdatedAt}
+		WHERE insurance_standard_contract_id = #{insuranceStandardContractId}
+	</update>
+
+	<insert id="insertAuthorization" keyProperty="insuranceDeviceAuthorizationId" useGeneratedKeys="true">
+		INSERT INTO insurance_device_authorization (
+			insurance_document_id,
+			contract_dt,
+			form1_name,
+			form1_jumin,
+			form1_legal_name,
+			form1_legal_birth_date,
+			form1_legal_relation,
+			form1_phone_number,
+			form1_sms_agree,
+			form2_name,
+			form2_business_number,
+			form2_owner_name,
+			form2_phone_number,
+			form3_remark,
+			written_date,
+			created_at,
+			updated_at
+		) VALUES (
+			#{insuranceDocumentId},
+			#{contractDt},
+			#{form1Name},
+			#{form1Jumin},
+			#{form1LegalName},
+			#{form1LegalBirthDate},
+			#{form1LegalRelation},
+			#{form1PhoneNumber},
+			#{form1SmsAgree},
+			#{form2Name},
+			#{form2BusinessNumber},
+			#{form2OwnerName},
+			#{form2PhoneNumber},
+			#{form3Remark},
+			#{writtenDate},
+			NOW(),
+			NOW()
+		)
+	</insert>
+
+	<select id="findAuthorization">
+		SELECT *
+		FROM insurance_device_authorization
+		WHERE insurance_document_id = #{insuranceDocumentId}
+	</select>
+
+	<update id="updateAuthorization" >
+		UPDATE insurance_device_authorization
+		SET updated_at = CURRENT_TIMESTAMP,
+				contract_dt = #{contractDt},
+				form1_name = #{form1Name},
+				form1_jumin = #{form1Jumin},
+				form1_legal_name = #{form1LegalName},
+				form1_legal_birth_date = #{form1LegalBirthDate},
+				form1_legal_relation = #{form1LegalRelation},
+				form1_phone_number = #{form1PhoneNumber},
+				form1_sms_agree = #{form1SmsAgree},
+				form2_name = #{form2Name},
+				form2_business_number = #{form2BusinessNumber},
+				form2_owner_name = #{form2OwnerName},
+				form2_phone_number = #{form2PhoneNumber},
+				form3_remark = #{form3Remark},
+				written_date = #{writtenDate},
+				sign_file_key = #{signFileKey},
+				sign_file_url = #{signFileUrl},
+				sign_file_org_name = #{signFileOrgName},
+				sign_updated_at = #{signUpdatedAt},
+				file_key = #{fileKey},
+				file_url = #{fileUrl},
+				file_org_name = #{fileOrgName},
+				file_updated_at = #{fileUpdatedAt}
+		WHERE insurance_device_authorization_id = #{insuranceDeviceAuthorizationId}
+	</update>
+
+	<!-- 적합관리급여청구서 삭제 -->
+	<delete id="deleteSuitableManagementClaimByDocumentId">
+		DELETE FROM insurance_suitable_management_claim
+		WHERE insurance_document_id = #{insuranceDocumentId}
+	</delete>
+
+	<delete id="deleteSuitableManagementClaimSecondByDocumentId">
+		DELETE FROM insurance_suitable_management_claim_second
+		WHERE insurance_document_id = #{insuranceDocumentId}
+	</delete>
+
+	<delete id="deleteSuitableManagementClaimThirdByDocumentId">
+		DELETE FROM insurance_suitable_management_claim_third
+		WHERE insurance_document_id = #{insuranceDocumentId}
+	</delete>
+
+	<delete id="deleteSuitableManagementClaimFourthByDocumentId">
+		DELETE FROM insurance_suitable_management_claim_fourth
+		WHERE insurance_document_id = #{insuranceDocumentId}
+	</delete>
+
+	<!-- 위임장 삭제 -->
+	<delete id="deleteAuthorizationByDocumentId">
+		DELETE FROM insurance_device_authorization
+		WHERE insurance_document_id = #{insuranceDocumentId}
+	</delete>
+
+	<!-- 팩스 전송 일자 조회 -->
+	<select id="getFaxTransmissionDates" resultType="java.time.LocalDateTime">
+		SELECT transmitted_at
+		FROM fax_fitting_order_log
+		WHERE sale_id = #{saleId}
+		  AND status = 'SUCCESS'
+		ORDER BY fitting_order ASC
+	</select>
+
+</mapper>

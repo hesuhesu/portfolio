@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.healingsam.angeljournal.user.statistics.all.mapper.StatSaveMapper">
+
+    <!-- selectByCondition: 조건에 맞는 수기입력 데이터 조회 -->
+    <select id="selectByCondition" resultType="com.healingsam.angeljournal.user.domain.StatSave">
+        SELECT idx, school_oid, school_sub, year, month, gender, symp_catcode, flag, stat_cnt,
+               regist_dt, update_dt, regist_memoid, update_memoid
+        FROM stat_save
+        WHERE 1=1
+        <if test="schoolOid != null">
+            AND school_oid = #{schoolOid}
+        </if>
+        <if test="startYearMonth != null">
+            AND CONCAT(year, month) >= #{startYearMonth}
+        </if>
+        <if test="endYearMonth != null">
+            AND CONCAT(year, month) &lt;= #{endYearMonth}
+        </if>
+        ORDER BY year, month, gender, symp_catcode
+    </select>
+
+    <!-- insertOrUpdate: Upsert 처리 (regist_dt는 처음 저장시만, UPDATE시 유지) -->
+    <insert id="insertOrUpdate">
+        INSERT INTO stat_save
+        (school_oid, school_sub, year, month, gender, symp_catcode, flag, stat_cnt, regist_dt, update_dt, regist_memoid, update_memoid)
+        VALUES
+        (#{statSave.schoolOid}, #{statSave.schoolSub}, #{statSave.year}, #{statSave.month}, #{statSave.gender},
+         #{statSave.sympCatcode}, #{statSave.flag}, #{statSave.statCnt}, #{statSave.registDt}, #{statSave.updateDt},
+         #{statSave.registMemoid}, #{statSave.updateMemoid})
+        ON DUPLICATE KEY UPDATE
+            stat_cnt = #{statSave.statCnt},
+            update_memoid = #{statSave.updateMemoid},
+            update_dt = #{statSave.updateDt}
+            <!-- regist_dt는 업데이트하지 않음 (처음 저장된 시간 유지) -->
+    </insert>
+
+    <!-- deleteByCondition: 조건 기반 삭제 -->
+    <delete id="deleteByCondition">
+        DELETE FROM stat_save
+        WHERE 1=1
+        <if test="schoolOid != null">
+            AND school_oid = #{schoolOid}
+        </if>
+        <if test="schoolSub != null">
+            AND school_sub = #{schoolSub}
+        </if>
+        <if test="startYear != null and startMonth != null">
+            AND (year > #{startYear} OR (year = #{startYear} AND month >= #{startMonth}))
+        </if>
+        <if test="endYear != null and endMonth != null">
+            AND (year &lt; #{endYear} OR (year = #{endYear} AND month &lt;= #{endMonth}))
+        </if>
+        <if test="!genderIncluded">
+            AND gender IS NULL
+        </if>
+    </delete>
+
+    <!-- selectAggregatedByCondition: request 조건에 따라 stat_save 합산 조회 -->
+    <select id="selectAggregatedByCondition" resultType="com.healingsam.angeljournal.user.statistics.all.dto.row.StatSaveAggregateRow">
+        SELECT
+            year,
+            month,
+            <choose>
+                <when test="genderIncluded == true or genderIncluded == null">
+                    gender,
+                </when>
+                <otherwise>
+                    NULL AS gender,
+                </otherwise>
+            </choose>
+            symp_catcode AS sympCatcode,
+            SUM(stat_cnt) AS totalStatCnt,
+            -- isManualInput: stat_cnt > 0이면 수기입력됨 (null-safe)
+            MAX(CASE WHEN stat_cnt IS NOT NULL AND stat_cnt > 0 THEN 1 ELSE 0 END) AS isManualInput
+        FROM stat_save
+        WHERE 1=1
+        <if test="schoolOid != null">
+            AND school_oid = #{schoolOid}
+        </if>
+        <if test="schoolSub != null">
+            AND school_sub = #{schoolSub}
+        </if>
+        <if test="startYearMonth != null">
+            AND CONCAT(year, month) >= #{startYearMonth}
+        </if>
+        <if test="endYearMonth != null">
+            AND CONCAT(year, month) &lt;= #{endYearMonth}
+        </if>
+        <choose>
+            <when test="workerIncluded != null and workerIncluded == true">
+                AND flag = 'A'
+            </when>
+            <otherwise>
+                AND flag ='S'
+            </otherwise>
+        </choose>
+        GROUP BY year, month,
+            <choose>
+                <when test="genderIncluded == true or genderIncluded == null">
+                    gender,
+                </when>
+                <otherwise>
+                    1,  <!-- dummy for grouping -->
+                </otherwise>
+            </choose>
+            symp_catcode
+        ORDER BY year, month, gender, symp_catcode
+    </select>
+
+</mapper>

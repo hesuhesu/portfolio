@@ -1,0 +1,585 @@
+<!-- Created with Jaspersoft Studio version 7.0.2.final using JasperReports Library version 7.0.2-31532122640f516c6d17238ae0e41a08113d5ac0  -->
+<jasperReport name="sale_deliver" language="java" columnCount="1" pageWidth="595" pageHeight="842" orientation="Landscape" columnWidth="595" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="fc4176c7-cc9e-4317-a998-8f3dbdb4c8e0">
+	<property name="com.jaspersoft.studio.unit." value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="One Empty Record"/>
+	<parameter name="productFullname" class="java.lang.String"/>
+	<parameter name="warrantyPeriod" class="java.lang.String"/>
+	<parameter name="serialNumber" class="java.lang.String"/>
+	<parameter name="productSymptomsAidStatusName" class="java.lang.String"/>
+	<parameter name="productSymptomsSoundQualityName" class="java.lang.String"/>
+	<parameter name="productSymptomsFunctionName" class="java.lang.String"/>
+	<parameter name="productSymptomsShellStatusName" class="java.lang.String"/>
+	<parameter name="deliveredDate" class="java.lang.String"/>
+	<parameter name="franchiseName" class="java.lang.String"/>
+	<parameter name="registrationNumber" class="java.lang.String"/>
+	<parameter name="franchiseAddress" class="java.lang.String"/>
+	<parameter name="franchisePhone" class="java.lang.String"/>
+	<parameter name="customerName" class="java.lang.String"/>
+	<parameter name="saleAmount" class="java.lang.Long"/>
+	<parameter name="cardPayAmount" class="java.lang.Long"/>
+	<parameter name="cashPayAmount" class="java.lang.Long"/>
+	<parameter name="paidAmount" class="java.lang.Long"/>
+	<parameter name="vatAmount" class="java.lang.Long"/>
+	<parameter name="supplyAmount" class="java.lang.Long"/>
+	<parameter name="signature" class="java.awt.Image"/>
+	<parameter name="outgoingManagerSignature" class="java.awt.Image"/>
+	<parameter name="managerSignature" class="java.awt.Image"/>
+	<parameter name="logoImage" class="java.awt.Image"/>
+	<parameter name="managerName" class="java.lang.String"/>
+	<parameter name="outgoingManagerName" class="java.lang.String"/>
+	<query language="sql"><![CDATA[]]></query>
+	<background splitType="Stretch"/>
+	<title height="110" splitType="Stretch">
+		<element kind="rectangle" uuid="35e12444-3987-4780-a695-312f05a2386a" x="0" y="0" width="595" height="110" forecolor="#F8F8F8" backcolor="#EBEBEB">
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<pen lineWidth="0.0"/>
+		</element>
+		<element kind="image" uuid="b5b84376-6c95-47ce-b6eb-866f4bf6f578" mode="Opaque" x="105" y="30" width="50" height="50" forecolor="#000000" backcolor="#FFFFFF" linkType="None" linkTarget="Self">
+			<expression><![CDATA[$P{logoImage}]]></expression>
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+		</element>
+		<element kind="staticText" uuid="e663959d-db36-4bdd-b314-8b10bea25b12" x="361" y="20" width="154" height="19" fontName="맑은 고딕" fontSize="14.0" bold="true" hTextAlign="Right">
+			<text><![CDATA[수리 접수증]]></text>
+		</element>
+		<element kind="textField" uuid="c50e46b7-e213-4545-b9db-e0b5389fb5a3" x="407" y="39" width="108" height="15" fontName="맑은 고딕" fontSize="8.0" bold="true" hTextAlign="Right">
+			<expression><![CDATA[$P{deliveredDate} != null ? $P{deliveredDate} : ""]]></expression>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+		</element>
+		<element kind="textField" uuid="013c5824-f064-4c83-be87-17467cc2a0e6" x="200" y="61" width="315" height="49" forecolor="#7D7D7D" fontName="맑은 고딕" fontSize="6.5" hTextAlign="Right">
+			<expression><![CDATA[$P{franchiseName} + " / 사업자등록번호 : " + $P{registrationNumber} + "\n"
++ $P{franchiseAddress} + "\n"
++ "T." + $P{franchisePhone}]]></expression>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+		</element>
+		<property name="com.jaspersoft.studio.unit.height" value="px"/>
+	</title>
+	<detail>
+		<band height="172" splitType="Stretch">
+			<element kind="rectangle" uuid="55f6a701-8885-4eb4-bbc2-38081fd2cbc7" mode="Transparent" x="80" y="71" width="435" height="59">
+				<pen lineWidth="0.25" lineColor="#7D7D7D"/>
+			</element>
+			<element kind="staticText" uuid="2e2ea191-c885-4b12-90fb-149a6d96e160" x="80" y="10" width="100" height="15" fontName="맑은 고딕" fontSize="10.0" bold="true" hTextAlign="Left">
+				<text><![CDATA[고객]]></text>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			</element>
+			<element kind="textField" uuid="f1c21eee-7d97-4fb2-a0e9-9ef6a8f45d18" x="80" y="25" width="100" height="15" fontName="맑은 고딕">
+				<expression><![CDATA[$P{customerName}]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			</element>
+			<element kind="staticText" uuid="d97110ba-0fdf-4206-bfb7-bc3fea508ede" mode="Opaque" x="80" y="50" width="435" height="21" forecolor="#7D7D7D" backcolor="#EBEBEB" fontName="맑은 고딕" fontSize="10.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[제품정보]]></text>
+				<box>
+					<pen lineWidth="0.25"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="9341fa58-fae0-453b-86da-34c2849acbcd" x="86" y="93" width="41" height="15" forecolor="#7D7D7D" fontName="맑은 고딕" bold="true" vTextAlign="Middle">
+				<text><![CDATA[보증기간]]></text>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			</element>
+			<element kind="staticText" uuid="969fdf69-4769-45c9-94d3-ebb84be20516" x="86" y="76" width="31" height="15" forecolor="#7D7D7D" fontName="맑은 고딕" bold="true" vTextAlign="Middle">
+				<text><![CDATA[제품명]]></text>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			</element>
+			<element kind="textField" uuid="2773001e-6119-4474-a0e5-cb4e2302c599" x="127" y="76" width="378" height="15" fontName="맑은 고딕">
+				<expression><![CDATA[$P{productFullname}]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			</element>
+			<element kind="textField" uuid="239b0d21-a693-488d-8af9-9215f1a5d4cf" x="137" y="93" width="368" height="15" fontName="맑은 고딕">
+				<expression><![CDATA[$P{warrantyPeriod} != null ? $P{warrantyPeriod} + "개월" : ""]]></expression>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			</element>
+			<element kind="staticText" uuid="5c563a3c-f183-4a4c-bca4-c936945d9e76" x="86" y="110" width="31" height="15" forecolor="#7D7D7D" fontName="맑은 고딕" bold="true" vTextAlign="Middle">
+				<text><![CDATA[시리얼]]></text>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			</element>
+			<element kind="textField" uuid="169c35f1-2cec-45f5-8f56-f2220c1f00cb" x="127" y="110" width="378" height="15" fontName="맑은 고딕">
+				<expression><![CDATA[$P{serialNumber} != null ? $P{serialNumber} : ""]]></expression>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			</element>
+			<element kind="staticText" uuid="83149d74-a633-4bfb-9d50-1ef46002885b" mode="Opaque" x="298" y="130" width="109" height="21" forecolor="#7D7D7D" backcolor="#EBEBEB" fontName="맑은 고딕" fontSize="10.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[기능]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.25"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="754745b6-aba9-4703-bd01-1bb1ac697aff" mode="Opaque" x="407" y="130" width="108" height="21" forecolor="#7D7D7D" backcolor="#EBEBEB" fontName="맑은 고딕" fontSize="10.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[쉘 상태]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.25"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="6050cb2f-fb9c-4f5c-a0f0-c05be22c4591" mode="Opaque" x="189" y="130" width="109" height="21" forecolor="#7D7D7D" backcolor="#EBEBEB" fontName="맑은 고딕" fontSize="10.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[음질]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.25"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="75c0659d-faf6-458d-8fed-fc7aca51a0dd" mode="Opaque" x="80" y="130" width="109" height="21" forecolor="#7D7D7D" backcolor="#EBEBEB" fontName="맑은 고딕" fontSize="10.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[보청기 상태]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.25"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="87bda051-a898-45a9-87cd-635a86de23fb" stretchType="ContainerHeight" x="407" y="151" width="108" height="21" fontName="맑은 고딕" textAdjust="StretchHeight" pattern="#,##0.###;#,##0.###-" hTextAlign="Left" vTextAlign="Top">
+				<expression><![CDATA[$P{productSymptomsShellStatusName}]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<box topPadding="3" leftPadding="3" bottomPadding="3" rightPadding="3">
+					<pen lineWidth="0.25" lineColor="#7D7D7D"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="d58f7e57-37c7-4bff-a1ca-9ee48844c772" stretchType="ContainerHeight" x="298" y="151" width="109" height="21" fontName="맑은 고딕" textAdjust="StretchHeight" pattern="#,##0.###;#,##0.###-" hTextAlign="Left" vTextAlign="Top">
+				<expression><![CDATA[$P{productSymptomsFunctionName}]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<box topPadding="3" leftPadding="3" bottomPadding="3" rightPadding="3">
+					<pen lineWidth="0.25" lineColor="#7D7D7D"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="7c493596-3f55-4954-874c-d87057dd05ff" stretchType="ContainerHeight" x="189" y="151" width="109" height="21" fontName="맑은 고딕" textAdjust="StretchHeight" pattern="#,##0.###;#,##0.###-" hTextAlign="Left" vTextAlign="Top">
+				<expression><![CDATA[$P{productSymptomsSoundQualityName}]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<box topPadding="3" leftPadding="3" bottomPadding="3" rightPadding="3">
+					<pen lineWidth="0.25" lineColor="#7D7D7D"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="a5196e75-0582-4227-bb15-e11564517a2b" stretchType="ContainerHeight" x="80" y="151" width="109" height="21" fontName="맑은 고딕" textAdjust="StretchHeight" pattern="#,##0.###;#,##0.###-" hTextAlign="Left" vTextAlign="Top">
+				<expression><![CDATA[$P{productSymptomsAidStatusName}]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<box topPadding="3" leftPadding="3" bottomPadding="3" rightPadding="3">
+					<pen lineWidth="0.25" lineColor="#7D7D7D"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				</box>
+			</element>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+		</band>
+		<band height="168">
+			<element kind="staticText" uuid="e22c9df4-fcca-4c79-9e36-391b757a7f34" mode="Transparent" x="298" y="105" width="102" height="21" forecolor="#292929" backcolor="#EBEBEB" fontName="맑은 고딕" fontSize="10.0" bold="true" hTextAlign="Right" vTextAlign="Middle">
+				<text><![CDATA[부가세 없는 총액]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.25" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="00240c07-4440-4544-ae12-138b3cc0c2f7" x="407" y="42" width="108" height="21" fontName="맑은 고딕" pattern="#,##0.###;#,##0.###-" hTextAlign="Right" vTextAlign="Middle">
+				<expression><![CDATA[$P{cashPayAmount}]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<box rightPadding="3">
+					<pen lineWidth="0.25" lineColor="#7D7D7D"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="89226c5e-4517-4e6d-9acc-382f0b69d355" mode="Opaque" x="298" y="0" width="109" height="21" forecolor="#7D7D7D" backcolor="#EBEBEB" fontName="맑은 고딕" fontSize="10.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[판매가]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.25"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="5a173c2b-cf77-4981-86b2-04a3a7a37009" x="407" y="84" width="108" height="21" fontName="맑은 고딕" pattern="#,##0.###;#,##0.###-" hTextAlign="Right" vTextAlign="Middle">
+				<expression><![CDATA[$P{paidAmount}]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<box rightPadding="3">
+					<pen lineWidth="0.25" lineColor="#7D7D7D"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="686d378b-12e9-425d-b126-907357d06828" mode="Transparent" x="298" y="63" width="109" height="21" forecolor="#7D7D7D" backcolor="#EBEBEB" fontName="맑은 고딕" fontSize="10.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.25" lineColor="#7D7D7D"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="1888cf92-0922-4d0d-8111-8f5819a31530" x="407" y="63" width="108" height="21" fontName="맑은 고딕" pattern="#,##0.###;#,##0.###-" hTextAlign="Right" vTextAlign="Middle">
+				<expression><![CDATA[$P{cardPayAmount}]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<box rightPadding="3">
+					<pen lineWidth="0.25" lineColor="#7D7D7D"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="4c2014cd-91cb-4a43-baef-94070ebff5c3" x="407" y="105" width="108" height="21" fontName="맑은 고딕" pattern="#,##0.###;#,##0.###-" hTextAlign="Right" vTextAlign="Middle">
+				<expression><![CDATA[$P{supplyAmount}]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<box rightPadding="3">
+					<pen lineWidth="0.25" lineColor="#7D7D7D"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="f0ff5f09-6f7d-49df-92b7-ec7bcb3c016c" mode="Transparent" x="80" y="63" width="218" height="21" forecolor="#000000" backcolor="#EBEBEB" fontName="맑은 고딕" fontSize="10.0" bold="false" italic="false" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[신용카드]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box leftPadding="6">
+					<pen lineWidth="0.25" lineColor="#7D7D7D"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="d3e377b4-ca16-426c-b6be-c032cb206b0b" mode="Opaque" x="80" y="0" width="218" height="21" forecolor="#7D7D7D" backcolor="#EBEBEB" fontName="맑은 고딕" fontSize="10.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[결제정보]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.25"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="3e15a75c-f97c-455f-9d9d-4fb11539e27d" x="298" y="21" width="109" height="21" fontName="맑은 고딕" pattern="#,##0.###;#,##0.###-" hTextAlign="Right" vTextAlign="Middle">
+				<expression><![CDATA[$P{saleAmount}]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<box rightPadding="3">
+					<pen lineWidth="0.25" lineColor="#7D7D7D"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="6e8f6914-e752-4711-bdc5-020bb4181390" mode="Transparent" x="80" y="42" width="218" height="21" forecolor="#000000" backcolor="#EBEBEB" fontName="맑은 고딕" fontSize="10.0" bold="false" italic="false" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[현금]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box leftPadding="6">
+					<pen lineWidth="0.25" lineColor="#7D7D7D"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="78bafe10-ab14-47de-9939-b60a73e9ee2c" mode="Transparent" x="80" y="21" width="218" height="21" forecolor="#000000" backcolor="#EBEBEB" fontName="맑은 고딕" fontSize="10.0" bold="false" italic="false" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[견적금액]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box leftPadding="6">
+					<pen lineWidth="0.25" lineColor="#7D7D7D"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="9511a519-6986-467c-9dfc-038d9504b9a9" x="407" y="147" width="108" height="21" fontName="맑은 고딕" pattern="#,##0.###;#,##0.###-" hTextAlign="Right" vTextAlign="Middle">
+				<expression><![CDATA[$P{saleAmount}]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<box rightPadding="3">
+					<pen lineWidth="0.25" lineColor="#7D7D7D"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="281413e8-fe73-4e0f-8b9b-7566220184c7" mode="Transparent" x="298" y="84" width="102" height="21" forecolor="#292929" backcolor="#EBEBEB" fontName="맑은 고딕" fontSize="10.0" bold="true" hTextAlign="Right" vTextAlign="Middle">
+				<text><![CDATA[결제 합계액]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.25" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="2921fb33-e468-4e04-8936-0ca585f6be52" mode="Transparent" x="298" y="42" width="109" height="21" forecolor="#7D7D7D" backcolor="#EBEBEB" fontName="맑은 고딕" fontSize="10.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.25" lineColor="#7D7D7D"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="89cbee1e-d683-41c3-a9ac-03eeffb0f460" mode="Transparent" x="407" y="21" width="108" height="21" forecolor="#7D7D7D" backcolor="#EBEBEB" fontName="맑은 고딕" fontSize="10.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.25" lineColor="#7D7D7D"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="929eb977-1650-4c5b-8ad4-e30cac726e6b" x="407" y="126" width="108" height="21" fontName="맑은 고딕" pattern="#,##0.###;#,##0.###-" hTextAlign="Right" vTextAlign="Middle">
+				<expression><![CDATA[$P{vatAmount}]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<box rightPadding="3">
+					<pen lineWidth="0.25" lineColor="#7D7D7D"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="2dcb067b-ba6a-4ca6-af6d-9fa94b520864" mode="Transparent" x="298" y="147" width="102" height="21" forecolor="#292929" backcolor="#EBEBEB" fontName="맑은 고딕" fontSize="10.0" bold="true" hTextAlign="Right" vTextAlign="Middle">
+				<text><![CDATA[총액]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.25" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="b242dce3-f390-4e31-a4f9-ba9be1c42e3d" mode="Transparent" x="298" y="126" width="102" height="21" forecolor="#292929" backcolor="#EBEBEB" fontName="맑은 고딕" fontSize="10.0" bold="true" hTextAlign="Right" vTextAlign="Middle">
+				<text><![CDATA[부가세]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.25" lineColor="#000000"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="a5dc7b0d-68b8-4f91-a9e8-40bd9c2e6409" mode="Opaque" x="407" y="0" width="108" height="21" forecolor="#7D7D7D" backcolor="#EBEBEB" fontName="맑은 고딕" fontSize="10.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[결제가]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.25"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				</box>
+			</element>
+		</band>
+	</detail>
+	<lastPageFooter height="66">
+		<element kind="textField" uuid="90f054dd-8466-4b05-b477-7a226d6cc72b" x="420" y="20" width="70" height="21" fontName="맑은 고딕" hTextAlign="Center" vTextAlign="Middle">
+			<expression><![CDATA[$P{customerName}]]></expression>
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<box>
+				<pen lineWidth="0.25" lineColor="#7D7D7D"/>
+				<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+			</box>
+		</element>
+		<element kind="staticText" uuid="1140a1a5-db84-46fa-89e3-63356da82776" mode="Opaque" x="80" y="20" width="50" height="21" forecolor="#7D7D7D" backcolor="#EBEBEB" fontName="맑은 고딕" fontSize="8.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[총괄담당자]]></text>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<box>
+				<pen lineWidth="0.25"/>
+				<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+			</box>
+		</element>
+		<element kind="staticText" uuid="7c93876c-c35d-43f7-b40e-563cd1a4cbd6" mode="Transparent" x="200" y="20" width="25" height="21" forecolor="#000000" backcolor="#EBEBEB" fontName="맑은 고딕" fontSize="7.0" bold="false" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[서명]]></text>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<box>
+				<pen lineWidth="0.25" lineColor="#000000"/>
+				<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+			</box>
+		</element>
+		<element kind="staticText" uuid="6ab94c85-c267-4637-aa90-075b6b54fe09" mode="Opaque" x="225" y="20" width="50" height="21" forecolor="#7D7D7D" backcolor="#EBEBEB" fontName="맑은 고딕" fontSize="10.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[담당원장]]></text>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<box>
+				<pen lineWidth="0.25"/>
+				<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+			</box>
+		</element>
+		<element kind="staticText" uuid="a3280051-b3bf-42dd-ab46-5fa53197c87e" mode="Opaque" x="370" y="20" width="50" height="21" forecolor="#7D7D7D" backcolor="#EBEBEB" fontName="맑은 고딕" fontSize="10.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[고객]]></text>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<box>
+				<pen lineWidth="0.25"/>
+				<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+			</box>
+		</element>
+		<element kind="staticText" uuid="d4f7db8b-de82-4b54-857a-3d961ea53293" mode="Transparent" x="345" y="20" width="25" height="21" forecolor="#000000" backcolor="#EBEBEB" fontName="맑은 고딕" fontSize="7.0" bold="false" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[서명]]></text>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<box>
+				<pen lineWidth="0.25" lineColor="#000000"/>
+				<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+			</box>
+		</element>
+		<element kind="staticText" uuid="e4044f1a-4af1-4424-9e52-3f3b8462e528" mode="Transparent" x="490" y="20" width="25" height="21" forecolor="#000000" backcolor="#EBEBEB" fontName="맑은 고딕" fontSize="7.0" bold="false" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[서명]]></text>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<box>
+				<pen lineWidth="0.25" lineColor="#000000"/>
+				<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+			</box>
+		</element>
+		<element kind="image" uuid="caff3725-ce19-4f37-9805-4c75d6683499" x="480" y="8" width="50" height="50">
+			<expression><![CDATA[$P{signature}]]></expression>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+		</element>
+		<element kind="textField" uuid="6ff66560-efd2-4ab6-ab8c-9a034c33eeec" x="275" y="20" width="70" height="21" fontName="맑은 고딕" hTextAlign="Center" vTextAlign="Middle">
+			<expression><![CDATA[$P{outgoingManagerName}]]></expression>
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<box>
+				<pen lineWidth="0.25" lineColor="#7D7D7D"/>
+				<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+			</box>
+		</element>
+		<element kind="textField" uuid="d5a43d34-8eb4-4426-a900-01689779c873" x="130" y="20" width="70" height="21" fontName="맑은 고딕" hTextAlign="Center" vTextAlign="Middle">
+			<expression><![CDATA[$P{managerName}]]></expression>
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<box>
+				<pen lineWidth="0.25" lineColor="#7D7D7D"/>
+				<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+				<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#7D7D7D"/>
+			</box>
+		</element>
+		<element kind="image" uuid="7a00bd07-d956-4573-a37a-d7009d7761d7" x="332" y="8" width="50" height="50">
+			<expression><![CDATA[$P{outgoingManagerSignature}]]></expression>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+		</element>
+		<element kind="image" uuid="4cbb281a-9605-47a4-8668-0880fc968873" x="187" y="8" width="50" height="50">
+			<expression><![CDATA[$P{managerSignature}]]></expression>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+		</element>
+		<property name="com.jaspersoft.studio.unit.height" value="px"/>
+	</lastPageFooter>
+</jasperReport>

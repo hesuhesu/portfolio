@@ -1,0 +1,180 @@
+.worksite-member-list {
+  &__bulk-exposure-btn.basic_btn {
+    background-color: #f3f0ff;
+    color: #6b4bcc;
+    border: 1px solid #d4c5ff;
+
+    &:hover {
+      background-color: #e8e0ff;
+      color: #5a3db8;
+    }
+  }
+
+  &__permission-cell {
+    text-align: center;
+    vertical-align: middle;
+
+    .basic_btn {
+      margin: 0 auto;
+    }
+  }
+
+  /* 모바일 상단 액션: 거절/수락/팀 관리/단가 권한 동일 너비 */
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+
+    .basic_btn {
+      flex: 1 1 0;
+      width: 0;
+      min-width: 0;
+      padding: 0 4px;
+      white-space: nowrap;
+      font-size: 14px;
+    }
+  }
+
+  /* 모바일 멤버 행: 체크박스 · 여유 간격 */
+  .my_list_wrap.uld {
+    li {
+      /* 왼쪽은 살짝만, 2·3번째 줄도 동일하게 띄움 */
+      padding: 14px 10px 14px 6px;
+    }
+
+    .li_top_contents {
+      > p.worksite-member-list__row-meta {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        width: 100%;
+        min-width: 0;
+        overflow: hidden;
+        gap: 10px;
+
+        > span {
+          flex-shrink: 0;
+          white-space: nowrap;
+          min-width: 0;
+          font-size: 16px;
+          box-sizing: border-box;
+
+          /* 전역 uld 구분선/패딩 제거 → gap만으로 동일 간격 */
+          &:not(:last-of-type) {
+            padding-right: 0;
+            border-right: none;
+          }
+        }
+
+        .worksite-member-list__meta-check {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          flex: 0 0 18px;
+          width: 18px;
+          height: 18px;
+
+          .my_checkbox:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+            background-color: #f3f3f3;
+          }
+        }
+
+        .worksite-member-list__meta-index {
+          display: block;
+          flex: 0 0 auto;
+          width: auto;
+          min-width: 1.25em;
+          text-align: left;
+        }
+
+        /* 이름은 가능한 전체 표시, 공간 부족 시에만 … */
+        .worksite-member-list__meta-name {
+          display: block;
+          flex: 0 1 auto;
+          min-width: 0;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        /* 권한(책임 관리자 등)은 전체 표시 */
+        .worksite-member-list__meta-role {
+          display: block;
+          flex: 0 0 auto;
+          width: auto;
+          overflow: visible;
+        }
+
+        /* 승인·공개 그룹을 맨 오른쪽 끝으로 */
+        .worksite-member-list__meta-badges {
+          display: inline-flex;
+          align-items: center;
+          flex: 0 0 auto;
+          gap: 8px;
+          margin-left: auto;
+        }
+
+        .status {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          flex: 0 0 auto;
+          white-space: nowrap;
+          font-size: 13px;
+          height: 22px;
+          padding: 2px 6px;
+          margin: 0 !important;
+
+          &:not(:last-of-type) {
+            padding-right: 6px;
+            border-right: none;
+          }
+        }
+      }
+    }
+
+    .li_bottom_contents {
+      > p {
+        flex-wrap: nowrap;
+        width: 100%;
+        min-width: 0;
+        overflow: hidden;
+        gap: 10px;
+
+        > span {
+          flex: 0 1 auto;
+          font-size: 14px;
+          white-space: nowrap;
+          min-width: 0;
+          overflow: hidden;
+          text-overflow: ellipsis;
+
+          &:not(:last-of-type) {
+            padding-right: 0;
+            border-right: none;
+          }
+        }
+      }
+
+      &.flex_row_between_center {
+        gap: 10px;
+        min-width: 0;
+
+        > span {
+          flex: 1 1 auto;
+          min-width: 0;
+          font-size: 14px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        .basic_btn {
+          flex-shrink: 0;
+        }
+      }
+    }
+  }
+}

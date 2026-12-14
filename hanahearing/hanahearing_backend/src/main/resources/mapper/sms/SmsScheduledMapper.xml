@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.sms.scheduled.mapper.SmsScheduledMapper">
+	<sql id="getSmsFragment">
+		FROM sms s
+		JOIN franchise f ON f.franchise_id = s.franchise_id
+		<where>
+			AND s.franchise_id = #{franchiseId}
+			<if test="startAt != null and !startAt.equals('')">
+				AND s.reserve_at::date <![CDATA[>=]]> #{startAt}::date
+			</if>
+			<if test="endAt != null and !endAt.equals('')">
+				AND s.reserve_at::date <![CDATA[<=]]> #{endAt}::date
+			</if>
+			<if test="type != null and type != ''">
+				<choose>
+					<when test='type.equals("D")'>
+						AND (s.type = 'D' OR s.type = 'D2')
+					</when>
+					<otherwise>
+						AND s.type = #{type}
+					</otherwise>
+				</choose>
+			</if>
+			<if test="keyword != null and !keyword.equals('')">
+				AND (
+				-- 가맹점명 매칭
+				f.center_name ILIKE CONCAT('%', #{keyword}, '%')
+
+				-- s.customer_id(콤마 구분 CSV)에 포함된 고객들 중, 이름이 키워드에 매칭되는지
+				OR EXISTS (
+				SELECT 1
+				FROM customer c
+				WHERE (c.name ILIKE CONCAT('%', #{keyword}, '%') OR c.alias ILIKE CONCAT('%', #{keyword}, '%'))
+				AND POSITION(',' || c.customer_id::text || ',' IN ',' || s.customer_id || ',') > 0
+				)
+				)
+			</if>
+		</where>
+	</sql>
+	<select id="getSms">
+		SELECT
+		s.msg_id,
+		s.franchise_id,
+		f.center_name AS franchise_name,
+		s.customer_id AS customer_id_string,
+		s.type,
+		s.ref_id,
+		s.created_at,
+		s.reserve_at,
+		s.deleted_at,
+		s.send_channel,
+		CASE
+		WHEN s.deleted_at IS NOT NULL THEN TRUE
+		ELSE FALSE
+		END AS delete_flag
+		<include refid="getSmsFragment"/>
+		ORDER BY
+		<choose>
+			<when test="orderBy != null and orderBy != ''">
+				${orderBy}, s.sms_id DESC
+			</when>
+			<otherwise>
+				s.created_at DESC, s.sms_id DESC
+			</otherwise>
+		</choose>
+		LIMIT #{limit} OFFSET #{offset}
+	</select>
+	<select id="getSmsCustomerNameList">
+		SELECT COALESCE(alias, name) as name
+		FROM customer
+		WHERE customer_id::text = ANY(string_to_array(#{customerIdString}
+				, '|'));
+	</select>
+	<!-- 자동발송 수신번호: default_flag 우선 (발송 로직과 동일) -->
+	<select id="getSmsReceiverNumber">
+		SELECT number
+		FROM customer_phone_number
+		WHERE customer_id::text = ANY(string_to_array(#{customerIdString}, '|'))
+		ORDER BY default_flag DESC NULLS LAST, customer_phone_number_id ASC
+		LIMIT 1
+	</select>
+	<select id="getSmsCount">
+		SELECT COUNT(*)
+		FROM (SELECT s.sms_id<include refid="getSmsFragment"/>) AS t
+	</select>
+
+	<update id="cancelSmsScheduled">
+		UPDATE sms
+		SET deleted_at = now()
+		WHERE msg_id = #{msgId}
+	</update>
+
+	<select id="getSmsScheduledForm">
+		SELECT s.title,
+					 s.content
+		FROM sms_franchise_templates s
+		WHERE s.sms_type = #{type}
+			AND s.franchise_id = #{franchiseId}
+	</select>
+
+	<select id="getSmsIsEnable">
+		SELECT s.is_enable
+		FROM sms_franchise_templates s
+		WHERE s.franchise_id = #{franchiseId}
+			AND s.sms_type = #{type}
+	</select>
+
+	<insert id="insertSmsScheduledForm">
+		INSERT INTO sms_franchise_templates(sms_type,
+																				content,
+																				franchise_id,
+																				title)
+		VALUES (#{type}, #{content}, #{franchiseId}, #{title})
+	</insert>
+
+	<update id="updateSmsScheduledForm">
+		UPDATE sms_franchise_templates
+		SET title   = #{title},
+				content = #{content}
+		WHERE sms_type = #{type}
+			AND franchise_id = #{franchiseId}
+	</update>
+
+	<update id="toggleSmsScheduledActive">
+		UPDATE sms_franchise_templates
+		SET is_enable = #{isEnable}
+		WHERE franchise_id = #{franchiseId}
+			AND sms_type = #{type}
+	</update>
+</mapper>

@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.material.mypage.mapper.MypageMapper">
+
+    <!-- ===================================== -->
+    <!-- 1) 기본정보 조회                       -->
+    <!-- ===================================== -->
+    <select id="getMypageBaseInfo" 
+            parameterType="com.material.mypage.dto.req.GetMypageReq"
+            resultType="com.material.mypage.dto.res.GetMypageRes">
+
+        SELECT
+            u.uid AS uid,
+            u.uname AS uname,
+            u.uphone AS uphone,
+            u.uemail AS uemail,
+            u.company_name AS companyName,
+            u.ceo_name AS ceoName
+        FROM user u
+        WHERE u.uid = #{uid}
+
+    </select>
+
+
+    <!-- ===================================== -->
+    <!-- 2) 소속현장 총 개수 조회               -->
+    <!-- ===================================== -->
+    <select id="getMemberListCount" 
+            parameterType="com.material.mypage.dto.req.GetMypageReq"
+            resultType="int">
+
+        SELECT COUNT(*)
+        FROM site s
+        JOIN account_site acs ON acs.site_id = s.site_id
+        WHERE acs.user_id = #{uid}
+
+    </select>
+
+
+    <!-- ===================================== -->
+    <!-- 3) 소속현장 목록 조회                 -->
+    <!-- ===================================== -->
+    <select id="getMemberList" 
+            parameterType="com.material.mypage.dto.req.GetMypageReq"
+            resultType="com.material.mypage.dto.res.GetMypageSiteListRes">
+
+        SELECT
+            s.site_id        AS siteId,
+            s.site_name      AS siteName,
+            s.site_code      AS siteCode,
+            s.status         AS status,
+            s.managers       AS managers,
+            s.zipcode        AS zipcode,
+            s.address        AS address,
+            s.address_detail AS addressDetail,
+            s.description    AS description,
+            s.created_at     AS createdAt,
+            s.updated_at     AS updatedAt,
+            c.company_id     AS companyId,
+            c.company_name   AS companyName,
+            c.company_code   AS companyCode,
+            c.ceo_name       AS ceoName,
+            c.phone          AS phone,
+            c.email          AS email,
+            c.biz_number     AS bizNumber
+
+        FROM site s
+        JOIN company c ON c.company_id = s.company_id
+        JOIN account_site acs ON acs.site_id = s.site_id
+        WHERE acs.user_id = #{uid}
+
+        ORDER BY s.site_id DESC
+        LIMIT #{limit}
+        OFFSET #{offset}
+
+    </select>
+
+</mapper>

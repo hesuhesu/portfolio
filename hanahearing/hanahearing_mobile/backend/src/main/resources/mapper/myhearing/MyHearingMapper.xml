@@ -1,0 +1,433 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hanahearing_mobile.myhearing.mapper.MyHearingMapper">
+
+	<!-- PC CustomerAudiogramMapper.getDefaultAudiogram — aided 컬럼 명시 매핑 -->
+	<resultMap id="AudiogramResponseMap"
+		type="com.hanahearing_mobile.myhearing.dto.response.AudiogramResponse"
+		autoMapping="true">
+		<id property="audiogramId" column="audiogram_id"/>
+		<result property="rAidedWrsSpeechLv" column="r_aided_wrs_speech_lv"/>
+		<result property="lAidedWrsSpeechLv" column="l_aided_wrs_speech_lv"/>
+		<result property="rAidedWrsSpeechScore" column="r_aided_wrs_speech_score"/>
+		<result property="lAidedWrsSpeechScore" column="l_aided_wrs_speech_score"/>
+		<result property="rAidedWrsNoiseLv" column="r_aided_wrs_noise_lv"/>
+		<result property="lAidedWrsNoiseLv" column="l_aided_wrs_noise_lv"/>
+		<result property="rAidedWrsNoiseScore" column="r_aided_wrs_noise_score"/>
+		<result property="lAidedWrsNoiseScore" column="l_aided_wrs_noise_score"/>
+		<result property="rAidedSrsSpeechLv" column="r_aided_srs_speech_lv"/>
+		<result property="lAidedSrsSpeechLv" column="l_aided_srs_speech_lv"/>
+		<result property="rAidedSrs" column="r_aided_srs"/>
+		<result property="lAidedSrs" column="l_aided_srs"/>
+		<result property="rAidedSrsNoiseLv" column="r_aided_srs_noise_lv"/>
+		<result property="lAidedSrsNoiseLv" column="l_aided_srs_noise_lv"/>
+		<result property="rAidedSrsNoiseScore" column="r_aided_srs_noise_score"/>
+		<result property="lAidedSrsNoiseScore" column="r_aided_srs_noise_score"/>
+		<result property="auAidedWrsSpeechLv" column="au_aided_wrs_speech_lv"/>
+		<result property="auAidedWrsSpeechScore" column="au_aided_wrs_speech_score"/>
+		<result property="auAidedWrsNoiseLv" column="au_aided_wrs_noise_lv"/>
+		<result property="auAidedWrsNoiseScore" column="au_aided_wrs_noise_score"/>
+		<result property="auAidedSrsSpeechLv" column="au_aided_srs_speech_lv"/>
+		<result property="auAidedSrs" column="au_aided_srs"/>
+		<result property="auAidedSrsNoiseLv" column="au_aided_srs_noise_lv"/>
+		<result property="auAidedSrsNoiseScore" column="au_aided_srs_noise_score"/>
+	</resultMap>
+
+	<select id="selectDefaultAudiogramByCustomerId" resultMap="AudiogramResponseMap">
+		SELECT *
+		FROM audiogram
+		WHERE customer_id = #{customerId}
+		ORDER BY inspect_dt DESC, updated_at DESC
+		LIMIT 1
+	</select>
+
+	<!-- EMA 완료 회차(0차 연습 포함) — 최근 60일 · Q1/Q4/Y1 -->
+	<select id="selectEmaSpeechRoundAnswers"
+		resultType="com.hanahearing_mobile.myhearing.dto.response.EmaSpeechRoundAnswerRow">
+		SELECT r.ema_round_id AS emaRoundId,
+		       MAX(CASE WHEN UPPER(TRIM(q.code)) = 'Q1' THEN qi.ema_question_item_id END) AS q1ItemId,
+		       MAX(CASE WHEN UPPER(TRIM(q.code)) = 'Q4' THEN qi.ema_question_item_id END) AS q4ItemId,
+		       MAX(CASE WHEN UPPER(TRIM(q.code)) = 'Y1' THEN qi.ema_question_item_id END) AS y1ItemId,
+		       MAX(CASE WHEN UPPER(TRIM(q.code)) = 'Y1' THEN scale_ord.scale_ordinal END) AS y1ScaleOrdinal,
+		       MAX(CASE WHEN UPPER(TRIM(q.code)) = 'Q4' THEN scale_ord.scale_ordinal END) AS q4ScaleOrdinal,
+		       MAX(CASE WHEN UPPER(TRIM(q.code)) = 'Y1' THEN qi.text END) AS y1ItemText,
+		       MAX(CASE WHEN UPPER(TRIM(q.code)) = 'Q4' THEN qi.text END) AS q4ItemText,
+		       MAX(r.end_at) AS answeredAt
+		FROM mo_ema_round r
+		JOIN mo_ema e ON r.ema_id = e.ema_id
+		JOIN mo_app_code ac ON e.app_code_id = ac.app_code_id
+		JOIN mo_ema_item i ON r.ema_round_id = i.ema_round_id
+		JOIN mo_ema_question_item qi ON i.ema_question_item_id = qi.ema_question_item_id
+		JOIN mo_ema_question q ON qi.ema_question_id = q.ema_question_id
+		LEFT JOIN (
+			SELECT ema_question_item_id,
+			       ROW_NUMBER() OVER (
+			           PARTITION BY ema_question_id
+			           ORDER BY ema_question_item_id
+			       ) AS scale_ordinal
+			FROM mo_ema_question_item
+		) scale_ord ON qi.ema_question_item_id = scale_ord.ema_question_item_id
+		WHERE ac.code = #{appCode}
+		  AND r.end_at IS NOT NULL
+		  AND r.end_at >= (CURRENT_TIMESTAMP - INTERVAL '60 days')
+		  AND r.daily_sequence BETWEEN 0 AND 4
+		  AND UPPER(TRIM(q.code)) IN ('Q1', 'Q4', 'Y1')
+		GROUP BY r.ema_round_id
+		ORDER BY r.ema_round_id DESC
+	</select>
+
+	<!-- EMA 월간 리포트 — 완료 회차(1~4차) Q1~Y2 -->
+	<select id="selectEmaMonthlyReportRounds"
+		resultType="com.hanahearing_mobile.myhearing.dto.response.EmaMonthlyReportRoundRow">
+		SELECT r.ema_round_id AS emaRoundId,
+		       r.daily_sequence AS dailySequence,
+		       e.ema_date AS emaDate,
+		       MAX(CASE WHEN UPPER(TRIM(q.code)) = 'Q1' THEN qi.ema_question_item_id END) AS q1ItemId,
+		       MAX(CASE WHEN UPPER(TRIM(q.code)) = 'Q1' THEN qi.text END) AS q1ItemText,
+		       MAX(CASE WHEN UPPER(TRIM(q.code)) = 'Q2' THEN qi.ema_question_item_id END) AS q2ItemId,
+		       MAX(CASE WHEN UPPER(TRIM(q.code)) = 'Q3' THEN qi.ema_question_item_id END) AS q3ItemId,
+		       MAX(CASE WHEN UPPER(TRIM(q.code)) = 'Q4' THEN qi.ema_question_item_id END) AS q4ItemId,
+		       MAX(CASE WHEN UPPER(TRIM(q.code)) = 'Y1' THEN qi.ema_question_item_id END) AS y1ItemId,
+		       MAX(CASE WHEN UPPER(TRIM(q.code)) = 'Y2' THEN qi.ema_question_item_id END) AS y2ItemId,
+		       MAX(CASE WHEN UPPER(TRIM(q.code)) = 'Q2' THEN qi.text END) AS q2ItemText,
+		       MAX(CASE WHEN UPPER(TRIM(q.code)) = 'Q3' THEN qi.text END) AS q3ItemText,
+		       MAX(CASE WHEN UPPER(TRIM(q.code)) = 'Y1' THEN qi.text END) AS y1ItemText,
+		       MAX(CASE WHEN UPPER(TRIM(q.code)) = 'Q4' THEN qi.text END) AS q4ItemText,
+		       MAX(CASE WHEN UPPER(TRIM(q.code)) = 'Y2' THEN qi.text END) AS y2ItemText,
+		       MAX(CASE WHEN UPPER(TRIM(q.code)) = 'Y1' THEN scale_ord.scale_ordinal END) AS y1ScaleOrdinal,
+		       MAX(CASE WHEN UPPER(TRIM(q.code)) = 'Y2' THEN scale_ord.scale_ordinal END) AS y2ScaleOrdinal,
+		       MAX(CASE WHEN UPPER(TRIM(q.code)) = 'Q4' THEN scale_ord.scale_ordinal END) AS q4ScaleOrdinal,
+		       MAX(r.end_at) AS answeredAt
+		FROM mo_ema_round r
+		JOIN mo_ema e ON r.ema_id = e.ema_id
+		JOIN mo_app_code ac ON e.app_code_id = ac.app_code_id
+		LEFT JOIN mo_ema_item i ON r.ema_round_id = i.ema_round_id
+		LEFT JOIN mo_ema_question_item qi ON i.ema_question_item_id = qi.ema_question_item_id
+		LEFT JOIN mo_ema_question q ON qi.ema_question_id = q.ema_question_id
+		LEFT JOIN (
+			SELECT ema_question_item_id,
+			       ROW_NUMBER() OVER (
+			           PARTITION BY ema_question_id
+			           ORDER BY ema_question_item_id
+			       ) AS scale_ordinal
+			FROM mo_ema_question_item
+		) scale_ord ON qi.ema_question_item_id = scale_ord.ema_question_item_id
+		WHERE ac.code = #{appCode}
+		  AND r.end_at IS NOT NULL
+		  AND r.daily_sequence BETWEEN 1 AND 4
+		  AND e.ema_date &gt;= #{startDate}
+		  AND e.ema_date &lt;= #{endDate}
+		GROUP BY r.ema_round_id, r.daily_sequence, e.ema_date
+		ORDER BY e.ema_date ASC, r.daily_sequence ASC
+	</select>
+
+	<!-- EMA 월간 리포트 — Y3 복수 응답 -->
+	<select id="selectEmaMonthlyReportY3Items"
+		resultType="com.hanahearing_mobile.myhearing.dto.response.EmaMonthlyReportY3Row">
+		SELECT r.ema_round_id AS emaRoundId,
+		       qi.ema_question_item_id AS y3ItemId,
+		       qi.text AS y3ItemText
+		FROM mo_ema_round r
+		JOIN mo_ema e ON r.ema_id = e.ema_id
+		JOIN mo_app_code ac ON e.app_code_id = ac.app_code_id
+		JOIN mo_ema_item i ON r.ema_round_id = i.ema_round_id
+		JOIN mo_ema_question_item qi ON i.ema_question_item_id = qi.ema_question_item_id
+		JOIN mo_ema_question q ON qi.ema_question_id = q.ema_question_id
+		WHERE ac.code = #{appCode}
+		  AND r.end_at IS NOT NULL
+		  AND r.daily_sequence BETWEEN 1 AND 4
+		  AND e.ema_date &gt;= #{startDate}
+		  AND e.ema_date &lt;= #{endDate}
+		  AND UPPER(TRIM(q.code)) = 'Y3'
+		ORDER BY r.ema_round_id ASC
+	</select>
+
+	<select id="selectCustomerJourneyFocusByCustomerId"
+		resultType="com.hanahearing_mobile.myhearing.dto.response.CustomerJourneyFocusRow">
+		SELECT focus_experience_id AS experienceId,
+		       focus_sale_id AS saleId
+		FROM customer_journey_focus
+		WHERE customer_id = #{customerId}
+	</select>
+
+	<!-- PC CustomerMapper.selectCustomerHearingAidList + 상품·센터·수리 집계 -->
+	<select id="selectHearingAidDevicesByCustomerId"
+		resultType="com.hanahearing_mobile.myhearing.dto.response.HearingAidDeviceRow">
+		SELECT cha.customer_hearing_aid_id AS customerHearingAidId,
+		       cha.side,
+		       cha.serial_number AS serialNumber,
+		       cha.use_flag AS useFlag,
+		       p.product_id AS productId,
+		       p.product_name AS productName,
+		       m.manufacturer_name AS manufacturerName,
+		       hat.type_value AS hearingAidTypeName,
+		       (CASE WHEN phad.hearing_aid_type_kor = 'B' THEN '귓속형'
+		             WHEN phad.hearing_aid_type_kor = 'C' THEN '귀걸이형'
+		             ELSE '' END) AS hearingAidTypeKorName,
+		       CASE
+		           WHEN s.sale_id IS NOT NULL THEN (
+		               /* 일반 판매 구매일/보증 시작: 완납을 만든 결제 일시.
+		                  취소(is_deleted) 제외, type=2(판매 결제, getSalePayItemBySaleId와 동일).
+		                  occurred_at 순 누적이 품목 판매가 합 이상인 첫 행.
+		                  표시 일시는 COALESCE(modified_occurred_at, occurred_at).
+		                  미완납이면 null. 체험(e.sale_at)은 아래 ELSE. */
+		               SELECT picked.paid_at::date
+		               FROM (
+		                   SELECT COALESCE(sph.modified_occurred_at, sph.occurred_at) AS paid_at,
+		                          sph.occurred_at,
+		                          sph.sales_purchase_history_id,
+		                          SUM(COALESCE(sph.total_amount, 0)) OVER (
+		                              ORDER BY sph.occurred_at ASC,
+		                                       sph.sales_purchase_history_id ASC
+		                              ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+		                          ) AS running_paid
+		                   FROM sales_purchase_history sph
+		                   WHERE sph.ref_table_name = 'sale'
+		                     AND sph.ref_table_pk = s.sale_id
+		                     AND sph.is_deleted IS FALSE
+		                     AND sph.type = 2
+		               ) picked
+		               WHERE picked.running_paid &gt;= (
+		                   SELECT COALESCE(SUM(sd_sum.pay_amount), 0)
+		                   FROM sale_detail sd_sum
+		                   WHERE sd_sum.sale_id = s.sale_id
+		               )
+		               ORDER BY picked.occurred_at ASC, picked.sales_purchase_history_id ASC
+		               LIMIT 1
+		           )
+		           ELSE e.sale_at::date
+		       END AS purchaseDate,
+		       COALESCE(sd.warranty_period::integer, ed.warranty_period) AS warrantyPeriodMonths,
+		       COALESCE(f_s.center_name, f_e.center_name) AS franchiseName,
+		       s.sale_id AS saleId,
+		       e.experience_id AS experienceId,
+		       (s.contract_pdf_printed_at IS NOT NULL
+		        OR e.contract_pdf_printed_at IS NOT NULL) AS hasPurchaseContract,
+		       (COALESCE(s.is_delivered, false)
+		        OR COALESCE(e.is_delivered, false)) AS hasDeliveryCertificate,
+		       (SELECT COUNT(*)::integer
+		        FROM repair r
+		        WHERE r.hearing_aid_info_id = cha.customer_hearing_aid_id
+		          AND r.canceled_date IS NULL) AS repairCount,
+		       (SELECT MAX(r.repair_date::date)
+		        FROM repair r
+		        WHERE r.hearing_aid_info_id = cha.customer_hearing_aid_id
+		          AND r.canceled_date IS NULL) AS latestRepairDate
+		FROM customer_hearing_aid cha
+		LEFT JOIN product p ON p.product_id = cha.product_id
+		LEFT JOIN manufacturer m ON m.manufacturer_id = p.manufacturer_id
+		LEFT JOIN product_hearing_aid_detail phad ON phad.product_id = p.product_id
+		LEFT JOIN hearing_aid_type hat
+			ON hat.hearing_aid_type_id = NULLIF(phad.hearing_aid_type, '')::bigint
+		LEFT JOIN sale_detail sd ON sd.sale_detail_id = cha.sale_detail_id
+		LEFT JOIN sale s ON s.sale_id = sd.sale_id
+		LEFT JOIN franchise f_s ON f_s.franchise_id = s.franchise_id
+		LEFT JOIN experience e ON e.experience_id = cha.experience_id
+		LEFT JOIN experience_detail ed
+			ON ed.experience_id = cha.experience_id
+			AND ed.product_id = cha.product_id
+			AND ed.side = cha.side
+		LEFT JOIN franchise f_e ON f_e.franchise_id = e.franchise_id
+		WHERE cha.customer_id = #{customerId}
+		  AND cha.delete_flag = false
+		ORDER BY CASE WHEN cha.use_flag IS TRUE THEN 0 ELSE 1 END,
+		         CASE cha.side WHEN 'Rt' THEN 0 WHEN 'Lt' THEN 1 ELSE 2 END,
+		         cha.customer_hearing_aid_id
+	</select>
+
+	<select id="selectWarrantyRepairsByCustomerHearingAidId"
+		resultType="com.hanahearing_mobile.myhearing.dto.response.MyHearingWarrantyRepairRow">
+		SELECT r.repair_id AS repairId,
+		       r.repair_date::date AS repairDate,
+		       r.repair_type AS repairType,
+		       r.payment_type AS paymentType,
+		       f.center_name AS franchiseName,
+		       NULLIF(TRIM(r.content), '') AS content
+		FROM repair r
+		LEFT JOIN franchise f ON f.franchise_id = r.franchise_id
+		WHERE r.customer_id = #{customerId}
+		  AND r.hearing_aid_info_id = #{customerHearingAidId}
+		  AND r.canceled_date IS NULL
+		ORDER BY r.repair_date DESC, r.repair_id DESC
+	</select>
+
+	<select id="selectLatestInsuranceSubsidyByCustomerId"
+		resultType="com.hanahearing_mobile.myhearing.dto.response.InsuranceSubsidyRow">
+		SELECT id.insurance_document_id AS insuranceDocumentId,
+		       id.delegate_amount AS delegateAmount,
+		       id.submit_checked1 AS submitChecked1,
+		       id.submit_checked2 AS submitChecked2,
+		       id.submit_checked3 AS submitChecked3,
+		       id.submit_checked4 AS submitChecked4
+		FROM insurance_document id
+		INNER JOIN product p ON p.product_id = id.product_id
+		WHERE id.customer_id = #{customerId}
+		  AND id.is_deleted = false
+		  AND p.can_subsidy = true
+		ORDER BY id.insurance_document_id DESC
+		LIMIT 1
+	</select>
+
+	<select id="selectInsuranceClaimDetailByCustomerId"
+		resultType="com.hanahearing_mobile.myhearing.dto.response.InsuranceClaimDetailRow">
+		SELECT id.insurance_document_id AS insuranceDocumentId,
+		       id.sale_id AS saleId,
+		       s.sale_date AS saleDate,
+		       f.center_name AS franchiseName,
+		       p.product_name AS productName,
+		       m.manufacturer_name AS manufacturerName,
+		       id.prescription,
+		       id.inspection,
+		       id.charge_dt AS chargeDt,
+		       id.has_id_card AS hasIdCard,
+		       id.finished,
+		       id.delegate_checked AS delegateChecked,
+		       id.delegate_amount AS delegateAmount,
+		       id.submit_dt1 AS submitDt1,
+		       id.submit_checked1 AS submitChecked1,
+		       id.submit_dt2 AS submitDt2,
+		       id.submit_checked2 AS submitChecked2,
+		       id.submit_dt3 AS submitDt3,
+		       id.submit_checked3 AS submitChecked3,
+		       id.submit_dt4 AS submitDt4,
+		       id.submit_checked4 AS submitChecked4,
+		       EXISTS (
+		           SELECT 1
+		           FROM insurance_accessory_file iaf
+		           WHERE iaf.insurance_document_id = id.insurance_document_id
+		             AND iaf.file_type = 'PRESCRIPTION'
+		             AND COALESCE(TRIM(iaf.file_key), '') != ''
+		       ) AS hasPrescriptionFile,
+		       EXISTS (
+		           SELECT 1
+		           FROM insurance_device_file idf
+		           WHERE idf.insurance_document_id = id.insurance_document_id
+		             AND idf.file_type = 'HEARING_TEST'
+		             AND COALESCE(TRIM(idf.file_key), '') != ''
+		       ) AS hasHearingTestFile,
+		       EXISTS (
+		           SELECT 1
+		           FROM insurance_standard_contract isc
+		           WHERE isc.insurance_document_id = id.insurance_document_id
+		             AND COALESCE(TRIM(isc.file_key), '') != ''
+		       ) AS hasStandardContractFile,
+		       EXISTS (
+		           SELECT 1
+		           FROM insurance_payment_claim ipc
+		           WHERE ipc.insurance_document_id = id.insurance_document_id
+		             AND COALESCE(TRIM(ipc.file_key), '') != ''
+		       ) AS hasPaymentClaimFile,
+		       EXISTS (
+		           SELECT 1
+		           FROM insurance_device_file idf2
+		           WHERE idf2.insurance_document_id = id.insurance_document_id
+		             AND idf2.file_type IN (
+		                 'INSPECTION_CONFIRMATION',
+		                 'INSPECTION_CONFIRMATION_TEST'
+		             )
+		             AND COALESCE(TRIM(idf2.file_key), '') != ''
+		       ) AS hasInspectionConfirmationFile,
+		       EXISTS (
+		           SELECT 1
+		           FROM insurance_device_file idf3
+		           WHERE idf3.insurance_document_id = id.insurance_document_id
+		             AND idf3.file_type = 'IDENTIFICATION'
+		             AND COALESCE(TRIM(idf3.file_key), '') != ''
+		       ) AS hasIdentificationFile,
+		       (
+		           EXISTS (
+		               SELECT 1
+		               FROM insurance_suitable_management_claim ismc
+		               WHERE ismc.insurance_document_id = id.insurance_document_id
+		                 AND COALESCE(TRIM(ismc.file_key), '') != ''
+		           )
+		           OR EXISTS (
+		               SELECT 1
+		               FROM insurance_device_file idf4
+		               WHERE idf4.insurance_document_id = id.insurance_document_id
+		             AND idf4.file_type = 'SUITABLE_MANAGEMENT_CLAIM'
+		             AND COALESCE(TRIM(idf4.file_key), '') != ''
+		           )
+		       ) AS hasSuitableManagementClaimFile
+		FROM insurance_document id
+		INNER JOIN product p ON p.product_id = id.product_id
+		LEFT JOIN franchise f ON f.franchise_id = id.franchise_id
+		LEFT JOIN sale s ON s.sale_id = id.sale_id
+		LEFT JOIN manufacturer m ON m.manufacturer_id = p.manufacturer_id
+		WHERE id.customer_id = #{customerId}
+		  AND id.is_deleted = false
+		  AND p.can_subsidy = true
+		<if test="saleId != null">
+		  AND id.sale_id = #{saleId}
+		</if>
+		ORDER BY id.insurance_document_id DESC
+		LIMIT 1
+	</select>
+
+	<!-- 통계 설정 — mo_config_ema_stat 활성 행 (priority 순) -->
+	<select id="selectActiveStatConfigs"
+		resultType="com.hanahearing_mobile.myhearing.dto.response.StatConfigRow">
+		SELECT stat_config_id   AS statConfigId,
+		       stat_name       AS statName,
+		       stat_type       AS statType,
+		       group_question_id  AS groupQuestionId,
+		       target_question_id AS targetQuestionId,
+		       priority
+		FROM mo_config_ema_stat
+		WHERE is_active = true
+		ORDER BY priority ASC
+	</select>
+
+	<!-- config-driven 집계 — 고객별 + 월별 (AVG/COUNT 분기) -->
+	<select id="selectDynamicStatItems"
+		resultType="com.hanahearing_mobile.myhearing.dto.response.StatItemRow">
+		<choose>
+			<when test="statType == 'AVG'">
+				SELECT
+					grp_qi.text AS groupLabel,
+					ROUND(AVG(scale_qi.value)::numeric, 1) AS avgValue,
+					COUNT(*) AS responseCount
+				FROM mo_ema_round r
+					 JOIN mo_ema e ON r.ema_id = e.ema_id
+					 JOIN mo_app_code ac ON e.app_code_id = ac.app_code_id
+					 JOIN mo_ema_item gi ON gi.ema_round_id = r.ema_round_id
+					 JOIN mo_ema_question_item grp_qi
+							ON grp_qi.ema_question_item_id = gi.ema_question_item_id
+							AND grp_qi.ema_question_id = #{groupQuestionId}
+					 JOIN mo_ema_item si ON si.ema_round_id = r.ema_round_id
+					 JOIN mo_ema_question_item scale_qi
+							ON scale_qi.ema_question_item_id = si.ema_question_item_id
+							AND scale_qi.ema_question_id = #{targetQuestionId}
+				WHERE ac.code = #{appCode}
+				  AND r.end_at IS NOT NULL
+				  AND r.daily_sequence BETWEEN 1 AND 4
+				  AND e.ema_date &gt;= #{startDate}
+				  AND e.ema_date &lt;= #{endDate}
+				GROUP BY grp_qi.ema_question_item_id, grp_qi.text
+				ORDER BY avgValue DESC
+			</when>
+			<otherwise>
+				SELECT
+					grp_qi.text AS groupLabel,
+					NULL::double precision AS avgValue,
+					COUNT(*) AS responseCount
+				FROM mo_ema_round r
+					 JOIN mo_ema e ON r.ema_id = e.ema_id
+					 JOIN mo_app_code ac ON e.app_code_id = ac.app_code_id
+					 JOIN mo_ema_item gi ON gi.ema_round_id = r.ema_round_id
+					 JOIN mo_ema_question_item grp_qi
+							ON grp_qi.ema_question_item_id = gi.ema_question_item_id
+							AND grp_qi.ema_question_id = #{groupQuestionId}
+				WHERE ac.code = #{appCode}
+				  AND r.end_at IS NOT NULL
+				  AND r.daily_sequence BETWEEN 1 AND 4
+				  AND e.ema_date &gt;= #{startDate}
+				  AND e.ema_date &lt;= #{endDate}
+				GROUP BY grp_qi.ema_question_item_id, grp_qi.text
+				ORDER BY responseCount DESC
+			</otherwise>
+		</choose>
+	</select>
+
+</mapper>

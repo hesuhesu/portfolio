@@ -1,0 +1,10 @@
+---
+description: 독립 단계별 RFP 선택 및 버전 추적
+alwaysApply: true
+---
+## 요구사항 선택
+사용자가 RFP를 지정했거나 해당 프로젝트의 docs/rfp/<프로젝트>_rfp_v*.xlsx가 있으면 `node scripts/select-rfp.mjs --project "프로젝트명"` 실행. 버전 지정 시 --version 추가. 숫자 버전 비교, 중복 최고 버전 차단, 임시 ~$ 제외. 선택본의 모든 시트를 Excel 파서로 읽는다. 실제 필요할 때 파서 누락을 보고한다.
+선택 객체를 artifacts/<scope>/phaseN/rfp-lock.json에 저장하고 status.json의 rfp에도 기록. 각 단계 자체 lock을 사용해 다른 단계 실행이 기존 lock을 덮어쓰지 않게 한다. 이전 v2의 artifacts/<scope>/rfp-lock.json은 이전 검증 비교용이며 신규 lock으로 자동 승격하지 않는다.
+프로젝트명 없고 후보가 하나면 추론 가능; 여러 프로젝트면 임의 선택하지 않는다. 필수 RFP 누락/선택 충돌은 해당 요구사항 작업을 BLOCKED로 기록.
+
+Phase3는 자체 명령의 기준 선택 절차를 따른다. 이전 단계 미실행은 차단 조건이 아니다. 각 단계의 선택 버전과 변경을 보고한다.

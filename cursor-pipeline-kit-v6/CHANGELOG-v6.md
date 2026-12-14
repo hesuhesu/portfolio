@@ -1,0 +1,11 @@
+# v6 변경점 (v5 대비)
+- Phase1에 Playwright 캡처 기반 Visual QA 초기 1회 필수 수행 및 승인 수정 후 재검증 추가.
+- FIGMA_STRICT 선언, 임의 디자인 재해석/에셋 대체/구조 변경 금지.
+- 미확정 디자인은 Design Decision Required로 보고 후 확인.
+- Visual Diff Report 선보고 및 지금 수정할지 질문, 승인 항목만 수정.
+- Playwright 미설치 시 의존성·Chromium 설치 후 실제 실행하도록 지시문 추가.
+- Phase1 승인된 visual-baseline 및 재현 조건 manifest 저장.
+- Phase3 통합/E2E 유지, 승인된 Phase1 기준의 시각 회귀 추가.
+- Phase2 승인 디자인 보존, 단계 독립 실행 및 baseline 없는 비교의 미실행 표시 유지.
+- Phase1 전용 설정/캡처 예제 및 보고서 템플릿 추가.
+- README의 이전 v4/v3.1 표기 정리. 기존 v5 역할·MCP·RFP·DDL·코드 품질 설정 유지.

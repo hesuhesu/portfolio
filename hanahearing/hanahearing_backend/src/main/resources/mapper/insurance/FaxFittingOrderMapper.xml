@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hanahearing.insurance.mapper.FaxFittingOrderMapper">
+    
+    <!-- ResultMap 정의 -->
+    <resultMap id="FaxFittingOrderLogMap" type="com.hanahearing.domain.FaxFittingOrderLog">
+        <id property="faxFittingOrderLogId" column="fax_fitting_order_log_id"/>
+        <result property="saleId" column="sale_id"/>
+        <result property="insuranceDocumentId" column="insurance_document_id"/>
+        <result property="fittingOrder" column="fitting_order"/>
+        <result property="franchiseId" column="franchise_id"/>
+        <result property="sendKey" column="send_key"/>
+        <result property="fileKeys" column="file_keys"/>
+        <result property="fileCount" column="file_count"/>
+        <result property="status" column="status"/>
+        <result property="transmittedAt" column="transmitted_at"/>
+        <result property="errorMessage" column="error_message"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+    
+    <!-- sendKey로 조회 -->
+    <select id="findBySendKey" resultMap="FaxFittingOrderLogMap">
+        SELECT
+            fax_fitting_order_log_id,
+            sale_id,
+            insurance_document_id,
+            fitting_order,
+            franchise_id,
+            send_key,
+            file_keys,
+            file_count,
+            status,
+            transmitted_at,
+            error_message,
+            created_at
+        FROM fax_fitting_order_log
+        WHERE send_key = #{sendKey}
+    </select>
+    
+    <!-- 판매별 이력 조회 -->
+    <select id="findBySaleId" resultMap="FaxFittingOrderLogMap">
+        SELECT
+            fax_fitting_order_log_id,
+            sale_id,
+            insurance_document_id,
+            fitting_order,
+            franchise_id,
+            send_key,
+            file_keys,
+            file_count,
+            status,
+            transmitted_at,
+            error_message,
+            created_at
+        FROM fax_fitting_order_log
+        WHERE sale_id = #{saleId}
+        ORDER BY fitting_order ASC
+    </select>
+</mapper>

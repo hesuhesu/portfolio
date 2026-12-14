@@ -1,0 +1,28 @@
+---
+description: "시스템 설정 모듈에서 참조하는 DB 테이블 목록"
+globs: "hanahearing_backend/**/systemsetting/**/*.java","hanahearing_backend/**/resources/mapper/systemsetting/**/*.xml"
+alwaysApply: false
+---
+
+# 시스템 설정 — 테이블 참조
+
+본 모듈의 Mapper XML에서 참조하는 DB 테이블 목록입니다. (모듈 내 영향 범위 파악용)
+
+**참고**: 동일 테이블을 `mapper/taxinvoice/TaxInvoiceMapper.xml` 의 `getTaxIssueDate` 로만 조회하는 경로가 있습니다. 타 모듈 상세는 [`../taxinvoice/guide.mdc`](../taxinvoice/guide.mdc)·[`../taxinvoice/tables.mdc`](../taxinvoice/tables.mdc) 또는 본 모듈 [`guide.mdc`](guide.mdc) 의 타모듈 절을 따른다.
+
+## 테이블 목록
+
+| 테이블명 | 참조 위치 | 용도(한 줄) |
+|----------|-----------|-------------|
+| system_setting | SystemSettingMapper.xml (`readSystemSetting`, `insertSystemSetting`, `markOtherSettingsAsDeleted`) | 전역 설정 행(소프트 삭제 이력)·조회·신규 삽입 후 이전 행 비활성화 |
+
+---
+
+## 코드 동기화 (근거)
+
+| 항목 | 내용 |
+|------|------|
+| 검증일 | 2026-04-18 |
+| Mapper 정본 | `hanahearing_backend/src/main/resources/mapper/systemsetting/SystemSettingMapper.xml` |
+| 추출 기준 | 위 파일의 `FROM` / `INSERT INTO` / `UPDATE` 및 서브쿼리 내 테이블명 (`public.` 접두 생략). |
+| 결과 | 상단 1개 테이블이 본 XML 전체와 일치 (추가 테이블 없음). |

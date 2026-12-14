@@ -1,0 +1,581 @@
+import dayjs from 'dayjs';
+import { useAtomValue } from 'jotai';
+import { useEffect, useMemo } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import TotalBtn from '../../../../../common/components/button/TotalBtn';
+import CustomSelectUc from '../../../../../common/components/selectbox/CustomSelectUc';
+import useGoToNavigation from '../../../../../common/hooks/useGoToNavigation';
+import { useModal } from '../../../../../common/hooks/useModal';
+import { useRole } from '../../../../../common/hooks/useRole';
+import { useSitePermissions } from '../../../../../common/hooks/useSitePermissions';
+import { jwtInfo, siteInfo } from '../../../../../common/state';
+import { formatComma } from '../../../../../common/utils/formatComma';
+import { formatExposureFieldForInput } from '../../../../../common/utils/formatExposureValue';
+import { maskText } from '../../../../../common/utils/maskText';
+import { unformatNumber } from '../../../../../common/utils/unformatNumber';
+import { useGetPurchaseDetailId } from '../../../../../hooks/purchase/useGetPurchaseDetailId';
+import { useGetPurchaseHistoryId } from '../../../../../hooks/purchase/useGetPurchaseHistoryId';
+import { GetPurchaseHistoryIdForm } from '../../../../../interface/purchase';
+import CompleteModal from './CompleteModal';
+import ItemChangeModal from './ItemChangeModal';
+import MaterialUnitModal from './MaterialUnitModal';
+import OrderCalendarModal from './OrderCalendarModal';
+import { formatNumberComma } from '../../../../../common/utils/formatNumberComma';
+import { joinCategoryPipeLabel } from '../../../../../common/utils/parsingCategoryList';
+
+const RequestDetailModal = ({ id }: { id: number }) => {
+  const jwt = useAtomValue(jwtInfo);
+  const site = useAtomValue(siteInfo);
+
+  const { role } = useRole();
+  const { viewPrice } = useSitePermissions();
+  const { handleModal, resetModal } = useModal();
+  const { goToNavigation } = useGoToNavigation();
+
+  const { register, control, handleSubmit, reset, getValues, watch } =
+    useForm<any>();
+
+  // 요청 상세 조회
+  const { data: getPurchaseDetailId } = useGetPurchaseDetailId(id);
+  // 요청 상태 변경 이력 조회
+  const { data: getPurchaseHistoryId } = useGetPurchaseHistoryId(id);
+
+  const defaultQuantity = getPurchaseDetailId?.quantity;
+
+  const status = watch('status');
+
+  useEffect(() => {
+    if (!status) return;
+    if (status.trim() === '요청취소' || status === '반려') {
+      reset({
+        ...getValues(),
+        quantity: formatComma(defaultQuantity),
+      });
+    } else {
+      reset({
+        ...getValues(),
+        quantity: formatComma(defaultQuantity),
+      });
+    }
+  }, [status]);
+
+  useEffect(() => {
+    if (!getPurchaseDetailId) return;
+    reset({
+      ...getPurchaseDetailId,
+      status:
+        getPurchaseDetailId.status === '요청'
+          ? '요청'
+          : getPurchaseDetailId.status === '취소'
+            ? '요청취소'
+            : getPurchaseDetailId.status
+              ? getPurchaseDetailId.status?.trim()
+              : '',
+    });
+  }, [getPurchaseDetailId]);
+
+  // title='품목변경' modalClass='m_md'
+  const handleItemChangeModal = () => {
+    handleModal({
+      isOpen: true,
+      title: '품목변경',
+      className: 'm_sm',
+      contents: (
+        <ItemChangeModal
+          id={id}
+          siteId={Number(jwt?.ulevel) === 2 ? 0 : Number(site?.siteId)}
+          getPurchaseDetailId={{
+            ...getPurchaseDetailId,
+            // category1: parsingCategoryList(getPurchaseDetailId?.category1),
+            // category2: parsingCategoryList(getPurchaseDetailId?.category2),
+            // category3: parsingCategoryList(getPurchaseDetailId?.category3),
+            category1: getPurchaseDetailId?.category1,
+            category2: getPurchaseDetailId?.category2,
+            category3: getPurchaseDetailId?.category3,
+          }}
+        />
+      ),
+      type: '',
+      depth: 2,
+    });
+  };
+
+  const onSubmit = (data: any) => {
+    if (
+      (data?.status?.trim() !== '지급완료' &&
+        data?.status?.trim() !== '반려' &&
+        data?.status?.trim() !== '요청취소' &&
+        data?.status?.trim() !== '요청' &&
+        data?.status?.trim() !== '발주완료') ||
+      (role === 5 &&
+        data?.status?.trim() !== '요청' &&
+        data?.status?.trim() !== '요청취소')
+    ) {
+      handleModal({
+        isOpen: true,
+        contents: '변경할 상태를 선택해주세요.',
+        type: 'alert',
+        depth: 2,
+      });
+      return;
+    }
+
+    // const quantity = String(data?.quantity ?? '').trim();
+
+    // if (!/^(0|[1-9]\d*)$/.test(quantity)) {
+    //   handleModal({
+    //     isOpen: true,
+    //     contents: '수량은 0 또는 정수만 입력 가능합니다.',
+    //     type: 'alert',
+    //     depth: 2,
+    //   });
+    //   return;
+    // }
+
+    // 지급완료
+    if (data.status?.trim() === '지급완료') {
+      handleModal({
+        isOpen: true,
+        title: '지급 수량을 입력해주세요.',
+        className: 'm_sm',
+        contents: (
+          <MaterialUnitModal
+            defaultQuantity={getPurchaseDetailId?.quantity}
+            data={{
+              ...getValues(),
+              id: id,
+              quantity: data.quantity ? data.quantity : 0,
+            }}
+          />
+        ),
+        type: '',
+        depth: 2,
+      });
+      return;
+    }
+    // 발주완료
+    if (data.status?.trim() === '발주완료') {
+      handleModal({
+        isOpen: true,
+        title: '납기 일자를 입력해주세요.',
+        className: 'w-800px h-550px',
+        contents: (
+          <OrderCalendarModal
+            data={{
+              ...getValues(),
+              id: id,
+              quantity: data.quantity ? data.quantity : 0,
+            }}
+          />
+        ),
+        type: '',
+        depth: 2,
+      });
+      return;
+    }
+    // 지급완료 아닐 땐 바로 코멘트 모달
+    handleModal({
+      isOpen: true,
+      title: `${data.status === '요청' ? '요청을' : data.status === '반려' ? '반려를' : data.status.trim() === '요청취소' ? '요청취소를' : '-'} 선택하였습니다.`,
+      className: 'm_sm',
+      contents: <CompleteModal data={{ ...getValues(), id: id }} />,
+      type: '',
+      depth: 2,
+    });
+  };
+
+  // handleModal({
+  //   isOpen: true,
+  //   title: '❗️신규 품목을 선택하셨습니다.',
+  //   contents: (
+  //     <>
+  //       지급 대상 여부를 선택해야 합니다.
+  //       <br />
+  //       자재 data 페이지로 이동하시겠습니까?
+  //     </>
+  //   ),
+  //   type: 'select',
+  //   depth: 2,
+  // });
+
+  // handleModal({
+  //   isOpen: true,
+  //   title: '지급완료를 선택하였습니다.',
+  //   className: 'm_sm',
+  //   contents: <CompleteModal />,
+  //   type: '',
+  //   depth: 2,
+  // });
+
+  // handleModal({
+  //   isOpen: true,
+  //   title: '확인',
+  //   contents: (
+  //     <>
+  //       지급수량이 요청수량보다 적습니다.
+  //       <br />
+  //       나머지 수량 <span className='point'>2</span>(단위)은 구매요청으로
+  //       처리할까요?
+  //       <span className='t-mini mt-20px'>
+  //         아니오 선택시 입력한 수량으로 완료처리 됩니다.
+  //       </span>
+  //     </>
+  //   ),
+  //   type: 'select',
+  //   depth: 2,
+  //   btnText: '네',
+  //   btnText2: '아니오',
+  //   callback: () => {},
+  // });
+
+  // handleModal({
+  //   isOpen: true,
+  //   title: '지급 수량을 입력해주세요.',
+  //   className: 'm_sm',
+  //   contents: <MaterialUnitModal />,
+  //   type: '',
+  //   depth: 2,
+  // });
+
+  const amountValue = watch('amount');
+
+  useEffect(() => {
+    if (!amountValue) return;
+    if (amountValue === '신규') {
+      reset({
+        ...getValues(),
+        amount: '신규',
+      });
+    } else {
+      reset({
+        ...getValues(),
+        amount: formatExposureFieldForInput(amountValue, viewPrice),
+      });
+    }
+  }, [amountValue, viewPrice]);
+
+  const sortedHistory = useMemo(() => {
+    if (!getPurchaseHistoryId?.length) return [];
+
+    return [...getPurchaseHistoryId].sort((a, b) => {
+      const timeA = a.createdAt ? dayjs(a.createdAt).valueOf() : 0;
+      const timeB = b.createdAt ? dayjs(b.createdAt).valueOf() : 0;
+
+      return timeB - timeA; // 🔥 최신이 위로 (내림차순)
+    });
+  }, [getPurchaseHistoryId]);
+
+  return (
+    <>
+      <section className='modal_body'>
+        <div className='table_wrap mb-14px'>
+          <table className='my_table col_table modal_table'>
+            <tbody>
+              <tr>
+                <td>
+                  <div className='input_group text disabled'>
+                    <span className='left'>요청일자</span>
+                    <input
+                      type='text'
+                      className='my_input'
+                      disabled
+                      {...register('requestDate')}
+                    />
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <div className='input_group text disabled'>
+                    <span className='left'>납기일자</span>
+                    <input
+                      type='text'
+                      className='my_input'
+                      disabled
+                      {...register('dueDate')}
+                    />
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <div className='input_group text disabled'>
+                    <span className='left'>상태</span>
+                    <input
+                      type='text'
+                      className='my_input'
+                      disabled
+                      value={getPurchaseDetailId?.status?.trim()}
+                    />
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <div className='input_group text disabled'>
+                    <span className='left'>요청팀</span>
+                    <input
+                      type='text'
+                      className='my_input'
+                      disabled
+                      {...register('requestTeam')}
+                    />
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <div className='input_group text disabled'>
+                    <span className='left'>요청자</span>
+                    <input
+                      type='text'
+                      className='my_input'
+                      disabled
+                      {...register('requester')}
+                    />
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <div className='my_textarea_wrap'>
+                    <textarea
+                      className='my_textarea'
+                      style={{ minHeight: '88px' }}
+                      disabled
+                      value={joinCategoryPipeLabel(
+                        getValues()?.category1,
+                        getValues()?.category2,
+                        getValues()?.category3,
+                      )}
+                    ></textarea>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <div
+                    className='input_group text disabled'
+                    style={{
+                      position: 'relative',
+                      display: 'flex',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <span className='left'>수량(단위)</span>
+
+                    <Controller
+                      control={control}
+                      name='quantity'
+                      render={({ field }) => (
+                        <input
+                          type='text'
+                          className={`my_input t-right pr-${20 + 5 * maskText(getPurchaseDetailId?.unit).length}px`}
+                          min={0}
+                          step={1}
+                          inputMode='numeric'
+                          // onKeyDown={(e) => {
+                          //   if (['e', 'E', '.', '-', '+'].includes(e.key)) {
+                          //     e.preventDefault();
+                          //   }
+                          // }}
+                          value={formatComma(field.value)}
+                          disabled={
+                            role === 1 ||
+                            role === 2 ||
+                            status === '반려' ||
+                            status === '요청취소' ||
+                            (role === 5 &&
+                              jwt?.uid !== getPurchaseDetailId?.requesterUid)
+                          }
+                          onChange={(e) => {
+                            const raw = unformatNumber(e.target.value);
+
+                            if (!/^\d*$/.test(raw)) return; // 숫자만 허용
+
+                            field.onChange(raw); // form에는 숫자값만 저장
+                          }}
+                        />
+                      )}
+                    />
+
+                    <span
+                      style={{
+                        position: 'absolute',
+                        right: '3px',
+                        fontSize: '13px',
+                        color: '#999',
+                        pointerEvents: 'none',
+                      }}
+                    >
+                      ({maskText(getPurchaseDetailId?.unit)})
+                    </span>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <div className='input_group text disabled'>
+                    <span className='left'>금액</span>
+                    <Controller
+                      control={control}
+                      name='amount'
+                      render={({ field }) => (
+                        <input
+                          type='text'
+                          className='my_input t-right'
+                          inputMode='numeric'
+                          value={formatExposureFieldForInput(
+                            field.value,
+                            viewPrice,
+                          )}
+                          disabled
+                        />
+                      )}
+                    />
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <TotalBtn
+                    btnText='품목 변경'
+                    className='color1 w-100 h-42px'
+                    onClick={handleItemChangeModal}
+                    disabled={
+                      role !== 3
+                      // role === 2 ||
+                      // role === 1 ||
+                      // (role === 5 &&
+                      //   jwt?.uid !== getPurchaseHistoryId?.requesterUid)
+                    }
+                  />
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <input
+                    type='text'
+                    className='my_input'
+                    {...register('vendors')}
+                    disabled
+                    // disabled={!(role === 3 || role === 4)}
+                  />
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <div className='my_textarea_wrap'>
+                    <textarea
+                      className='my_textarea'
+                      style={{ minHeight: '88px' }}
+                      placeholder='사용처,도착지,기타메모를 남겨주세요'
+                      {...register('description')}
+                      disabled={
+                        role === 1 ||
+                        role === 2 ||
+                        (role === 5 &&
+                          jwt?.uid !== getPurchaseDetailId?.requesterUid)
+                      }
+                    ></textarea>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div className='flex_end g-8px mb-16px'>
+          <CustomSelectUc
+            control={control}
+            name='status'
+            options={
+              role === 3 || role === 4
+                ? [
+                    { value: '지급완료', label: '지급 완료' },
+                    { value: '발주완료', label: '발주 완료' },
+                    { value: '반려', label: '반려' },
+                    { value: '요청취소', label: '요청 취소' },
+                    { value: '요청', label: '요청' },
+                  ]
+                : role === 5
+                  ? [
+                      { value: '요청', label: '요청' },
+                      { value: '요청취소', label: '요청취소' },
+                    ]
+                  : []
+            }
+            placeholder='상태변경'
+            className='w-116px h-32px'
+            disabled={
+              role === 1 ||
+              role === 2 ||
+              (role === 5 && jwt?.uid !== getPurchaseDetailId?.requesterUid)
+            }
+          />
+          <TotalBtn
+            btnText='변경 완료'
+            className='color3'
+            onClick={handleSubmit(onSubmit)}
+            disabled={
+              role === 1 ||
+              role === 2 ||
+              (role === 5 && jwt?.uid !== getPurchaseDetailId?.requesterUid)
+            }
+          />
+        </div>
+
+        <h3 className='title mb-2px'>
+          요청상태 변경 이력
+          <span className='point'>{formatNumberComma(sortedHistory?.length ?? 0)}</span>건
+        </h3>
+        <ul className='my_list_wrap uld d2'>
+          {sortedHistory?.length > 0 ? (
+            sortedHistory?.map(
+              (item: GetPurchaseHistoryIdForm, index: number) => (
+                <li>
+                  <div className='li_top_contents mb-8px'>
+                    <p className='flex_row_center_wrap'>
+                      <span>
+                        {item.createdAt
+                          ? dayjs(item.createdAt).format('YYYY.MM.DD HH:mm')
+                          : ''}
+                      </span>
+                      <span>{item.changer}</span>
+                      <span
+                        className={`status m-0 ${
+                          item.status === '요청'
+                            ? 'a'
+                            : item.status === '취소'
+                              ? 'b'
+                              : item.status === '지급완료'
+                                ? 'c'
+                                : item.status === '반려'
+                                  ? 'd'
+                                  : 'e'
+                        }`}
+                      >
+                        {item.status === '취소' ? '요청취소' : item.status}
+                      </span>
+                    </p>
+                  </div>
+                  <div className='li_bottom_contents'>
+                    <p className='flex_row_center'>
+                      <span className='date t-777'>{item.comment}</span>
+                    </p>
+                  </div>
+                </li>
+              ),
+            )
+          ) : (
+            <li className='flex_center_center'>
+              <p>조회된 데이터가 없습니다.</p>
+            </li>
+          )}
+        </ul>
+      </section>
+    </>
+  );
+};
+
+export default RequestDetailModal;

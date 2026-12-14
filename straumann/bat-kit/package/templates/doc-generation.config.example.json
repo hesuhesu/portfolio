@@ -1,0 +1,31 @@
+{
+  "projectName": "MyProject",
+  "outDir": "산출물",
+  "frontendDir": "my_frontend",
+  "backendDir": "my_backend",
+  "specUrl": "http://localhost:8080/v3/api-docs",
+  "openApiSnapshotPath": "{frontendDir}/src/apis/current-api.json",
+  "providers": [
+    { "id": "api", "enabled": true },
+    { "id": "erd", "enabled": true },
+    { "id": "table", "enabled": true },
+    {
+      "id": "tech",
+      "enabled": true,
+      "options": {
+        "sources": [
+          "{frontendDir}/src/CODEBASE-GUIDE.md",
+          "{frontendDir}/src/scripts/README.md",
+          ".github/copilot-instructions.md",
+          ".cursor/rules/*.mdc"
+        ]
+      }
+    },
+    { "id": "error", "enabled": true },
+    { "id": "screen", "enabled": true },
+    { "id": "env", "enabled": true },
+    { "id": "deploy", "enabled": true },
+    { "id": "api-diff", "enabled": true },
+    { "id": "portal", "enabled": true }
+  ]
+}

@@ -1,0 +1,85 @@
+---
+description: "파일관리 — /hanahearingFile 정적 서빙, CommonFileMapper 동적 *_file, CommonFileManager 물리 저장"
+globs: "hanahearing_backend/**/filemanagement/**/*.java","hanahearing_backend/**/resources/mapper/file/**/*.xml"
+alwaysApply: false
+---
+
+# filemanagement — 로직 요약 (L1)
+
+근거 코드: `com.hanahearing.filemanagement` (`controller/`, `Service/`, `manager/`, `mapper/`), `resources/mapper/file/FileMapper.xml`.
+
+**역할**: (1) 브라우저·클라이언트가 참조하는 **공통 파일 URL** `/hanahearingFile/{domain}/{key}` 로 디스크 파일을 스트리밍, (2) MyBatis로 **`{domain}_file` 테이블**에서 `file_key` 메타 조회, (3) 타 모듈 전역에서 쓰는 **`CommonFileManager`** 정적 메서드로 업로드 루트(`file.uploadPath`) 아래 저장·삭제·이미지/바이트 로드 및 **상대 경로 생성**(`getFileUrl`).
+
+서비스여정 첨부·경로 의미는 [`../../memory/session-memory-service-journey-files.mdc`](../../memory/session-memory-service-journey-files.mdc) 정본과 함께 보면 된다.
+
+---
+
+## 1. `CommonFileController` — 파일 서빙 단일 엔드포인트
+
+클래스: `com.hanahearing.filemanagement.controller.CommonFileController`.
+
+| 항목 | 내용 |
+|------|------|
+| 매핑 | `GET /hanahearingFile/{domain}/{key}` |
+| 쿼리 | `page` (optional, 기본 `0`) — PDF일 때 **단일 페이지** 추출용 |
+| 위임 | `CommonFileService.serveFile(domain, key, page)` |
+
+---
+
+## 2. `CommonFileService` — 조회·특례·PDF·MIME
+
+클래스: `com.hanahearing.filemanagement.Service.CommonFileService`.
+
+### 2.1 보험 도메인 인감 이미지 (DB·디스크 우회)
+
+`domain` 이 `insurance_accessory` 또는 `insurance_device` 이고 `key` 가 `ceo_stamp` 이면 **`classpath:reports/ceo_stamp.png`** 를 그대로 반환 (`ClassPathResource`). 없으면 404.
+
+### 2.2 일반 파일: 메타 → 디스크
+
+1. `commonFileMapper.getCommonFiles(domain + "_file", key)` 로 `CommonFiles`( `fileKey`, `fileUrl`, `fileOrgName`) 조회. 없으면 **404**.
+2. **PDF** 이고 `page > 0` 이면 디스크 PDF를 PDFBox로 열어 **해당 페이지만** 새 PDF 바이트로 반환 (`extractPdfPage`). 요청 페이지가 총 페이지 초과 시 **마지막 페이지**로 클램프.
+3. 그 외: `uploadPath + fileUrl + key + "." + 확장자` 로 `UrlResource` 스트리밍 (`getResource`).
+4. `Content-Disposition: inline`, 확장자 기반 `Content-Type` (`determineContentType`).
+
+### 2.3 타 모듈에서 직접 호출되는 헬퍼
+
+`getResource(String domain, String key)` — Mapper 조회 후 동일 규칙으로 `Resource` 생성 (다른 서비스에서 재사용 가능).
+
+---
+
+## 3. `CommonFileMapper` / `FileMapper.xml` — 동적 테이블
+
+- 인터페이스: `com.hanahearing.filemanagement.mapper.CommonFileMapper`.
+- XML: `mapper/file/FileMapper.xml`, namespace 동일.
+- 쿼리 `getCommonFiles`: `FROM ${domain}` … `WHERE file_key = #{key}` — 첫 번째 인자는 호출부에서 **`{URL 도메인 문자열}_file`** (예: URL `…/hanahearingFile/sale/uuid` → 테이블 `sale_file`).
+- `${domain}` 동적 식별자이므로 **화이트리스트 없음** — 호출 규약은 코드(`domain + "_file"`)에 의존.
+
+---
+
+## 4. `CommonFileManager` — 물리 저장·경로 규약
+
+클래스: `com.hanahearing.filemanagement.manager.CommonFileManager` (`@Component`). `PostConstruct` 로 `file.uploadPath` → 정적 `UPLOAD_PATH`, `file.connectPath` → `CONNECT_PATH`.
+
+| 정적 메서드 | 역할 |
+|-------------|------|
+| `getFileUrl(domain, id)` | `"/{domain}/{id}/{yyyyMMdd}/"` 형태 **업로드 상대 경로**(날짜는 `DateUtils.getTodayAsYYYYMMDD()`). DB `file_url` 과 물리 디렉터리 구조 정합. |
+| `saveFile(key, multipartFile, filePath)` | `UPLOAD_PATH + filePath` 아래 `key.{확장자}` 저장 |
+| `deleteFile(key, originFileName, filePath)` | 동일 규칙 경로 파일 삭제 (없으면 로그만) |
+| `readFileBytes` / `getImageFile` | 유저 서명·PDF 합성 등 읽기 |
+| `getFileExtension` | 원본 파일명에서 확장자 — null/`.` 없으면 `CommonException` |
+
+**타 모듈 호출 예**(grep 근거): `CustomerService`, `SaleService`, `ExperienceService`, `BoardUtil`, `ProductService`, `OrdersService`, `RepairService`, `UserService`, `InsuranceAccessory*`, `InsuranceDevice*`, `ServiceJourneyAttachmentService`, `CallAiUploadService` 등 — 업로드·삭제 시 각 도메인 비즈니스 서비스가 이 매니저를 사용한다.
+
+---
+
+## 5. 보안
+
+`SecurityConfig` 의 `SECURITY_WHITELIST` 에 **`/hanahearingFile/**`** 포함 — JWT 없이 파일 URL 접근 가능(난수 `file_key` 전제와 맞물림).
+
+---
+
+## 6. 프론트·클라이언트 URL
+
+통화 AI 초안 조립 등에서 문자열 빌드: `CallAiDraftAssembler` — `"/hanahearingFile/" + domain + "/" + key` 형태.
+
+보험 컨트롤러 Swagger 설명에 동일 패턴 명시 (`insurance_accessory`, `insurance_device`).

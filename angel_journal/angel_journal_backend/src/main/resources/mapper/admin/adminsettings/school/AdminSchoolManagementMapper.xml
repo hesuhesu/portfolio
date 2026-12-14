@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper
+    namespace="com.healingsam.angeljournal.owner.adminsettings.school.mapper.AdminSchoolManagementMapper">
+
+    <!-- 학교 검색 (페이지네이션 포함) - 최적화: 필요한 컬럼만 선택 -->
+    <select id="searchSchools">
+        SELECT 
+            oid,
+            school_name,
+            type,
+            school_sub,
+            business_num,
+            zip,
+            addr1,
+            addr2,
+            region01,
+            region02,
+            regist_dt,
+            update_dt
+        FROM school
+        WHERE del_yn != 'Y'
+        <if test="keyword != null and keyword != ''">
+            AND (
+                school_name LIKE CONCAT('%', #{keyword}, '%') OR
+                business_num LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+        ORDER BY regist_dt DESC, school_name ASC
+        <if test="limit != null and offset != null">
+            LIMIT #{limit} OFFSET #{offset}
+        </if>
+    </select>
+
+    <!-- 학교 상세정보 -->
+    <select id="searchDetail"
+        resultType="com.healingsam.angeljournal.owner.adminsettings.school.dto.res.AdminSchoolSearchRes">
+        SELECT
+            oid,
+            school_name,
+            type,
+            school_sub,
+            business_num,
+            zip,
+            addr1,
+            addr2,
+            region01,
+            region02,
+            regist_dt,
+            update_dt
+        FROM school
+        WHERE oid = #{schoolOid}
+          AND del_yn != 'Y'
+    </select>
+
+    <!-- 학교 검색 결과 개수 -->
+    <select id="countSchools">
+        SELECT count(*) 
+        	FROM school
+        	WHERE del_yn != 'Y'
+	       	<if test="keyword != null and keyword != ''">
+	            AND (
+	            school_name like concat('%', #{keyword}, '%') or
+	            business_num like concat('%', #{keyword}, '%')
+	            )
+	        </if>
+    </select>
+    
+    <select id="selectCountBusinessNum">
+        SELECT count(*) 
+        	FROM school
+            WHERE business_num = #{businessNum}
+            <if test="oid != null">
+                AND oid != #{oid}
+            </if>
+    </select>
+
+    <!-- 학교 정보 수정 -->
+    <update id="updateSchool">
+        UPDATE school
+        <set>
+            <if test="schoolInfo.schoolName != null and schoolInfo.schoolName != ''">
+                school_name = #{schoolInfo.schoolName},
+            </if>
+            <if test="schoolInfo.businessNum != null and schoolInfo.businessNum != ''">
+                business_num = #{schoolInfo.businessNum},
+            </if>
+            <if test="schoolInfo.zip != null and schoolInfo.zip != ''">
+                zip = #{schoolInfo.zip},
+            </if>
+            <if test="schoolInfo.addr1 != null and schoolInfo.addr1 != ''">
+                addr1 = #{schoolInfo.addr1},
+            </if>
+            <if test="schoolInfo.region01 != null and schoolInfo.region01 != ''">
+                region01 = #{schoolInfo.region01},
+            </if>
+            <if test="schoolInfo.region02 != null and schoolInfo.region02 != ''">
+                region02 = #{schoolInfo.region02},
+            </if>
+            <if test="schoolInfo.type != null and schoolInfo.type != ''">
+                `type` = #{schoolInfo.type},
+            </if>
+            <if test="schoolInfo.schoolSub != null and schoolInfo.schoolSub != ''">
+                school_sub = #{schoolInfo.schoolSub},
+            </if>
+            addr2 = #{schoolInfo.addr2},
+            update_dt = NOW()
+        </set>
+        WHERE oid = #{schoolOid}
+    </update>
+    
+    <insert id="saveSchool">
+    	INSERT INTO school(school_name,
+                           type,
+                           school_sub,
+                           business_num,
+                           zip,
+                           addr1,
+                           addr2,
+                           region01,
+                           region02)
+        VALUES (#{schoolName},
+                #{type},
+                #{schoolSub},
+                #{businessNum},
+                #{zip},
+                #{addr1},
+                #{addr2},
+                #{region01},
+                #{region02})
+    </insert>
+
+    <select id="selectWaitingList">
+        SELECT ms.*,
+               CONVERT(
+					       AES_DECRYPT(
+					           UNHEX(m.member_name),
+					           '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+					       )
+					   USING utf8mb4) AS name,
+            s.school_name,
+            m.member_id
+            FROM member_school_waiting ms
+            JOIN member m ON m.oid = ms.member_oid
+            JOIN school s ON s.oid = ms.school_oid
+        WHERE 1 = 1
+        <if test="keyword != null and keyword != ''">
+          AND (
+                m.member_id LIKE CONCAT('%', #{keyword}, '%')
+             OR s.school_name LIKE CONCAT('%', #{keyword}, '%')
+          )
+        </if>
+    </select>
+
+    <select id="selectWaitingListCheck" resultType="boolean">
+        SELECT COUNT(*) > 0
+        FROM member_school_waiting
+    </select>
+
+    <select id="selectWaitingByOid">
+        SELECT *
+        FROM member_school_waiting ms
+                 JOIN member m ON m.oid = ms.member_oid
+                 JOIN school s ON s.oid = ms.school_oid
+        WHERE ms.oid = #{oid}
+    </select>
+
+    <select id="selectWaitingByMemberAndSchool">
+        SELECT *
+        FROM member_school_waiting
+        WHERE member_oid = #{memberOid}
+          AND school_oid = #{schoolOid}
+    </select>
+
+    <insert id="insertWaiting" useGeneratedKeys="true" keyProperty="oid">
+    INSERT INTO member_school_waiting
+    (member_oid,
+     school_oid,
+     regist_dt,
+     update_dt,
+     school_sub,
+     zip,
+     addr1,
+     addr2,
+     room_tel)
+    VALUES (#{memberOid},
+            #{schoolOid},
+            NOW(),
+            NOW(),
+            #{schoolSub},
+            #{zip},
+            #{addr1},
+            #{addr2},
+            #{roomTel})
+    </insert>
+
+    <insert id="allowSchool">
+        INSERT INTO member_school
+        (member_oid, school_oid, regist_dt, update_dt, school_sub, zip, addr1, addr2, room_tel,
+         admin_yn, approved_yn)
+        SELECT ms.member_oid,
+               ms.school_oid,
+               NOW(),
+               NOW(),
+               ms.school_sub,
+               ms.zip,
+               ms.addr1,
+               ms.addr2,
+               ms.room_tel,
+               'N' AS admin_yn,
+               'Y' AS approved_yn
+        FROM member_school_waiting ms
+        WHERE ms.oid = #{oid}
+    </insert>
+
+    <update id="updateWaitingByOid">
+        UPDATE member_school_waiting
+        SET regist_dt=NOW(),
+            update_dt=NOW(),
+            school_sub = #{schoolSub},
+            zip=#{zip},
+            addr1=#{addr1},
+            addr2=#{addr2},
+            room_tel=#{roomTel}
+        WHERE oid = #{oid}
+    </update>
+
+    <delete id="deleteWaitingByOid">
+        DELETE
+        FROM member_school_waiting
+        WHERE oid = #{oid}
+    </delete>
+
+    <delete id="deleteWaitingByMemberOid">
+        DELETE
+        FROM member_school_waiting
+        WHERE member_oid = #{memberOid}
+    </delete>
+
+    <!-- 학교명과 주소로 중복 체크 -->
+    <select id="countSchoolsByNameAndAddress" resultType="int">
+        SELECT COUNT(*)
+        FROM school
+        WHERE del_yn != 'Y'
+          AND TRIM(school_name) = TRIM(#{schoolName})
+          AND TRIM(IFNULL(addr1, '')) = TRIM(IFNULL(#{addr1}, ''))
+    </select>
+
+</mapper>

@@ -1,0 +1,150 @@
+---
+description: 서비스 여정(service_journey) 프론트엔드 구현 규칙 — UI·컴포넌트·훅·React Query·상태 관리
+globs:
+  - "hanahearing_frontend/src/page/customer/detail/**/*.tsx"
+  - "hanahearing_frontend/src/page/customer/detail/**/*.jsx"
+  - "hanahearing_frontend/src/page/mobile-customer/detail/**/*.tsx"
+  - "hanahearing_frontend/src/api/customer/**/*ourney*"
+alwaysApply: false
+---
+
+# 서비스 여정(service_journey) 프론트엔드 구현 규칙
+
+**역할**: 하나히어링 서비스 여정 프론트 작업을 `docs/patient-journey/implementation-plan-detailed.md` 와 일관성 있게 구현한다.
+
+## 1. 필독 문서 순서
+
+1. `docs/patient-journey/README.md`
+2. `docs/patient-journey/implementation-plan-detailed.md` — REST·시퀀스·컴포넌트·구현 순서 **정본**
+3. `docs/patient-journey-developer-questions.md` §1~§13
+4. `docs/patient-journey/frontend-integration.md`
+5. `docs/patient-journey/files-sms-scheduled-hints.md`
+
+## 2. 용어
+
+- 화면 표기: **「하나히어링 서비스 여정」**
+- 코드·URL·테이블: `service_journey` 등 **스네이크/코드 네이밍 유지**
+
+## 3. API 계약 (백엔드와 동기화)
+
+- **`GET /api/customer/{customerId}/service-journey`**: `result`에 **`focus`·`journey` 키 항상 존재** (null 허용)
+  - 패널은 journey null이어도 **레이아웃 유지**, 본문만 비움
+
+- **`POST .../service-journey/reconcile`**: 고객 상세 **진입 1회** 호출 전제
+  - GET은 reconcile 직후 스냅샷 (또는 reconcile 응답에 journey 포함 시 GET 생략 가능)
+  - 시퀀스: **reconcile(1회) → GET** (또는 reconcile 응답에 journey). 카드 **대표설정 UI는 제거**(2026-10) — PUT focus는 API만 유지
+
+- **`PUT .../service-journey/focus`**: 앵커 선택 저장
+  - 대표설정 버튼 UI 제거 — 스텝7 체크/미리보기는 **판매카드 전체**(`docsPreviewSales` 셀렉트)
+
+- **`PATCH .../steps/{stepNo}/checklist`**: 체크리스트 항목 업데이트
+  - **필수** 항목 해제 시도 → **400** (과거·현재·미래 동일)
+
+- **첨부 & 파일**: `fileUrl`은 디렉터리 저장 경로
+  - 브라우저 `<img>`·파일 보기: **`/hanahearingFile/service_journey/{fileKey}`**
+
+## 4. UI 삽입 & 레이아웃
+
+### 삽입 위치
+- 데스크톱: `page/customer/detail/middle/DetailMiddle.tsx`의 `custinq_content` **최상단** 권장 — `frontend-integration.md`
+- **모바일 고객 상세** (`mobile-customer/...`): 여정 UI **포함하지 않음**
+
+### 스텝 표기
+- **타임라인 짧은 제목**:
+  - 스텝 5 = **상담**
+  - 스텝 6 = **청음**
+- DB 시드 `journey_checklist_item_template` 6번 스텝 1행 라벨 = **"HAF360 가상음향환경 시뮬레이션"**
+
+### 스텝 7~12 처리
+- UI/조회는 SALE 고정 가정 **금지**
+- `journey_step.context_type`에 따라 **SALE/EXPERIENCE를 모두 처리**
+
+## 5. 컴포넌트 & 훅 구조
+
+### 제안 컴포넌트·훅 이름
+- 상세 플랜 §7 참조:
+  - `ServiceJourneyPanel` — 패널 마크업·상태 조립 담당
+  - `useServiceJourneyReconcile` — reconcile 훅
+  - `useServiceJourneyMutations` — focus·체크리스트·첨부 mutation
+  - `useInvalidateServiceJourney` — 쿼리 무효화 전용
+
+### 패널 vs 훅 역할 분담
+- **`ServiceJourneyPanel`**: 마크업·상태 조립만 담당
+- **포커스·체크리스트·첨부 `useMutation`**: 전용 훅에서 처리
+- **성공 시 쿼리 무효화**: `useInvalidateServiceJourney` 훅에서 처리 (`project-overview.mdc` 패턴)
+
+### 모달
+- 커스텀 여정 모달: `useModal`·`*Inner`·`CustomModal` 패턴 — `frontend/core/modal.mdc`
+
+## 6. React Query 상태 관리
+
+### 쿼리 네임스페이스
+- **여정 전용 네임스페이스**: `['serviceJourney', customerId, focusType, focusId]`
+- 상세: `frontend-integration.md` §4
+- **고객 상세 `getCustomerCustomerId` 키를 여정 설문 모달 등에서 재사용할 때**: 캐시 `queryFn`/`select` 계약은 [service-journey-hooks.mdc §2.1](./service-journey-hooks.mdc) — 잘못 맞추면 헤더 가맹점 선택이 깨질 수 있음
+
+### Mutation 후 쿼리 무효화
+
+#### 고객 여정과 관련된 쓰기 (자동 reconcile)
+- **조건**: 해당 고객에 대한 소스 데이터를 DB에 쓰는 mutation이면 (백엔드 reconcile 입력이 되는 도메인)
+- **작업**: 성공 시 `invalidateQueries({ queryKey: ['serviceJourney', customerId] })`로 돌려
+- **결과**: `useGetServiceJourney` 재실행 → **reconcile + GET**이 자동으로 이어짐
+
+#### 중요: 다건·전사 단위 쓰기는 제외
+- **고객 여정과 무관한** 쓰기 (예: 전사 일괄 처리): 여정 invalidate **하지 말 것**
+
+#### Middle 카드와 동기화
+- 필요 시: `invalidateQueries({ queryKey: ['getCustomerMiddleCard'] })` 패턴 재사용
+
+### 체크리스트 템플릿 동적 처리
+- 체크리스트 템플릿·`rule_type`은 **늘어날 수 있음**
+- **하지 말 것**: 특정 체크 항목 라벨/스텝 번호를 **열거해** 연동하기
+- **해야 할 것**: 소스 데이터를 DB에 쓰는 mutation 성공 후 invalidate로 자동 갱신
+
+## 7. 스타일링
+
+### CSS 정책
+- 스타일: `CustomerInquiryPublish8.jsx` 마크업·클래스만 이식
+- **`common.css` 등 전역 CSS 추가/변경 금지** (Q32)
+- 로직: 훅·TS로 분리
+
+## 8. 데이터 흐름
+
+### 앵커 선택 프로세스
+- **앵커 후보**: `useGetCustomerMiddleCard` / `GET api/customer/middle` — **추가 필터 없음**
+- **앵커 선택 UI**: 카드 **대표설정 버튼 제거**. 스텝7「전달」항목 **상세보기** → 계약서·완료증 미리보기
+- **자동 선택**: 없음 (명시적 선택만)
+
+### reconcile 시퀀스
+1. **reconcile(1회)** — 고객 상세 진입 시 호출 (전제)
+2. **GET** — reconcile 직후 스냅샷 조회
+3. (구) 카드 대표설정 → PUT focus — **UI 제거**, API만 유지
+4. **필요 시** → reconcile+GET 재실행
+
+## 9. 하지 말 것
+
+- **GET에 멱등이 아닌 부작용 넣기**: 쓰기는 reconcile/PATCH 등으로만
+- **`journey` 없을 때 404로 패널 숨김**: **200 + 구조화된 null** (플랜 §12·§13)
+  - 패널은 여전히 렌더링하되 본문만 비움
+- **여정 범위 초과**: 판매·체험 카드 도메인 무단 변경 금지 — 필요 시 `sale-experience-boundaries.mdc` 확인
+
+## 10. 스텝 앵커(체험/판매) · 노출 범위
+
+### 프론트엔드 처리
+- **전 가맹점**에 여정 패널 노출 (직영 H/HH 한정 **해제**)
+- 대표설정 UI **삭제** — 체크리스트·상세 차단 없음 (`serviceJourneyAnchorUi` 경고/차단 플래그 off)
+- 스텝 6·7 짧은 제목: `serviceJourneyStepMeta` 사용
+  - 예: 청음(체험) / 구매판매(판매)
+
+### 수정창·롤백
+- 완료 후 **7일** 가맹 재수정; 초과 시 **본부 롤백 요청** → `/service-journey-rollback`
+- 상세: `memory/session-memory-service-journey-edit-window-rollback.mdc`
+
+## 11. 구현 순서
+
+상세 플랜 **§7~§9** 따름:
+1. 컴포넌트 구조 (Panel, Inner)
+2. 훅 구성 (Query, Mutation, Invalidate)
+3. 상태 관리 (Jotai, React Query)
+4. 스타일 통합
+5. 백엔드 연동 테스트

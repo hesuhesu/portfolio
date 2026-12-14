@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.purchase.mapper.SalesPurchaseHistoryMapper">
+
+	<!-- 등록 -->
+	<insert id="insert" useGeneratedKeys="true" keyProperty="id">
+		INSERT INTO sales_purchase_history (franchise_id, type, details, content,
+		                                    ref_table_name, ref_table_pk,
+		                                    total_amount, occurred_at, registered_by,
+		                                    created_at)
+		VALUES (#{franchiseId}, #{type}, #{details}, #{content},
+		        #{refTableName}, #{refTablePk}, #{totalAmount}, #{occurredAt}, #{registeredBy},
+		        NOW()) RETURNING sales_purchase_history_id
+	</insert>
+
+	<update id="updateHistory">
+		UPDATE sales_purchase_history
+		SET details      = #{details},
+		    content      = #{content},
+		    total_amount = #{totalAmount},
+		    occurred_at  = #{occurredAt}
+		WHERE sales_purchase_history_id = #{salesPurchaseHistoryId}
+	</update>
+
+	<update id="updateHistoryAsDeleted">
+		UPDATE sales_purchase_history
+		SET is_deleted = true
+		WHERE sales_purchase_history_id = #{salesPurchaseHistoryId}
+	</update>
+
+	<select id="findPurchaseHistoryAsRef"
+		resultType="com.hanahearing.purchase.dto.SalesPurchaseHistoryData">
+		SELECT s.sales_purchase_history_id                     as sales_purchase_history_id,
+		       f.franchise_id                                  as franchise_id,
+		       f.center_name                                   AS franchise_name,
+		       s.type                                          as type,
+		       s.details                                       as details,
+		       s.content                                       as content,
+		       COALESCE(s.modified_occurred_at, s.occurred_at) AS occurredAt,
+		       s.total_amount                                  AS totalAmount
+		FROM sales_purchase_history s
+					 LEFT JOIN franchise f ON s.franchise_id = f.franchise_id
+		WHERE s.ref_table_name ILIKE 'purchase'
+        AND s.ref_table_pk = #{purchaseId}
+			AND s.is_deleted IS FALSE
+			AND s.type = 1
+	</select>
+</mapper>

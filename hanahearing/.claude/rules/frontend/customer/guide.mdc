@@ -1,0 +1,93 @@
+---
+description: 고객(customer) 페이지 — 라우트·목록/상세·중간탭 API 모듈·타 도메인 연동·백엔드 교차 참조
+globs: "hanahearing_frontend/src/page/customer/**/*.tsx","hanahearing_frontend/src/page/customer/**/*.ts","hanahearing_frontend/src/api/customer/**/*.ts"
+alwaysApply: false
+---
+
+# customer — 프론트엔드 가이드
+
+**앱 라우트**: `RouterConfig.tsx` 에서 `PrivateLayout` 하위 **`customer/*`** → `page/customer/Customer.tsx`.  
+**백엔드 근거**: REST·도메인 경계는 [`backend/customer/guide.mdc`](../../backend/customer/guide.mdc).
+
+---
+
+## 1. 라우팅 (`Customer.tsx`)
+
+| path (접두 `…/customer/`) | 컴포넌트 | 용도 |
+|---------------------------|-----------|------|
+| `/management` | `management/Management.tsx` | 고객 목록·검색 |
+| `/management/:id` | `detail/Detail.tsx` | 고객 상세 (좌·중·우 3열) |
+| `/merge` | `merge/Merge.tsx` | 중복 고객 병합 |
+| `/upload` | `upload/Upload.tsx` | 고객 자료 엑셀 업로드 |
+| `/register` | `register/Register.tsx` | 고객 등록 (`register/left/DetailLeft`) |
+| `*` | → `not_found` | |
+
+---
+
+## 2. API 모듈 — `src/api/customer/`
+
+| 파일 | base / 주요 경로 | 비고 |
+|------|------------------|------|
+| **`index.ts`** | `api/customer` | 목록·상세·등록·수정·삭제·프로필·엑셀·보청기·첨부·서명·메모 CRUD |
+| **`middle.ts`** | `api/customer/middle` | 중간탭 카드 목록 `GET /` |
+| **`middleReserve.ts`** | `api/reserve` | 예약 생성·수정·상태·`validAt`·삭제 — **customer 네임스페이스가 아님** |
+| **`middleConsultation.ts`** | `api/consultation` | 상담 CRUD·보유 보청기 — **consultation 도메인** |
+| **`merge.ts`** | `api/customer/merge` | 중복 조회·병합 |
+| **`upload.ts`** | `api/customer/upload` | 샘플·엑셀 업로드·파일·미매핑 목록 |
+| **`consult.ts`** | `api/customer/consult` | 고객별 문의 이력 조회 |
+| **`serviceJourney.ts`** | `api/customer/{id}/service-journey…` | 여정 조회·reconcile·focus·체크리스트·강제완료·메모·예정일·첨부 |
+| **`callAi.ts`** | `api/customer/…/call-ai/pending…` | 통화 AI 대기 목록·상세·confirm·reject |
+| **`rightAudiogram.ts`** | `api/customer/{id}/audiogram…` | 청력도 기본·목록·CRUD |
+| **`kAphabFormA.ts`** | `api/customer/{id}/k-aphab/form-a` | K-APHAB Form A (`K_APHAB_FORM_A_ITEM_LABEL` 상수와 백엔드 라벨 일치) |
+
+---
+
+## 3. 고객 상세 (`detail/`)
+
+- **레이아웃**: `Detail.tsx` — `DetailLeft` · `DetailMiddle` · `DetailRight`; `useParams().id` → `customerId`.
+- **공통 쿼리 상태**: `CustomerDetailCommonDataProvider` — URL 쿼리 통합·`defaultNavigateUrl: customer/management` · `customerId` 는 params로만 사용 (`hanahearing_frontend/src/page/customer/detail/Detail.tsx` 내 주석 참고).
+- **데이터 로딩**: `left/default/hooks/useGetCustomerCustomerId` → `getCustomerCustomerIdApi`.
+- **중간탭**: 예약·상담·판매·체험·수리·서비스 여정 등 카드 — `api/customer/middle`, `middleReserve`, `middleConsultation` 및 아래 **타 도메인** API를 혼합 호출.
+
+### 3.1 상세 화면에서 쓰는 타 도메인 API (대표)
+
+| 영역 | 모듈 예시 | 용도 요약 |
+|------|-----------|-----------|
+| 판매·결제 | `api/sale/*` | 판매 생성·수정·배송·VAN·취소 |
+| 체험 | `api/experience/*` | 체험·배송·환불·계약 미리보기 |
+| 수리 | `api/repair/*` | 접수·결제·배송·영수증 |
+| 문의(HQ) | `api/inquiry/*` | `usePostCustomerMiddleInquiry` |
+| 재고 라벨 | `api/inventory/inventory` | `getEtcApi` |
+| SMS | `api/sms/sms` | 고객 목록·발송 (`management`, 서비스여정 콜백 테스트 등) |
+
+심층 UI·카드 구조: [`frontend/sale-experience/customer-detail-cards.mdc`](../sale-experience/customer-detail-cards.mdc).
+
+---
+
+## 4. 고객 관리 (`management/`)
+
+- **검색·목록**: `useGetCustomer` → `getCustomerApi`; URL 쿼리 동기화 `useDynamicSearchParams` · 제출 시 `searchParamsNavigation('customer/management', …)`.
+- **가맹 ID**: `franchiseIdAtom` 과 URL `franchiseId` 동기화 — **첫 마운트는 URL 우선**, 이후 헤더 매장 변경 시에만 폼·쿼리 갱신; **`franchiseId === 9999`(전체)** 일 때는 헤더 변경으로 검색 조건을 덮어쓰지 않음 (`Management.tsx` 의 `skipInitialFranchiseAtomSync`·`useEffect`).
+
+---
+
+## 5. 등록·병합·업로드
+
+| 화면 | 핵심 API |
+|------|-----------|
+| **등록** `register/` | `postCustomerApi`, `getCustomerChargeFranchiseIdApi`, 프로필·중복 처리 시 `get/post` customer id |
+| **병합** `merge/` | `getCustomerMergeFranchiseIdApi`, `postCustomerMergeApi` |
+| **업로드** `upload/` | `upload.ts` — 샘플·엑셀·히스토리 파일·미매핑 목록 |
+
+---
+
+## 6. 세부 주제 정본 MDC
+
+| 주제 | 규칙 파일 |
+|------|-----------|
+| 서비스 여정 UI·훅 | [`service-journey.mdc`](service-journey.mdc), [`service-journey-hooks.mdc`](service-journey-hooks.mdc) |
+| 통화 AI 분류·pending confirm | [`call-ai-classification.mdc`](call-ai-classification.mdc) |
+| 백엔드 고객 API·Mapper | [`backend/customer/guide.mdc`](../../backend/customer/guide.mdc) |
+| 가맹 ID 전역 상태 | [`frontend/core/franchise-id-flow.mdc`](../core/franchise-id-flow.mdc) |
+
+모바일 고객 화면은 `page/mobile-customer/` — 라우트·API 중복이 많으나 본 문서 범위는 **데스크톱 `page/customer/`** 이다.

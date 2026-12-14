@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.customer.mapper.CustomerUploadMapper">
+
+
+
+	<select id="getFranchiseIdByName">
+
+		SELECT franchise_id
+		FROM franchise
+		WHERE center_name = #{franchiseName}
+			AND is_deleted = false
+		ORDER BY franchise_id DESC
+		LIMIT 1
+
+
+	</select>
+
+	<select id="getProductIdByName">
+		select
+		    product_id
+		from product
+		where product_name = #{productName}
+		and is_deleted = false
+		order by updated_at desc
+		limit 1
+	</select>
+
+	<select id="getChargeIdByLoginId">
+		select user_id
+		from "user"
+		where login_id = #{loginId}
+			and is_deleted = false
+
+	</select>
+
+	<insert id="insertHistory" useGeneratedKeys="true" keyProperty="historyId">
+		INSERT INTO customer_upload_history
+		(file_key, original_name, saved_name, content_type, file_path, file_url,
+		 status, error_count, warning_count, msg, charge)
+		VALUES
+			(#{fileKey}, #{originalName}, #{savedName}, #{contentType}, #{filePath}, #{fileUrl},
+			 #{status}, #{errorCount}, #{warningCount}, #{msg}, #{charge})
+	</insert>
+
+	<update id="updateStatusMsgById">
+		UPDATE customer_upload_history
+		SET status = #{status},
+				msg    = #{msg}
+		WHERE history_id = #{historyId}
+	</update>
+
+	<select id="findById" >
+		SELECT *
+		FROM customer_upload_history
+		WHERE history_id = #{historyId}
+	</select>
+
+	<insert id="insertUnmappedHearingAid" useGeneratedKeys="true" keyProperty="unmappedHearingAidId">
+		INSERT INTO unmapped_hearing_aid
+			(customer_name, franchise_id, model_name, occurred_at,ear_side)
+		VALUES
+			(#{customerName}, #{franchiseId}, #{modelName}, #{occurredAt}, #{earSide})
+	</insert>
+
+	<select id="getUnmappedHearingAidList">
+			select
+			uha.unmapped_hearing_aid_id,
+			uha.customer_name,
+			uha.franchise_id,
+			uha.model_name,
+			uha.occurred_at,
+			uha.ear_side,
+			f.center_name
+			    from unmapped_hearing_aid uha
+			    left join franchise f on uha.franchise_id = f.franchise_id
+		<where>
+			<if test="franchiseId != null">
+				AND uha.franchise_id = #{franchiseId}
+			</if>
+		<if test="fromDate != null and fromDate != ''">
+			AND uha.occurred_at <![CDATA[>=]]> #{fromDate}::date
+		</if>
+		<if test="toDate != null and toDate != ''">
+			AND uha.occurred_at <![CDATA[<=]]> #{toDate}::date
+		</if>
+		</where>
+		ORDER BY
+		<choose>
+			<when test="orderBy != null and orderBy != ''">
+				${orderBy}, uha.unmapped_hearing_aid_id DESC
+			</when>
+			<otherwise>
+				uha.occurred_at DESC, uha.unmapped_hearing_aid_id DESC
+			</otherwise>
+		</choose>
+		<if test="limit != null and offset != null">
+			LIMIT #{limit} OFFSET #{offset}
+		</if>
+
+	</select>
+
+	<select id="getUnmappedHearingAidListCount">
+		select
+			count(*)
+		from unmapped_hearing_aid uha
+		<where>
+			<if test="franchiseId != null">
+				AND uha.franchise_id = #{franchiseId}
+			</if>
+			<if test="fromDate != null and fromDate != ''">
+				AND uha.occurred_at <![CDATA[>=]]> #{fromDate}::date
+			</if>
+			<if test="toDate != null and toDate != ''">
+				AND uha.occurred_at <![CDATA[<=]]> #{toDate}::date
+			</if>
+		</where>
+	</select>
+
+
+</mapper>

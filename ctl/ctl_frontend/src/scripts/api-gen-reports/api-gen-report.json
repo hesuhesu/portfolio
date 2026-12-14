@@ -1,0 +1,2015 @@
+{
+  "generatedAt": "2026-07-22T01:52:04.617Z",
+  "strict": false,
+  "failOnAny": false,
+  "counts": {
+    "error": 0,
+    "warn": 285,
+    "info": 4
+  },
+  "items": [
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponseCompanyInstructionDetailRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "CompanyInstructionDetailRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "CompanyMemberRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponseRuleDetailRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "RuleDetailRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "TemplateCompanyRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponseVoid"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponseListDangerDegreeRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "DangerDegreeRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponseMemberDetailRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "MemberDetailRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "MemberMenuPermissionRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponseCompanyDetailRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "CompanyDetailRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponseTemplateDetailRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "OcrColumnRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "TemplateDetailRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponseOcrColumnRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponseListOcrColumnRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponsePartMasterRowRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "PartMasterRowRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "PartMasterRowValueRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponsePartMasterColumnRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "PartMasterColumnRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponseInstructionDetailRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "InstructionDetailRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponseDecisionLogDetailRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "DecisionLogDetailRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponseOrderNoPrefixCheckRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "Item"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "OrderNoPrefixCheckRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponseMaterialNoExistenceRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "MaterialNoExistenceRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponseInvDrHtsCompareRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "InvDrHtsCompareRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponseInvDrCompareRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "InvDrCompareRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "LineCompareItem"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "NumericCompare"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "TextCompare"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponseInvDeclCompareRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "InvDeclCompareRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponseDeclDrCompareRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "DeclDrCompareRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponseCompanyNameLookupRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "CompanyNameLookupRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponseBlPlPiecesCompareRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "BlPlPiecesCompareRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponseOcrExtractRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "BillOfLandingOcr"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "InvoiceOcrLineRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "InvoiceOcrRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "OcrExtractItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "OcrExtractRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "PackingListOcr"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ShippingDocumentUploadOcrReq"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponseShippingDocumentUploadRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ShippingDocumentRuleEvaluationRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ShippingDocumentUploadItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ShippingDocumentUploadRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponseMemberCreateRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "MemberCreateRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponseImportDeclarationUploadRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ImportDeclarationUploadRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponseDailyReportUploadRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "DailyReportUploadRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponseDailyReportUploadPreviewRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "DailyReportDuplicateKeyRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "DailyReportUploadPreviewRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponseCompanyCreateRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "CompanyCreateRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponseTemplateCreateRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "TemplateCreateRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponsePartMasterUploadRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "PartMasterUploadRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponseListPartMasterColumnRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponseLoginRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "LoginRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponseTemplateTypeCountRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "TemplateTypeCountRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponseListTemplateOcrColumnNamesRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "TemplateOcrColumnNamesRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "SseEmitter"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponsePageResDecisionLogListItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "DecisionLogListItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "PageResDecisionLogListItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponsePageResCompanyInstructionListItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "CompanyInstructionListItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "PageResCompanyInstructionListItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponsePageResRuleListItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "PageResRuleListItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "RuleListItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "WorkProgressListReq"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponseWorkProgressListRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "WorkProgressListItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "WorkProgressListRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "WorkProgressRuleDecisionItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "WorkProgressRuleDecisionRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "WorkProgressStatisticsRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponseWorkProgressDetailRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "WorkProgressDetailInfoRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "WorkProgressDetailRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "WorkProgressInvDrComparisonRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "WorkProgressInvDrMaterialLineComparisonRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "WorkProgressOriginDataComparisonItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "WorkProgressOriginDataComparisonRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "WorkProgressOriginDataComparisonSummaryRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "WorkProgressRecentDeclarationMatchRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ShippingDocumentListReq"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponsePageResShippingDocumentListItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "PageResShippingDocumentListItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ShippingDocumentListItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponseShippingDocumentDetailRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ShippingDocumentDetailRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponsePageResOcrTemplateSelectRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "OcrTemplateSelectRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "PageResOcrTemplateSelectRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponsePageResCompanyListItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "CompanyListItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "PageResCompanyListItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponseListNotificationListItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "NotificationListItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "MemberListReq"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponsePageResMemberListItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "MemberListItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "PageResMemberListItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponseListPosition"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "Position"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponseListDepartment"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "Department"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ImportDeclarationListReq"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponsePageResImportDeclarationListItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ImportDeclarationListItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "PageResImportDeclarationListItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "DashboardWorkListReq"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponsePageResDashboardWorkListItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "DashboardWorkListItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "PageResDashboardWorkListItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponseDashboardSummaryRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "DashboardSummaryRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "DailyReportListReq"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponsePageResDailyReportListItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "DailyReportListItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "PageResDailyReportListItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponsePageResCriticalRequestLogListItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "CriticalRequestLogListItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "PageResCriticalRequestLogListItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponsePageResTemplateListItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "PageResTemplateListItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "TemplateListItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponseListString"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponsePageResPartMasterRowRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "PageResPartMasterRowRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponsePartMasterColumnNonNullCountRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "PartMasterColumnNonNullCountRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponsePageResInstructionListItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "InstructionListItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "PageResInstructionListItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponsePageResApprovalDocumentListItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApprovalDocumentListItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "PageResApprovalDocumentListItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponseApprovalDocumentDetailRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApprovalDocumentDetailRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApprovalMemberRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApprovalOutOfRangeRuleRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApprovalRuleDetailRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApiResponseListApprovalApproverCandidateRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "components.schemas",
+      "schemaPath": "ApprovalApproverCandidateRes"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "GET /api/specials/company-instructions",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "PUT /api/specials/company-instructions",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "POST /api/specials/company-instructions",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "DELETE /api/specials/company-instructions/{id}",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "GET /api/rules",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "PUT /api/rules",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "POST /api/rules",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "PUT /api/rules/risk-weights",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "GET /api/rules/danger-degrees",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "PUT /api/rules/danger-degrees",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "DELETE /api/rules/{id}",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "GET /api/my",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "PUT /api/my",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "GET /api/member",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "PUT /api/member",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "POST /api/member",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "PATCH /api/member/password",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "GET /api/member/positions",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "GET /api/member/detail",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "GET /api/member/departments",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "GET /api/company",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "PUT /api/company",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "POST /api/company",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "GET /api/company/{id}",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "DELETE /api/company/{id}",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "GET /api/company/{companyId}/templates",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "PUT /api/company/{companyId}/templates",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "POST /api/company/{companyId}/templates",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "PUT /api/company/{companyId}/templates/ocr-columns",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "POST /api/company/{companyId}/templates/ocr-columns",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "PUT /api/company/{companyId}/templates/ocr-columns/reorder",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "GET /api/templates/type-counts",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "GET /api/templates/ocr-column-names/by-document-type",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "GET /api/company/{companyId}/templates/{templateId}/ocr-column-names",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "GET /api/company/{companyId}/templates/{id}",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "DELETE /api/company/{companyId}/templates/{id}",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "DELETE /api/company/{companyId}/templates/ocr-columns/{ocrColumnId}",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "GET /api/company/{companyId}/rules",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "PUT /api/company/{companyId}/rules",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "POST /api/company/{companyId}/rules",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "GET /api/company/{companyId}/rules/danger-degrees",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "PUT /api/company/{companyId}/rules/danger-degrees",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "GET /api/company/{companyId}/rules/{id}",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "DELETE /api/company/{companyId}/rules/{id}",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "PUT /api/company/{companyId}/part-master/rows/{rowId}",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "DELETE /api/company/{companyId}/part-master/rows/{rowId}",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "PUT /api/company/{companyId}/part-master/columns/{columnDefId}",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "DELETE /api/company/{companyId}/part-master/columns/{columnDefId}",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "POST /api/company/{companyId}/part-master/upload",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "GET /api/company/{companyId}/part-master/rows",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "POST /api/company/{companyId}/part-master/rows",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "GET /api/company/{companyId}/part-master/columns",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "POST /api/company/{companyId}/part-master/columns",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "GET /api/company/{companyId}/part-master/columns/{columnDefId}/non-null-count",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "GET /api/company/{companyId}/instructions",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "PUT /api/company/{companyId}/instructions",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "POST /api/company/{companyId}/instructions",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "GET /api/company/{companyId}/instructions/{id}",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "DELETE /api/company/{companyId}/instructions/{id}",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "GET /api/company/{companyId}/decision-logs",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "PUT /api/company/{companyId}/decision-logs",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "POST /api/company/{companyId}/decision-logs",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "GET /api/company/{companyId}/decision-logs/{id}",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "DELETE /api/company/{companyId}/decision-logs/{id}",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "POST /api/progress/rule-tools/order-no-prefix-check",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "POST /api/progress/rule-tools/notify-self",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "POST /api/progress/rule-tools/material-no-exists",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "POST /api/progress/rule-tools/inv-dr-hts-compare",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "POST /api/progress/rule-tools/inv-dr-compare",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "POST /api/progress/rule-tools/inv-decl-compare",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "POST /api/progress/rule-tools/decl-dr-compare",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "POST /api/progress/rule-tools/company-name",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "POST /api/progress/rule-tools/bl-pl-pieces-compare",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "POST /api/ocr",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "POST /api/ocr/upload",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "GET /api/ocr/uploads",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "GET /api/ocr/uploads/detail",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "GET /api/ocr/templates",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "GET /api/ocr/companies",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "POST /api/declaration/upload",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "GET /api/declaration",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "DELETE /api/declaration",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "POST /api/daily/upload",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "POST /api/daily/upload/preview",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "GET /api/daily",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "POST /api/auth/password-reset/verify-code",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "POST /api/auth/password-reset/send-code",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "POST /api/auth/password-reset/confirm",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "POST /api/auth/login",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "POST /api/approval/documents/{id}/request",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "POST /api/approval/documents/{id}/approve",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "GET /api/approval/documents",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "GET /api/approval/documents/{id}",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "GET /api/approval/documents/{id}/members",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "PATCH /api/notifications/{notificationId}/read",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "GET /api/notifications",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "DELETE /api/notifications/{notificationId}",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "GET /api/sse/connect",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "GET /api/specials/decision-logs",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "GET /api/specials/decision-logs/{id}",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "GET /api/progress",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "GET /api/progress/{id}/detail",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "GET /api/dashboard/works",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "GET /api/dashboard/summary",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "warn",
+      "code": "MISSING_REQUIRED_ARRAY",
+      "message": "object schema에 required 배열이 없습니다 — 필드는 optional 로 생성됩니다",
+      "endpoint": "GET /api/critical/log",
+      "schemaPath": "responses.200"
+    },
+    {
+      "severity": "info",
+      "code": "RESULT_WRAPPER_ASSUMED",
+      "message": "DefaultRes result 래퍼를 unwrap 합니다",
+      "endpoint": "GET /api/progress",
+      "schemaPath": "response.result"
+    },
+    {
+      "severity": "info",
+      "code": "RESULT_WRAPPER_ASSUMED",
+      "message": "DefaultRes result 래퍼를 unwrap 합니다",
+      "endpoint": "GET /api/progress/{id}/detail",
+      "schemaPath": "response.result"
+    },
+    {
+      "severity": "warn",
+      "code": "CIRCULAR_REF",
+      "message": "순환 참조 array ref: WorkProgressOriginDataComparisonItemRes",
+      "schemaPath": "WorkProgressOriginDataComparisonItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "IMPLICIT_ANY",
+      "message": "WorkProgressOriginDataComparisonItemRes 타입을 resolve 하지 못했습니다"
+    },
+    {
+      "severity": "warn",
+      "code": "CIRCULAR_REF",
+      "message": "순환 참조 array ref: WorkProgressOriginDataComparisonItemRes",
+      "schemaPath": "WorkProgressOriginDataComparisonItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "IMPLICIT_ANY",
+      "message": "WorkProgressOriginDataComparisonItemRes 타입을 resolve 하지 못했습니다"
+    },
+    {
+      "severity": "warn",
+      "code": "CIRCULAR_REF",
+      "message": "순환 참조 array ref: WorkProgressOriginDataComparisonItemRes",
+      "schemaPath": "WorkProgressOriginDataComparisonItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "IMPLICIT_ANY",
+      "message": "WorkProgressOriginDataComparisonItemRes 타입을 resolve 하지 못했습니다"
+    },
+    {
+      "severity": "warn",
+      "code": "CIRCULAR_REF",
+      "message": "순환 참조 array ref: WorkProgressOriginDataComparisonItemRes",
+      "schemaPath": "WorkProgressOriginDataComparisonItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "IMPLICIT_ANY",
+      "message": "WorkProgressOriginDataComparisonItemRes 타입을 resolve 하지 못했습니다"
+    },
+    {
+      "severity": "warn",
+      "code": "CIRCULAR_REF",
+      "message": "순환 참조 array ref: WorkProgressOriginDataComparisonItemRes",
+      "schemaPath": "WorkProgressOriginDataComparisonItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "IMPLICIT_ANY",
+      "message": "WorkProgressOriginDataComparisonItemRes 타입을 resolve 하지 못했습니다"
+    },
+    {
+      "severity": "warn",
+      "code": "CIRCULAR_REF",
+      "message": "순환 참조 array ref: WorkProgressOriginDataComparisonItemRes",
+      "schemaPath": "WorkProgressOriginDataComparisonItemRes"
+    },
+    {
+      "severity": "warn",
+      "code": "IMPLICIT_ANY",
+      "message": "WorkProgressOriginDataComparisonItemRes 타입을 resolve 하지 못했습니다"
+    },
+    {
+      "severity": "info",
+      "code": "RESULT_WRAPPER_ASSUMED",
+      "message": "DefaultRes result 래퍼를 unwrap 합니다",
+      "schemaPath": "response.result"
+    },
+    {
+      "severity": "info",
+      "code": "RESULT_WRAPPER_ASSUMED",
+      "message": "DefaultRes result 래퍼를 unwrap 합니다",
+      "schemaPath": "response.result"
+    }
+  ]
+}

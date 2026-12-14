@@ -1,0 +1,105 @@
+---
+description: 하나히어링 프로젝트 개요 및 전역 규칙
+alwaysApply: true
+---
+
+# 하나히어링 프로젝트 개발 규칙
+
+## 프로젝트 구조
+
+```
+hanahearing/
+├── hanahearing_backend/     # Spring Boot 백엔드 (Java 21 — `hanahearing_backend/pom.xml` 정본)
+├── hanahearing_frontend/    # React 프론트엔드 (TypeScript)
+└── callManager/             # C# 콜 매니저 앱
+```
+
+## 언어 설정
+
+- 모든 응답은 **한국어**로 작성
+- 기술 용어와 코드 식별자는 원문 유지
+
+---
+
+## 백엔드 규칙 (Spring Boot)
+
+### 계층 구조
+```
+Controller → Service → Mapper → Database
+```
+
+### 필수 패턴
+- **Controller**: HTTP 요청/응답만 처리, Service 호출
+- **Service**: 비즈니스 로직, `@Transactional` 적용
+- **Mapper**: MyBatis 인터페이스, `@Mapper` 어노테이션
+
+### 응답 형식
+```json
+{ "code": "0000", "message": "Success", "result": {} }
+```
+
+### 네이밍
+- Controller: `[Domain]Controller`
+- Service: `[Domain]Service`
+- Mapper: `[Domain]Mapper`
+- DTO: `[Domain][Action]Request/Response`
+
+### Lombok 필수 적용
+- Entity/DTO: `@Data`, `@NoArgsConstructor`, `@AllArgsConstructor`
+- Service: `@RequiredArgsConstructor`, `@Slf4j`
+
+---
+
+## 프론트엔드 규칙 (React)
+
+### 상태 관리
+- **서버 상태**: React Query (TanStack Query)
+- **전역 상태**: Jotai
+- **폼 상태**: React Hook Form
+
+### 컴포넌트 패턴
+- **Page (Container)**: 데이터 로직, API 호출
+- **Feature (Presentational)**: UI 렌더링, Props 전달받음
+
+### 네이밍
+- 컴포넌트: `PascalCase` (예: `CustomerList.tsx`)
+- 훅: `use` 접두사 (예: `useGetCustomerList.tsx`)
+- API 함수: `[method][Resource]Api` (예: `getCustomerApi`)
+
+### Mutation 연동
+- useMutation 성공/실패 처리(쿼리 무효화, 모달 닫기, 메시지)는 **훅**에서 수행. 컴포넌트는 `mutate(payload)`만 호출.
+- **전역 스피너**: `hanahearing_frontend` 쓰기 API는 `useMutation`(`mutate`/`mutateAsync`)만 `App.tsx` `MutationCache`와 연동된다. `handleModal` callback에서 `await *Api()` 직접 호출 금지 — 상세 [`frontend/core/global-spinner-mutation.mdc`](frontend/core/global-spinner-mutation.mdc)
+
+### 스타일링
+- Bootstrap 클래스 우선 사용
+- 반응형 클래스 적용 (`col-md-6`, `d-flex`)
+
+---
+
+## 공통 규칙
+
+### 보안
+- `@AuthenticationPrincipal User`로 사용자 정보 획득
+- 비밀번호는 BCrypt 암호화
+- SQL Injection, XSS 방지
+
+### 코드 품질
+- TypeScript `any` 타입 최소화
+- 불필요한 console.log 제거
+- 중복 코드 공통화
+
+### Git
+- main/master 직접 수정 금지
+- 브랜치명: `feature/[기능명]`
+- 커밋 메시지 명확하게 작성
+
+---
+
+## 참조 문서
+
+Cursor 규칙은 **레포 루트 `.cursor/rules/` 한곳**에 두고, 그 안에서는 **`backend/`**, **`frontend/`**, **`callmanager/`** 등으로 나뉩니다. 전체 목차는 **[`rules-index.mdc`](rules-index.mdc)** 가 정본이다.
+
+**예시 경로**  
+- `backend/core/checklist.mdc`, `backend/sale-experience/guide.mdc`, `frontend/core/checklist.mdc`, `frontend/sale-experience/customer-detail-cards.mdc`
+
+Claude Code 장문 가이드는 **[`.claude/rules/backend/`](../../.claude/rules/backend/)**, **[`.claude/rules/frontend/`](../../.claude/rules/frontend/)** — 허브는 [`BACKEND_RULES.md`](../../.claude/rules/backend/BACKEND_RULES.md), [`FRONTEND_RULES.md`](../../.claude/rules/frontend/FRONTEND_RULES.md).

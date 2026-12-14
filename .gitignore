@@ -1,0 +1,43 @@
+# nested project git dirs — 부모 저장소가 gitlink가 아니라 실제 파일을 추적하게 함
+**/.git/
+**/.git
+**/.git.nested-backup/
+**/.git.nested-backup
+
+# dependencies / build
+**/node_modules/
+**/target/
+**/dist/
+**/dist-ssr/
+**/.vite/
+**/coverage/
+**/.idea/
+**/.gradle/
+**/build/
+*.war
+*.ear
+*.class
+
+# secrets / local env
+**/.env
+**/.env.*
+!**/.env.example
+**/application.yml
+**/application-*.yml
+**/gcs*.json
+**/firebase-service-account.json
+**/*credentials*
+**/*.pem
+**/*.p12
+
+# GitHub 용량 제한 / 재생성 가능 산출물
+**/logs/
+**/deploy/
+**/*.mmdb
+**/exe/ffmpeg.exe
+**/*.war
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log

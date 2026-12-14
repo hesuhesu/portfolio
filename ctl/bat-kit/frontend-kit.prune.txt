@@ -1,0 +1,13 @@
+# frontend-kit — src/common 도메인 의존 파일 (hooks/apis/interfaces 없이 빌드 불가)
+src/common/utils/ocrDocumentFileUtils.ts
+src/common/utils/selectOptionUtils.ts
+src/common/utils/menuPermissionUtils.ts
+src/common/utils/getBlockReason.ts
+src/common/hooks/buildMyPageForm.ts
+src/common/hooks/useFileDownload.ts
+src/common/hooks/useIsOwnerMember.ts
+src/common/hooks/useMenuPermission.ts
+src/common/mod/MyPageModifyModal.tsx
+src/common/mod/MyPageModal.tsx
+src/common/layout/private/Menu.tsx
+src/common/layout/private/Header.tsx

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.healingsam.angeljournal.user.verification.sms.mapper.SmsMessageLogMapper">
+
+    <!-- SMS 메시지 발송 로그 저장 -->
+    <insert id="insertSmsMessageLog">
+        INSERT INTO sms_message_log
+        (phone_number, sender, message, title, send_date, result_code, carrier_code, success_yn, error_message, created_dt)
+        VALUES
+        (#{phoneNumber}, #{sender}, #{message}, #{title}, #{sendDate}, #{resultCode}, #{carrierCode}, #{successYn}, #{errorMessage}, NOW())
+    </insert>
+
+</mapper>

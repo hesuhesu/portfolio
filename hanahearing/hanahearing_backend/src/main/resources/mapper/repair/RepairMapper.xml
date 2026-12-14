@@ -1,0 +1,372 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.repair.mapper.RepairMapper">
+
+	<select id="getRepairForCustomerMiddleCard">
+		SELECT r.repair_id,
+		r.customer_id,
+		c.name AS customer_name,
+		c.alias AS customer_alias,
+		c.birth AS customer_birth,
+		r.repair_date,
+		r.repair_type,
+		r.payment_type,
+		r.hearing_aid_info_id,
+		r.product_symptoms_aid_status,
+		r.shell_rework_color,
+		r.shell_rework_side,
+		r.shell_rework_option,
+		r.repair_price,
+		r.product_symptoms_sound_quality,
+		r.product_symptoms_function,
+		r.product_symptoms_shell_status,
+		r.product_symptoms_consultation,
+		r.delivery_date,
+		r.is_delivered,
+		r.delivered_date,
+		r.content,
+		r.remark,
+		r.manager_id,
+		u.name AS manager_name,
+		r.franchise_id,
+		f.center_name AS franchise_name,
+		r.created_date,
+		r.canceled_date,
+		r.receipt_date
+		FROM repair r
+		LEFT JOIN customer c
+		ON c.customer_id = r.customer_id
+		LEFT JOIN "user" u ON u.user_id = r.manager_id
+		LEFT JOIN franchise f ON f.franchise_id = r.franchise_id
+		<where>
+			<if test="customerId != null and customerId != 0">
+				AND r.customer_id = #{customerId}
+			</if>
+			<if test="franchiseId != null and franchiseId != 0">
+				AND r.franchise_id = #{franchiseId}
+			</if>
+			<if test="userId != null and userId != 0">
+				AND r.manager_id = #{userId}
+			</if>
+			<if test="date != null and date != ''">
+				AND r.repair_date::date = #{date}::date
+			</if>
+			<if test="keyword != null and keyword != ''">
+				AND (u.name ILIKE CONCAT('%', #{keyword}, '%')
+				OR r.content ILIKE CONCAT('%', #{keyword}, '%')
+				OR r.remark ILIKE CONCAT('%', #{keyword}, '%'))
+				<!-- OR (SELECT p2.product_name
+				FROM customer_hearing_aid cha2
+				LEFT JOIN product p2 ON p2.product_id = cha2.product_id
+				WHERE cha2.customer_hearing_aid_id = r.hearing_aid_info_id) ILIKE CONCAT('%',
+				#{keyword},'%')) -->
+			</if>
+		</where>
+		order by r.repair_date desc, r.repair_id desc
+	</select>
+
+	<sql id="getRepairListFragment">
+		FROM repair r
+		LEFT JOIN customer c ON c.customer_id = r.customer_id
+		LEFT JOIN customer_hearing_aid cha ON cha.customer_hearing_aid_id = r.hearing_aid_info_id
+		LEFT JOIN product p ON p.product_id = cha.product_id
+		JOIN franchise f ON f.franchise_id = r.franchise_id
+		<where>
+			<if test="repairType != null and !repairType.equals('')">
+				AND r.repair_type = #{repairType}
+			</if>
+			<if test="franchiseId != null and franchiseId != -1 and franchiseId != 9999">
+				AND r.franchise_id = #{franchiseId}
+			</if>
+			<if test="startDate != null and startDate != ''">
+				AND r.repair_date <![CDATA[>=]]> #{startDate}::date
+			</if>
+			<if test="endDate != null and endDate != ''">
+				AND r.repair_date <![CDATA[<=]]> #{endDate}::date
+			</if>
+			<if test="keyword != null and keyword != ''">
+				AND (c.name ILIKE CONCAT('%', #{keyword}, '%')
+				OR c.alias ILIKE CONCAT('%', #{keyword}, '%')
+				OR (
+				REPLACE(p.product_name, ' ', '') ILIKE CONCAT('%', REPLACE(#{keyword}, ' ', ''), '%')
+				OR EXISTS (
+				SELECT 1 FROM unnest(string_to_array(p.alias, CHR(28))) AS kw
+				WHERE REPLACE(kw, ' ', '') ILIKE CONCAT('%', REPLACE(#{keyword}, ' ', ''), '%')
+				)
+				OR REPLACE(p.product_name_kor, ' ', '') ILIKE CONCAT('%', REPLACE(#{keyword}, ' ', ''), '%')
+				))
+			</if>
+
+			<!-- 보청기 포함만 체크 -->
+			<if test="hearingAidInclude == true and hearingAidExclude == false">
+				AND p.category_id = 1
+			</if>
+
+			<!-- 보청기 제외만 체크 -->
+			<if test="hearingAidInclude == false and hearingAidExclude == true">
+				AND (p.category_id IS NULL OR p.category_id != 1)
+			</if>
+
+		</where>
+		GROUP BY r.repair_id, c.name, c.alias, p.product_name, f.franchise_id
+	</sql>
+
+	<select id="getRepairList">
+		SELECT r.repair_id,
+		r.repair_date,
+		r.hearing_aid_info_id,
+		p.product_name,
+		r.customer_id,
+		c.name AS customer_name,
+		c.alias AS customer_alias,
+		r.repair_price,
+		r.is_delivered,
+		r.canceled_date,
+		r.repair_type,
+		r.franchise_id,
+		f.center_name AS franchise_name,
+		count(*) as count
+		<include refid="getRepairListFragment"/>
+		ORDER BY
+		<choose>
+			<when test="orderBy != null and orderBy != ''">
+				${orderBy}
+			</when>
+			<otherwise>
+				r.repair_date DESC, r.repair_id DESC
+			</otherwise>
+		</choose>
+		<if test="excel != true">
+			LIMIT #{limit} OFFSET #{offset}
+		</if>
+	</select>
+
+	<select id="getRepairListCount">
+		SELECT COUNT(*) FROM (SELECT COUNT(r.repair_id)
+		<include refid="getRepairListFragment"/>) AS t
+	</select>
+
+	<select id="getRepairDetail">
+		SELECT r.repair_id,
+		       r.customer_id,
+		       c.name         AS customer_name,
+		       c.alias AS customer_alias,
+		       cp.number      AS customer_tel,
+		       r.repair_date,
+		       r.repair_type,
+		       r.payment_type,
+		       r.hearing_aid_info_id,
+		       r.product_symptoms_aid_status,
+		       r.shell_rework_color,
+		       r.shell_rework_side,
+		       r.shell_rework_option,
+		       r.repair_price,
+		       r.product_symptoms_sound_quality,
+		       r.product_symptoms_function,
+		       r.product_symptoms_shell_status,
+		       r.product_symptoms_consultation,
+		       r.delivery_date,
+		       r.is_delivered,
+		       r.delivered_date,
+		       r.content,
+		       r.remark,
+		       r.manager_id,
+		       u.name         AS manager_name,
+		       u.mobile_phone AS manager_tel,
+		       r.franchise_id,
+		       f.center_name  AS franchise_name,
+		       r.created_date,
+		       r.canceled_date,
+		       r.receipt_date
+		FROM repair r
+					 LEFT JOIN customer c ON c.customer_id = r.customer_id
+			     LEFT JOIN customer_phone_number cp
+										 ON c.customer_id = cp.customer_id AND cp.default_flag = true
+			     LEFT JOIN "user" u ON u.user_id = r.manager_id
+			     LEFT JOIN franchise f ON f.franchise_id = r.franchise_id
+		WHERE r.repair_id = #{repairId}
+	</select>
+
+	<select id="getRepairPaymentItemByRepairId"
+		resultType="com.hanahearing.van.dto.model.PaymentItemData">
+		SELECT sph.sales_purchase_history_id,
+		       sph.details                                         AS pay_type,
+		       sph.content                                         AS pay_method,
+		       sph.total_amount                                    AS pay_amount,
+		       COALESCE(sph.modified_occurred_at, sph.occurred_at) AS pay_date,
+		       sph.cancelled_at                                    AS cancellation_date,
+		       sph.payment_type,
+		       sph.is_deleted                                      AS pay_status,
+		       sph.installment_month                               AS pay_installment_month,
+		       sph.approval_no                                     AS pay_approval_no,
+		       sph.unique_no                                       AS pay_unique_no,
+		       sph.no_tax_amount                                   AS paid_amount_no_tax,
+		       sph.tax_amount                                      AS paid_amount_tax
+		FROM sales_purchase_history sph
+					 LEFT JOIN repair r ON r.repair_id = sph.ref_table_pk
+		WHERE sph.ref_table_name = 'repair'
+			AND r.repair_id = #{repairId}
+			AND sph.type = 3
+	</select>
+
+	<insert id="insertRepair" useGeneratedKeys="true" keyProperty="repairId">
+		INSERT INTO repair (customer_id,
+		                    manager_id,
+		                    franchise_id,
+		                    hearing_aid_info_id,
+		                    repair_date,
+		                    repair_type,
+		                    payment_type,
+		                    product_symptoms_aid_status,
+		                    product_symptoms_sound_quality,
+		                    product_symptoms_function,
+		                    product_symptoms_shell_status,
+		                    product_symptoms_consultation,
+		                    shell_rework_color,
+		                    shell_rework_side,
+		                    shell_rework_option,
+		                    delivery_date,
+		                    is_delivered,
+		                    content,
+		                    remark)
+		VALUES (#{customerId},
+		        #{managerId},
+		        #{franchiseId},
+		        #{hearingAidInfoId},
+		        #{repairDate},
+		        #{repairType},
+		        #{paymentType},
+		        #{productSymptomsAidStatus},
+		        #{productSymptomsSoundQuality},
+		        #{productSymptomsFunction},
+		        #{productSymptomsShellStatus},
+		        #{productSymptomsConsultation},
+		        #{shellReworkColor},
+		        #{shellReworkSide},
+		        #{shellReworkOption},
+		        #{deliveryDate},
+		        #{isDelivered},
+		        #{content},
+		        #{remark})
+	</insert>
+
+	<update id="updateRepair">
+		UPDATE repair
+		SET repair_date                    = #{repairDate},
+		    repair_type                    = #{repairType},
+		    payment_type                   = #{paymentType},
+		    product_symptoms_aid_status    = #{productSymptomsAidStatus},
+		    product_symptoms_sound_quality = #{productSymptomsSoundQuality},
+		    product_symptoms_function      = #{productSymptomsFunction},
+		    product_symptoms_shell_status  = #{productSymptomsShellStatus},
+		    product_symptoms_consultation  = #{productSymptomsConsultation},
+		    shell_rework_color             = #{shellReworkColor},
+		    shell_rework_side              = #{shellReworkSide},
+		    shell_rework_option            = #{shellReworkOption},
+		    delivery_date                  = #{deliveryDate},
+		    content                        = #{content},
+		    remark                         = #{remark}
+		WHERE repair_id = #{repairId}
+	</update>
+
+	<update id="updateRepairPaymentInfo">
+		UPDATE repair
+		SET repair_price              = #{repairPrice},
+		    sales_purchase_history_id = #{salesPurchaseHistoryId}
+		WHERE repair_id = #{repairId}
+	</update>
+
+	<update id="updateRepairCancelInfo">
+		UPDATE repair
+		SET canceled_date = NOW()
+		WHERE repair_id = #{repairId}
+	</update>
+
+	<update id="updateRepairDeliverSignature">
+		INSERT INTO repair_file (repair_id,
+		                         file_type,
+		                         file_url,
+		                         file_key,
+		                         file_orgname,
+		                         created_at)
+		VALUES (#{repairId},
+		        'DELIVERY_SIGNATURE',
+		        #{url},
+		        #{key},
+		        #{orgName},
+		        CURRENT_DATE) ON CONFLICT (repair_id, file_type) DO
+		UPDATE SET
+			file_url = EXCLUDED.file_url,
+			file_key = EXCLUDED.file_key,
+			file_orgname = EXCLUDED.file_orgname,
+			created_at = EXCLUDED.created_at;
+	</update>
+
+	<update id="updateRepairDeliver">
+		UPDATE repair
+		SET is_delivered = #{deliverFlag}
+		WHERE repair_id = #{repairId}
+	</update>
+
+	<select id="getRepairDeliverByRepairId">
+		SELECT *
+		FROM repair_file
+		WHERE repair_id = #{repairId}
+			AND file_type = 'DELIVERY_SIGNATURE'
+	</select>
+
+	<delete id="deleteRepairDeliver">
+		DELETE
+		FROM repair_file
+		WHERE repair_id = #{repairId}
+			AND file_type = 'DELIVERY_SIGNATURE'
+	</delete>
+
+	<update id="updateRepairReceiptSignature">
+		INSERT INTO repair_file (repair_id,
+		                         file_type,
+		                         file_url,
+		                         file_key,
+		                         file_orgname,
+		                         created_at)
+		VALUES (#{repairId},
+		        'RECEIPT_SIGNATURE',
+		        #{url},
+		        #{key},
+		        #{orgName},
+		        CURRENT_DATE) ON CONFLICT (repair_id, file_type) DO
+		UPDATE SET
+			file_url = EXCLUDED.file_url,
+			file_key = EXCLUDED.file_key,
+			file_orgname = EXCLUDED.file_orgname,
+			created_at = EXCLUDED.created_at;
+	</update>
+
+	<update id="updateRepairReceipt">
+		UPDATE repair
+		SET receipt_date =
+		<if test="receiptFlag">
+			NOW()
+		</if>
+		<if test="!receiptFlag">
+			null
+		</if>
+		WHERE repair_id = #{repairId}
+	</update>
+
+	<select id="getRepairReceiptByRepairId">
+		SELECT *
+		FROM repair_file
+		WHERE repair_id = #{repairId}
+			AND file_type = 'RECEIPT_SIGNATURE'
+	</select>
+
+	<delete id="deleteRepairReceipt">
+		DELETE
+		FROM repair_file
+		WHERE repair_id = #{repairId}
+			AND file_type = 'RECEIPT_SIGNATURE'
+	</delete>
+</mapper>

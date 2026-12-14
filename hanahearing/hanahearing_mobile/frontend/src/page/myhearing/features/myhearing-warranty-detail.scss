@@ -1,0 +1,169 @@
+/** 보증 관리 상세 — 제품 헤더 + 수리 / AS 이력 목록 */
+.myhearing-warranty-detail {
+  &__device-card {
+    background: linear-gradient(180deg, #f5f8ff 0%, #ffffff 48%);
+    border: 1px solid #d8e4ff;
+  }
+
+  &__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  &__device {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  &__icon-wrap {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #dbe7ff;
+
+    img {
+      width: 24px;
+      height: 24px;
+      opacity: 0.9;
+    }
+  }
+
+  &__device-text {
+    min-width: 0;
+  }
+
+  &__device-name {
+    display: block;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  &__date-box {
+    padding: 14px;
+    border-radius: 12px;
+    background: #eff4ff;
+    border: 1px solid #d8e4ff;
+  }
+
+  .d-day {
+    flex-shrink: 0;
+    margin-top: 2px;
+    padding: 2px 10px;
+    font-size: 13px;
+  }
+
+  &__repair-card {
+    background: linear-gradient(180deg, #f3fbf7 0%, #ffffff 42%);
+    border: 1px solid #a6f3d0;
+  }
+
+  &__repair-head {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  &__repair-count {
+    flex-shrink: 0;
+    padding: 2px 10px;
+    border-radius: 50px;
+    border: 1px solid #a6f3d0;
+    background: #ecfdf5;
+    color: #007956;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  &__repair-list {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &__repair {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 14px;
+    background: #ffffff;
+    border: 1px solid #d7f5e8;
+  }
+
+  &__repair-icon {
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ecfdf5;
+    border: 1px solid #a6f3d0;
+    flex-shrink: 0;
+  }
+
+  &__repair-main {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  &__repair-title {
+    display: block;
+    width: 100%;
+    font-size: 16px;
+    font-weight: 700;
+    color: #222;
+    word-break: keep-all;
+  }
+
+  &__repair-payment {
+    flex-shrink: 0;
+    padding: 4px 10px;
+    border-radius: 50px;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+    white-space: nowrap;
+    text-align: center;
+    color: #007956;
+    background: #ecfdf5;
+    border: 1px solid #a6f3d0;
+
+    &--paid {
+      color: #bf4c00;
+      background: #fff7ed;
+      border-color: #ffd7a8;
+    }
+
+    &--free {
+      color: #007956;
+      background: #ecfdf5;
+      border-color: #a6f3d0;
+    }
+
+    &--default {
+      color: #3d72ff;
+      background: #eff4ff;
+      border-color: #d8e4ff;
+    }
+  }
+}

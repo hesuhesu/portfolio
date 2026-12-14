@@ -1,0 +1,39 @@
+---
+description: "입금/후입금(계정) 모듈에서 참조하는 DB 테이블 목록"
+globs: "hanahearing_backend/**/account/**/*.java","hanahearing_backend/**/resources/mapper/account/**/*.xml"
+alwaysApply: false
+---
+
+# 입금/후입금(계정) — 테이블 참조
+
+본 모듈의 Mapper XML에서 참조하는 DB 테이블 목록입니다. (모듈 내 영향 범위 파악용)
+
+## 테이블 목록
+
+| 테이블명 | 참조 위치 | 용도(한 줄) |
+|----------|-----------|-------------|
+| deposit_transaction | DepositMapper.xml (insertDepositTransaction, findDepositHistoryFiltered 등) | 입출금 거래 이력 저장·조회 |
+| deposit_balance | DepositMapper.xml (upsertDepositBalance, findDepositBalance) | 가맹점별 예치금 잔액 |
+| franchise | DepositMapper.xml, PostpaidMapper.xml (JOIN) | 가맹점명·가맹점 정보 조인 |
+| user | DepositMapper.xml (JOIN) | 입출금 처리자명 조인 |
+| hq_invoice | PostpaidMapper.xml (getPostPaidList, getUnpaidAmountByFranchise 등) | 본사 청구(후입금) 목록·미수금 조회 |
+| postpaid | PostpaidMapper.xml (insertPostpaidRequest, findPostpaidDetail 등) | 후입금 신청·상태 관리 |
+| repair | PostpaidMapper.xml (checkRepairExist, findPostpaidDetail) | 수리 건 연계·상세 조회 |
+| invoice | PostpaidMapper.xml (checkPostpaid) | 30일 초과 미수금 체크용 |
+| product | PostpaidMapper.xml (findPostpaidDetail) | 후입금 상세 제품명 조인 |
+| product_category | PostpaidMapper.xml (findPostpaidDetail) | 후입금 상세 제품 카테고리명 |
+| postpaid_payment_inicis | PostpaidMapper.xml (`createPostpaidPaymentInicis`, `getPostpaidPaymentInicisByPostpaidId`) | 이니시스 후입금 결제 결과 저장 |
+| payment_cancel_fail_log | PostpaidMapper.xml (`createPaymentCancelFailLog`) | 결제 취소 실패 로그 저장 |
+
+---
+
+## 코드 동기화 (근거)
+
+| 항목 | 내용 |
+|------|------|
+| 검증일 | 2026-04-18 |
+| Mapper 정본 | `hanahearing_backend/src/main/resources/mapper/account/deposit/DepositMapper.xml`<br>`hanahearing_backend/src/main/resources/mapper/account/postpaid/PostpaidMapper.xml` |
+| 추출 기준 | 위 두 파일만 대상으로 `FROM` / `JOIN` / `INSERT INTO` / `UPDATE` … 구문에 등장하는 테이블명을 나열·중복 병합 (`public.` 접두는 생략해 동일 테이블로 기재). |
+| 결과 | 상단 표의 테이블 집합이 위 XML과 일치함 (서브쿼리·EXISTS 내부 `postpaid`·`invoice` 포함). |
+
+**연관 문서**: API·서비스 플로우는 [`guide.mdc`](guide.mdc) (코드 근거).

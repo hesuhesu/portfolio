@@ -1,0 +1,36 @@
+---
+description: "SMS 모듈에서 참조하는 DB 테이블 목록"
+globs: "hanahearing_backend/**/sms/**/*.java","hanahearing_backend/**/resources/mapper/sms/**/*.xml"
+alwaysApply: false
+---
+
+# SMS — 테이블 참조
+
+본 모듈의 Mapper XML에서 참조하는 DB 테이블 목록입니다. (모듈 내 영향 범위 파악용)
+
+## 테이블 목록
+
+| 테이블명 | 참조 위치 | 용도(한 줄) |
+|----------|-----------|-------------|
+| sms | SmsMapper.xml (`insertSms`, `getSmsReserveMessageSql`, `existsNewConsultReserveSmsRecorded`), SmsScheduledMapper.xml (`getSmsFragment`, `cancelSmsScheduled` 등) | 발송 이력·예약 목록·소프트 삭제 |
+| franchise | SmsScheduledMapper.xml (`getSmsFragment` JOIN), SmsSenderNumbersMapper.xml (`findSenderNumbersList` LEFT JOIN) | 가맹점명·조인 |
+| customer | SmsScheduledMapper.xml (키워드 EXISTS, `getSmsCustomerNameList`) | 예약 SMS 대상 고객 매칭·이름 조회 |
+| reserve | SmsMapper.xml (`existsNewConsultReserveSmsRecorded` — `sms`·`reserve` 조인) | 신규상담 예약 문자 기록 여부 판별 |
+| sms_franchise_templates | SmsScheduledMapper.xml (`getSmsScheduledForm`, `insertSmsScheduledForm`, `updateSmsScheduledForm`, `getSmsIsEnable`, `toggleSmsScheduledActive`) | 가맹점별 예약 문구·활성화 |
+| sender_numbers | SmsSenderNumbersMapper.xml (`findSenderNumbersList`, `createSenderNumbers`, `getDefaultNumberByFranchise`, `updateDefaultNumber` 등) | 발신번호·대표번호 |
+| sms_templates | SmsTemplateMapper.xml (`createSmsTemplates`, `findSmsTemplatesList` 등) | 저장 문구(즉시 작성용 템플릿) |
+
+---
+
+## 코드 동기화 (근거)
+
+| 항목 | 내용 |
+|------|------|
+| 검증일 | 2026-04-18 |
+| Mapper 정본 | `hanahearing_backend/src/main/resources/mapper/sms/SmsMapper.xml`<br>`hanahearing_backend/src/main/resources/mapper/sms/SmsScheduledMapper.xml`<br>`hanahearing_backend/src/main/resources/mapper/sms/SmsSenderNumbersMapper.xml`<br>`hanahearing_backend/src/main/resources/mapper/sms/SmsTemplateMapper.xml` |
+| 추출 기준 | 위 네 파일만 대상으로 `FROM` / `JOIN` / `INSERT INTO` / `UPDATE` … 에 등장하는 테이블명을 나열·중복 병합 (서브쿼리·EXISTS 내부 포함). |
+| 결과 | 상단 표의 테이블 집합이 위 XML과 일치함. |
+
+**연관 문서**: API·알리고·트리거는 [`guide.mdc`](guide.mdc).
+
+**타 모듈 테이블**: `SmsUtil`·`SmsScheduledService` 가 발송 시 `FranchiseMapper` 등으로 조회하는 행은 [`../franchise/tables.mdc`](../franchise/tables.mdc)·[`../customer/tables.mdc`](../customer/tables.mdc) 등 해당 모듈 규칙을 따른다.

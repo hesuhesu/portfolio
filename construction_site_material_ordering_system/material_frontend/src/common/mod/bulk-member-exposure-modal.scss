@@ -1,0 +1,161 @@
+.bulk-member-exposure-modal {
+  margin-top: 0;
+
+  .bulk-exposure-intro {
+    margin-bottom: 20px;
+    padding: 14px 16px;
+    border-radius: 8px;
+    background: #f5f7fa;
+    border: 1px solid #e8ecf1;
+    line-height: 1.5;
+  }
+
+  .bulk-exposure-intro__title {
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #2f3a4a;
+  }
+
+  .bulk-exposure-intro__desc {
+    margin: 0;
+    font-size: 13px;
+    color: #5b6676;
+    word-break: keep-all;
+  }
+
+  .bulk-exposure-section {
+    margin-bottom: 18px;
+  }
+
+  .bulk-exposure-section__label {
+    margin-bottom: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+  }
+
+  .bulk-exposure-level-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .bulk-exposure-level-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    width: 100%;
+    padding: 14px 12px;
+    border: 1px solid #dfe5ec;
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer;
+    text-align: left;
+    transition:
+      border-color 0.15s ease,
+      background-color 0.15s ease,
+      box-shadow 0.15s ease;
+
+    &:hover {
+      border-color: #4b7bec;
+      background: #f8fbff;
+    }
+
+    &.is-active {
+      border-color: #4b7bec;
+      background: #eef4ff;
+      box-shadow: 0 2px 8px rgba(75, 123, 236, 0.1);
+    }
+  }
+
+  .bulk-exposure-level-card__badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #4b7bec;
+    background: #e8f0ff;
+  }
+
+  .bulk-exposure-level-card__name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1f2937;
+  }
+
+  .bulk-exposure-target-count {
+    margin: 12px 0 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #eef4ff;
+    border: 1px solid #c5d8ff;
+    font-size: 13px;
+    color: #374151;
+    text-align: center;
+
+    strong {
+      font-size: 15px;
+      font-weight: 700;
+      color: #4b7bec;
+    }
+  }
+
+  .bulk-exposure-perm-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .bulk-exposure-perm-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 14px;
+    border: 1px solid #dfe5ec;
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer;
+    transition:
+      border-color 0.15s ease,
+      background-color 0.15s ease;
+
+    &:hover {
+      border-color: #c5d4f0;
+      background: #fafcff;
+    }
+
+    &:has(input:checked) {
+      border-color: #4b7bec;
+      background: #f8fbff;
+    }
+
+    input.my_checkbox {
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+  }
+
+  .bulk-exposure-perm-card__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .bulk-exposure-perm-card__title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1f2937;
+    line-height: 1.35;
+  }
+
+  .bulk-exposure-perm-card__desc {
+    font-size: 12px;
+    color: #7a8494;
+    line-height: 1.4;
+    word-break: keep-all;
+  }
+}

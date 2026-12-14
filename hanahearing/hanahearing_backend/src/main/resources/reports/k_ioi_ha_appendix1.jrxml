@@ -1,0 +1,695 @@
+<!-- Created with Jaspersoft Studio version 7.0.2.final using JasperReports Library version 7.0.2-31532122640f516c6d17238ae0e41a08113d5ac0  -->
+<jasperReport name="asr_page_167_appendix1_kiohia" language="java" pageWidth="595" pageHeight="842" whenNoDataType="AllSectionsNoDetail" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="aa000000-0000-0000-0000-000000000167">
+	<parameter name="A1-1" class="java.lang.String"/>
+	<parameter name="A1-2" class="java.lang.String"/>
+	<parameter name="A1-3" class="java.lang.String"/>
+	<parameter name="A1-4" class="java.lang.String"/>
+	<parameter name="A1-5" class="java.lang.String"/>
+	<parameter name="A2-1" class="java.lang.String"/>
+	<parameter name="A2-2" class="java.lang.String"/>
+	<parameter name="A2-3" class="java.lang.String"/>
+	<parameter name="A2-4" class="java.lang.String"/>
+	<parameter name="A2-5" class="java.lang.String"/>
+	<parameter name="A3-1" class="java.lang.String"/>
+	<parameter name="A3-2" class="java.lang.String"/>
+	<parameter name="A3-3" class="java.lang.String"/>
+	<parameter name="A3-4" class="java.lang.String"/>
+	<parameter name="A3-5" class="java.lang.String"/>
+	<parameter name="A4-1" class="java.lang.String"/>
+	<parameter name="A4-2" class="java.lang.String"/>
+	<parameter name="A4-3" class="java.lang.String"/>
+	<parameter name="A4-4" class="java.lang.String"/>
+	<parameter name="A4-5" class="java.lang.String"/>
+	<parameter name="A5-1" class="java.lang.String"/>
+	<parameter name="A5-2" class="java.lang.String"/>
+	<parameter name="A5-3" class="java.lang.String"/>
+	<parameter name="A5-4" class="java.lang.String"/>
+	<parameter name="A5-5" class="java.lang.String"/>
+	<parameter name="A6-1" class="java.lang.String"/>
+	<parameter name="A6-2" class="java.lang.String"/>
+	<parameter name="A6-3" class="java.lang.String"/>
+	<parameter name="A6-4" class="java.lang.String"/>
+	<parameter name="A6-5" class="java.lang.String"/>
+	<parameter name="A7-1" class="java.lang.String"/>
+	<parameter name="A7-2" class="java.lang.String"/>
+	<parameter name="A7-3" class="java.lang.String"/>
+	<parameter name="A7-4" class="java.lang.String"/>
+	<parameter name="A7-5" class="java.lang.String"/>
+	<detail>
+		<band height="802">
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000001" x="0" y="68" width="555" height="20" fontName="맑은 고딕" fontSize="13.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[□ APPENDICES □]]></text>
+			</element>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000004" x="0" y="108" width="555" height="18" fontName="맑은 고딕" fontSize="11.0" bold="true" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[Appendix 1. Korean-International Outcome Inventory for Hearing Aids]]></text>
+			</element>
+			<element kind="line" uuid="bb000000-0000-0000-0000-000000000006" x="0" y="153" width="555" height="1"/>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000010" x="0" y="160" width="555" height="30" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Left" vTextAlign="Top">
+				<text><![CDATA[1. 지난 2주 동안 현재 사용하고 있는 보청기를 얼마나 사용하셨는지 생각해 보십시오. 하루에 평균 몇 시간 정도 보청기를 사용하셨습니까?]]></text>
+			</element>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000011" x="15" y="194" width="105" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[전혀 사용하지 않았다]]></text>
+			</element>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000013" x="125" y="194" width="105" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[1시간 이하]]></text>
+			</element>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000015" x="235" y="194" width="105" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[1~4시간]]></text>
+			</element>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000017" x="345" y="194" width="105" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[4~8시간]]></text>
+			</element>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000019" x="455" y="194" width="100" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[8시간 이상]]></text>
+			</element>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000020" x="496" y="213" width="12" height="12" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[☐]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000030" x="0" y="241" width="555" height="30" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Left" vTextAlign="Top">
+				<text><![CDATA[2. 현재의 보청기를 착용하기 전에 더 잘 듣고 싶었던 상황을 생각해 보십시오. 지난 2주 동안 현재의 보청기가 그 상황에서 얼마나 도움이 되었습니까?]]></text>
+			</element>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000031" x="15" y="275" width="105" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[전혀 도움이 되지 않았다]]></text>
+			</element>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000033" x="125" y="275" width="105" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[조금 도움이 되었다]]></text>
+			</element>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000035" x="235" y="275" width="105" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[보통으로 도움이 되었다]]></text>
+			</element>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000037" x="345" y="275" width="105" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[꽤 많이 도움이 되었다]]></text>
+			</element>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000039" x="455" y="275" width="100" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[아주 많이 도움이 되었다]]></text>
+			</element>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000050" x="0" y="317" width="555" height="30" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Left" vTextAlign="Top">
+				<text><![CDATA[3. 특히 더 잘 듣고 싶었던 상황을 다시 생각해 보십시오. 현재의 보청기를 사용할 때 그러한 상황에서 아직도 얼마나 어려우십니까?]]></text>
+			</element>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000051" x="15" y="343" width="105" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[아주 많이 어렵다]]></text>
+			</element>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000053" x="125" y="343" width="105" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[꽤 많이 어렵다]]></text>
+			</element>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000055" x="235" y="343" width="105" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[보통으로 어렵다]]></text>
+			</element>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000057" x="345" y="343" width="105" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[조금 어렵다]]></text>
+			</element>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000059" x="455" y="343" width="100" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[전혀 어려움이 없다]]></text>
+			</element>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000070" x="0" y="391" width="555" height="16" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Left" vTextAlign="Top">
+				<text><![CDATA[4. 모든 것을 고려할 때, 현재의 보청기가 사용할 만한 가치가 있다고 생각하십니까?]]></text>
+			</element>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000071" x="15" y="411" width="105" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[전혀 가치가 없다]]></text>
+			</element>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000073" x="125" y="411" width="105" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[조금 가치 있다]]></text>
+			</element>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000075" x="235" y="411" width="105" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[보통으로 가치 있다]]></text>
+			</element>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000077" x="345" y="411" width="105" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[꽤 많이 가치 있다]]></text>
+			</element>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000079" x="455" y="411" width="100" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[아주 많이 가치 있다]]></text>
+			</element>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000090" x="0" y="458" width="555" height="16" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Left" vTextAlign="Top">
+				<text><![CDATA[5. 지난 2주 동안 현재의 보청기를 착용한 상태에서, 난청이 당신이 하고자 하시는 일에 얼마나 방해가 됩니까?]]></text>
+			</element>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000091" x="15" y="478" width="105" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[아주 많이 방해된다]]></text>
+			</element>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000093" x="125" y="478" width="105" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[꽤 많이 방해된다]]></text>
+			</element>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000095" x="235" y="478" width="105" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[보통으로 방해된다]]></text>
+			</element>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000097" x="345" y="478" width="105" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[조금 방해된다]]></text>
+			</element>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000099" x="455" y="478" width="100" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[전혀 방해되지 않는다]]></text>
+			</element>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000110" x="0" y="525" width="555" height="30" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Left" vTextAlign="Top">
+				<text><![CDATA[6. 지난 2주 동안에 현재의 보청기를 착용한 상태에서, 다른 사람들이 당신의 난청 때문에 얼마나 불편해 합니까?]]></text>
+			</element>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000111" x="15" y="559" width="105" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[아주 많이 불편해 한다]]></text>
+			</element>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000113" x="125" y="559" width="105" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[꽤 많이 불편해 한다]]></text>
+			</element>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000115" x="235" y="559" width="105" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[보통으로 불편해 한다]]></text>
+			</element>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000117" x="345" y="559" width="105" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[조금 불편해 한다]]></text>
+			</element>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000119" x="455" y="559" width="100" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[전혀 불편해 하지 않는다]]></text>
+			</element>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000130" x="0" y="606" width="555" height="16" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Left" vTextAlign="Top">
+				<text><![CDATA[7. 모든 것을 고려할 때, 현재의 보청기가 당신의 인생을 얼마나 더 즐겁게 합니까?]]></text>
+			</element>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000131" x="15" y="626" width="105" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[더 우울하게 한다]]></text>
+			</element>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000133" x="125" y="626" width="105" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[변화 없다]]></text>
+			</element>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000135" x="235" y="626" width="105" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[조금 더 즐겁게 한다]]></text>
+			</element>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000137" x="345" y="626" width="105" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[꽤 즐겁게 한다]]></text>
+			</element>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000139" x="455" y="626" width="100" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[아주 많이 즐겁게 한다]]></text>
+			</element>
+			<element kind="line" uuid="bb000000-0000-0000-0000-000000000150" x="0" y="676" width="555" height="1"/>
+			<element kind="staticText" uuid="bb000000-0000-0000-0000-000000000151" x="0" y="684" width="555" height="14" fontName="맑은 고딕" fontSize="8.0" italic="false" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[Korean version of International Outcome Inventory for Hearing Aids (IOI-HA) translated by Jinsook Kim]]></text>
+			</element>
+			<element kind="staticText" uuid="902ba41a-99cf-457c-8c65-2f91e4abfecc" x="5" y="6" width="55" height="34" forecolor="#6E5C4B" fontName="맑은 고딕" fontSize="24.0" bold="true" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[ASR]]></text>
+			</element>
+			<element kind="staticText" uuid="c3f8e28b-151e-478b-ab75-4650fbb0a858" x="56" y="23" width="360" height="16" fontName="맑은 고딕" fontSize="7.0" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[A Study for Korean Version of Hearing Aid Satisfaction Questionnaires: SADL, COSI, IOI-HA]]></text>
+			</element>
+			<element kind="staticText" uuid="cbcd398d-7ac3-401e-834b-bfb7701cc00d" x="390" y="213" width="12" height="12" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[☐]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="5beae3ee-9a47-4c69-a616-8d276c1d4e22" x="280" y="213" width="12" height="12" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[☐]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="7e5996d6-5a2b-40d7-a444-dd8ff6040a5e" x="171" y="213" width="12" height="12" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[☐]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="cca37609-e451-43c5-bbfb-6cd3dc752b69" x="61" y="213" width="12" height="12" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[☐]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="7a82d0db-c45e-4214-b573-4060611fe819" x="496" y="294" width="12" height="12" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[☐]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="7ad4ffeb-4e7e-494d-b181-e7291be613de" x="390" y="295" width="12" height="12" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[☐]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="7a2f2d7d-3dee-4b57-9aa8-cd2a4d5f1ab4" x="280" y="295" width="12" height="12" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[☐]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="525b34c4-5c8a-470a-b8da-264c19c860fe" x="171" y="295" width="12" height="12" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[☐]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="afd6ee34-2634-4c2e-99ba-23379d145fb4" x="61" y="295" width="12" height="12" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[☐]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="181ca3d1-dfd6-453c-a884-1a91a9822932" x="498" y="366" width="12" height="12" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[☐]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="7bb64aac-8893-4101-bdbc-130db8b2e0f7" x="392" y="367" width="12" height="12" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[☐]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="169ec43a-e464-4c56-b632-fc69f84ea1e8" x="282" y="367" width="12" height="12" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[☐]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="1ff506db-3c0e-4bc2-848e-891356e11c68" x="173" y="367" width="12" height="12" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[☐]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="2bc76dd3-af0b-4ea5-838b-9d8dcd53dd79" x="63" y="367" width="12" height="12" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[☐]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="a649ca52-df4d-48eb-bd2b-0a778c187d88" x="497" y="430" width="12" height="12" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[☐]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="14c4ea4f-ac31-411b-882a-bbc1b7426103" x="391" y="431" width="12" height="12" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[☐]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="2fc2ae00-6b72-4393-9104-5d1c2d4bb03c" x="281" y="431" width="12" height="12" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[☐]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="3e871868-0369-4a27-b605-2ee30043347c" x="172" y="431" width="12" height="12" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[☐]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="57701497-7c5c-4723-b939-edc9e095700d" x="62" y="431" width="12" height="12" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[☐]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="4849a808-c2f1-4c71-8b49-e79004ce425f" x="496" y="497" width="12" height="12" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[☐]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="b5149b2d-2a31-4545-9fa7-50aaccb0cdfd" x="390" y="497" width="12" height="12" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[☐]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="9fbc96e8-914f-4cf9-9bc5-b8d270355915" x="280" y="497" width="12" height="12" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[☐]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="d0e84826-3e4d-47c7-9cb4-79efae81f50b" x="171" y="497" width="12" height="12" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[☐]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="e6e234dc-7130-46e0-8eca-00dedb92af95" x="61" y="497" width="12" height="12" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[☐]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="8d1a9a22-ddc0-49a9-8172-0c7f54bdaabb" x="496" y="581" width="12" height="12" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[☐]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="486113fc-e2b0-4ef8-9532-4862cb7aab65" x="390" y="581" width="12" height="12" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[☐]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="b73f2ca6-2e78-4892-9f88-1d50e1c0c8a2" x="280" y="581" width="12" height="12" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[☐]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="04368fba-de59-46ae-a8fe-36ed4befbb5e" x="171" y="581" width="12" height="12" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[☐]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="02c3758b-c36b-4e1f-9f11-ba35077fd24c" x="61" y="581" width="12" height="12" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[☐]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="13e27c9a-e450-4cde-931b-560aaa8c1cf2" x="496" y="647" width="12" height="12" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[☐]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="2c2be79f-1c74-4db3-a00c-2fe71e3875bc" x="390" y="647" width="12" height="12" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[☐]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="21ad33ac-cbb1-4c09-a6ce-50f20cb3d808" x="280" y="647" width="12" height="12" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[☐]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="615b9c5a-9ac6-41f9-b0c1-3868349f7436" x="171" y="647" width="12" height="12" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[☐]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="6fa5c388-2001-4b93-8ce5-93e0eb4ecb6e" x="61" y="647" width="12" height="12" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[☐]]></text>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="a980dd65-2838-4a26-bb47-121c91b25fb0" x="61" y="213" width="15" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true">
+				<expression><![CDATA[$P{A1-1}]]></expression>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			</element>
+			<element kind="textField" uuid="2e203ef4-1af3-4788-afdd-59f801097686" x="171" y="213" width="15" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true">
+				<expression><![CDATA[$P{A1-2}]]></expression>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			</element>
+			<element kind="textField" uuid="132febb6-c6f7-4bb2-b98d-481161f07150" x="280" y="213" width="15" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true">
+				<expression><![CDATA[$P{A1-3}]]></expression>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			</element>
+			<element kind="textField" uuid="4011f90f-c6ce-4c0d-adcf-30e084fb45c9" x="390" y="213" width="15" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true">
+				<expression><![CDATA[$P{A1-4}]]></expression>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			</element>
+			<element kind="textField" uuid="50518a53-cda9-4657-b1ff-8aca0af04d27" x="496" y="213" width="15" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true">
+				<expression><![CDATA[$P{A1-5}]]></expression>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			</element>
+			<element kind="textField" uuid="842c4a85-d0c1-4f7b-9e95-aaecf88248b5" x="61" y="295" width="15" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true">
+				<expression><![CDATA[$P{A2-1}]]></expression>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			</element>
+			<element kind="textField" uuid="7dfe31b0-72ae-42db-9570-6af73f2a4ae1" x="171" y="295" width="15" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true">
+				<expression><![CDATA[$P{A2-2}]]></expression>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			</element>
+			<element kind="textField" uuid="9d918780-0fbd-4511-a576-cf1b15d05694" x="280" y="295" width="15" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true">
+				<expression><![CDATA[$P{A2-3}]]></expression>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			</element>
+			<element kind="textField" uuid="a7c4b68b-4c1c-421b-b962-7848d9d15a85" x="390" y="295" width="15" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true">
+				<expression><![CDATA[$P{A2-4}]]></expression>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			</element>
+			<element kind="textField" uuid="aa565e69-3ec3-4e63-b891-eb605602c558" x="496" y="295" width="15" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true">
+				<expression><![CDATA[$P{A2-5}]]></expression>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			</element>
+			<element kind="textField" uuid="c76a8815-5ed4-4478-99c1-21ce15037224" x="63" y="367" width="15" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true">
+				<expression><![CDATA[$P{A3-1}]]></expression>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			</element>
+			<element kind="textField" uuid="08a94f5c-88e7-4e0f-8da2-15bd5e72656f" x="173" y="367" width="15" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true">
+				<expression><![CDATA[$P{A3-2}]]></expression>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			</element>
+			<element kind="textField" uuid="4d1fed3b-5f02-44f9-8dc1-625101054841" x="282" y="367" width="15" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true">
+				<expression><![CDATA[$P{A3-3}]]></expression>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			</element>
+			<element kind="textField" uuid="79f6b61a-f052-4d55-86b6-b1d1d68abd35" x="392" y="367" width="15" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true">
+				<expression><![CDATA[$P{A3-4}]]></expression>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			</element>
+			<element kind="textField" uuid="01fd3b13-7acd-47f9-a4d5-71ba3a1095a4" x="498" y="367" width="15" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true">
+				<expression><![CDATA[$P{A3-5}]]></expression>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			</element>
+			<element kind="textField" uuid="6efa24c4-6fb0-49c5-925a-56950def6c21" x="62" y="431" width="15" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true">
+				<expression><![CDATA[$P{A4-1}]]></expression>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			</element>
+			<element kind="textField" uuid="faba8ee7-9e1e-4f2f-9ffc-6dcce9b4fc4c" x="172" y="431" width="15" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true">
+				<expression><![CDATA[$P{A4-2}]]></expression>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			</element>
+			<element kind="textField" uuid="6f2a5801-d5a2-4b61-9946-5c9bd40dbd07" x="281" y="431" width="15" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true">
+				<expression><![CDATA[$P{A4-3}]]></expression>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			</element>
+			<element kind="textField" uuid="144cec83-b99f-41fc-a32f-0f2d848542c2" x="391" y="431" width="15" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true">
+				<expression><![CDATA[$P{A4-4}]]></expression>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			</element>
+			<element kind="textField" uuid="042e9ceb-aa22-4cdc-9b94-fb89de21c229" x="497" y="431" width="15" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true">
+				<expression><![CDATA[$P{A4-5}]]></expression>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			</element>
+			<element kind="textField" uuid="8cc86100-a98e-4825-a961-235607857865" x="61" y="497" width="15" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true">
+				<expression><![CDATA[$P{A5-1}]]></expression>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			</element>
+			<element kind="textField" uuid="7359479d-23bf-4d98-82d9-5feb1436e591" x="171" y="497" width="15" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true">
+				<expression><![CDATA[$P{A5-2}]]></expression>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			</element>
+			<element kind="textField" uuid="d6939945-5f0d-4f50-b207-f7ee4eb2ff78" x="280" y="497" width="15" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true">
+				<expression><![CDATA[$P{A5-3}]]></expression>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			</element>
+			<element kind="textField" uuid="13c243fd-cf06-4864-9bcc-5a924a5036b2" x="390" y="497" width="15" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true">
+				<expression><![CDATA[$P{A5-4}]]></expression>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			</element>
+			<element kind="textField" uuid="f19872db-906f-4b4f-be88-f06ee77ed469" x="496" y="497" width="15" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true">
+				<expression><![CDATA[$P{A5-5}]]></expression>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			</element>
+			<element kind="textField" uuid="4aead328-762f-4669-be79-99bbc13be169" x="61" y="581" width="15" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true">
+				<expression><![CDATA[$P{A6-1}]]></expression>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			</element>
+			<element kind="textField" uuid="262fc2fd-cae0-4ebc-84d5-1156f9a71320" x="171" y="581" width="15" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true">
+				<expression><![CDATA[$P{A6-2}]]></expression>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			</element>
+			<element kind="textField" uuid="4f5cca22-b06f-4504-8c7c-2ca3e5c52b64" x="280" y="581" width="15" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true">
+				<expression><![CDATA[$P{A6-3}]]></expression>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			</element>
+			<element kind="textField" uuid="81ed6273-8f40-4269-8ade-43637cb428c2" x="390" y="581" width="15" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true">
+				<expression><![CDATA[$P{A6-4}]]></expression>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			</element>
+			<element kind="textField" uuid="3345332d-879d-4368-819d-199067d583ff" x="496" y="581" width="15" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true">
+				<expression><![CDATA[$P{A6-5}]]></expression>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			</element>
+			<element kind="textField" uuid="75a97577-5512-4cad-8ec4-2192c7cfa1a4" x="61" y="647" width="15" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true">
+				<expression><![CDATA[$P{A7-1}]]></expression>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			</element>
+			<element kind="textField" uuid="225e81d7-151d-478e-a5a1-0a5ba558c133" x="171" y="647" width="15" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true">
+				<expression><![CDATA[$P{A7-2}]]></expression>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			</element>
+			<element kind="textField" uuid="40880f01-3aa1-4bad-a86a-b0fb8a80ccd6" x="280" y="647" width="15" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true">
+				<expression><![CDATA[$P{A7-3}]]></expression>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			</element>
+			<element kind="textField" uuid="f95e6ae0-2794-4767-b4eb-336ee42c9fd3" x="390" y="647" width="15" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true">
+				<expression><![CDATA[$P{A7-4}]]></expression>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			</element>
+			<element kind="textField" uuid="995fce1d-9939-45e5-b012-a0c7074d4a25" x="496" y="647" width="15" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true">
+				<expression><![CDATA[$P{A7-5}]]></expression>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			</element>
+		</band>
+	</detail>
+</jasperReport>

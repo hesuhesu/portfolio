@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.healingsam.angeljournal.user.diary.mapper.DiaryMapper">
+
+    <!--  일지 조회 by oid  -->
+    <select id="selectByOid">
+        SELECT *
+        FROM diary
+        WHERE oid = #{oid}
+    </select>
+
+    <select id="selectListBySchool">
+        SELECT *
+        FROM diary
+        WHERE school_oid = #{schoolOid}
+          AND ddate = #{date}
+    </select>
+
+    <!--  특정 날짜 일지 조회  -->
+    <select id="selectByDate">
+        SELECT d.oid,
+		       d.school_oid,
+		       d.member_oid,
+		       d.ddate,
+		       d.weather,
+		       d.school_sub,
+		       d.memo1,
+		       d.memo2,
+		       d.memo3,
+		       d.memo4,
+		       s.memo1_name,
+		       s.memo2_name,
+		       s.memo3_name,
+		       s.memo4_name
+		FROM diary d
+		JOIN school s
+		  ON s.oid = d.school_oid
+		WHERE d.school_oid = #{schoolOid}
+		  AND d.ddate = #{date}
+		  AND d.school_sub = #{schoolSub}
+    </select>
+
+    <!--  oid, 학교 oid, date로 조회  -->
+    <select id="selectByOidAndSchoolOidAndDate">
+        SELECT *
+        FROM diary
+        WHERE oid = #{diaryOid}
+          AND school_oid = #{schoolOid}
+          AND ddate = #{date}
+    </select>
+
+    <!--  일지 등록  -->
+    <insert id="insertDiary" useGeneratedKeys="true" keyProperty="oid">
+        INSERT INTO diary(school_oid, member_oid, weather, school_sub, ddate, regist_dt, update_dt)
+        VALUES (#{schoolOid}, #{memberOid}, #{weather}, #{schoolSub}, #{ddate}, NOW(), NOW())
+    </insert>
+
+    <!--  학교 oid, 학교 구분, date로 조회  -->
+    <select id="selectBySchoolAndDate">
+        SELECT *
+        FROM diary
+        WHERE school_oid = #{schoolOid}
+          AND school_sub = #{schoolSub}
+          AND ddate = #{date}
+    </select>
+
+    <!--  메인 배너 내용 수정  -->
+    <update id="updateBannerContent">
+        UPDATE diary
+        <choose>
+            <when test='type.name() == "A"'>
+                SET memo1 = #{content}
+            </when>
+            <when test='type.name() == "B"'>
+                SET memo2 = #{content}
+            </when>
+        </choose>
+                , update_dt = NOW()
+        WHERE oid = #{diaryOid}
+    </update>
+    
+    <update id="updateBannerName">
+        UPDATE school
+        <choose>
+            <when test='type.name() == "A_NAME"'>
+                SET memo1_name = #{content}
+            </when>
+            <when test='type.name() == "B_NAME"'>
+                SET memo2_name = #{content}
+            </when>
+        </choose>
+        WHERE oid = #{schoolOid}
+    </update>
+
+
+    <!--  증상계통별 일일 집계  -->
+    <select id="selectDailyReport">
+        SELECT r.sc_name, count(*) AS total_count
+        FROM (SELECT CASE
+                         WHEN dl.flag = 'S' THEN s.oid
+                         WHEN dl.flag = 'W' THEN w.oid
+                         else ep.oid
+                         END       AS user_oid,
+                     cc.code_value AS sc_name
+              FROM diary_log dl
+                       LEFT JOIN student s ON s.oid = dl.patient_oid
+                       LEFT JOIN worker w ON w.oid = dl.patient_oid
+                       LEFT JOIN external_person ep ON ep.oid = dl.patient_oid
+                       JOIN symptom_log sl ON sl.idx = (SELECT idx
+                                                        FROM symptom_log sll
+                                                        WHERE diarylog_oid = dl.oid
+                                                          AND sll.dbsts = 'A'
+                                                        ORDER BY regist_dt ASC LIMIT 1)
+                 JOIN diary d ON d.oid = dl.diary_oid
+                 JOIN commcode cc ON cc.category = 'SC' AND cc.idx = sl.symptom_oid
+        WHERE sl.dbsts = 'A'
+          AND dl.dbsts = 'A'
+          AND d.ddate = #{data.date}
+          AND d.school_oid = #{data.schoolOid}) r
+        GROUP BY r.sc_name
+    </select>
+
+    <!--  메인페이지 - 처치 및 처방 조회  -->
+    <select id="selectMainTreatmentList">
+	    SELECT
+	        log.oid,                 -- 로그 고유번호
+	        log.diary_oid,           -- 일지 oid (외래키)
+	        log.flag,                -- 'S': 학생, 'W': 교직원
+	        log.patient_oid,         -- 환자 oid
+	        CAST(log.l_time AS CHAR) AS l_time, -- 진료 시간
+	        log.treater,             -- 진료자
+	        stdt.grade,              -- 학생: 학년
+	        stdt.class,              -- 학생: 반
+	        CONVERT(
+	            AES_DECRYPT(
+	                UNHEX(stdt.name),
+	                '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+	            )
+	        USING utf8mb4) AS name,
+	        stdt.gender,
+	        stdt.tocare_yn,
+	        stdt.special_yn
+	    FROM ilg1004.diary_log AS log
+	    JOIN ilg1004.student AS stdt
+	        ON stdt.oid = log.patient_oid
+	       AND log.flag = 'S'
+	    WHERE log.diary_oid = #{diaryOid}
+	      AND log.dbsts = 'A'
+	
+	    UNION ALL
+	
+	    SELECT
+	        log.oid,
+	        log.diary_oid,
+	        log.flag,
+	        log.patient_oid,
+	        CAST(log.l_time AS CHAR) AS l_time,
+	        log.treater,
+	        '' AS grade,  -- 교직원은 학년 없음
+	        CASE
+	            WHEN works.category = 'T' THEN '교원'
+	            WHEN works.category = 'E' THEN '직원'
+	        END AS class,
+	        CONVERT(
+	            AES_DECRYPT(
+	                UNHEX(works.name),
+	                '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+	            )
+	        USING utf8mb4) AS name,
+	        works.gender,
+	        works.tocare_yn,
+	        'N' AS special_yn
+	    FROM ilg1004.diary_log AS log
+	    JOIN ilg1004.worker AS works
+	        ON works.oid = log.patient_oid
+	       AND log.flag = 'W'
+	    WHERE log.diary_oid = #{diaryOid}
+	      AND log.dbsts = 'A'
+	
+	    <choose>
+	        <when test='orderBy == "DESC"'>
+	            ORDER BY grade DESC, class DESC
+	        </when>
+	        <when test='orderBy == "ASC"'>
+	            ORDER BY grade ASC, class ASC
+	        </when>
+	        <otherwise>
+	            ORDER BY l_time ASC, oid ASC
+	        </otherwise>
+	    </choose>
+	</select>
+
+
+    <select id="selectDiaryLogList">
+        SELECT log.oid,
+        log.diary_oid,
+        log.flag,
+        log.patient_oid,
+        CAST(log.l_time AS CHAR) AS l_time,
+        log.treater,
+        stdt.grade,
+        stdt.class AS studentClass,
+        CONVERT(
+		    AES_DECRYPT(
+		        UNHEX(stdt.name),
+		        '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+		    )
+		USING utf8mb4) AS name,
+        stdt.gender,
+        stdt.tocare_yn,
+        stdt.special_yn
+        FROM ilg1004.diary_log AS log
+        JOIN ilg1004.student AS stdt ON stdt.oid = log.patient_oid AND log.flag = 'S'
+        JOIN diary d ON d.oid = log.diary_oid
+        WHERE log.diary_oid = #{diaryOid}
+        AND log.dbsts = 'A'
+        <if test='schoolSub != null'>
+            AND d.school_sub = #{schoolSub}
+        </if>
+
+        UNION
+
+        SELECT log.oid,
+        log.diary_oid,
+        log.flag,
+        log.patient_oid,
+        CAST(log.l_time AS CHAR) AS l_time,
+        log.treater,
+        '' AS grade,
+        CASE
+        WHEN works.category = 'T' THEN '교원'
+        WHEN works.category = 'E' THEN '직원'
+        END AS studentClass,
+        CONVERT(
+		    AES_DECRYPT(
+		        UNHEX(works.name),
+		        '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+		    )
+		USING utf8mb4) AS name,
+        works.gender,
+        works.tocare_yn,
+        'N' AS special_yn
+        FROM ilg1004.diary_log AS log
+        JOIN ilg1004.worker AS works ON works.oid = log.patient_oid AND log.flag = 'W'
+        JOIN diary d ON d.oid = log.diary_oid
+        WHERE log.diary_oid = #{diaryOid}
+        AND log.dbsts = 'A'
+        <if test='schoolSub != null'>
+            AND d.school_sub = #{schoolSub}
+        </if>
+
+        <choose>
+            <when test='orderby == "desc"'>
+                ORDER BY grade DESC, studentClass DESC
+            </when>
+            <when test='orderby == "asc"'>
+                ORDER BY grade ASC, studentClass ASC
+            </when>
+            <otherwise>
+                ORDER BY l_time ASC, oid ASC
+            </otherwise>
+        </choose>
+    </select>
+
+    <!--  특정 날짜의 oid 조회  -->
+    <select id="selectOidByDate">
+        SELECT oid
+        FROM ilg1004.diary
+        WHERE `date` = #{date}
+          AND school_oid = #{schoolOid}
+          AND school_sub = #{schoolSub}
+    </select>
+
+    <select id="selectListByDate">
+        SELECT * FROM ilg1004.diary
+        WHERE `ddate` IN
+        <foreach collection="list" item="i" open="(" close=")" separator=",">
+            #{i}
+        </foreach>
+        AND school_oid = #{schoolOid} AND school_sub = #{schoolSub}
+        ORDER BY ddate ASC
+    </select>
+
+    <insert id="copyDiary">
+        INSERT INTO ilg1004.diary
+        (school_oid, member_oid, ddate, weather, school_sub, memo1, memo2, memo3, memo4,
+         regist_dt, update_dt, regist_memoid, update_memoid)
+        SELECT (school_oid, member_oid, #{newDate}, weather, school_sub, memo1, memo2, memo3, memo4,
+                regist_dt, update_dt, regist_memoid, update_memoid)
+        FROM ilg1004.diary
+        WHERE ddate = #{targetDate}
+          AND school_oid = #{schoolOid}
+          AND school_sub = #{schoolSub}
+    </insert>
+</mapper>

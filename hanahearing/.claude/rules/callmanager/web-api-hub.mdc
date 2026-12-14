@@ -1,0 +1,28 @@
+---
+description: callManager Web API/SignalR 규칙 (CallsController, SignatureController, CallEventHub)
+globs:
+  - "callManager/callManager/WebServer/Controllers/*.cs"
+  - "callManager/callManager/WebServer/Hubs/*.cs"
+  - "callManager/callManager/WebServer/Models/DTOs/*.cs"
+  - "callManager/callManager/WebServer/Models/*Response.cs"
+alwaysApply: false
+---
+
+# Web API + Hub 모듈 규칙
+
+## API 계약
+
+- `GET /api/calls/status` 로그인 미연결 시 `200 + "로그인 필요"` 응답 계약을 유지한다.
+- 폴링 응답의 핵심 필드(`CurrentEventId`, `HasNewChanges`, `ActiveCalls`)를 제거/이름변경하지 않는다.
+- 세션 ID 계산 로직 변경 시 기존 클라이언트와 이벤트 중복/누락 호환성을 검증한다.
+
+## SignalR 계약
+
+- Hub 연결 시 `ConnectionStatus`와 `RecentEvents` 초기 전송 패턴을 유지한다.
+- 이벤트 브로드캐스트는 `CallEvent`(전체) + 타입별 그룹 전송을 같이 유지한다.
+- HostedService에서 이벤트 구독 시 `StartAsync` 등록 / `StopAsync` 해제를 반드시 쌍으로 유지한다.
+
+## 변경 동기화
+
+- 이벤트 타입을 추가/수정하면 Controller 폴링 응답, Hub 푸시 이벤트, 클라이언트 구독명이 동시에 맞아야 한다.
+- API 에러 응답 정책 변경 시 프론트 재시도/폴링 루프 영향까지 함께 점검한다.

@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hanahearing.customer.mapper.CustomerKIoiHaMapper">
+
+	<resultMap id="CustomerKIoiHaResult" type="com.hanahearing.customer.dto.kioiha.CustomerKIoiHaDto">
+		<id property="customerId" column="customer_id"/>
+		<result property="recordDate" column="record_date"/>
+		<result property="snapshotName" column="snapshot_name"/>
+		<result property="snapshotGender" column="snapshot_gender"/>
+		<result property="snapshotBirth" column="snapshot_birth"/>
+		<result property="q1" column="q1"/>
+		<result property="q2" column="q2"/>
+		<result property="q3" column="q3"/>
+		<result property="q4" column="q4"/>
+		<result property="q5" column="q5"/>
+		<result property="q6" column="q6"/>
+		<result property="q7" column="q7"/>
+		<result property="pdfFileKey" column="pdf_file_key"/>
+		<result property="pdfGeneratedAt" column="pdf_generated_at"/>
+	</resultMap>
+
+	<select id="selectByCustomerId" resultMap="CustomerKIoiHaResult">
+		SELECT customer_id,
+					 record_date,
+					 snapshot_name,
+					 snapshot_gender,
+					 snapshot_birth,
+					 q1, q2, q3, q4, q5, q6, q7,
+					 pdf_file_key,
+					 pdf_generated_at
+		FROM customer_k_ioi_ha
+		WHERE customer_id = #{customerId}
+	</select>
+
+	<insert id="insert">
+		INSERT INTO customer_k_ioi_ha (
+				customer_id, record_date, snapshot_name, snapshot_gender, snapshot_birth,
+				q1, q2, q3, q4, q5, q6, q7,
+				pdf_file_key, pdf_generated_at, created_at, updated_at
+		)
+		VALUES (
+				#{customerId}, #{recordDate}, #{snapshotName}, #{snapshotGender}, #{snapshotBirth},
+				#{q1}, #{q2}, #{q3}, #{q4}, #{q5}, #{q6}, #{q7},
+				#{pdfFileKey}, #{pdfGeneratedAt}, NOW(), NOW()
+		)
+	</insert>
+
+	<update id="updateSurveyOnly">
+		UPDATE customer_k_ioi_ha
+		SET q1         = #{q1},
+				q2         = #{q2},
+				q3         = #{q3},
+				q4         = #{q4},
+				q5         = #{q5},
+				q6         = #{q6},
+				q7         = #{q7},
+				updated_at = NOW()
+		WHERE customer_id = #{customerId}
+	</update>
+
+	<update id="updatePdfMeta">
+		UPDATE customer_k_ioi_ha
+		SET pdf_file_key     = #{pdfFileKey},
+				pdf_generated_at = #{pdfGeneratedAt},
+				updated_at       = NOW()
+		WHERE customer_id = #{customerId}
+	</update>
+
+	<select id="selectStep12CompleteFlag" resultType="int">
+		SELECT CASE
+							 WHEN EXISTS (SELECT 1
+														FROM customer_k_ioi_ha f
+														WHERE f.customer_id = #{customerId}
+															AND f.q1 IS NOT NULL AND f.q1 BETWEEN 1 AND 5
+															AND f.q2 IS NOT NULL AND f.q2 BETWEEN 1 AND 5
+															AND f.q3 IS NOT NULL AND f.q3 BETWEEN 1 AND 5
+															AND f.q4 IS NOT NULL AND f.q4 BETWEEN 1 AND 5
+															AND f.q5 IS NOT NULL AND f.q5 BETWEEN 1 AND 5
+															AND f.q6 IS NOT NULL AND f.q6 BETWEEN 1 AND 5
+															AND f.q7 IS NOT NULL AND f.q7 BETWEEN 1 AND 5)
+								 THEN 1
+							 ELSE 0 END
+	</select>
+</mapper>

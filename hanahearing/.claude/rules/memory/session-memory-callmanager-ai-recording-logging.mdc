@@ -1,0 +1,189 @@
+---
+description: callManager AI 레코딩 이벤트→백엔드 업로드 추적 로그 포인트
+alwaysApply: false
+---
+
+# callManager AI 레코딩 로그 체인 메모
+
+## 다중 PC 업로드 가드 (2026-07-16)
+
+- `CallManager:EnableAiRecordingUpload` (기본 `true`): `false`면 SignalR/하단 UI 이벤트는 유지하고 AI 녹음 업로드 디스패치만 스킵.
+- 회선1에 A·B·C, 회선2·3에 A만 있는 매장: **업로드는 A PC만 `true`**, B·C는 `false`.
+- EventV2CID `sResult`를 DBID별로 기록 → 이력이 있으면 **최종 `200`(응답)만** 업로드. `407`/`404` 등은 폴링 전 스킵. CID 이력 없음(발신 등)은 허용.
+
+## 단계 로그 체인(2026-04-24 반영)
+
+- `[01/06]` 종료 이벤트에서 업로드 작업 디스패치
+  - `callManager/callManager/WebServer/Services/KTComBridge.EventHandlers.cs`
+  - `OnEventCallTerminate(...)` 내 `Task.Run(() => HandleCallRecordingUploadAsync(callEvent))` 직전
+- `[02/06]` 업로드 수집 시작
+  - `callManager/callManager/WebServer/Services/KTComBridge/KTComBridge.Recordings.cs`
+  - `HandleCallRecordingUploadAsync(...)` 시작
+- `[03/06]` 수집 완료(audio/transcript 바이트/파일명)
+  - `callManager/callManager/WebServer/Services/KTComBridge/KTComBridge.Recordings.cs`
+  - `HandleCallRecordingUploadAsync(...)`
+- `[04/06]` 로컬 저장 시작
+  - `callManager/callManager/WebServer/Services/KTComBridge/KTComBridge.Recordings.cs`
+  - `SaveLocalRecordingFiles(...)` 호출 직전
+- `[05/06]` 백엔드 업로드 시작
+  - `callManager/callManager/WebServer/Services/KTComBridge/KTComBridge.Recordings.cs`
+  - `UploadRecordingBundleAsync(...)` 호출 직전
+- `[05-1/06]` audio 엔드포인트 호출 직전
+  - `callManager/callManager/WebServer/Services/KTComBridge/Recordings/KTRecordingUploadService.cs`
+  - `UploadRecordingBundleAsync(...)`
+- `[05-2/06]` transcript 엔드포인트 호출 직전
+  - `callManager/callManager/WebServer/Services/KTComBridge/Recordings/KTRecordingUploadService.cs`
+  - `UploadRecordingBundleAsync(...)`
+- `[06/06]` 전체 완료
+  - `callManager/callManager/WebServer/Services/KTComBridge/KTComBridge.Recordings.cs`
+  - `HandleCallRecordingUploadAsync(...)` 종료
+
+## 상세 데이터 포맷 로그 포인트
+
+- `GetRecord(...)` 결과 건수/항목(`RecordId`, `Duration`, `MakeDate`, `ANI`, `DNIS`)
+- `GetRecordFile(...)` Base64 길이 + prefix preview + 디코딩 바이트
+- `GetRecordText(...)` 폴링(`Attempt`, `LastResult`, raw type/count)
+- 전사 세그먼트 파싱(`RecType`, `StartTime`, `EndTime`, `Confidence`, `Status`, `TranscriptPreview`)
+- 업로드 요청/응답(`Path`, `StatusCode`, `ResponsePreview`)
+
+## 운영 참고
+
+- 긴 문자열은 `ToPreview(...)`로 제한해 로그 폭주를 방지한다.
+- `dynamic` 원본은 로그 인자 전달 전 기본형/문자열로 캐스팅해 C# 동적 디스패치 컴파일 오류를 피한다.
+
+## 로그 파일 출력 설정(2026-04-24)
+
+- 목적: AI 레코딩 추적 로그를 콘솔/디버그뿐 아니라 **파일로 영속 저장**한다.
+- 적용 파일:
+  - `callManager/callManager/Program.cs`
+    - `builder.Host.UseSerilog(...)`로 앱 로거를 Serilog로 전환
+  - `callManager/callManager/callManager.csproj`
+    - 패키지 추가: `Serilog.AspNetCore`, `Serilog.Settings.Configuration`, `Serilog.Sinks.File`, `Serilog.Sinks.Debug`
+  - `callManager/callManager/appsettings.json`
+    - `Serilog.WriteTo.File.Args.path = C:\\NICEVCAT\\Logs\\callmanager-.log`
+  - `callManager/callManager/appsettings.Development.json`
+    - `Serilog.WriteTo.File.Args.path = C:\\NICEVCAT\\Logs\\callmanager-dev-.log`
+- 파일 로그 정책:
+  - `rollingInterval: Day` (일 단위 롤링)
+  - `retainedFileCountLimit: 14` (최근 14개 보관)
+  - `shared: true` (공유 접근 허용)
+
+## GetRecord 단건 진단 API(2026-04-24)
+
+- 목적: 특정 DBID에서 `GetRecord` 원본 결과가 실제로 비어있는지 즉시 확인.
+- 엔드포인트:
+  - `GET /api/calls/debug/record/{dbid}`
+  - 예: `/api/calls/debug/record/260424173347634349`
+- 구현 위치:
+  - `callManager/callManager/WebServer/Controllers/CallsController.cs`
+  - `callManager/callManager/WebServer/Services/Interfaces/IKTComBridge.cs`
+  - `callManager/callManager/WebServer/Services/KTComBridge/KTComBridge.Recordings.cs`
+- 응답 요약:
+  - `rawType`, `isArray`, `count`, `previewCount`, `items[0..2]`
+  - `items`에는 `id`, `duration`, `makeDate`, `ani`, `dnis` 프리뷰 포함.
+- COM 주의사항:
+  - 레코드 항목이 `System.__ComObject`로 오면 속성 스키마가 고정이 아니어서(`Duration` 등) 일부 멤버가 없을 수 있다.
+  - 디버그 API는 `InvokeMember` 기반 안전 조회(`GetComMemberValue`)로 개별 필드 실패를 무시하고 `null/""`로 반환해야 전체 응답이 깨지지 않는다.
+
+## 프론트 AI 전화 검토 모달 계약(2026-04-30)
+
+- 대상 파일: `hanahearing_frontend/src/common/component/Drawer/modal/AICallModalInner.tsx`
+- 페이지 단위:
+  - 기존 고정 3스텝(`기본정보/상담정보/전화데이터`)이 아니라,
+  - `GET /api/customer/call-ai/pending`의 각 `requestId`에 대해 `isReservation/isConsultation` 조합으로 페이지를 동적 생성한다.
+  - 예: A전화(1,1) + B전화(0,1) → `A예약`, `A상담`, `B상담` 3페이지.
+- 데이터 소스:
+  - 목록: `GET /api/customer/call-ai/pending`
+  - 현재 페이지 상세: `GET /api/customer/call-ai/pending/{requestId}`
+  - 상세의 `reservationDraft`/`consultationDraft`를 페이지 draft 초기값으로 사용.
+- 저장 방식:
+  - 현재 페이지 1건만 저장한다.
+  - 프론트에서 `POST /api/customer/call-ai/pending/{requestId}/confirm` 호출 시
+    `saveReservation/saveConsultation` 플래그를 페이지 타입으로 분기한다.
+  - 고객을 모달에서 재선택한 경우 `resolutionType=EXISTING`, `selectedCustomerId`를 함께 보낸다.
+- 센터/고객 정책:
+  - 저장 `franchiseId/franchiseName`은 로그인 사용자 컨텍스트를 단일 소스로 사용한다.
+  - 고객은 pending 상세 기본값을 사용하되, 필요 시 `ScheduleCustomerSearch`로 수동 재지정 가능.
+
+### CARP TinyMCE·react-hook-form 동기화(2026-05-04)
+
+- 증상: 상담 페이지(`AiCallConsultationCarpReportSection`)에서 `formSyncKey` 변경 후 `reset()`으로 CARP가 채워져도 네 칸 Tiny가 첫 표시에서 비어 보일 수 있음.
+- 원인: 부모가 `content={useWatch(...)}`로 넘기는 값이 `reset()` 직후 한 박자 빈 문자열인데, `EditorUc`가 Tiny `value`를 `content ?? ''`만 쓰면 첫 마운트가 빈 값으로 고정될 수 있음. 같은 시점의 `useController().field.value`는 이미 HTML이 반영됨.
+- 대응: `hanahearing_frontend/src/common/component/editor/EditorUc.tsx`에서 Tiny에 넘길 문자열을 `String(content ?? '').trim() !== '' ? String(content ?? '') : String(field.value ?? '')`로 합침. 호출부(`AiCallConsultationCarpReportSection.tsx` 등)는 기존처럼 `content`·`useWatch` 패턴 유지.
+
+## AI 전화 예약 등록 UI/LLM 보정 정책(2026-04-30 추가)
+
+- 대상 파일:
+  - 프론트: `hanahearing_frontend/src/common/component/Drawer/modal/AICallModalInner.tsx`
+  - 백엔드 프롬프트: `hanahearing_backend/src/main/resources/prompt/call-ai-transcript-classification.txt`
+- 고객 후보 영역:
+  - 퍼블 기준은 `hanahearing_frontend/src/publishing/DashboardPublish4.jsx`의 고객 라디오 행 패턴을 따른다.
+  - 후보는 라디오(`선택`) 형태로 표시하며, 검색 모달(`ScheduleCustomerSearch`)에서 선택한 고객을 후보 목록에 추가할 수 있다.
+  - 후보 목록은 `customerId` 기준 중복을 허용하지 않는다.
+  - 표시 영역은 최대 3행 높이만 노출하고 내부 스크롤로 나머지를 탐색한다.
+- 예약 목적/일시 매핑 원칙:
+  - `purposeCode/purposeName/reserveAtHint/reserveAt/reserveEndAt` 분류 정확도는 `call-ai-transcript-classification.txt` 프롬프트가 정본(코드 1~11, 「일반」만이면 1·신규/첫방문이면 2).
+  - `CallAiDraftAssembler`는 전사 추론 보정 없음. **예외**: LLM이 `null`·범위 밖이면 `2`로 치환.
+  - 프롬프트 버전 식별: `call-ai.llm.prompt-version` 기본 `v1.1-reserve-purpose-11`.
+
+## CARP STT 동시 전달 + 상담분류 프롬프트 규칙(2026-04-30 추가)
+
+- AI 분류 입력 컨텍스트:
+  - `CallAiClassificationExecutor`에서 기존 `[상담 전사 TXT]` 외에 `request_id` 기준 transcript 파일 중 `file_org_name`에 `stt`가 포함된 파일을 찾아 `[CARP STT TXT]`로 함께 전달한다.
+  - 관련 파일:
+    - `hanahearing_backend/src/main/java/com/hanahearing/customer/service/callai/application/CallAiClassificationExecutor.java`
+    - `hanahearing_backend/src/main/java/com/hanahearing/customer/service/callai/CallAiClassificationClient.java`
+    - `hanahearing_backend/src/main/java/com/hanahearing/customer/mapper/CallAiClassificationMapper.java`
+    - `hanahearing_backend/src/main/resources/mapper/customer/CallAiClassificationMapper.xml`
+- 예약 일시 필드 매핑:
+  - `ReservationDraft`에 `reserveAt`, `reserveEndAt`를 포함하고, `CallAiDraftAssembler`는 값을 보정하지 않고 그대로 `ReviewReserveDraft`로 전달한다.
+  - 시간 포맷은 프롬프트에서 `YYYY-MM-DDTHH:mm:ss`를 강제한다.
+- 상담 분류(type1/type2) 규칙:
+  - 프롬프트에 프론트 옵션 제약을 고정한다.
+  - `type1`: `방문상담` | `전화상담` | `병원/요양원 방문`
+  - `type2`(type1별): `방문상담` → `일반`|`착용`|`피팅`|`병원` / `전화상담` → `일반상담`|`CS콜`
+  - 프론트 정본: `consultationTypeOptions.ts`
+- 신규 고객 UI 정책:
+  - `AICallModalInner`에서 후보 고객(`customerOptions`)이 없으면 고객 선택 라디오 행을 렌더링하지 않는다.
+  - `NEW_CUSTOMER_REQUIRED` 케이스에서 빈 input/radio placeholder 행은 노출하지 않는다.
+
+## 구글 시트 문의 기록 — 분류 append + confirm update(2026-06-01)
+
+- **append 시점**: GPT 분류 성공 직후 (`CallAiClassificationResultWriter.saveSuccess` → `CallAiGoogleSheetsClassificationAppender`).
+- **append 조건**: `NEW_CUSTOMER_REQUIRED` + `isConsultation=1` + `inquirySheetRow` + **고객 leg**(`CallLegResolver`) + H열 중복 없음.
+- **H열**: `CallAiGoogleSheetsEnricher.resolveCustomerContactPhone` → 인·아웃바운드 고객 leg. `request.caller` 고정 아님.
+- **행 번호**: `call_ai_classification_result.google_sheet_row_number`.
+- **confirm**: 행 번호 있을 때만 `CallAiGoogleSheetsConfirmAppender.tryUpdateOnConfirm` → `overlayForConfirmUpdate`(I=DB명, J=전사 없을 때만 주소, H=고객 leg, U=예약 저장).
+- **문서**: `hanahearing_backend/docs/call-ai-google-sheets-column-flow.md`.
+- **프론트**: confirm 성공 시 `googleSheetUpdated` + 「N번째 줄 업데이트」.
+
+## call-ai 리팩토링/정리 동기화 메모(2026-04-30 추가)
+
+- 공통 전화번호 정규화:
+  - 중복 제거를 위해 `PhoneNumberUtils.normalizeDigitsOnly(...)`를 공통 SSOT로 사용한다.
+  - `CallAiPhoneNumberNormalizer.normalize(...)`는 호환용 래퍼이며 내부적으로 `PhoneNumberUtils`를 위임 호출한다.
+  - `CallHistoryService` 로컬 normalize 메서드는 제거하고 공통 util을 사용한다.
+  - 경로:
+    - `hanahearing_backend/src/main/java/com/hanahearing/common/utils/PhoneNumberUtils.java`
+    - `hanahearing_backend/src/main/java/com/hanahearing/customer/service/callai/support/CallAiPhoneNumberNormalizer.java`
+- Pending confirm/reject 가드 정리:
+  - `CallAiPendingReviewService`에서 상태 검증/저장 요청 검증/고객 동기화를 헬퍼 메서드로 분리했다.
+  - 핵심 메서드:
+    - `assertConfirmableReviewStatus(...)`
+    - `assertAnySaveRequested(...)`
+    - `syncResolvedCustomerIfNeeded(...)`
+- 업로드 컨트롤러 중복 제거:
+  - `CallManagerRecordingController`의 audio/transcript 공통 흐름을 `uploadAndClassify(...)`로 통합했다.
+  - 업로드 후 `classifyIfReady(requestId)` 호출 계약은 유지한다.
+- 분류 실행 경계 정리:
+  - `CallAiClassificationExecutor`에서 LLM 요청 조립을 `buildChatbotRequest(...)`로 분리했다.
+  - transcript 본문 읽기 책임을 `readMainTranscriptText(...)`로 분리해 I/O 경계를 명확화했다.
+- dead code 제거(계약 비영향):
+  - 백엔드: `CallAiClassificationMapper.selectPendingDetail(...)` 및 XML `selectPendingDetail` 삭제.
+  - 프론트: 미사용 API `getCustomerCallAiPendingListByCustomerApi`, `postCustomerCallAiRejectApi` 삭제.
+- 프론트 타입 안정화:
+  - `callAi.ts` draft 타입을 `any`에서 `Record<string, unknown>` 중심으로 축소.
+  - `AICallModalInner.tsx`에서 에러/응답/보청기명 처리의 `any` 사용을 최소화하고 null-safe 처리 추가.
+- 검증 메모:
+  - 수정 파일 기준 `ReadLints` 오류는 해소 완료.
+  - 백엔드 테스트는 로컬 환경에서 `./mvnw` 실행 시 `.mvn/wrapper/maven-wrapper.properties` 부재로 실행 불가였음(환경 이슈).

@@ -1,0 +1,81 @@
+---
+description: "Spring 설정 패키지 com.hanahearing.config — Swagger·WebClient(mTLS)·바로빌 빈 및 타모듈 주입처"
+globs: "hanahearing_backend/**/com/hanahearing/config/**/*.java"
+alwaysApply: false
+---
+
+# config — 로직 요약 (L1)
+
+근거 코드: `com.hanahearing.config` (`SwaggerConfig`, `WebClientConfig`, `BarobillConfig`).
+
+**역할**: 비즈니스 로직 없이 **OpenAPI 문서 그룹**, **mTLS WebClient**, **바로빌 SDK 단일 빈**을 노출합니다. JWT·HTTP 보안 필터 체인은 [`../authentication/guide.mdc`](../authentication/guide.mdc) 의 `SecurityConfig`.
+
+---
+
+## 1. `SwaggerConfig` — springdoc 그룹
+
+클래스: `com.hanahearing.config.SwaggerConfig`.
+
+| 항목 | 내용 |
+|------|------|
+| 활성 프로필 | `@Profile({"local", "dev"})` — 운영 프로파일에서는 빈 미로드 |
+| OpenAPI 메타 | `@OpenAPIDefinition` 제목·버전·JWT Bearer `Authorization` 스킴 |
+| 메인 그룹 | `GroupedOpenApi` 이름 `"Swagger 메인"` — `pathsToMatch("/__dummy__")` 로 **실제 엔드포인트 미스캔**(빈 그룹 유지용) |
+| 도메인 그룹 | 다수의 `GroupedOpenApi` 가 `packagesToScan("com.hanahearing.<패키지>")` 로 패키지별 탭 분리 |
+
+**검증 메모**:
+
+- `staticsApi()` 는 `com.hanahearing.statics` 를 스캔하는데, 레포 내 해당 패키지가 없음 — Swagger 그룹만 비어 있을 수 있음. 통계 API는 `com.hanahearing.statistics` (`statisticsApi`) 로 별도 스캔됨.
+
+---
+
+## 2. `WebClientConfig` — PKCS12 mTLS WebClient
+
+클래스: `com.hanahearing.config.WebClientConfig`.
+
+| 항목 | 내용 |
+|------|------|
+| 속성 | `mtls.cert.path`, `mtls.cert.password` (`application` 계열 YAML) |
+| 프로덕션 | `@PostConstruct`: 프로파일에 `prod` 포함 시 **`AESEncryptUtils`** 로 경로·비밀번호 복호화 후 키스토어 로드 |
+| 빈 | `@Bean WebClient webClient(WebClient.Builder)` — PKCS12 키스토어 → `SslContext` → Reactor Netty `HttpClient` 연결 |
+| 오류 시 | 예외 로그 후 **`return null`** — 주입처에서 NPE 가능성 있음(설정 실패 시 런타임 이슈) |
+
+### 2.1 `WebClient` 주입처 (타 모듈)
+
+| 클래스 | 패키지 | 용도(요지) |
+|--------|--------|------------|
+| `AligoApiManager` | `sms.aligo` | 알리고 HTTP |
+| `SmsUtil` | `sms` | 문자 발송 유틸 |
+| `BankUtil` | `bank` | 신한 등 은행 Open API |
+| `KgInicisManager` | `orders.kginicis` | 주문 PG |
+| `PostpaidKgInicisManager` | `account.postpaid.kginicis` | 후입금 PG |
+
+동일 타입 빈 하나가 위 컴포넌트 전체에 공유됩니다.
+
+---
+
+## 3. `BarobillConfig` — 바로빌 SDK
+
+클래스: `com.hanahearing.config.BarobillConfig`.
+
+| 항목 | 내용 |
+|------|------|
+| 프로파일 판별 | `spring.profiles.active` 문자열 — `"prod"` 이면 `BarobillApiProfile.RELEASE`, 아니면 `TESTBED` |
+| 빈 | `@Bean BarobillApiService barobillApiService()` |
+
+### 3.1 `BarobillApiService` 주입처
+
+| 클래스 | 패키지 | 용도(요지) |
+|--------|--------|------------|
+| `TaxInvoiceService` | `taxinvoice` | 세금계산서 조회·발행·상태 |
+| `TaxInvoiceListCacheService` | `taxinvoice` | 기간별 매입/매출 목록 API |
+| `HqInvoiceService` | `hqinvoice` | 본사 청구 연계 |
+| `FaxService` | `insurance` | 팩스 발송·조회 |
+
+세금·거래명세·HQ 청구 상세 규칙은 각 도메인 [`../taxinvoice/guide.mdc`](../taxinvoice/guide.mdc), [`../hqinvoice/guide.mdc`](../hqinvoice/guide.mdc), [`../insurance/guide.mdc`](../insurance/guide.mdc) 참고.
+
+---
+
+## 4. 범위 밖: 이름만 `config` 인 패키지
+
+- **`com.hanahearing.customer.service.callai.config`**: `CallAiHttpClientConfig`, `CallAiProperties` — 통화 AI 전용. [`../customer/guide.mdc`](../customer/guide.mdc) · `call-ai-classification` 문서.

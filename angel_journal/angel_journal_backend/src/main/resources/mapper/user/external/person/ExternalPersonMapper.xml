@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.healingsam.angeljournal.user.external.person.mapper.ExternalPersonMapper">
+
+    <select id="selectAll">
+        SELECT sorted.*
+        FROM (
+	    SELECT
+	        ep.oid,
+	        ep.grade,
+	        ep.class AS class_name,
+	        CONVERT(
+	            AES_DECRYPT(
+	                UNHEX(ep.name),
+	                '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+	            )
+	        USING utf8mb4) AS name,
+	        ep.tocare_yn AS tocare_yn,
+	        ep.special_yn AS special_yn,
+	        ep.gender,
+	        ep.health_memo AS health_memo,
+	        ep.caution,
+	        ep.note,
+	        ep.type,
+	        ep.`year`,
+	        ep.regist_dt AS regist_dt,
+	        ep.update_dt AS update_dt,
+	        ep.school_oid,
+	        ep.school_sub
+	    FROM ilg1004.external_person ep
+	    WHERE ep.school_oid = #{schoolOid}
+	      AND ep.school_sub = #{schoolSub}
+	    <if test='type != null'>
+	        AND ep.type = #{type}
+	    </if>
+        <if test='year != null and year != ""'>
+            AND ep.`year` = #{year}
+        </if>
+        <if test='target != null'>
+            <choose>
+                <when test='target.name() == "CARE"'>
+                    AND ep.tocare_yn = 'Y'
+                </when>
+                <when test='target.name() == "SPECIAL"'>
+                    AND ep.special_yn = 'Y'
+                </when>
+                <when test='target.name() == "CAUTION"'>
+                    AND ep.caution IS NOT NULL AND ep.caution != ''
+                </when>
+                <otherwise>
+                    AND ep.health_memo IS NOT NULL AND ep.health_memo != ''
+                </otherwise>
+            </choose>
+        </if>
+        <if test='name != null and name != ""'>
+            AND CONVERT(
+                AES_DECRYPT(
+                    UNHEX(ep.name),
+                    '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+                )
+            USING utf8mb4) LIKE CONCAT('%', #{name}, '%')
+        </if>
+        <if test='state != null and state != ""'>
+            AND (
+            ep.caution LIKE CONCAT('%', #{state}, '%')
+            OR ep.health_memo LIKE CONCAT('%', #{state}, '%')
+            )
+        </if>
+        ) sorted
+        ORDER BY sorted.`year` DESC,
+            sorted.type,
+            LPAD(IFNULL(sorted.grade, ''), 3, '0'),
+            CASE
+                WHEN TRIM(IFNULL(sorted.name, '')) REGEXP '^[0-9]+$' THEN 1
+                ELSE 0
+            END,
+            CASE
+                WHEN TRIM(IFNULL(sorted.name, '')) REGEXP '^[0-9]+$'
+                THEN CAST(TRIM(sorted.name) AS UNSIGNED)
+                ELSE 0
+            END,
+            TRIM(IFNULL(sorted.name, '')) COLLATE utf8mb4_unicode_ci,
+            sorted.oid
+	</select>
+
+    <update id="updateExternalPerson">
+        UPDATE ilg1004.external_person
+        SET grade       = #{grade},
+            `class`     = #{className},
+            name        = HEX(AES_ENCRYPT(#{name}, '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}')),
+            tocare_yn   = #{tocareYn},
+            special_yn  = #{specialYn},
+            gender      = #{gender},
+            health_memo = #{healthMemo},
+            caution     = #{caution},
+            note        = #{note},
+            type        = #{type},
+            `year`      = #{year},
+            update_dt   = NOW()
+        WHERE oid = #{externalPersonOid}
+          AND school_oid = #{schoolOid}
+    </update>
+
+    <delete id="deleteByOidList">
+        DELETE FROM ilg1004.external_person
+        WHERE school_oid = #{schoolOid}
+          AND oid IN
+        <foreach collection="oids" item="oid" open="(" separator="," close=")">
+            #{oid}
+        </foreach>
+    </delete>
+
+
+    <!--  oid로 조회  -->
+    <select id="selectByOid">
+	    SELECT
+	        oid,
+	        grade,
+	        class AS class_name,
+	        CONVERT(
+	            AES_DECRYPT(
+	                UNHEX(name),
+	                '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+	            )
+	        USING utf8mb4) AS name,
+	        tocare_yn AS tocare_ynn,
+	        special_yn AS special_yn,
+	        gender,
+	        health_memo AS health_memo,
+	        caution,
+	        note,
+	        type,
+	        `year`,
+	        regist_dt AS regist_dt,
+	        update_dt AS update_dt
+	    FROM external_person
+	    WHERE oid = #{oid}
+	</select>
+
+	<select id="selectByOidAndSchoolOid">
+	    SELECT oid,
+			   grade,
+			   class              AS class_name,
+			   CONVERT(
+				   AES_DECRYPT(
+					   UNHEX(name),
+					   '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+				   )
+				   USING utf8mb4) AS name,
+			   tocare_yn          AS tocare_ynn,
+			   special_yn         AS special_yn,
+			   gender,
+			   health_memo        AS health_memo,
+			   caution,
+			   note,
+			   type,
+			   `year`,
+			   regist_dt          AS regist_dt,
+			   update_dt          AS update_dt
+		FROM external_person
+		WHERE oid = #{oid}
+		  AND school_oid = #{schoolOid}
+	</select>
+
+    <!-- insert와 동일하게 enum 바인딩(type, school_sub). ES만 grade 조건 적용 -->
+    <select id="countDuplicateForRegister" resultType="int">
+        SELECT COUNT(1)
+        FROM ilg1004.external_person ep
+        WHERE ep.school_oid = #{schoolOid}
+          AND ep.school_sub = #{schoolSub}
+          AND ep.`year` = #{year}
+          AND ep.type = #{externalType}
+          AND ep.gender = #{gender}
+          AND ep.name = HEX(AES_ENCRYPT(#{name}, '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'))
+        <if test="grade != null and grade != ''">
+            AND ep.grade = #{grade}
+        </if>
+    </select>
+
+    <!--  추가  -->
+    <insert id="insertExternalPerson" useGeneratedKeys="true" keyProperty="oid">
+        INSERT INTO ilg1004.external_person (grade,
+                                             `class`,
+                                             name,
+                                             tocare_yn,
+                                             special_yn,
+                                             gender,
+                                             health_memo,
+                                             caution,
+                                             note,
+                                             type,
+                                             `year`,
+                                             regist_dt,
+                                             update_dt, school_oid, school_sub)
+        VALUES (#{grade},
+                #{className},
+                HEX(AES_ENCRYPT(#{name}, '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}')),
+                #{tocareYn},
+                #{specialYn},
+                #{gender},
+                #{healthMemo},
+                #{caution},
+                #{note},
+                #{type},
+                #{year},
+                NOW(),
+                NOW(), #{schoolOid}, #{schoolSub})
+    </insert>
+
+    <update id="updateExternalPersonHealth">
+        UPDATE ilg1004.external_person
+        SET caution      = #{caution},
+            health_memo = #{healthMemo}
+        WHERE oid = #{externalPersonOid}
+    </update>
+
+    <select id="selectExternalPersonsWithRecords">
+        SELECT DISTINCT dl.patient_oid, ep.school_oid
+        FROM diary_log dl
+        JOIN diary d ON d.oid = dl.diary_oid
+        JOIN external_person ep ON ep.oid = dl.patient_oid
+        WHERE dl.flag IN ('ES', 'EP')
+          AND dl.dbsts = 'A'
+          AND d.school_oid = ep.school_oid
+          AND d.school_sub = ep.school_sub
+          AND dl.patient_oid IN
+            <foreach collection="oid" item="i" open="(" close=")" separator=",">
+                #{i}
+            </foreach>
+          AND (
+              EXISTS (SELECT 1 FROM symptom_log sl WHERE sl.diarylog_oid = dl.oid AND sl.dbsts = 'A' LIMIT 1)
+              OR EXISTS (SELECT 1 FROM treatment_log tl WHERE tl.diarylog_oid = dl.oid AND tl.dbsts = 'A' LIMIT 1)
+          )
+    </select>
+
+    <select id="selectBasicByOidList">
+        SELECT s.oid,
+               s.school_oid,
+               s.type,
+               s.grade,
+               s.class AS class_name,
+               CONVERT(AES_DECRYPT(UNHEX(s.name), '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}') USING utf8mb4) AS name
+        FROM external_person s
+        WHERE s.oid IN
+            <foreach collection="oid" item="i" open="(" close=")" separator=",">
+                #{i}
+            </foreach>
+    </select>
+</mapper>

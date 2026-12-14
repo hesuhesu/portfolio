@@ -1,0 +1,234 @@
+---
+description: 프론트 필터 화면에서 franchiseId가 URL·atom·localStorage·폼 사이를 어떻게 이동하는지, 경로별 동작 정리
+globs:
+  - "hanahearing_frontend/src/common/hooks/useFranchiseIdForFilter.ts"
+  - "hanahearing_frontend/src/common/hooks/useDynamicSearchParams.ts"
+  - "hanahearing_frontend/src/page/**/search/**.{ts,tsx}"
+  - "hanahearing_frontend/src/page/**/list/**.{ts,tsx}"
+  - "hanahearing_frontend/src/page/**/management/**.{ts,tsx}"
+alwaysApply: false
+---
+
+## 개요
+
+- **대상**: `useFranchiseIdForFilter` + `useDynamicSearchParams`로 필터를 구성하는 모든 화면  
+  (판매·반품·입고·주문·수리·통계·예치금·후입금·본부처리·세금계산서·HQ 계정·1:1 문의 등)
+- **목표**  
+  - 화면 진입/검색/뒤로가기 시 **franchiseId가 어디에서 어떻게 결정되는지**를 한 곳에서 이해할 수 있게 함  
+  - URL 쿼리스트링, Jotai atom, `localStorage`, 폼 값 사이의 흐름을 정리해 **예상치 못한 센터 변경**을 방지
+
+---
+
+## 공통 동작 개념
+
+- **핵심 훅**
+  - `useDynamicSearchParams`  
+    - URL 쿼리스트링 ↔ 컴포넌트 `searchParams` 상태를 동기화
+    - `franchiseId`가 전체인 경우에도 URL에는 **항상 `franchiseId=-1`** 로 노출
+  - `useFranchiseIdForFilter`  
+    - 진입 시 한 번만 **초기 franchiseId를 결정**하고, 이후 **검색(setSearchParams 호출)** 을 기준으로 atom/localStorage를 갱신
+    - 각 페이지는 `setFormFranchiseId`를 통해 **폼 필드 타입(string | number | null)** 에 맞춰 변환
+
+### 1) 진입 시 franchiseId 초기값 결정 순서
+
+모든 필터 페이지에서 공통으로 아래 우선순위를 사용함 (`useFranchiseIdForFilter` 내부 로직 기준).
+
+1. **URL 쿼리스트링**  
+   - `?franchiseId=숫자` 가 있으면 그대로 사용  
+   - `?franchiseId=-1` 은 **전체 선택(-1)** 로 간주
+2. **Jotai atom**
+   - 본부(`role=1`) → `hqFranchiseIdAtom`  
+   - 가맹점/기타 → `franchiseIdAtom`
+3. **localStorage (`franchiseId`)**
+   - `getValidStoredFranchiseId`로 **JWT(권한) 기준 유효성 검증** 후 사용
+4. **모두 없는 경우**
+   - `missingFranchiseIdMeansAll=true` 인 페이지 → **전체(-1)**  
+   - 그 외 페이지 → `getFranchise` 리스트의 **첫 번째 센터 ID**, 단 **본부는 -1(전체)** 로 강제
+
+> 초기값은 `useEffect`에서 한 번만 동작하며, 결정된 값은 **폼 값·`searchParams`·atom·localStorage에 동시에 반영**됨.
+
+### 2) 검색 시 franchiseId 이동 경로
+
+- 검색/조회 버튼에서 호출하는 `setSearchParams` 는 **`useFranchiseIdForFilter`가 래핑한 함수**를 사용해야 함.
+- 흐름
+  1. 폼에서 `franchiseId` 값을 결정 (`setFormFranchiseId` or RHF `setValue`)
+  2. onSubmit에서 `searchParamsNavigation` 으로 **URL 쿼리스트링** 갱신
+  3. 이어서 `setSearchParams` 호출 → 내부에서  
+     - 이전 값과 비교해 **franchiseId가 실제 변경된 경우에만** atom + `localStorage` 를 동기화
+     - 날짜/페이지 등 다른 필드만 바뀐 경우에는 atom/localStorage는 그대로 유지
+
+### 3) URL 쿼리스트링 규칙 (`useDynamicSearchParams`)
+
+- 공통 규칙
+  - `franchiseId`가 **전체(-1, '-1', null)** 인 경우에도 URL에는 항상 **`franchiseId=-1`** 로 노출
+  - 그 외 값은
+    - 숫자/불리언 → `String(value)` 로 저장
+    - 문자열 → `trim()` 후 저장
+    - 배열/객체 → `JSON.stringify` 후 저장
+- 최초 진입 시(URL에 쿼리 없음)
+  - 내부 `searchParams` 값을 기준으로 한 번 URL 쿼리를 생성
+  - 이후에는 **이미 있는 쿼리를 덮어쓰지 않음** (새로고침 시 필터 유지)
+
+---
+
+## 페이지별 franchiseId 타입/경로 정리
+
+### 1) 판매/반품/입고/수리/주문/모바일 주문/세금계산서 등
+
+- 대표 파일
+  - `sales/list/SalesList.tsx`
+  - `returns/list/ReturnsList.tsx`
+  - `incoming/search/Search.tsx`
+  - `repair/management/Management.tsx`
+  - `order/search/Search.tsx`
+  - `mobile-order/search/Search.tsx`
+  - `tax/main/Main.tsx`
+  - `hq_invoice/main/Main.tsx`
+  - `hq_processing/main/Main.tsx`
+  - `deposit/hq/deposit_search/DepositSearchHQ.tsx`
+  - `deposit/hq/post_deposit_search/PostDepositSearchHQ.tsx`
+  - `statistics/sales_revenue/tab1*.tsx`, `tab2_2/Tab2_2.tsx`
+  - `account/hq/HQ.tsx`
+
+- 공통 패턴
+  - `useDynamicSearchParams` 로 `searchParams` 생성
+  - `useForm` 의 `defaultValues` 에 `searchParams` 를 그대로 주입
+  - `useFranchiseIdForFilter` 호출 시
+    - `searchParams` / `setSearchParamsBase` 전달
+    - `setFormFranchiseId` 에서 페이지별로 **폼 타입 변환**:
+      - 문자열 폼: `v === null || v === -1 ? '-1' | '' : String(v)`
+      - 숫자/null 폼: `v ?? -1`, 또는 `v === -1 ? null : v`
+    - `formFranchiseId` 는 `form.watch('franchiseId')`
+    - `getFranchise` 리스트 전달
+
+- 역할별 차이
+  - 본부(`role=1`)
+    - 진입 시 URL/atom/localStorage 에 값이 없으면 **전체(-1)** 로 시작
+    - 일부 화면에서 `Filter` 컴포넌트가 본부/가맹점에 따라 다른 레이아웃을 사용하더라도  
+      `useFranchiseIdForFilter` 의 초기값/동기화 규칙은 동일
+  - 가맹점/기타
+    - 진입 시 URL/atom/localStorage 없으면 `getFranchise[0]` 의 `franchiseId` 를 기본으로 사용
+
+### 2) 1:1 문의 (본부 필터만 사용, franchiseId 선택 optional)
+
+- 파일: `board/qna/main/Main.tsx`
+- 설정
+  - `useDynamicSearchParams` 기본값: `{ ...defaultQnAListApiForm, franchiseId: null }`
+  - `useFranchiseIdForFilter` 옵션: `missingFranchiseIdMeansAll: true`
+    - URL/atom/localStorage에 값이 모두 없을 때 **franchiseId=-1(전체)** 를 기본으로 사용
+  - 본부만 필터 노출 (`jwt.role === '1'` 인 경우에만 `Filter` 렌더링)
+
+### 3) 수리조회 – 본부를 “전체”로 취급하는 특수 경로
+
+- 파일: `repair/management/Management.tsx`
+- 설정
+  - `useFranchiseIdForFilter` 옵션: `pathsWhereHqTreatedAsAll: ['repair/management']`
+- 효과
+  - 본부에서 `franchiseId` 를 **0 또는 9999** 로 가진 상태로 이 경로에 진입하면  
+    이 페이지에서는 **무조건 -1(전체)** 로 보정
+  - URL에 `franchiseId=0` 또는 `9999` 가 들어오더라도
+    - 폼 값: `-1` 로 세팅
+    - URL `searchParams`: `franchiseId=-1` 로 다시 정규화
+
+### 4) 고객 통계 – 본부를 “전체”로 취급하는 추가 경로
+
+- 파일: `statistics/customer/tab2_1/Tab2_1.tsx`
+- 설정
+  - `useFranchiseIdForFilter` 옵션: `pathsWhereHqTreatedAsAll: ['statistics/customer/tab2_1']`
+- 효과
+  - 본부에서 `franchiseId` 를 **0 또는 9999** 로 가진 상태로 이 경로에 진입하면  
+    이 페이지에서는 **무조건 -1(전체)** 로 보정
+  - URL에 `franchiseId=0` 또는 `9999` 가 들어오더라도
+    - 폼 값: `-1` 로 세팅
+    - URL `searchParams`: `franchiseId=-1` 로 다시 정규화
+
+---
+
+## URL, atom, localStorage, 폼 간 동기화 규칙 요약
+
+- **초기 한 번만 전체 동기화**
+  - URL 기준으로 최초 `franchiseId` 결정 → 폼/`searchParams`/atom/localStorage 에 한 번에 반영
+  - 이후에는 `searchParams` 변경 감지 시 URL 쪽이 실제 바뀐 경우에만 atom/localStorage를 업데이트
+- **검색이 아닌 단순 폼 변경은 atom/localStorage에 영향을 주지 않음**
+  - 셀렉트 박스만 바꾸고 검색 버튼을 누르지 않으면
+    - 폼 값/`searchParams`는 바뀌지만
+    - atom/localStorage는 그대로 유지 → **헤더/다른 페이지에서 사용하는 기본 센터가 갑자기 바뀌지 않도록** 설계
+- **특수 옵션**
+  - `missingFranchiseIdMeansAll`  
+    - URL/atom/localStorage/리스트가 모두 없을 때만 전체(-1)로 시작
+  - `pathsWhereHqTreatedAsAll`  
+    - 지정된 경로에서는 본부 ID(0, 9999)를 강제로 -1(전체)로 취급  
+    - 현재 사용 중인 경로
+      - `repair/management/Management.tsx` → `'repair/management'`
+      - `statistics/customer/tab2_1/Tab2_1.tsx` → `'statistics/customer/tab2_1'`
+
+- URL에 `franchiseId` 가 없거나 `-1` 인 상태로 진입했더라도,
+  - atom/localStorage 에 **유효한 가맹점 ID(≠ -1)** 가 남아 있는 경우에는  
+    바로 -1로 덮어쓰지 않고 기존 값을 유지한다.  
+  - 즉, “URL 상으로는 전체처럼 보이더라도, 사용자가 이전에 선택한 센터가 있으면 그 선택을 우선 유지”하는 과도기 보호 로직이 들어있다.
+- 뒤로가기/앞으로가기 등으로 URL의 `franchiseId` 가 바뀔 때도,
+  - 정규화된 값이 이전 URL 기반 값과 실제로 달라졌을 때만 atom/localStorage 를 덮어쓴다.
+
+---
+
+## 페이지별 franchiseId 폼 타입 및 setFormFranchiseId 매핑
+
+아래 표는 각 화면에서 `franchiseId` 폼 필드의 타입과, `useFranchiseIdForFilter`가 전달받는 숫자 값(또는 `null`)을  
+어떻게 폼 값으로 변환하는지 요약한 것임.  
+(※ “전체”는 `useFranchiseIdForFilter` 기준으로 `-1` 이며, 폼 안에서는 다른 값으로 표현될 수 있음)
+
+| 페이지(파일) | 폼 필드 타입 | setFormFranchiseId 구현 (요약) | 폼에서 “전체” 표현 |
+| --- | --- | --- | --- |
+| 판매조회 (`sales/list/SalesList.tsx`) | `string \| null` | `v === null \|\| v === -1 ? null : String(v)` | `null` |
+| 반품관리 (`returns/list/ReturnsList.tsx`) | `string` | `v === null \|\| v === -1 ? '-1' : String(v)` | `'-1'` |
+| 입고조회 (`incoming/search/Search.tsx`) | `number \| null` | `form.setValue('franchiseId', v)` | `null` |
+| 주문조회 (`order/search/Search.tsx`) | `number` | `form.setValue('franchiseId', v ?? -1)` | `-1` |
+| 모바일 주문조회 (`mobile-order/search/Search.tsx`) | `number` | `form.setValue('franchiseId', v ?? -1)` | `-1` |
+| 수리조회 (`repair/management/Management.tsx`) | `number \| null` | `v === -1 ? null : v` | `null` |
+| 세금계산서 발급조회 (`tax/main/Main.tsx`) | `string` | `v === null \|\| v === -1 ? '-1' : String(v)` | `'-1'` |
+| HQ 세금계산서 (`hq_invoice/main/Main.tsx`) | `string` | `v === null \|\| v === -1 ? '' : String(v)` | `''`(빈 문자열) |
+| 본부처리내역 (`hq_processing/main/Main.tsx`) | `string` | `v === null ? '-1' : String(v)` | `'-1'` |
+| 예치금 조회 HQ (`deposit/hq/deposit_search/DepositSearchHQ.tsx`) | `number \| null` | `form.setValue('franchiseId', v)` | `null` |
+| 후입금 조회 HQ (`deposit/hq/post_deposit_search/PostDepositSearchHQ.tsx`) | `number \| null` | `form.setValue('franchiseId', v)` | `null` |
+| 매출입 통계 Tab1 계열 (`statistics/sales_revenue/tab1*.tsx`) | 주로 `number \| null` | `form.setValue('franchiseId', v)` | `null` |
+| 매출입 통계 Tab2_2 (`statistics/sales_revenue/tab2_2/Tab2_2.tsx`) | `number \| null` | `form.setValue('franchiseId', v)` | `null` |
+| 고객 통계 Tab2_1 (`statistics/customer/tab2_1/Tab2_1.tsx`) | `number \| null` | `form.setValue('franchiseId', v)` | `null` |
+| HQ 계정수락 (`account/hq/HQ.tsx`) | `number \| null` | `form.setValue('franchiseId', v)` | `null` |
+| 1:1 문의 (`board/qna/main/Main.tsx`) | `number \| null` | `form.setValue('franchiseId', v)` | `null` |
+
+> 새 페이지를 만들 때는 위 표에서 **폼 타입과 “전체” 표현 방식을 재사용**하거나, 필요한 경우 명시적으로 새로운 행을 추가해 컨벤션을 남긴다.
+
+---
+
+## 새 페이지에서 franchiseId 필터를 붙일 때 체크리스트
+
+- **1. searchParams 기본값 정의**
+  - `useDynamicSearchParams(defaultValues, ...)` 의 `defaultValues` 에 `franchiseId` 포함 여부를 명확히 결정  
+    - `null` 로 두고 `useFranchiseIdForFilter` 가 채우게 할지  
+    - 혹은 `''` / `-1` 등으로 폼 타입에 맞게 둘지
+- **2. useFranchiseIdForFilter 옵션 선택**
+  - `missingFranchiseIdMeansAll` 이 필요한 화면인지
+  - 본부를 “전체”로 취급해야 하는 경로인지(`pathsWhereHqTreatedAsAll`)
+- **3. setFormFranchiseId 구현**
+  - 폼 필드 타입(string/number/null)에 맞춰 변환 로직을 명시적으로 작성
+  - 전체(-1) 표현을 폼 안에서는 무엇으로 쓸지(`null`, `-1`, `'-1'`, `''`) 팀 내 컨벤션에 맞춰 통일
+- **4. onSubmit에서 setSearchParams 사용 위치**
+  - 항상 `searchParamsNavigation` **직후에**  
+    `setSearchParams(prev => ({ ...prev, ...data, pageNo: 1 }))` 형태로 호출
+  - `useFranchiseIdForFilter` 가 감싼 `setSearchParams` 를 사용해야 atom/localStorage가 정상 동기화 됨
+
+---
+
+## JWT `franchiseIds`·localStorage 연계 규칙 보강
+
+- **기본 검증 규칙 (`getValidStoredFranchiseId`)**
+  - `localStorage['franchiseId']` 에 저장된 값은 JWT `claims.franchiseIds` 목록에 포함된 id 인 경우에만 유효하다고 본다.
+  - 목록에 없거나 숫자로 파싱되지 않는 값은 무시하고, 초기 franchiseId 계산 시 사용하지 않는다.
+- **9999(글로벌 접근) 특수 케이스**
+  - JWT `franchiseIds` 에 `9999` 가 포함된 사용자는 사실상 모든 가맹점을 조회할 수 있는 특수 권한으로 취급한다.
+  - 이 경우에는 `localStorage['franchiseId']` 값이 `franchiseIds` 목록에 없더라도,
+    - 숫자로만 정상 파싱되면 그대로 허용한다.
+  - 따라서 `9999` 를 가진 계정에서는, 이전에 선택해 둔 센터 id 가 목록에 없더라도
+    - 새로고침 시 첫 번째 센터(getFranchise[0])로 강제 폴백되지 않고,
+    - 저장된 센터가 그대로 초기값으로 사용된다.
+

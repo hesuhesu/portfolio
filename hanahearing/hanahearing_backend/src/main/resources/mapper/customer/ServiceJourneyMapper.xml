@@ -1,0 +1,1139 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.customer.mapper.ServiceJourneyMapper">
+
+	<select id="selectCustomerJourneyFocus"
+		resultType="com.hanahearing.customer.dto.servicejourney.ServiceJourneyFocusDto">
+		SELECT focus_experience_id AS "experienceId",
+					 focus_sale_id       AS "saleId"
+		FROM customer_journey_focus
+		WHERE customer_id = #{customerId}
+	</select>
+
+	<insert id="upsertCustomerJourneyFocus">
+		INSERT INTO customer_journey_focus (customer_id, focus_experience_id, focus_sale_id, updated_by, updated_at)
+		VALUES (#{customerId}, #{focusExperienceId}, #{focusSaleId}, #{updatedBy}, NOW())
+		ON CONFLICT (customer_id)
+			DO UPDATE SET focus_experience_id = EXCLUDED.focus_experience_id,
+										focus_sale_id = EXCLUDED.focus_sale_id,
+										updated_by = EXCLUDED.updated_by,
+										updated_at = NOW()
+	</insert>
+
+	<delete id="deleteCustomerJourneyFocus">
+		DELETE FROM customer_journey_focus
+		WHERE customer_id = #{customerId}
+	</delete>
+
+	<select id="existsSaleForCustomer" resultType="int">
+		SELECT CASE WHEN EXISTS (
+			SELECT 1
+			FROM sale s
+			WHERE s.sale_id = #{saleId}
+				AND s.customer_id = #{customerId}
+		) THEN 1 ELSE 0 END
+	</select>
+
+	<select id="existsExperienceForCustomer" resultType="int">
+		SELECT CASE WHEN EXISTS (
+			SELECT 1
+			FROM experience e
+			WHERE e.experience_id = #{experienceId}
+				AND e.customer_id = #{customerId}
+		) THEN 1 ELSE 0 END
+	</select>
+
+	<!-- 현장청음(ONSITE) 미취소 카드 존재. T 취소(canceled_at)는 제외, 회수는 포함 -->
+	<select id="existsOnsiteExperienceForCustomer" resultType="int">
+		SELECT CASE WHEN EXISTS (
+			SELECT 1
+			FROM experience e
+			WHERE e.customer_id = #{customerId}
+				AND e.experience_type = 'ONSITE'
+				AND e.canceled_at IS NULL
+		) THEN 1 ELSE 0 END
+	</select>
+
+	<!-- 삭제되지 않은 여정의 스텝6 항목만 해제. completed_at·현재 스텝은 그대로.
+	     PG는 UPDATE 대상(jsi)을 FROM JOIN ON에서 참조할 수 없어 템플릿 연결은 WHERE에 둔다. -->
+	<update id="uncheckOnsiteHearingPreferenceItems">
+		UPDATE journey_step_item jsi
+		SET is_checked = FALSE,
+				checked_by = 'AUTO',
+				checked_at = NULL,
+				updated_at = NOW()
+		FROM journey_step js
+					 INNER JOIN service_journey sj ON sj.service_journey_id = js.service_journey_id
+					 INNER JOIN journey_checklist_item_template jt
+											ON jt.item_label = '현장청음(카드생성)'
+											AND jt.deleted_at IS NULL
+		WHERE jsi.journey_step_id = js.journey_step_id
+			AND jsi.template_item_id = jt.template_item_id
+			AND sj.customer_id = #{customerId}
+			AND sj.deleted_at IS NULL
+			AND js.step_no = 6
+			AND jsi.is_checked = TRUE
+	</update>
+
+	<select id="selectActiveServiceJourney"
+		resultType="com.hanahearing.customer.dto.servicejourney.ServiceJourneyDto">
+		SELECT service_journey_id AS "serviceJourneyId",
+					 customer_id        AS "customerId",
+					 sale_id            AS "saleId",
+					 experience_id      AS "experienceId",
+					 current_step_no    AS "currentStepNo",
+					 completed_at       AS "completedAt"
+		FROM service_journey
+		WHERE customer_id = #{customerId}
+			AND deleted_at IS NULL
+			AND (
+				(#{contextType} = 'SALE' AND sale_id = #{contextId})
+					OR (#{contextType} = 'EXPERIENCE' AND experience_id = #{contextId})
+			)
+		ORDER BY service_journey_id DESC
+		LIMIT 1
+	</select>
+
+	<!-- @Param 다건이라 useGeneratedKeys 불가 — insert 후 selectActive* 로 id 확정 -->
+	<insert id="insertServiceJourney">
+		INSERT INTO service_journey (customer_id, sale_id, experience_id, current_step_no, created_at, updated_at)
+		VALUES (
+			#{customerId},
+			CAST(CASE WHEN #{contextType} = 'SALE' THEN #{contextId} ELSE NULL END AS BIGINT),
+			CAST(CASE WHEN #{contextType} = 'EXPERIENCE' THEN #{contextId} ELSE NULL END AS BIGINT),
+			1,
+			NOW(),
+			NOW()
+		)
+		RETURNING service_journey_id
+	</insert>
+
+	<select id="selectServiceJourneyById"
+		resultType="com.hanahearing.customer.dto.servicejourney.ServiceJourneyDto">
+		SELECT service_journey_id AS "serviceJourneyId",
+					 customer_id        AS "customerId",
+					 sale_id            AS "saleId",
+					 experience_id      AS "experienceId",
+					 current_step_no    AS "currentStepNo",
+					 completed_at       AS "completedAt"
+		FROM service_journey
+		WHERE service_journey_id = #{serviceJourneyId}
+	</select>
+
+	<!-- 2026-10: 전 스텝 context_type=COMMON, context_id=NULL (SALE/EXPERIENCE 폐기) -->
+	<insert id="insertDefaultJourneySteps">
+		INSERT INTO journey_step (
+			service_journey_id,
+			step_no,
+			context_type,
+			context_id,
+			created_at,
+			updated_at
+		)
+		SELECT #{serviceJourneyId} AS service_journey_id,
+					 gs.step_no        AS step_no,
+					 'COMMON'          AS context_type,
+					 NULL::bigint      AS context_id,
+					 NOW(),
+					 NOW()
+		FROM generate_series(1, 12) gs(step_no)
+	</insert>
+
+	<insert id="insertDefaultJourneyStepItems">
+		INSERT INTO journey_step_item (journey_step_id, template_item_id, is_checked, created_at, updated_at)
+		SELECT js.journey_step_id,
+					 jt.template_item_id,
+					 FALSE,
+					 NOW(),
+					 NOW()
+		FROM journey_step js
+					 INNER JOIN journey_checklist_item_template jt
+											ON jt.step_no = js.step_no
+												AND jt.deleted_at IS NULL
+		WHERE js.service_journey_id = #{serviceJourneyId}
+	</insert>
+
+	<select id="selectJourneySteps"
+		resultType="com.hanahearing.customer.dto.servicejourney.ServiceJourneyStepDto">
+		SELECT journey_step_id AS "journeyStepId",
+					 step_no         AS "stepNo",
+					 context_type    AS "contextType",
+					 context_id      AS "contextId",
+					 scheduled_date  AS "scheduledDate",
+					 step_memo       AS "stepMemo",
+					 force_complete_reason AS "forceCompleteReason",
+					 started_at      AS "startedAt",
+					 completed_at    AS "completedAt",
+					 hq_edit_unlocked_at AS "hqEditUnlockedAt"
+		FROM journey_step
+		WHERE service_journey_id = #{serviceJourneyId}
+		ORDER BY step_no
+	</select>
+
+	<select id="selectJourneyStepItems"
+		resultType="com.hanahearing.customer.dto.servicejourney.ServiceJourneyItemDto">
+		SELECT jsi.journey_step_item_id AS "journeyStepItemId",
+					 jsi.journey_step_id      AS "journeyStepId",
+					 js.step_no               AS "stepNo",
+					 jsi.template_item_id     AS "templateItemId",
+					 jt.item_label            AS "itemLabel",
+					 jt.required_yn           AS "requiredYn",
+					 jt.allow_manual_yn       AS "allowManualYn",
+					 jt.points                AS "points",
+					 jt.rule_type             AS "ruleType",
+					 jsi.is_checked           AS "isChecked",
+					 jsi.checked_by           AS "checkedBy",
+					 jsi.checked_at           AS "checkedAt"
+		FROM journey_step_item jsi
+					 INNER JOIN journey_step js
+											ON js.journey_step_id = jsi.journey_step_id
+					 INNER JOIN journey_checklist_item_template jt
+											ON jt.template_item_id = jsi.template_item_id
+												AND jt.deleted_at IS NULL
+		WHERE js.service_journey_id = #{serviceJourneyId}
+		ORDER BY js.step_no, jt.sort_order, jsi.journey_step_item_id
+	</select>
+
+	<select id="selectJourneyStepAttachments"
+		resultType="com.hanahearing.customer.dto.servicejourney.ServiceJourneyAttachmentDto">
+		SELECT jsa.attachment_id      AS "attachmentId",
+					 jsa.journey_step_id    AS "journeyStepId",
+					 jsa.template_item_id   AS "templateItemId",
+					 jsa.file_key           AS "fileKey",
+					 jsa.file_url           AS "fileUrl",
+					 jsa.original_filename  AS "originalFilename",
+					 jsa.file_size          AS "fileSize"
+		FROM journey_step_attachment jsa
+					 INNER JOIN journey_step js
+											ON js.journey_step_id = jsa.journey_step_id
+		WHERE js.service_journey_id = #{serviceJourneyId}
+			AND jsa.deleted_at IS NULL
+		ORDER BY jsa.attachment_id
+	</select>
+
+	<select id="selectActiveCommonJourney"
+		resultType="com.hanahearing.customer.dto.servicejourney.ServiceJourneyDto">
+		SELECT service_journey_id AS "serviceJourneyId",
+					 customer_id        AS "customerId",
+					 sale_id            AS "saleId",
+					 experience_id      AS "experienceId",
+					 current_step_no    AS "currentStepNo",
+					 completed_at       AS "completedAt"
+		FROM service_journey
+		WHERE customer_id = #{customerId}
+			AND deleted_at IS NULL
+			AND sale_id IS NULL
+			AND experience_id IS NULL
+		ORDER BY service_journey_id DESC
+		LIMIT 1
+	</select>
+
+	<select id="selectActiveCommonJourneyId" resultType="java.lang.Long">
+		SELECT service_journey_id
+		FROM service_journey
+		WHERE customer_id = #{customerId}
+			AND deleted_at IS NULL
+			AND sale_id IS NULL
+			AND experience_id IS NULL
+		ORDER BY service_journey_id DESC
+		LIMIT 1
+	</select>
+
+	<select id="selectLatestActiveJourneyByCustomer"
+		resultType="com.hanahearing.customer.dto.servicejourney.ServiceJourneyDto">
+		SELECT service_journey_id AS "serviceJourneyId",
+					 customer_id        AS "customerId",
+					 sale_id            AS "saleId",
+					 experience_id      AS "experienceId",
+					 current_step_no    AS "currentStepNo",
+					 completed_at       AS "completedAt"
+		FROM service_journey
+		WHERE customer_id = #{customerId}
+			AND deleted_at IS NULL
+		ORDER BY service_journey_id DESC
+		LIMIT 1
+	</select>
+
+	<select id="selectServiceJourneyByIdForCustomer"
+		resultType="com.hanahearing.customer.dto.servicejourney.ServiceJourneyDto">
+		SELECT service_journey_id AS "serviceJourneyId",
+					 customer_id        AS "customerId",
+					 sale_id            AS "saleId",
+					 experience_id      AS "experienceId",
+					 current_step_no    AS "currentStepNo",
+					 completed_at       AS "completedAt"
+		FROM service_journey
+		WHERE service_journey_id = #{serviceJourneyId}
+			AND customer_id = #{customerId}
+			AND deleted_at IS NULL
+	</select>
+
+	<update id="copyJourneyStepItemsFromCommonToTarget">
+		UPDATE journey_step_item AS jsi_t
+		SET is_checked = jsi_s.is_checked,
+				checked_by = jsi_s.checked_by,
+				checked_at = jsi_s.checked_at,
+				updated_at = NOW()
+		FROM journey_step AS js_t
+					 INNER JOIN journey_step AS js_s
+											ON js_s.service_journey_id = #{sourceJourneyId}
+												AND js_s.step_no = js_t.step_no
+					 INNER JOIN journey_step_item AS jsi_s ON jsi_s.journey_step_id = js_s.journey_step_id
+		WHERE js_t.service_journey_id = #{targetJourneyId}
+			AND js_t.step_no BETWEEN 1 AND 5
+			AND jsi_t.journey_step_id = js_t.journey_step_id
+			AND jsi_t.template_item_id = jsi_s.template_item_id
+	</update>
+
+	<update id="updateJourneyStepItemChecked">
+		UPDATE journey_step_item
+		SET is_checked  = #{isChecked},
+				checked_by  = #{checkedBy},
+				checked_at  = CASE WHEN #{isChecked} THEN NOW() ELSE NULL END,
+				updated_at = NOW()
+		WHERE journey_step_item_id = #{journeyStepItemId}
+	</update>
+
+	<select id="selectJourneyStepItemsForReconcile"
+		resultType="com.hanahearing.customer.dto.servicejourney.ServiceJourneyItemReconcileRow">
+		SELECT jsi.journey_step_item_id AS "journeyStepItemId",
+					 jsi.journey_step_id      AS "journeyStepId",
+					 js.step_no               AS "stepNo",
+					 jsi.template_item_id     AS "templateItemId",
+					 <!-- consultation-ai: criteria item_label ↔ 여정 행 매칭 -->
+					 jt.item_label            AS "itemLabel",
+					 jt.rule_type             AS "ruleType",
+					 jt.rule_param_int        AS "ruleParamInt",
+					 jsi.is_checked           AS "isChecked",
+					 jsi.checked_by           AS "checkedBy"
+		FROM journey_step_item jsi
+					 INNER JOIN journey_step js ON js.journey_step_id = jsi.journey_step_id
+					 INNER JOIN journey_checklist_item_template jt
+											ON jt.template_item_id = jsi.template_item_id
+												AND jt.deleted_at IS NULL
+		WHERE js.service_journey_id = #{serviceJourneyId}
+		ORDER BY js.step_no, jt.sort_order, jsi.journey_step_item_id
+	</select>
+
+	<select id="selectAttachmentCountsForJourney"
+		resultType="com.hanahearing.customer.dto.servicejourney.ServiceJourneyAttachmentCountRow">
+		SELECT jsa.journey_step_id    AS "journeyStepId",
+					 jsa.template_item_id   AS "templateItemId",
+					 COUNT(*)::int          AS "cnt"
+		FROM journey_step_attachment jsa
+					 INNER JOIN journey_step js ON js.journey_step_id = jsa.journey_step_id
+		WHERE js.service_journey_id = #{serviceJourneyId}
+			AND jsa.deleted_at IS NULL
+		GROUP BY jsa.journey_step_id, jsa.template_item_id
+	</select>
+
+	<select id="isCustomerProfileComplete" resultType="int">
+		SELECT CASE
+							 WHEN c.name IS NOT NULL AND trim(c.name) &lt;&gt; ''
+								 AND c.birth IS NOT NULL
+								 AND c.gender IS NOT NULL
+								 AND EXISTS (SELECT 1
+														 FROM customer_phone_number p
+														 WHERE p.customer_id = c.customer_id
+															 AND p.number IS NOT NULL
+															 AND trim(p.number) &lt;&gt; ''
+														 LIMIT 1)
+								 THEN 1
+							 ELSE 0 END
+		FROM customer c
+		WHERE c.customer_id = #{customerId}
+	</select>
+
+	<!-- 대표 휴대전화: 비삭제·번호 비어 있지 않음 + 숫자만 01x로 시작하는 국내 휴대폰 길이(10~11자리) -->
+	<select id="isCustomerPhoneSmsReady" resultType="int">
+		SELECT CASE
+							 WHEN EXISTS (SELECT 1
+														FROM customer_phone_number p
+														WHERE p.customer_id = #{customerId}
+															AND p.is_deleted = FALSE
+															AND p.default_flag = TRUE
+															AND p.number IS NOT NULL
+															AND trim(p.number) &lt;&gt; ''
+															AND regexp_replace(trim(p.number), '[^0-9]', '', 'g') ~ '^01[0-9]{8,9}$')
+								 THEN 1
+							 ELSE 0 END
+	</select>
+
+	<select id="selectSaleStatusByCustomer" resultType="string">
+		SELECT s.sale_status
+		FROM sale s
+		WHERE s.sale_id = #{saleId}
+			AND s.customer_id = #{customerId}
+	</select>
+
+	<select id="selectExperienceSaleAtByCustomer"
+		resultType="java.time.LocalDateTime">
+		SELECT e.sale_at
+		FROM experience e
+		WHERE e.experience_id = #{experienceId}
+			AND e.customer_id = #{customerId}
+	</select>
+
+	<select id="existsAnyExperienceForCustomer" resultType="int">
+		SELECT CASE
+							 WHEN EXISTS (SELECT 1
+														FROM experience e
+														WHERE e.customer_id = #{customerId})
+								 THEN 1
+							 ELSE 0 END
+	</select>
+
+	<!-- 스텝7 체험 개시: 체험 없음=충족. 있으면 기간+계약금(price>0) -->
+	<select id="isExperienceStartReadyForCustomer" resultType="int">
+		SELECT CASE
+						 WHEN NOT EXISTS (SELECT 1 FROM experience e WHERE e.customer_id = #{customerId})
+							 THEN 1
+						 WHEN EXISTS (SELECT 1
+													FROM experience e
+													WHERE e.customer_id = #{customerId}
+														AND e.experience_start_at IS NOT NULL
+														AND e.experience_end_at IS NOT NULL
+														AND COALESCE(e.price, 0) &gt; 0)
+							 THEN 1
+						 ELSE 0 END
+	</select>
+
+	<!-- 스텝7 결제 AUTO — 고객 단위 1건+ OR.
+	     판매 sale_status='PAID' 또는 미취소 전환 체험(sale_at, canceled_at IS NULL).
+	     paid_at(계약금)·retrieve_at·customer.type 은 보지 않음. 대표설정 앵커 불필요. -->
+	<select id="existsAnyPaidSaleForCustomer" resultType="int">
+		SELECT CASE
+						 WHEN EXISTS (SELECT 1
+													FROM sale s
+													WHERE s.customer_id = #{customerId}
+														AND s.sale_status = 'PAID')
+							 OR EXISTS (SELECT 1
+													FROM experience e
+													WHERE e.customer_id = #{customerId}
+														AND e.sale_at IS NOT NULL
+														AND e.canceled_at IS NULL)
+							 THEN 1
+						 ELSE 0 END
+	</select>
+
+	<!-- 스텝7 서명 AUTO — 고객 단위 1건+ OR.
+	     판매 서명(sale_file.DELIVERY_SIGNATURE 또는 signature_uploaded/signature_apply_uploaded)
+	     또는 미취소 전환 체험의 experience_file.file_type='DELIVER'.
+	     deliverExperience()는 sale_at 없으면 거절하므로 DELIVER는 전환을 함의. canceled_at·sale_at 은 방어적으로 필터.
+	     sale_at 단독을 서명 조건에 OR 하지 않음. -->
+	<select id="existsAnyStep7SignedForCustomer" resultType="int">
+		SELECT CASE
+						 WHEN EXISTS (SELECT 1
+													FROM sale_file sf
+																 INNER JOIN sale s ON s.sale_id = sf.sale_id
+													WHERE s.customer_id = #{customerId}
+														AND sf.file_type = 'DELIVERY_SIGNATURE')
+							 OR EXISTS (SELECT 1
+													FROM sale s
+													WHERE s.customer_id = #{customerId}
+														AND (
+															(s.signature_uploaded IS NOT NULL AND trim(s.signature_uploaded) &lt;&gt; '')
+																OR (s.signature_apply_uploaded IS NOT NULL
+																AND trim(s.signature_apply_uploaded) &lt;&gt; '')
+															))
+							 OR EXISTS (SELECT 1
+													FROM experience_file ef
+																 INNER JOIN experience e ON e.experience_id = ef.experience_id
+													WHERE e.customer_id = #{customerId}
+														AND ef.file_type = 'DELIVER'
+														AND e.sale_at IS NOT NULL
+														AND e.canceled_at IS NULL)
+							 THEN 1
+						 ELSE 0 END
+	</select>
+
+	<!-- 스텝7 전달 AUTO — 고객 단위 1건+ OR.
+	     판매 계약서·인도 PDF 둘 다 출력, 또는 미취소 전환 체험의 동일 두 컬럼.
+	     sale_at 단독을 전달 조건에 OR 하지 않음. -->
+	<select id="existsAnyStep7DocsDeliveredForCustomer" resultType="int">
+		SELECT CASE
+						 WHEN EXISTS (SELECT 1
+													FROM sale s
+													WHERE s.customer_id = #{customerId}
+														AND s.contract_pdf_printed_at IS NOT NULL
+														AND s.deliver_pdf_printed_at IS NOT NULL)
+							 OR EXISTS (SELECT 1
+													FROM experience e
+													WHERE e.customer_id = #{customerId}
+														AND e.sale_at IS NOT NULL
+														AND e.canceled_at IS NULL
+														AND e.contract_pdf_printed_at IS NOT NULL
+														AND e.deliver_pdf_printed_at IS NOT NULL)
+							 THEN 1
+						 ELSE 0 END
+	</select>
+
+	<select id="selectLatestSaleIdForDocsPreview" resultType="long">
+		SELECT s.sale_id
+		FROM sale s
+		WHERE s.customer_id = #{customerId}
+		ORDER BY CASE WHEN s.sale_status = 'PAID' THEN 0 ELSE 1 END,
+						 s.sale_id DESC
+		LIMIT 1
+	</select>
+
+	<select id="selectDocsPreviewSalesForCustomer"
+					resultType="com.hanahearing.customer.dto.servicejourney.ServiceJourneyDocsPreviewSaleDto">
+		SELECT s.sale_id                                              AS "saleId",
+					 to_char(s.sale_date, 'YYYY-MM-DD HH24:MI')             AS "saleDate",
+					 s.sale_status                                          AS "saleStatus"
+		FROM sale s
+		WHERE s.customer_id = #{customerId}
+		ORDER BY CASE WHEN s.sale_status = 'PAID' THEN 0 ELSE 1 END,
+						 s.sale_id DESC
+	</select>
+
+	<!-- 스텝8 하나케어앱 OTP 설정: OTP 발급 + 로그인 성공(used_at) 이력 1건 이상이면 1 -->
+	<select id="existsHanacareAppOtpLoginForCustomer" resultType="int">
+		SELECT CASE
+							 WHEN EXISTS (SELECT 1
+														FROM mo_app_code_otp_history h
+																	 JOIN mo_app_code c ON c.app_code_id = h.app_code_id
+														WHERE c.customer_id = #{customerId}
+															AND h.used_at IS NOT NULL
+														LIMIT 1)
+								 THEN 1
+							 ELSE 0 END
+	</select>
+
+	<!-- 스텝9 「하나케어 앱 사용 기록」 자동체크 조건: 고객의 하나케어 앱 코드(mo_app_code) 존재 시 1 -->
+	<select id="existsMoAppCodeForCustomer" resultType="int">
+		SELECT CASE
+							 WHEN EXISTS (SELECT 1
+														FROM mo_app_code c
+														WHERE c.customer_id = #{customerId}
+														LIMIT 1)
+								 THEN 1
+							 ELSE 0 END
+	</select>
+
+	<!--
+		스텝10·11·12 EMA 싱크 판정: 같은 여정의 스텝9 「하나케어 앱 사용 기록」 체크 여부(is_checked)
+		항목이 없으면 NULL
+	-->
+	<select id="selectHanacareAppUsageRecordChecked" resultType="java.lang.Boolean">
+		SELECT jsi.is_checked
+		FROM journey_step_item jsi
+					 INNER JOIN journey_step js ON js.journey_step_id = jsi.journey_step_id
+					 INNER JOIN journey_checklist_item_template jt
+											ON jt.template_item_id = jsi.template_item_id
+												AND jt.deleted_at IS NULL
+		WHERE js.service_journey_id = #{serviceJourneyId}
+			AND js.step_no = 9
+			AND jt.item_label = '하나케어 앱 사용 기록'
+		LIMIT 1
+	</select>
+
+	<!--
+		스텝8 Trial 인증 — 연습 EMA 1회 완료.
+		daily_sequence=0 이 PRACTICE(연습) 회차이며, end_at 이 설문 제출(완료) 시각이다.
+		정규 회차(1~4)는 제외. 온보딩 플래그 tutorial_ema_completed_at 은 사용하지 않는다.
+	-->
+	<select id="existsHanacarePracticeEmaCompleteForCustomer" resultType="int">
+		SELECT CASE
+							 WHEN EXISTS (SELECT 1
+														FROM mo_ema_round r
+																	 JOIN mo_ema e ON e.ema_id = r.ema_id
+																	 JOIN mo_app_code c ON c.app_code_id = e.app_code_id
+														WHERE c.customer_id = #{customerId}
+															AND r.daily_sequence = 0
+															AND r.end_at IS NOT NULL
+														LIMIT 1)
+								 THEN 1
+							 ELSE 0 END
+	</select>
+
+	<!--
+		스텝8 Trial 인증 — 첫 착용 가이드 완료.
+		모바일 /onboarding/tutorial-guide 가 mo_app_code.tutorial_guide_completed_at 을 기록한다.
+	-->
+	<select id="existsHanacareTutorialGuideCompletedForCustomer" resultType="int">
+		SELECT CASE
+							 WHEN EXISTS (SELECT 1
+														FROM mo_app_code c
+														WHERE c.customer_id = #{customerId}
+															AND c.tutorial_guide_completed_at IS NOT NULL
+														LIMIT 1)
+								 THEN 1
+							 ELSE 0 END
+	</select>
+
+	<select id="existsReserveForCustomer" resultType="int">
+		SELECT CASE
+							 WHEN EXISTS (SELECT 1
+														FROM reserve r
+														WHERE r.customer_id = #{customerId}
+															AND COALESCE(r.status, 1) &lt;&gt; 4
+														LIMIT 1)
+								 THEN 1
+							 ELSE 0 END
+	</select>
+
+	<select id="existsVisitedReserveForCustomer" resultType="int">
+		SELECT CASE
+							 WHEN EXISTS (SELECT 1
+														FROM reserve r
+														WHERE r.customer_id = #{customerId}
+															AND r.status = 2
+														LIMIT 1)
+								 THEN 1
+							 ELSE 0 END
+	</select>
+
+	<select id="selectActiveReservePurposeCodesForCustomer" resultType="int">
+		SELECT DISTINCT r.purpose
+		FROM reserve r
+		WHERE r.customer_id = #{customerId}
+			AND COALESCE(r.status, 1) &lt;&gt; 4
+			AND r.purpose IS NOT NULL
+	</select>
+
+	<select id="existsSecondAudiogramWithinOneYearFromLatest" resultType="int">
+		WITH latest AS (
+			SELECT MAX(a.inspect_dt) AS latest_inspect_dt
+			FROM audiogram a
+			WHERE a.customer_id = #{customerId}
+				AND a.inspect_dt IS NOT NULL
+		)
+		SELECT CASE
+							 WHEN EXISTS (SELECT 1
+														FROM audiogram a
+																 CROSS JOIN latest l
+														WHERE a.customer_id = #{customerId}
+															AND a.inspect_dt IS NOT NULL
+															AND l.latest_inspect_dt IS NOT NULL
+															AND a.inspect_dt &lt; l.latest_inspect_dt
+															AND a.inspect_dt &gt;= (l.latest_inspect_dt - INTERVAL '1 year')::date
+														LIMIT 1)
+								 THEN 1
+							 ELSE 0 END
+	</select>
+
+	<select id="existsCustomerFileForCustomer" resultType="int">
+		SELECT CASE
+							 WHEN EXISTS (SELECT 1
+														FROM customer_file cf
+														WHERE cf.customer_id = #{customerId}
+														LIMIT 1)
+								 THEN 1
+							 ELSE 0 END
+	</select>
+
+	<select id="existsCustomerOtoscopyImageFile" resultType="int">
+		SELECT CASE
+							 WHEN EXISTS (SELECT 1
+														FROM customer_file cf
+														WHERE cf.customer_id = #{customerId}
+															AND cf.file_type IN ('3', '4')
+														LIMIT 1)
+								 THEN 1
+							 ELSE 0 END
+	</select>
+
+	<select id="existsSaleContractSignedByCustomer" resultType="int">
+		SELECT CASE
+							 WHEN EXISTS (SELECT 1
+														FROM sale s
+														WHERE s.customer_id = #{customerId}
+															AND s.sale_id = #{saleId}
+															AND (
+																(s.signature_uploaded IS NOT NULL AND trim(s.signature_uploaded) &lt;&gt; '')
+																	OR (s.signature_apply_uploaded IS NOT NULL
+																	AND trim(s.signature_apply_uploaded) &lt;&gt; '')
+																)
+														LIMIT 1)
+								 THEN 1
+							 ELSE 0 END
+	</select>
+
+	<select id="existsSaleDeliverySignatureByCustomer" resultType="int">
+		SELECT CASE
+							 WHEN EXISTS (SELECT 1
+														FROM sale_file sf
+																 INNER JOIN sale s ON s.sale_id = sf.sale_id
+														WHERE s.customer_id = #{customerId}
+															AND s.sale_id = #{saleId}
+															AND sf.file_type = 'DELIVERY_SIGNATURE'
+														LIMIT 1)
+								 THEN 1
+							 ELSE 0 END
+	</select>
+
+	<select id="existsSaleStep7PdfsPrintedByCustomer" resultType="int">
+		SELECT CASE
+							 WHEN EXISTS (SELECT 1
+														FROM sale s
+														WHERE s.customer_id = #{customerId}
+															AND s.sale_id = #{saleId}
+															AND s.contract_pdf_printed_at IS NOT NULL
+															AND s.deliver_pdf_printed_at IS NOT NULL
+														LIMIT 1)
+								 THEN 1
+							 ELSE 0 END
+	</select>
+
+	<select id="existsExperienceStep7PdfsPrintedByCustomer" resultType="int">
+		SELECT CASE
+							 WHEN EXISTS (SELECT 1
+														FROM experience e
+														WHERE e.customer_id = #{customerId}
+															AND e.experience_id = #{experienceId}
+															AND e.contract_pdf_printed_at IS NOT NULL
+															AND e.deliver_pdf_printed_at IS NOT NULL
+														LIMIT 1)
+								 THEN 1
+							 ELSE 0 END
+	</select>
+
+	<select id="existsExperienceDeliverSignatureByCustomer" resultType="int">
+		SELECT CASE
+							 WHEN EXISTS (SELECT 1
+														FROM experience_file ef
+																 INNER JOIN experience e ON e.experience_id = ef.experience_id
+														WHERE e.customer_id = #{customerId}
+															AND e.experience_id = #{experienceId}
+															AND ef.file_type = 'DELIVER'
+														LIMIT 1)
+								 THEN 1
+							 ELSE 0 END
+	</select>
+
+	<select id="selectJourneyStepForActiveJourney"
+		resultType="com.hanahearing.customer.dto.servicejourney.ServiceJourneyStepDto">
+		SELECT js.journey_step_id AS "journeyStepId",
+					 js.step_no         AS "stepNo",
+					 js.context_type    AS "contextType",
+					 js.context_id      AS "contextId",
+					 js.scheduled_date  AS "scheduledDate",
+					 js.step_memo       AS "stepMemo",
+					 js.force_complete_reason AS "forceCompleteReason",
+					 js.started_at      AS "startedAt",
+					 js.completed_at    AS "completedAt",
+					 js.hq_edit_unlocked_at AS "hqEditUnlockedAt"
+		FROM journey_step js
+					 INNER JOIN service_journey sj ON sj.service_journey_id = js.service_journey_id
+		WHERE sj.customer_id = #{customerId}
+			AND sj.service_journey_id = #{serviceJourneyId}
+			AND sj.deleted_at IS NULL
+			AND js.step_no = #{stepNo}
+	</select>
+
+	<select id="selectJourneyStepItemsByJourneyStepId"
+		resultType="com.hanahearing.customer.dto.servicejourney.ServiceJourneyItemDto">
+		SELECT jsi.journey_step_item_id AS "journeyStepItemId",
+					 jsi.journey_step_id      AS "journeyStepId",
+					 jsi.template_item_id     AS "templateItemId",
+					 jt.item_label            AS "itemLabel",
+					 jt.required_yn           AS "requiredYn",
+					 jt.allow_manual_yn       AS "allowManualYn",
+					 jt.points                AS "points",
+					 jt.rule_type             AS "ruleType",
+					 jsi.is_checked           AS "isChecked",
+					 jsi.checked_by           AS "checkedBy",
+					 jsi.checked_at           AS "checkedAt"
+		FROM journey_step_item jsi
+					 INNER JOIN journey_checklist_item_template jt
+											ON jt.template_item_id = jsi.template_item_id
+												AND jt.deleted_at IS NULL
+		WHERE jsi.journey_step_id = #{journeyStepId}
+		ORDER BY jt.sort_order, jsi.journey_step_item_id
+	</select>
+
+	<!-- 필수(required_yn) 미체크만 완료 판정에 반영. 비필수·소프트삭제 템플릿은 제외 -->
+	<select id="countUncheckedJourneyStepItems" resultType="int">
+		SELECT COUNT(*)::int
+		FROM journey_step_item jsi
+					 INNER JOIN journey_checklist_item_template jt
+											ON jt.template_item_id = jsi.template_item_id
+												AND jt.deleted_at IS NULL
+		WHERE jsi.journey_step_id = #{journeyStepId}
+			AND jsi.is_checked = FALSE
+			AND jt.required_yn = TRUE
+	</select>
+
+	<select id="countJourneyStepItemsWithActiveTemplate" resultType="int">
+		SELECT COUNT(*)::int
+		FROM journey_step_item jsi
+					 INNER JOIN journey_checklist_item_template jt
+											ON jt.template_item_id = jsi.template_item_id
+												AND jt.deleted_at IS NULL
+		WHERE jsi.journey_step_id = #{journeyStepId}
+	</select>
+
+	<update id="updateJourneyStepScheduledDate">
+		UPDATE journey_step
+		SET scheduled_date = #{scheduledDate},
+				updated_at     = NOW()
+		WHERE journey_step_id = #{journeyStepId}
+	</update>
+
+	<update id="updateJourneyStepMemo">
+		UPDATE journey_step
+		SET step_memo = #{stepMemo},
+				updated_at = NOW()
+		WHERE journey_step_id = #{journeyStepId}
+	</update>
+
+	<update id="updateJourneyStepCompletedAt">
+		UPDATE journey_step
+		SET completed_at = #{completedAt},
+				updated_at     = NOW()
+		WHERE journey_step_id = #{journeyStepId}
+	</update>
+
+	<update id="updateJourneyStepHqEditUnlockedAt">
+		UPDATE journey_step
+		SET hq_edit_unlocked_at = #{hqEditUnlockedAt},
+				updated_at = NOW()
+		WHERE journey_step_id = #{journeyStepId}
+	</update>
+
+	<select id="countPendingRollbackByJourneyStepId" resultType="int">
+		SELECT COUNT(*)::int
+		FROM service_journey_rollback_request
+		WHERE journey_step_id = #{journeyStepId}
+			AND status = 'PENDING'
+	</select>
+
+	<select id="selectPendingRollbackJourneyStepIds"
+		resultType="long">
+		SELECT journey_step_id
+		FROM service_journey_rollback_request
+		WHERE service_journey_id = #{serviceJourneyId}
+			AND status = 'PENDING'
+	</select>
+
+	<update id="updateJourneyStepForceCompleteReason">
+		UPDATE journey_step
+		SET force_complete_reason = #{forceCompleteReason},
+				updated_at = NOW()
+		WHERE journey_step_id = #{journeyStepId}
+	</update>
+
+	<update id="updateServiceJourneyCurrentStepNo">
+		UPDATE service_journey
+		SET current_step_no = #{currentStepNo},
+				updated_at        = NOW()
+		WHERE service_journey_id = #{serviceJourneyId}
+			AND deleted_at IS NULL
+	</update>
+
+	<update id="updateServiceJourneyHeaderCompletedAt">
+		UPDATE service_journey
+		SET completed_at = #{completedAt},
+				updated_at     = NOW()
+		WHERE service_journey_id = #{serviceJourneyId}
+			AND deleted_at IS NULL
+	</update>
+
+	<update id="updateJourneyStepStartedAtIfNull">
+		UPDATE journey_step
+		SET started_at = #{startedAt},
+				updated_at   = NOW()
+		WHERE service_journey_id = #{serviceJourneyId}
+			AND step_no = #{stepNo}
+			AND started_at IS NULL
+	</update>
+
+	<select id="countTemplateItemOnJourneyStep" resultType="int">
+		SELECT COUNT(*)::int
+		FROM journey_step_item jsi
+					 INNER JOIN journey_step js ON js.journey_step_id = jsi.journey_step_id
+		WHERE js.service_journey_id = #{serviceJourneyId}
+			AND js.step_no = #{stepNo}
+			AND jsi.template_item_id = #{templateItemId}
+	</select>
+
+	<insert id="insertJourneyStepAttachment">
+		INSERT INTO journey_step_attachment (journey_step_id, template_item_id, file_key, file_url, original_filename,
+																				 file_size, deleted_at, created_at, updated_at)
+		VALUES (#{journeyStepId}, #{templateItemId}, #{fileKey}, #{fileUrl}, #{originalFilename}, #{fileSize}, NULL,
+						NOW(), NOW())
+	</insert>
+
+	<insert id="insertServiceJourneyFile">
+		INSERT INTO service_journey_file (file_key, file_url, file_org_name)
+		VALUES (#{fileKey}, #{fileUrl}, #{originalFilename})
+		ON CONFLICT (file_key) DO NOTHING
+	</insert>
+
+	<delete id="deleteServiceJourneyFileByFileKey">
+		DELETE
+		FROM service_journey_file
+		WHERE file_key = #{fileKey}
+	</delete>
+
+	<select id="countActiveJourneyAttachmentsByFileKey" resultType="int">
+		SELECT COUNT(*)::int
+		FROM journey_step_attachment
+		WHERE file_key = #{fileKey}
+			AND deleted_at IS NULL
+	</select>
+
+	<select id="selectJourneyAttachmentForCustomer"
+		resultType="com.hanahearing.customer.dto.servicejourney.ServiceJourneyAttachmentDto">
+		SELECT jsa.attachment_id      AS "attachmentId",
+					 js.step_no             AS "stepNo",
+					 jsa.journey_step_id    AS "journeyStepId",
+					 jsa.template_item_id   AS "templateItemId",
+					 jsa.file_key           AS "fileKey",
+					 jsa.file_url           AS "fileUrl",
+					 jsa.original_filename  AS "originalFilename",
+					 jsa.file_size          AS "fileSize",
+					 sj.service_journey_id  AS "serviceJourneyId"
+		FROM journey_step_attachment jsa
+					 INNER JOIN journey_step js ON js.journey_step_id = jsa.journey_step_id
+					 INNER JOIN service_journey sj ON sj.service_journey_id = js.service_journey_id
+		WHERE jsa.attachment_id = #{attachmentId}
+			AND sj.customer_id = #{customerId}
+			AND jsa.deleted_at IS NULL
+			AND sj.deleted_at IS NULL
+	</select>
+
+	<update id="softDeleteJourneyStepAttachment">
+		UPDATE journey_step_attachment
+		SET deleted_at = NOW(),
+				updated_at   = NOW()
+		WHERE attachment_id = #{attachmentId}
+			AND deleted_at IS NULL
+	</update>
+
+	<update id="softDeleteServiceJourney">
+		UPDATE service_journey
+		SET deleted_at = NOW(),
+				updated_at   = NOW()
+		WHERE service_journey_id = #{serviceJourneyId}
+			AND customer_id = #{customerId}
+			AND deleted_at IS NULL
+	</update>
+
+	<update id="softDeleteOtherActiveJourneys">
+		UPDATE service_journey
+		SET deleted_at = NOW(),
+				updated_at = NOW()
+		WHERE customer_id = #{customerId}
+			AND deleted_at IS NULL
+			AND service_journey_id &lt;&gt; #{keepServiceJourneyId}
+	</update>
+
+	<update id="updateServiceJourneyAnchors">
+		UPDATE service_journey
+		SET sale_id = #{saleId},
+				experience_id = #{experienceId},
+				updated_at = NOW()
+		WHERE service_journey_id = #{serviceJourneyId}
+			AND deleted_at IS NULL
+	</update>
+
+	<insert id="insertServiceJourneyArchive">
+		INSERT INTO service_journey (
+			customer_id,
+			sale_id,
+			experience_id,
+			current_step_no,
+			completed_at,
+			deleted_at,
+			created_at,
+			updated_at
+		)
+		VALUES (
+			#{customerId},
+			#{saleId},
+			#{experienceId},
+			#{currentStepNo},
+			#{completedAt},
+			NOW(),
+			NOW(),
+			NOW()
+		)
+	</insert>
+
+	<select id="selectLatestJourneyHistoryIdByAnchor" resultType="java.lang.Long">
+		SELECT service_journey_id
+		FROM service_journey
+		WHERE customer_id = #{customerId}
+			AND sale_id IS NOT DISTINCT FROM #{saleId}
+			AND experience_id IS NOT DISTINCT FROM #{experienceId}
+			AND deleted_at IS NOT NULL
+		ORDER BY updated_at DESC, service_journey_id DESC
+		LIMIT 1
+	</select>
+
+	<select id="selectLatestJourneyHistoryByAnchors"
+		resultType="com.hanahearing.customer.dto.servicejourney.ServiceJourneyDto">
+		SELECT service_journey_id AS "serviceJourneyId",
+					 customer_id        AS "customerId",
+					 sale_id            AS "saleId",
+					 experience_id      AS "experienceId",
+					 current_step_no    AS "currentStepNo",
+					 completed_at       AS "completedAt"
+		FROM service_journey
+		WHERE customer_id = #{customerId}
+			AND sale_id IS NOT DISTINCT FROM #{saleId}
+			AND experience_id IS NOT DISTINCT FROM #{experienceId}
+			AND deleted_at IS NOT NULL
+		ORDER BY updated_at DESC, service_journey_id DESC
+		LIMIT 1
+	</select>
+
+	<select id="selectLatestJourneyHistoryBySale"
+		resultType="com.hanahearing.customer.dto.servicejourney.ServiceJourneyDto">
+		SELECT service_journey_id AS "serviceJourneyId",
+					 customer_id        AS "customerId",
+					 sale_id            AS "saleId",
+					 experience_id      AS "experienceId",
+					 current_step_no    AS "currentStepNo",
+					 completed_at       AS "completedAt"
+		FROM service_journey
+		WHERE customer_id = #{customerId}
+			AND sale_id = #{saleId}
+			AND deleted_at IS NOT NULL
+		ORDER BY updated_at DESC, service_journey_id DESC
+		LIMIT 1
+	</select>
+
+	<select id="selectLatestJourneyHistoryByExperience"
+		resultType="com.hanahearing.customer.dto.servicejourney.ServiceJourneyDto">
+		SELECT service_journey_id AS "serviceJourneyId",
+					 customer_id        AS "customerId",
+					 sale_id            AS "saleId",
+					 experience_id      AS "experienceId",
+					 current_step_no    AS "currentStepNo",
+					 completed_at       AS "completedAt"
+		FROM service_journey
+		WHERE customer_id = #{customerId}
+			AND experience_id = #{experienceId}
+			AND deleted_at IS NOT NULL
+		ORDER BY updated_at DESC, service_journey_id DESC
+		LIMIT 1
+	</select>
+
+	<!-- 체험 단독(A) 헤더 스냅샷만 — 판매 해제 직전 삽입된 AA 아카이브(동일 experience_id)가 최신으로 잡히는 오류 방지 -->
+	<select id="selectLatestJourneyHistoryExperienceOnly"
+		resultType="com.hanahearing.customer.dto.servicejourney.ServiceJourneyDto">
+		SELECT service_journey_id AS "serviceJourneyId",
+					 customer_id        AS "customerId",
+					 sale_id            AS "saleId",
+					 experience_id      AS "experienceId",
+					 current_step_no    AS "currentStepNo",
+					 completed_at       AS "completedAt"
+		FROM service_journey
+		WHERE customer_id = #{customerId}
+			AND experience_id = #{experienceId}
+			AND sale_id IS NULL
+			AND deleted_at IS NOT NULL
+		ORDER BY updated_at DESC, service_journey_id DESC
+		LIMIT 1
+	</select>
+
+	<insert id="insertServiceJourneyRetrack">
+		INSERT INTO service_journey (customer_id, sale_id, experience_id, current_step_no, completed_at, created_at,
+																 updated_at)
+		VALUES (#{customerId}, #{saleId}, #{experienceId}, #{currentStepNo}, #{completedAt}, NOW(), NOW())
+	</insert>
+
+	<select id="selectLatestActiveJourneyIdByAnchor" resultType="java.lang.Long">
+		SELECT service_journey_id
+		FROM service_journey
+		WHERE customer_id = #{customerId}
+			AND deleted_at IS NULL
+			AND sale_id IS NOT DISTINCT FROM #{saleId}
+			AND experience_id IS NOT DISTINCT FROM #{experienceId}
+		ORDER BY service_journey_id DESC
+		LIMIT 1
+	</select>
+
+	<insert id="insertJourneyStepRow" useGeneratedKeys="true" keyProperty="journeyStepId" keyColumn="journey_step_id">
+		INSERT INTO journey_step (service_journey_id, step_no, context_type, context_id, scheduled_date, step_memo,
+															force_complete_reason, completed_at, started_at, created_at, updated_at)
+		VALUES (#{serviceJourneyId}, #{stepNo}, #{contextType}, #{contextId}, #{scheduledDate}, #{stepMemo},
+						#{forceCompleteReason}, #{completedAt}, #{startedAt}, NOW(), NOW())
+	</insert>
+
+	<insert id="insertJourneyStepItemCopy">
+		INSERT INTO journey_step_item (journey_step_id, template_item_id, is_checked, checked_by, checked_at, created_at,
+																	 updated_at)
+		VALUES (#{journeyStepId}, #{templateItemId}, #{isChecked}, #{checkedBy}, #{checkedAt}, NOW(), NOW())
+	</insert>
+
+	<update id="updateJourneyStepSnapshot">
+		UPDATE journey_step
+		SET context_type = #{contextType},
+				context_id = #{contextId},
+				scheduled_date = #{scheduledDate},
+				step_memo = #{stepMemo},
+				force_complete_reason = #{forceCompleteReason},
+				started_at = #{startedAt},
+				completed_at = #{completedAt},
+				updated_at = NOW()
+		WHERE journey_step_id = #{journeyStepId}
+	</update>
+
+	<update id="updateJourneyStepItemSnapshot">
+		UPDATE journey_step_item
+		SET is_checked = #{isChecked},
+				checked_by = #{checkedBy},
+				checked_at = #{checkedAt},
+				updated_at = NOW()
+		WHERE journey_step_item_id = #{journeyStepItemId}
+	</update>
+
+	<update id="softDeleteJourneyStepAttachmentsByJourneyStepId">
+		UPDATE journey_step_attachment
+		SET deleted_at = NOW(),
+				updated_at = NOW()
+		WHERE journey_step_id = #{journeyStepId}
+			AND deleted_at IS NULL
+	</update>
+
+	<!-- 상담 저장 1회당 평가 항목을 행으로 INSERT. 한 문의 NOW() 로 judged_at 을 동일하게 맞춘다 -->
+	<insert id="insertConsultationJourneyAiEvaluations">
+		INSERT INTO consultation_journey_ai_evaluation (
+			consultation_id, template_item_id, step_no, item_label, is_passed, reason, judged_at, created_at
+		)
+		VALUES
+		<foreach collection="rows" item="row" separator=",">
+			(
+				#{row.consultationId},
+				#{row.templateItemId},
+				#{row.stepNo},
+				#{row.itemLabel},
+				#{row.isPassed},
+				#{row.reason},
+				NOW(),
+				NOW()
+			)
+		</foreach>
+	</insert>
+
+	<!-- GET: 이 고객의 MAX(judged_at) 행. 항목 매핑은 Java 에서 step_no + item_label 정확 일치 -->
+	<select id="selectLatestConsultationJourneyAiEvaluationsByCustomer"
+		resultType="com.hanahearing.customer.dto.servicejourney.ConsultationJourneyAiEvaluationDto">
+		SELECT e.evaluation_id AS "evaluationId",
+					 e.consultation_id AS "consultationId",
+					 e.template_item_id AS "templateItemId",
+					 e.step_no AS "stepNo",
+					 e.item_label AS "itemLabel",
+					 e.is_passed AS "isPassed",
+					 e.reason AS "reason",
+					 e.judged_at AS "judgedAt"
+		FROM consultation_journey_ai_evaluation e
+					 INNER JOIN consultation c ON c.consultation_id = e.consultation_id
+		WHERE c.customer_id = #{customerId}
+			AND e.judged_at = (
+				SELECT MAX(e2.judged_at)
+				FROM consultation_journey_ai_evaluation e2
+							 INNER JOIN consultation c2 ON c2.consultation_id = e2.consultation_id
+				WHERE c2.customer_id = #{customerId}
+			)
+	</select>
+
+</mapper>

@@ -1,0 +1,318 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.healingsam.angeljournal.owner.adminsettings.symptom.mapper.AdminSymptomMapper">
+
+    <!-- 공통 WHERE 절 (지역 필터링) -->
+    <sql id="regionFilter">
+        <if test='request.region != null and request.region != "" and request.region != "ALL"'>
+            AND sc.region01 = #{request.region}
+        </if>
+        <if test='request.regionKeyword != null and request.regionKeyword != ""'>
+            AND (sc.region01 LIKE CONCAT('%', #{request.regionKeyword}, '%')
+            OR sc.region02 LIKE CONCAT('%', #{request.regionKeyword}, '%'))
+        </if>
+    </sql>
+
+    <!-- 대상별(학교급별) 증상 통계 조회 -->
+    <select id="selectSymptomUsageByTarget" resultType="com.healingsam.angeljournal.owner.adminsettings.symptom.dto.AdminSymptomDiaryLogDto">
+        SELECT
+        dl.patient_oid AS patientOid,
+        COALESCE(st.gender, w.gender, ep.gender) AS gender,
+        d.school_sub AS schoolSub,
+        NULL AS region,
+        sl.symp_catcode AS sympCatcode,
+        COUNT(sl.idx) AS symptomCount
+        FROM symptom_log sl
+        INNER JOIN diary_log dl ON sl.diarylog_oid = dl.oid
+        INNER JOIN diary d ON dl.diary_oid = d.oid
+        INNER JOIN school sc ON d.school_oid = sc.oid
+        LEFT JOIN student st ON dl.patient_oid = st.oid
+        LEFT JOIN worker w ON dl.patient_oid = w.oid
+        LEFT JOIN external_person ep ON dl.patient_oid = ep.oid
+        WHERE dl.dbsts = 'A'
+        AND d.ddate BETWEEN #{request.startDate} AND #{request.endDate}
+
+        <!-- 대상 필터링 -->
+        <choose>
+            <when test='target == "SPECIAL"'>
+                AND (st.special_yn = 'Y' OR ep.special_yn = 'Y')
+            </when>
+            <when test='target == "TOCARE"'>
+                AND (st.tocare_yn = 'Y' OR w.tocare_yn = 'Y' OR ep.tocare_yn = 'Y')
+            </when>
+            <when test='target == "W"'>
+                AND dl.flag = 'W'
+            </when>
+            <when test='target == "C"'>
+                AND d.school_sub = 'C'
+            </when>
+            <when test='target == "K" or target == "E" or target == "M" or target == "H"'>
+                AND d.school_sub = #{target}
+            </when>
+        </choose>
+
+        <!-- 지역 필터링 -->
+        <include refid="regionFilter"/>
+
+        GROUP BY dl.patient_oid, gender, schoolSub, sl.symp_catcode
+        ORDER BY dl.patient_oid, sl.symp_catcode
+    </select>
+
+    <!-- 지역별 증상 통계 조회 -->
+    <select id="selectSymptomUsageByRegion" resultType="com.healingsam.angeljournal.owner.adminsettings.symptom.dto.AdminSymptomDiaryLogDto">
+        SELECT
+        dl.patient_oid AS patientOid,
+        COALESCE(st.gender, w.gender) AS gender,
+        NULL AS schoolSub,
+        sc.region01 AS region,
+        sl.symp_catcode AS sympCatcode,
+        COUNT(sl.idx) AS symptomCount
+        FROM symptom_log sl
+        INNER JOIN diary_log dl ON sl.diarylog_oid = dl.oid
+        INNER JOIN diary d ON dl.diary_oid = d.oid
+        INNER JOIN school sc ON d.school_oid = sc.oid
+        LEFT JOIN student st ON dl.patient_oid = st.oid AND dl.flag = 'S'
+        LEFT JOIN worker w ON dl.patient_oid = w.oid AND dl.flag = 'W'
+        WHERE dl.dbsts = 'A'
+        AND d.ddate BETWEEN #{request.startDate} AND #{request.endDate}
+
+        <!-- 지역 필터링 -->
+        <include refid="regionFilter"/>
+
+        GROUP BY dl.patient_oid, gender, sc.region01, sl.symp_catcode
+        ORDER BY sc.region01, dl.patient_oid, sl.symp_catcode
+    </select>
+
+    <!-- 증상 기록이 있는 학교 수 조회 -->
+    <select id="selectSchoolCountBySymptomUsage" resultType="int">
+        SELECT COUNT(DISTINCT sc.oid)
+        FROM symptom_log sl
+        INNER JOIN diary_log dl ON sl.diarylog_oid = dl.oid
+        INNER JOIN diary d ON dl.diary_oid = d.oid
+        INNER JOIN school sc ON d.school_oid = sc.oid
+        LEFT JOIN student st ON dl.patient_oid = st.oid AND dl.flag = 'S'
+        LEFT JOIN worker w ON dl.patient_oid = w.oid AND dl.flag = 'W'
+        WHERE dl.dbsts = 'A'
+        AND d.ddate BETWEEN #{request.startDate} AND #{request.endDate}
+
+        <!-- 지역 필터링 -->
+        <include refid="regionFilter"/>
+    </select>
+
+    <!-- 증상 기록이 있는 학생 수 (성별) -->
+    <select id="selectStudentCountByGenderForSymptom" resultType="com.healingsam.angeljournal.owner.adminsettings.symptom.dto.res.SymptomUsageStudentCountRes">
+        SELECT
+        COALESCE(SUM(CASE WHEN sub.gender = 'M' THEN sub.cnt ELSE 0 END), 0) AS maleCount,
+        COALESCE(SUM(CASE WHEN sub.gender = 'F' THEN sub.cnt ELSE 0 END), 0) AS femaleCount
+        FROM (
+        SELECT
+        st.gender,
+        COUNT(DISTINCT st.oid) AS cnt
+        FROM symptom_log sl
+        INNER JOIN diary_log dl ON sl.diarylog_oid = dl.oid
+        INNER JOIN diary d ON dl.diary_oid = d.oid
+        INNER JOIN school sc ON d.school_oid = sc.oid
+        INNER JOIN student st ON dl.patient_oid = st.oid AND dl.flag = 'S'
+        WHERE dl.dbsts = 'A'
+        AND d.ddate BETWEEN #{request.startDate} AND #{request.endDate}
+
+        <!-- 지역 필터링 -->
+        <include refid="regionFilter"/>
+
+        GROUP BY st.gender
+        ) sub
+    </select>
+
+    <!-- 특정 학교급 + 특정 카테고리 내 상세 증상 Top 10 조회 -->
+    <select id="selectTop10ByTargetCategory" resultType="com.healingsam.angeljournal.owner.adminsettings.symptom.dto.res.AdminSymptomTop10Res">
+        SELECT
+            sl.symptom AS symptomName,
+            COUNT(sl.idx) AS count
+        FROM symptom_log sl
+        INNER JOIN diary_log dl ON sl.diarylog_oid = dl.oid
+        INNER JOIN diary d ON dl.diary_oid = d.oid
+        INNER JOIN school sc ON d.school_oid = sc.oid
+        LEFT JOIN student st ON dl.patient_oid = st.oid AND dl.flag = 'S'
+        LEFT JOIN worker w ON dl.patient_oid = w.oid AND dl.flag = 'W'
+        WHERE dl.dbsts = 'A'
+          AND d.ddate BETWEEN #{request.startDate} AND #{request.endDate}
+          AND sl.symp_catcode = #{request.sympCatcode}
+
+        <!-- 특정 학교급 필터링 -->
+        <choose>
+            <when test='request.targetType == "SPECIAL"'>
+                AND st.special_yn = 'Y'
+                AND st.school_sub IN ('K', 'E', 'M', 'H')
+            </when>
+            <when test='request.targetType == "TOCARE"'>
+                AND ((dl.flag = 'S' AND st.tocare_yn = 'Y')
+                OR (dl.flag = 'W' AND w.tocare_yn = 'Y'))
+            </when>
+            <when test='request.targetType == "W"'>
+                AND dl.flag = 'W'
+            </when>
+            <when test='request.targetType == "C"'>
+                AND dl.flag = 'W'
+                AND w.category = 'E'
+            </when>
+            <when test='request.targetType == "K" or request.targetType == "E" or request.targetType == "M" or request.targetType == "H"'>
+                AND dl.flag = 'S'
+                AND st.school_sub = #{request.targetType}
+            </when>
+        </choose>
+
+        <!-- 지역 필터링 -->
+        <if test='request.region != null and request.region != "" and request.region != "ALL"'>
+            AND sc.region01 = #{request.region}
+        </if>
+        <if test='request.regionKeyword != null and request.regionKeyword != ""'>
+            AND (sc.region01 LIKE CONCAT('%', #{request.regionKeyword}, '%')
+            OR sc.region02 LIKE CONCAT('%', #{request.regionKeyword}, '%'))
+        </if>
+
+        <!-- 성별 필터링 -->
+        <if test='request.useGender != null and request.useGender == true'>
+            <choose>
+                <when test='request.targetType == "W" or request.targetType == "C"'>
+                    AND w.gender IS NOT NULL
+                </when>
+                <otherwise>
+                    AND st.gender IS NOT NULL
+                </otherwise>
+            </choose>
+        </if>
+
+        GROUP BY sl.symptom
+        ORDER BY count DESC
+        LIMIT 10
+    </select>
+
+    <!-- 전체 학교급 + 특정 카테고리 내 상세 증상 Top 10 조회 -->
+    <select id="selectTop10ByCategory" resultType="com.healingsam.angeljournal.owner.adminsettings.symptom.dto.res.AdminSymptomTop10Res">
+        SELECT
+            sl.symptom AS symptomName,
+            COUNT(sl.idx) AS count
+        FROM symptom_log sl
+        INNER JOIN diary_log dl ON sl.diarylog_oid = dl.oid
+        INNER JOIN diary d ON dl.diary_oid = d.oid
+        INNER JOIN school sc ON d.school_oid = sc.oid
+        LEFT JOIN student st ON dl.patient_oid = st.oid AND dl.flag = 'S'
+        LEFT JOIN worker w ON dl.patient_oid = w.oid AND dl.flag = 'W'
+        WHERE dl.dbsts = 'A'
+          AND d.ddate BETWEEN #{request.startDate} AND #{request.endDate}
+          AND sl.symp_catcode = #{request.sympCatcode}
+
+        <!-- 대상 필터링 (요청된 대상들만 조회, 미입력 시 전체) -->
+        <if test='request.targets != null and request.targets.size() > 0'>
+            AND (
+            <foreach collection="request.targets" item="target" separator=" OR ">
+                <choose>
+                    <when test='target == "SPECIAL"'>
+                        (st.special_yn = 'Y' AND st.school_sub IN ('K', 'E', 'M', 'H'))
+                    </when>
+                    <when test='target == "TOCARE"'>
+                        ((dl.flag = 'S' AND st.tocare_yn = 'Y') OR (dl.flag = 'W' AND w.tocare_yn = 'Y'))
+                    </when>
+                    <when test='target == "W"'>
+                        (dl.flag = 'W')
+                    </when>
+                    <when test='target == "C"'>
+                        (dl.flag = 'W' AND w.category = 'E')
+                    </when>
+                    <when test='target == "K" or target == "E" or target == "M" or target == "H"'>
+                        (dl.flag = 'S' AND st.school_sub = #{target})
+                    </when>
+                </choose>
+            </foreach>
+            )
+        </if>
+
+        <!-- 지역 필터링 -->
+        <if test='request.region != null and request.region != "" and request.region != "ALL"'>
+            AND sc.region01 = #{request.region}
+        </if>
+        <if test='request.regionKeyword != null and request.regionKeyword != ""'>
+            AND (sc.region01 LIKE CONCAT('%', #{request.regionKeyword}, '%')
+            OR sc.region02 LIKE CONCAT('%', #{request.regionKeyword}, '%'))
+        </if>
+
+        <!-- 성별 필터링 -->
+        <if test='request.useGender != null and request.useGender == true'>
+            AND (
+                (dl.flag = 'S' AND st.gender IS NOT NULL)
+                OR (dl.flag = 'W' AND w.gender IS NOT NULL)
+            )
+        </if>
+
+        GROUP BY sl.symptom
+        ORDER BY count DESC
+        LIMIT 10
+    </select>
+
+    <!-- 특정 지역 내 상세 증상 Top 10 조회 -->
+    <select id="selectTop10ByRegion" resultType="com.healingsam.angeljournal.owner.adminsettings.symptom.dto.res.AdminSymptomTop10Res">
+        SELECT
+            sl.symptom AS symptomName,
+            COUNT(sl.idx) AS count
+        FROM symptom_log sl
+        INNER JOIN diary_log dl ON sl.diarylog_oid = dl.oid
+        INNER JOIN diary d ON dl.diary_oid = d.oid
+        INNER JOIN school sc ON d.school_oid = sc.oid
+        LEFT JOIN student st ON dl.patient_oid = st.oid AND dl.flag = 'S'
+        LEFT JOIN worker w ON dl.patient_oid = w.oid AND dl.flag = 'W'
+        WHERE dl.dbsts = 'A'
+          AND d.ddate BETWEEN #{request.startDate} AND #{request.endDate}
+          AND sc.region01 = #{request.region}
+
+        <!-- 카테고리 필터링 (선택적) -->
+        <if test='request.sympCatcode != null and request.sympCatcode != ""'>
+            AND sl.symp_catcode = #{request.sympCatcode}
+        </if>
+
+        <!-- 대상 필터링 (요청된 대상들만 조회, 미입력 시 전체) -->
+        <if test='request.targets != null and request.targets.size() > 0'>
+            AND (
+            <foreach collection="request.targets" item="target" separator=" OR ">
+                <choose>
+                    <when test='target == "SPECIAL"'>
+                        (st.special_yn = 'Y' AND st.school_sub IN ('K', 'E', 'M', 'H'))
+                    </when>
+                    <when test='target == "TOCARE"'>
+                        ((dl.flag = 'S' AND st.tocare_yn = 'Y') OR (dl.flag = 'W' AND w.tocare_yn = 'Y'))
+                    </when>
+                    <when test='target == "W"'>
+                        (dl.flag = 'W')
+                    </when>
+                    <when test='target == "C"'>
+                        (dl.flag = 'W' AND w.category = 'E')
+                    </when>
+                    <when test='target == "K" or target == "E" or target == "M" or target == "H"'>
+                        (dl.flag = 'S' AND st.school_sub = #{target})
+                    </when>
+                </choose>
+            </foreach>
+            )
+        </if>
+
+        <!-- 지역 키워드 필터링 (추가 필터) -->
+        <if test='request.regionKeyword != null and request.regionKeyword != ""'>
+            AND (sc.region01 LIKE CONCAT('%', #{request.regionKeyword}, '%')
+            OR sc.region02 LIKE CONCAT('%', #{request.regionKeyword}, '%'))
+        </if>
+
+        <!-- 성별 필터링 -->
+        <if test='request.useGender != null and request.useGender == true'>
+            AND (
+                (dl.flag = 'S' AND st.gender IS NOT NULL)
+                OR (dl.flag = 'W' AND w.gender IS NOT NULL)
+            )
+        </if>
+
+        GROUP BY sl.symptom
+        ORDER BY count DESC
+        LIMIT 10
+    </select>
+
+</mapper>

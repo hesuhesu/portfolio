@@ -1,0 +1,291 @@
+@use '../../../../styles/common/variables' as *;
+@use '../../../../styles/common/mixins' as *;
+
+// 서비스 이용약관 페이지 전용 레이아웃
+.terms-of-service-main {
+  max-width: 1080px;
+
+  &__hero {
+    margin-bottom: 24px;
+    padding: 28px 32px;
+    border-radius: 12px;
+    border: 1px solid #e8eaf0;
+    background: linear-gradient(135deg, #f8f9fc 0%, #ffffff 55%);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  }
+
+  &__hero-badge {
+    display: inline-block;
+    margin-bottom: 12px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    background: #eef1f8;
+    color: #4a5568;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  &__hero-desc {
+    margin-bottom: 10px;
+    font-size: 15px;
+    line-height: 1.65;
+    color: #333;
+  }
+
+  &__hero-date {
+    font-size: 14px;
+    color: #888;
+    text-align: right;
+  }
+
+  &__summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+    margin: 24px 0 20px;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__summary-card {
+    @include flex_col;
+    gap: 6px;
+    min-height: 108px;
+    padding: 16px 18px;
+    border-radius: 10px;
+    border: 1px solid #e4e7ee;
+    background: #fff;
+  }
+
+  &__summary-label {
+    font-size: 13px;
+    color: #888;
+  }
+
+  &__summary-value {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #222;
+    word-break: keep-all;
+  }
+
+  &__summary-desc {
+    font-size: 12px;
+    line-height: 1.4;
+    color: #aaa;
+  }
+
+  &__quick-nav {
+    @include flex_row_center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 18px;
+    border-top: 1px solid #eceef3;
+  }
+
+  &__quick-nav-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #666;
+    white-space: nowrap;
+  }
+
+  &__quick-nav-list {
+    @include flex_row_center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__quick-nav-btn {
+    padding: 6px 14px;
+    border: 1px solid #d8dce6;
+    border-radius: 20px;
+    background: #fff;
+    color: #444;
+    font-size: 13px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+
+    &:hover {
+      border-color: #9aa3b5;
+      background: #f5f7fb;
+    }
+  }
+
+  &__related-links {
+    @include flex_row_center;
+    gap: 10px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px dashed #e4e7ee;
+  }
+
+  &__related-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #666;
+  }
+
+  &__related-btn {
+    padding: 6px 14px;
+    border: none;
+    border-radius: 6px;
+    background: #eef1f8;
+    color: #3d4a63;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+      background: #e2e7f2;
+    }
+  }
+
+  &__article {
+    scroll-margin-top: 20px;
+    padding: 22px 24px;
+    border-radius: 10px;
+    border: 1px solid #eceef3;
+    background: #fff;
+  }
+
+  &__article-head {
+    @include flex_row_center;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #f0f2f6;
+  }
+
+  &__article-number {
+    flex-shrink: 0;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: #3d4a63;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  &__article-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: #222;
+  }
+
+  &__article-body {
+    @include flex_col;
+    gap: 14px;
+  }
+
+  &__paragraph {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.65;
+    color: #444;
+    word-break: keep-all;
+  }
+
+  &__table-wrap {
+    @include flex_col;
+    gap: 8px;
+
+    // 약관 표는 전체 노출 — 목록용 스크롤·고정 높이 해제
+    .table_wrap {
+      overflow-y: visible;
+      max-height: none;
+    }
+  }
+
+  &__table-caption {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #555;
+  }
+
+  &__table {
+    tbody tr {
+      height: auto;
+    }
+
+    th,
+    td {
+      vertical-align: middle;
+      padding-top: 12px;
+      padding-bottom: 12px;
+    }
+
+    th {
+      font-size: 14px;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    td {
+      font-size: 14px;
+      line-height: 1.55;
+      word-break: keep-all;
+
+      &.t-left {
+        text-align: left;
+      }
+
+      &.t-right {
+        text-align: right;
+      }
+    }
+  }
+
+  &__supplement {
+    scroll-margin-top: 20px;
+    padding: 20px 24px;
+    border-radius: 10px;
+    background: #f8f9fc;
+    border: 1px solid #e8eaf0;
+
+    &-title {
+      margin: 0 0 10px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #333;
+    }
+
+    &-text {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #555;
+    }
+  }
+}
+
+@media (max-width: 1024px) {
+  .terms-of-service-main {
+    &__summary-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+}
+
+@media (max-width: 640px) {
+  .terms-of-service-main {
+    &__hero {
+      padding: 20px 18px;
+    }
+
+    &__summary-grid {
+      grid-template-columns: 1fr;
+    }
+
+    &__article {
+      padding: 16px;
+    }
+  }
+}

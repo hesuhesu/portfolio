@@ -1,0 +1,33 @@
+---
+description: 기타판매(과세/배터리) 재고 — sale_detail 연결·판매취소 시 반품완료(5)·고아 정리
+alwaysApply: false
+---
+
+# 기타판매 재고 고아 방지
+
+## 증상
+
+기타결제(과세 `99999999` / 배터리 `99999998`) 판매 취소 후에도 재고 목록에 `기타판매_과세` 등이 **판매 대기**로 잔존.
+
+## 원인
+
+`SaleService.insertSaleDetail`에서 기타품목 Inventory INSERT 후 **메모리만** `item.setInventoryId` 하고 `sale_detail.inventory_id` 미갱신 → `refundSale`이 `inventoryId == null`을 선결제로 보고 재고 스킵.
+
+## 수정 정본 (코드)
+
+| 위치                           | 동작                                                                           |
+| ------------------------------ | ------------------------------------------------------------------------------ |
+| `SaleService.insertSaleDetail` | `saleMapper.updateSaleDetailInventoryId`로 연결                                |
+| `SaleService.refundSale`       | 기타품목은 재등록/공장반품 없이 `closeMiscInventory` → status **5(반품 완료)** |
+| `SaleService.updateSaleDetail` | 품목 삭제 시 기타재고도 반품 완료(5)                                           |
+| FE `SaleCancelInner`           | 기타판매는 「기타판매」표기, `refundType` 미전송                               |
+
+상태 코드: `5` = 반품 완료(목록 제외). `7`은 체험 중이라 목록(`1,2,4,6,7`)에 남음 — 사용하지 않음.
+
+## 데이터 정리
+
+`V202607291200__cleanup_orphan_misc_sale_inventory.sql` — **취소(CANCELED) 판매 기준**으로만 `inventory_status_sale = 5` UPDATE.
+
+- A) `sale_detail.inventory_id`로 취소 판매에 연결된 기타재고
+- B) `inventory_id` NULL인 취소 기타판매 + 동일 가맹·상품·`sale_date`=이력 최초일 미연결 재고
+- 활성(미취소) 기타판매 재고·이미 5인 건 제외

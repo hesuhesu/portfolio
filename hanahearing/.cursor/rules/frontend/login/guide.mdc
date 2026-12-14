@@ -1,0 +1,112 @@
+---
+description: "로그인·인증 흐름 — PublicLayout login/*·api/auth·api/user·JWT·리이슈(axios)"
+globs: "hanahearing_frontend/src/page/login/**/*.tsx","hanahearing_frontend/src/page/login/**/*.ts","hanahearing_frontend/src/api/login/**/*.ts"
+alwaysApply: false
+---
+
+# login — 프론트엔드 가이드
+
+**라우트**: `RouterConfig.tsx` — `PublicLayout` 하위 `login/*` → `page/login/Login.tsx` (`<Routes>`).  
+**백엔드**: [`backend/authentication/guide.mdc`](../../backend/authentication/guide.mdc) — `POST /api/auth/login`, `POST /api/auth/reissue`, `GET /api/auth/client-info`  
+**백엔드(사용자·인증코드)**: [`backend/user/guide.mdc`](../../backend/user/guide.mdc) — `UserController` `/api/user/*` (가입·인증코드·`validateUserInfo`).
+
+`member_term/:id` 는 `Login` 밖 **동급** 경로(`PublicLayout` 직계)이며, **로그인 셸** `page/login/Login.tsx` 내부 `member_term` 과는 별도(퍼블 `MemberTermDetail`).
+
+---
+
+## 1. `page/login/Login.tsx` — 하위 경로
+
+| path ( `login` 기준 ) | 컴포넌트 | 용도 |
+|------------------------|----------|------|
+| `/` | `main/Login.tsx` | 아이디/비밀번호·**아이디 저장**·`usePostAuthLogin` |
+| `/find_id` | `find_id/FindId.tsx` | 이메일 인증 → `authCodeFind` → 성공 시 `login/find_id/success` |
+| `/find_id/success` | `find_id/features/Success.tsx` | 찾은 아이디 표시 |
+| `/find_id/fail` | `find_id/features/Fail.tsx` | 실패 화면 |
+| `/find_password` | `find_password/FindPassword.tsx` | `validateUserInfo` → 인증 → `auth-code/update` |
+| `/find_password/success` | `find_password/features/Success.tsx` | 비밀번호 변경 완료 |
+| `/member_term` | `sign_up/features/MemberTerm.tsx` | 약관(가입 전) |
+| `/member_sign_up` | `sign_up/MemberSignUp.tsx` | 회원가입 폼·`useGetFranchise`·`getAuthClientInfoApi` |
+| `*` | → `hana/not_found` | |
+
+링크 베이스 URL: `process.env.REACT_APP_URL_PATH` + `/login/...` (예: 메인 로그인 화면의 아이디 찾기 등).
+
+---
+
+## 2. API 모듈 — `src/api/login/`
+
+### 2.1 `Login.ts` — 인증 전용 (`basePath` 사실상 `api/auth/`)
+
+| 함수 | HTTP | 경로 | 비고 |
+|------|------|------|------|
+| `postAuthloginApi` | POST | `/api/auth/login` | `withCredentials: true`; 바디 `{ loginId, password }` |
+| `postAuthReissueApi` | POST | `/api/auth/reissue` | 쿠키 모드 vs `localStorage` `hanahearing_refreshToken` 바디; 요청 시 `skipAuth` (아래 3절) |
+
+### 2.2 `FindId.ts` — 아이디 찾기
+
+| 함수 | HTTP | 경로 |
+|------|------|------|
+| `authCodeSendMissingApi` | GET | `/api/user/auth-code/send/missing/{email}` |
+| `authCodeFindeApi` | POST | `/api/user/auth-code/find/{data}` — 소스 상 경로 변수·바디 동일 문자열 전달 |
+
+### 2.3 `FindPassword.ts`
+
+| 함수 | HTTP | 경로 |
+|------|------|------|
+| `authCodeSendMissingApi` | GET | `/api/user/auth-code/send/missing/{email}` |
+| `userAuthCodeUpdateApi` | POST | `/api/user/auth-code/update` |
+| `getUserValidateUserInfoApi` | GET | `/api/user/validateUserInfo` (`params`) |
+
+### 2.4 `SignUp.ts` — 회원가입·약관
+
+| 함수 | HTTP | 경로 |
+|------|------|------|
+| `findTermApi` | GET | `/api/user/find-terms` |
+| `checkIdApi` | GET | `/api/user/check-id` |
+| `checkEmailApi` | GET | `/api/user/check-email` |
+| `authCodeSendMissingApi` | GET | `/api/user/auth-code/send/missing/{email}` |
+| `authCodeSendJoinApi` | GET | `/api/user/auth-code/send/join/{email}` |
+| `authCodeVerifyApi` | GET | `/api/user/auth-code/verify/{email}` + `params.code` |
+| `signUpApi` | POST | `/api/user/signup` |
+| `getAuthClientInfoApi` | GET | `/api/auth/client-info` |
+
+---
+
+## 3. `common/utils/axiosConfig.tsx` (교차 참조)
+
+- 요청 인터셉터: `localStorage` `hanahearing_accessToken` → `Authorization: Bearer …` unless `headers.skipAuth`.
+- **401** + `skipAuth` 아님 → `POST /api/auth/reissue` 로 액세스 토큰 갱신 후 원 요청 재시도 (`reissueAccessToken`).
+- 리이슈는 `REACT_APP_USE_COOKIE_REFRESH_TOKEN` 에 따라 **쿠키** 또는 **`refreshToken` 바디**.
+
+---
+
+## 4. 로그인 성공 처리 — `main/hooks/usePostAuthLogin.ts`
+
+1. `res?.data?.code === '0000'` 일 때만 진행.
+2. `hanahearing_accessToken` 저장; 비쿠키 모드면 `hanahearing_refreshToken` 저장.
+3. `localStorage.removeItem('hanahearing_termsAgreed')`.
+4. JWT 페이로드 디코드(`base-64`) 후 `decoded.claims` 에서 **`jwtInfo` jotai atom** 세팅 (`loginId`, `role`, `franchiseIds`, `userId`, …).
+5. **네비게이션**: User-Agent 모바일 판별 시 `mobile/order/search` 또는 `mobile/dashboard`; 데스크톱은 `role` **`1`(본부)** 또는 **`4`(제조)** → `order/search`, 그 외 → `dashboard`.
+
+실패 시 모달: `res.data.message` 또는 기본 문구.
+
+---
+
+## 5. 로그인 폼 부가 동작 — `main/Login.tsx`
+
+- 마운트 시 `useResetData()` + **`clearOrderDraft()`** (주문 임시저장 삭제).
+- **아이디 저장**: `localStorage` 키 `hanahearing_rememberId`.
+- `useLocation().state?.modal` 로 이전 화면에서 전달된 모달 표시.
+
+---
+
+## 6. 아이디/비번 찾기·가입 훅 공유
+
+- **인증코드 검증**: `sign_up/hooks/useAuthCodeVerify.ts` — FindId·FindPassword·MemberSignUp 에서 공통.
+- **아이디 찾기 제출**: `find_password/hooks/useAuthCodeFind.ts` + `FindId.ts` 의 `authCodeFindeApi`.
+- **타이머**: `common/component/AuthTimer`.
+
+---
+
+## 7. 퍼블(`publish`)와의 관계
+
+`publishWithoutMenuRouteList` 에 `login`, `findid`, `findpassword`, `member_signup` 등 **퍼블 전용 엔트리**가 따로 있다. 본 문서는 **앱 라우트 `login/*`** 기준이며, UI·API 재사용 여부는 컴포넌트 import 기준으로 확인한다.

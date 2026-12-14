@@ -1,0 +1,32 @@
+---
+description: "예약 문자(SMS 예약 발송) 도메인에서 참조하는 DB 테이블 목록"
+globs: "hanahearing_backend/**/sms/scheduled/**/*.java","hanahearing_backend/**/sms/common/mapper/SmsMapper.java","hanahearing_backend/**/sms/senderNumbers/mapper/SmsSenderNumbersMapper.java","hanahearing_backend/**/resources/mapper/sms/SmsScheduledMapper.xml","hanahearing_backend/**/resources/mapper/sms/SmsMapper.xml","hanahearing_backend/**/resources/mapper/sms/SmsSenderNumbersMapper.xml"
+alwaysApply: false
+---
+
+# 예약 문자(SMS 예약 발송) — 테이블 참조
+
+예약 발송 **목록·취소·문구·토글**은 `SmsScheduledMapper.xml`, 예약 건 **저장·조회·서비스 여정 신호**는 `SmsMapper.xml`, 발신번호 선택은 `SmsSenderNumbersMapper.xml` 기준이다.
+
+## Mapper 검증 근거
+
+| 파일 | 주요 쿼리 id |
+|------|----------------|
+| `SmsScheduledMapper.xml` | `getSms` / `getSmsCount`(fragment `getSmsFragment`), `getSmsCustomerNameList`, `cancelSmsScheduled`, `getSmsScheduledForm`, `getSmsIsEnable`, `insertSmsScheduledForm`, `updateSmsScheduledForm`, `toggleSmsScheduledActive` |
+| `SmsMapper.xml` | `insertSms`, `getSmsReserveMessageOne`, `getSmsReserveMessage`, `existsNewConsultReserveSmsRecorded` |
+| `SmsSenderNumbersMapper.xml` | `getDefaultNumberByFranchise` (`SmsScheduledService.defaultSendSmsByMenus` 에서 사용) |
+
+## 테이블 목록
+
+| 테이블명 | 참조 위치 | 용도(한 줄) |
+|----------|-----------|-------------|
+| sms | `SmsScheduledMapper.xml` (`getSms`, `cancelSmsScheduled`), `SmsMapper.xml` (`insertSms`, `getSmsReserveMessage*`, `existsNewConsultReserveSmsRecorded`) | 예약 발송 건별 메타·소프트 삭제(`deleted_at`), Aligo `msg_id`와 `type`/`ref_id` 매핑 |
+| franchise | `SmsScheduledMapper.xml` (`getSmsFragment` JOIN), `SmsSenderNumbersMapper.xml` (`findSenderNumbersList`) | 목록 가맹점명·키워드 필터 조인 |
+| customer | `SmsScheduledMapper.xml` (`getSmsFragment` 키워드 EXISTS, `getSmsCustomerNameList`) | 이름 검색·고객명 목록 표시 |
+| reserve | `SmsMapper.xml` (`existsNewConsultReserveSmsRecorded` INNER JOIN) | 신규 상담 예약 SMS 기록 여부(`purpose IN (1,2)`, type N/R) |
+| sms_franchise_templates | `SmsScheduledMapper.xml` (form·is_enable·insert/update/toggle) | 가맹점·타입별 예약문구·자동발송 플래그 |
+| sender_numbers | `SmsSenderNumbersMapper.xml` (`getDefaultNumberByFranchise`) | 예약 발송 시 기본 발신번호 |
+
+---
+
+**검증일**: 2026-04-18 — 위 Mapper XML에서 `FROM`/`JOIN`/`INSERT`/`UPDATE` 확인.

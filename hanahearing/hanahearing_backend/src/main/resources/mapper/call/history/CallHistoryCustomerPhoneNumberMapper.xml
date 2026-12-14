@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.call.history.mapper.CallHistoryCustomerPhoneNumberMapper">
+
+    <resultMap id="mapperListMap"
+        type="com.hanahearing.call.history.dto.res.CallHistoryPhoneNumberListRes" autoMapping="true">
+        <result property="phoneType" column="phone_type" />
+        <result property="customerPhoneNumberId" column="customer_phone_number_id" />
+        <result property="number" column="number" />
+        <result property="defaultFlag" column="default_flag" />
+        <association property="customerInfo"
+            javaType="com.hanahearing.call.history.dto.res.CallHistoryCustomerInfoRes">
+            <result property="customerId" column="customer_id"/>
+            <result property="name" column="name"/>
+            <result property="customerAlias" column="customer_alias"/>
+        </association>
+
+    </resultMap>
+    <select id="selectCallHistoryMappingList" resultMap="mapperListMap">
+        select cpn.customer_phone_number_id,
+               cpn.phone_type,
+               cpn.number,
+               cpn.default_flag,
+               c.name,
+               c.alias AS customer_alias,
+               c.customer_id
+        from call_history_customer_phone_number p
+                 join customer_phone_number cpn
+                      on p.customer_phone_number_id = cpn.customer_phone_number_id
+                 join customer c on c.customer_id = cpn.customer_id
+        where cpn.number = #{phoneNumber} AND c.franchise_id = #{franchiseId}
+    </select>
+
+    <select id="selectByEventId">
+        SELECT * FROM call_history_customer_phone_number cp join call_history c on c.call_history_id = cp.call_history_id
+        where c.event_id = #{eventId} and c.call_history_id = #{callHistoryId}
+    </select>
+
+    <select id="selectByCustomerId">
+        SELECT cp.call_history_customer_phone_number_id
+        FROM call_history_customer_phone_number cp
+                 join customer c on cp.customer_id = c.customer_id
+        WHERE c.customer_id = #{customerId}
+    </select>
+
+    <!--  번호와 연결된 고객 번호가 있는지 확인  -->
+    <select id="hasCustomerPhoneNumber">
+        SELECT EXISTS(SELECT *
+                      FROM call_history_customer_phone_number cc
+                               JOIN call_history c ON cc.call_history_id = c.call_history_id
+                      WHERE c.phone_number = #{phoneNumber}
+                        AND c.event_id = #{eventId} FOR UPDATE)
+    </select>
+
+    <!--  통화기록 - 고객 번호 추가  -->
+    <insert id="insertCallHistoryCustomerPhoneNumber"
+        useGeneratedKeys="true" keyProperty="callHistoryCustomerPhoneNumberId">
+        INSERT INTO call_history_customer_phone_number
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            call_history_id,
+            created_at,
+            updated_at,
+            <if test="customerPhoneNumberId != null">customer_phone_number_id</if>
+        </trim>
+        VALUES
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            #{callHistoryId},
+            CURRENT_TIMESTAMP,
+            CURRENT_TIMESTAMP,
+            <if test="customerPhoneNumberId != null">#{customerPhoneNumberId}</if>
+        </trim>
+    </insert>
+
+    <!--  고객 번호 연결 업데이트  -->
+    <update id="updateCustomerPhoneNumberId"
+        parameterType="com.hanahearing.domain.CallHistoryCustomerPhoneNumber">
+        UPDATE call_history_customer_phone_number
+        SET customer_phone_number_id = #{customerPhoneNumberId}
+        WHERE call_history_customer_phone_number_id = #{callHistoryCustomerPhoneNumberId}
+    </update>
+
+    <!--  동일 번호·동일 가맹점의 미연결 통화기록 일괄 연결 (customer_phone_number_id IS NULL 만 대상)
+          주의: franchise_id 조건 필수. 제거 시 다른 가맹점 통화기록까지 변경됨  -->
+    <update id="updateUnlinkedByPhoneNumberAndFranchise">
+        UPDATE call_history_customer_phone_number chcpn
+        SET customer_phone_number_id = #{customerPhoneNumberId}
+        FROM call_history ch
+        WHERE ch.call_history_id = chcpn.call_history_id
+          AND ch.phone_number = #{phoneNumber}
+          AND chcpn.customer_phone_number_id IS NULL
+        <if test="franchiseId != null">
+          AND ch.franchise_id = #{franchiseId}
+        </if>
+        <if test="franchiseId == null">
+          AND ch.franchise_id IS NULL
+        </if>
+    </update>
+
+    <!--  통화기록 - 고객 번호 삭제  -->
+    <delete id="deleteCallHistoryCustomerPhoneNumber">
+        DELETE
+        FROM call_history_customer_phone_number
+        WHERE call_history_id = #{callHistoryId}
+    </delete>
+</mapper>

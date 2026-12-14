@@ -1,0 +1,16 @@
+---
+description: "config 패키지(com.hanahearing.config) — Mapper·DB 참조 없음(L0)"
+globs: "hanahearing_backend/**/com/hanahearing/config/**/*.java"
+alwaysApply: false
+---
+
+# config — 테이블 참조
+
+본 모듈은 **Spring `@Configuration`·외부 클라이언트 빈**만 정의합니다.
+
+## 테이블 목록
+
+본 모듈에서 직접 참조하는 Mapper XML이 없습니다. (`resources/mapper/config/` 없음.)
+
+- **루트 `com.hanahearing.config`**: `SwaggerConfig`, `WebClientConfig`, `BarobillConfig` 만 해당.
+- **`com.hanahearing.customer.service.callai.config`** 등 **다른 패키지의 `config` 서브패키지**는 고객·통화 AI 규칙 문서 범위이며, 이 파일의 globs와 별개로 다룹니다 ([`../customer/guide.mdc`](../customer/guide.mdc) 참고).

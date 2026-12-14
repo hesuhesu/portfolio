@@ -1,0 +1,98 @@
+---
+description: 데스크톱 일정관리 — schedule/*·캘린더·우측 중간카드·api/schedule·call-history·백엔드 schedule/customer 교차
+globs: "hanahearing_frontend/src/page/schedule/**/*.tsx","hanahearing_frontend/src/page/schedule/**/*.ts","hanahearing_frontend/src/api/schedule/**/*.ts"
+alwaysApply: false
+---
+
+# schedule — 프론트엔드 가이드
+
+**라우트**: `RouterConfig.tsx` — `PrivateLayout` 하위 **`schedule/*`** → `page/schedule/Schedule.tsx` (`/` → `main/Main.tsx`, `*` → `not_found`).  
+**메뉴**: [`menuList.ts`](../../../../hanahearing_frontend/src/common/utils/menuList.ts) `일정관리` → `${URL}/schedule`.  
+**백엔드**: [`backend/schedule/guide.mdc`](../../backend/schedule/guide.mdc) (`POST /api/schedule/calendar`·`/card` → `CustomerMiddleService.getCustomerMiddleCard`). 우측 카드 분기·탭 코드 상세는 [`backend/customer/guide.mdc`](../../backend/customer/guide.mdc) 의 **`CustomerMiddleService`** 와 동일.
+
+---
+
+## 1. 진입·전역 상태
+
+| 파일 | 역할 |
+|------|------|
+| `Schedule.tsx` | `<Routes>` — `/`만 `Main`, 나머지 `not_found` |
+| `main/Main.tsx` | 제목 「일정 관리」·`franchiseIdAtom`·`useDynamicSearchParams`(`defaultScheduleApiForm`)·`usePostScheduleCalendar`·`usePostScheduleCard`·**`CustomerDetailCommonDataProvider`** `defaultNavigateUrl='schedule'` |
+
+- **`selectfranchiseId` 변경 시** `useEffect`: `customerId`·`userId` 초기화(빈 배열).
+- **`CustomerDetailCommonDataProvider`** — 고객 카드에서 상세 이동 등 공통 쿼리/네비(`paramExcludeKeys`: `btn`). 고객 상세 패턴은 [`frontend/customer/guide.mdc`](../customer/guide.mdc) 참고.
+
+---
+
+## 2. API — `src/api/schedule/index.ts`
+
+`basePath`: **`api/schedule`**.
+
+| 함수 | HTTP | 경로 | 비고 |
+|------|------|------|------|
+| `postScheduleCalendarApi` | POST | `/calendar` | `ScheduleCalendarApiForm` — 기간·가맹·담당 `userId[]` |
+| `postScheduleCardApi` | POST | `/card` | `ScheduleCardApiForm` — 우측 목록(`GetCustomerMiddleCardReq` 동일 계열) |
+
+### 통화 카드 (일정 API 밖)
+
+**`hooks/useGetCallHistoryCard.ts`** → [`api/dashboard/call_history`](../../../../hanahearing_frontend/src/api/dashboard/call_history.ts) `getCallHistoryCardApi`.  
+`enabled`: `franchiseId`·`date` 있고 **`tab === '6'` 또는 `tab === '0'`** 일 때만(전체·전화 탭에서 통화 목록).
+
+---
+
+## 3. React Query 훅 (`page/schedule/hooks/`)
+
+| 훅 | queryKey | enabled | select |
+|----|-----------|---------|--------|
+| `usePostScheduleCalendar` | `['postScheduleCalendar', data]` | `!!data.franchiseId` | `res.data.result` |
+| `usePostScheduleCard` | `['postScheduleCard', data]` | `!!data.franchiseId` | `res?.data?.result ?? []` |
+| `useGetCallHistoryCard` | `['getCallHistoryCard', franchiseId, date]` | 위 탭 조건 | 통화 카드 배열 |
+
+**카드 요청 필드**: `Main.tsx` 에서 `userId: searchParams.userId[0]` 로 **단일 담당자 id** 전달(`ScheduleCardApiForm.userId`는 `number | null`).
+
+---
+
+## 4. 화면 구성
+
+### 4.1 `features/Filter.tsx`
+
+- **직원 선택** — `AddChargeUserModal` 로 담당자 한 명 선택 시 `userId` 를 **길이 1 배열**로 `setSearchParams`; 해제 시 `[]`.
+- `ScheduleCustomerSearch` 는 import 되어 있으나 **현재 JSX 미사용**(고객명 검색 등은 미연결).
+
+### 4.2 `features/CalendarSection.tsx` — FullCalendar
+
+- **뷰**: `dayGridMonth` / `dayGridWeek` — `searchParams.mode` (`1` 월 / `2` 주), `initialView`·`viewDidMount` 와 동기.
+- **`datesSet`**: 조회 구간 `startDate`·`endDate`·`viewDate`·`mode` 갱신.
+- **일 클릭**: `date` 검색 파라미터 갱신(우측 카드 날짜).
+- **데이터**: `postScheduleCalendar?.eventList` → `convertEventList` — 일자별 `consultationCount`·`callCount`·`reserveCount`·`saleCount`·`repairCount` 를 색상 라벨 이벤트로 표시(백엔드 집계와 동일 명칭).
+- **이벤트 클릭**: `event.id` 의 `*-{type}` → **`tabMapping`** 으로 탭 전환(예: `sale` → **`'8'`**, `reserve` → `'1'`, `call` → `'6'` …).
+
+> **탭 코드 정합**: 백엔드 `CustomerMiddleService` 에서 일정 화면 **판매+체험 병합**은 **`tab === '7'` 또는 `'8'`** 구간에서 처리한다. 캘린더에서 판매 건수 클릭 시 **`tab` 은 `'8'`** 으로 맞춘다. 우측 상단 탭 버튼 중 「판매」는 코드상 **`value: '3'`**(고객관리 ‘판매만’)을 쓰므로, **캘린더 클릭과 버튼만의 동작이 다를 수 있다** — 필요 시 `'8'` 정렬 여부를 코드에서 확인할 것.
+
+### 4.3 `features/CardSection.tsx`
+
+- **탭**: `0` 전체, `2` 상담, `3` 판매, `4` 수리, `1` 예약, `6` 전화 — 상단 컬러 바·아이콘.
+- **`postScheduleCard`**: `dataType` 별 `CardReserve`·`CardConsultation`·`CardSale`·`CardRepair`·`CardExperience` — 고객 상세 중간탭과 **동일 컴포넌트**(`showCustomerButton`, `hideEditButton`; 체험은 `scheduleMode`).
+- **통화**: `tab` 0 또는 6 일 때 `useGetCallHistoryCard` 결과로 `CardCall` `mode='S'`.
+- **딥링크 스크롤**: 쿼리 `rs`·`c`·`s`·`rp`·`ep` 와 카드 DOM `id` (`rs{id}` 등) 매칭 후 `scrollIntoView`.
+
+---
+
+## 5. 타입·기본값 — `interface/index.tsx`
+
+- **`ScheduleApiForm`**: 필터·캘린더·카드 공유 쿼리(`franchiseId`, `tab`, `keyword`, `userId[]`, `startDate`/`endDate`, `date`, `mode`, `viewDate`).
+- **`defaultScheduleCalendarApiForm`**: 당월 시작~종료.
+- **`ScheduleCardApiForm`**: 카드 POST 전용(단일 `userId` 등).
+
+---
+
+## 6. 관련 규칙
+
+- 백엔드 일정 집계·UNION: [`backend/schedule/guide.mdc`](../../backend/schedule/guide.mdc)
+- 우측 카드·탭 분기: [`backend/customer/guide.mdc`](../../backend/customer/guide.mdc) (`CustomerMiddleService`)
+- 통화 API 공유: [`frontend/dashboard/guide.mdc`](../dashboard/guide.mdc) (`api/dashboard/call_history`)
+- 가맹 ID: [`frontend/core/franchise-id-flow.mdc`](../core/franchise-id-flow.mdc)
+
+---
+
+**검증일**: 2026-04-18 — `page/schedule/*`, `api/schedule/index.ts`, `RouterConfig` `schedule/*`, `CustomerMiddleService` 탭 분기 대조.

@@ -1,0 +1,1694 @@
+@use '../common/variables';
+@use '../common/mixins';
+
+.healthcheck_wrap {
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: row;
+  .side_list_wrap {
+    width: 340px;
+    max-width: 340px;
+    // min-width: 340px;
+    min-height: 100vh;
+    height: 100%;
+    background-color: #f4f4f4;
+    // padding: 40px 20px 0px 20px;
+    padding-top: 40px;
+    box-sizing: border-box;
+    .side_header {
+      width: 100%;
+      margin: 0 auto;
+      @include mixins.flex_row_center_between;
+      padding: 0px 30px;
+      margin-bottom: 38px;
+      h3 {
+        font-size: 32px;
+        font-weight: 700;
+        color: #222;
+        @include mixins.flex_row_center;
+        white-space: nowrap;
+        &:first-of-type {
+          margin-right: 8px;
+          &::before {
+            content: '';
+            width: 60px;
+            height: 46px;
+            display: inline-block;
+            background: url('/assets/images/healthcheck_img1.png') no-repeat
+              center;
+            background-size: contain;
+            margin-right: 20px;
+          }
+        }
+      }
+    }
+    .wait_list_wrap {
+      width: 100%;
+      height: calc(100vh - 40px - 46px - 38px);
+      max-height: calc(100vh - 40px - 46px - 38px);
+      overflow: auto;
+      user-select: none;
+      outline: none;
+      ul {
+        padding: 0px 20px;
+        @include mixins.flex_col_center;
+        gap: 15px;
+        width: 100%;
+        padding-bottom: 15px;
+        li {
+          width: 100%;
+          height: 74px;
+          border-radius: 16px;
+          background-color: #fff;
+          border: 1px solid #eeeeee;
+          padding: 18px 20px;
+          @include mixins.flex_row_center_between;
+          > span {
+            color: #444;
+            font-size: 24px;
+            font-weight: 700;
+            text-align: left;
+          }
+          > .state {
+            background-color: #b5b5b5;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 20px;
+            color: #fff;
+            text-align: center;
+            width: 84px;
+            height: 38px;
+            @include mixins.flex_center_center;
+          }
+          &.active {
+            background-color: variables.$primary-color;
+            border-color: variables.$primary-color;
+            box-shadow: 2px 2px 4px 0px #00000033;
+            > span {
+              color: #fff;
+            }
+            > .state {
+              background-color: #fbb544;
+              color: #fff;
+            }
+          }
+        }
+      }
+    }
+  }
+  .right_contents_wrap {
+    flex-grow: 1;
+    width: 100%;
+    height: 100vh;
+    // @include mixins.flex_col_center_between;
+    // justify-content: center;
+    // overflow: auto;
+    // padding: 70px 0px;
+    @include mixins.flex_col_center;
+    // justify-content: center;
+    justify-content: space-around;
+    // justify-content: space-between;
+    // justify-content: flex-start;
+    position: relative;
+    // padding: 70px 0px;
+    overflow-x: auto;
+    h2 {
+      font-weight: 700;
+      font-size: 64px;
+      color: variables.$primary-color;
+      line-height: 56px;
+      @include mixins.flex_center_center;
+      // margin-top: 50px;
+      // margin-top: 20px;
+      margin-bottom: 48px;
+      &::before {
+        content: '';
+        height: 56px;
+        width: 80px;
+        display: inline-block;
+        background: url('/assets/images/healthcheck_img2.png') no-repeat center;
+        background-size: contain;
+        margin-right: 13px;
+      }
+    }
+    p {
+      text-align: center;
+      &.health-p1 {
+        text-align: center;
+        font-weight: 700;
+        font-size: 32px;
+        line-height: 56px;
+        color: #222;
+        margin-bottom: 12px;
+      }
+      &.health-p2 {
+        text-align: center;
+        font-weight: 700;
+        font-size: 24px;
+        line-height: 36px;
+        color: #222;
+        // margin-bottom: 70px;
+        // margin-bottom: 30px;
+        span {
+          font-weight: 700;
+          font-size: 36px;
+          color: #ee5454;
+        }
+      }
+    }
+    // .grade_btns_wrap {
+    //   width: 100%;
+    //   // width: fit-content;
+    //   // max-width: 1350px;
+    //   // max-width: 1355px;
+    //   margin: 0 auto;
+    //   display: flex;
+    //   flex-direction: row;
+    //   flex-wrap: wrap;
+    //   // justify-content: flex-start;
+    //   justify-content: center;
+    //   // justify-content: space-between;
+    //   gap: 17.72px 25px;
+    //   max-height: 688.59px;
+    //   overflow-y: auto;
+    //   button {
+    //     width: 250px;
+    //     height: 100px;
+    //     background-color: #fff;
+    //     border: 2px solid variables.$primary-color;
+    //     border-radius: 8px;
+    //     color: variables.$primary-color;
+    //     text-align: center;
+    //     font-weight: 700;
+    //     font-size: 40px;
+    //     line-height: 150%;
+    //     &.active,
+    //     &:hover {
+    //       background-color: variables.$primary-color;
+    //       color: #fff;
+    //     }
+    //   }
+    // }
+    .grade_btns_scroll {
+      width: 100%;
+      max-width: 1370px;
+      // overflow-x: hidden;
+      overflow-y: auto;
+      max-height: 689px;
+      // flex-grow: 1;
+      margin-top: 40px;
+      margin-bottom: 40px;
+      // padding-top: 60px;
+      // display: flex;
+      // align-items: center;
+    }
+    .grade_btns_wrap {
+      // flex-grow: 1;
+      margin: 0 auto;
+      width: 100%;
+      max-width: 1350px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      // grid-template-columns: repeat(auto-fit, minmax(max(120px, 100%/6), 1fr));
+      gap: 17.72px 25px;
+      // max-height: 689px;
+      // overflow-x: hidden;
+      // overflow-y: auto;
+      justify-content: center;
+      justify-items: center;
+      // 30개 버튼(6줄 × 5개)까지는 스크롤 없음
+      // &:not(:has(:nth-child(31))) {
+      //   overflow-y: hidden;
+      // }
+      &:has(:nth-child(-n + 4):last-child) {
+        &:has(:nth-child(-n + 4):last-child) {
+          grid-template-columns: repeat(
+            auto-fit,
+            minmax(0, 1fr)
+          ); /* 균등 분배 */
+          justify-content: stretch;
+
+          button {
+            width: 100%; /* 187px 고정 대신 부모 그리드 셀 꽉 채움 */
+          }
+        }
+        justify-content: center;
+      }
+
+      button {
+        width: 100%;
+        height: 100px;
+        background-color: #fff;
+        border: 2px solid variables.$primary-color;
+        border-radius: 8px;
+        color: variables.$primary-color;
+        text-align: center;
+        font-weight: 700;
+        font-size: 38px;
+        line-height: 120%;
+        white-space: pre-line;
+        // 버튼 비율 유지
+        // aspect-ratio: 250/100;
+        min-height: 60px; // 최소 높이 설정
+        // padding: 5px;
+        &.active,
+        &:hover {
+          background-color: variables.$primary-color;
+          color: #fff;
+        }
+      }
+      &.name_list {
+        button {
+          &:nth-child(10n + 6),
+          &:nth-child(10n + 7),
+          &:nth-child(10n + 8),
+          &:nth-child(10n + 9),
+          &:nth-child(10n + 10) {
+            background-color: #f2f2f2;
+          }
+          &.active,
+          &:hover {
+            background-color: variables.$primary-color;
+            color: #fff;
+          }
+        }
+      }
+    }
+    .right_bottom_wrap {
+      @include mixins.flex_col_center;
+      // margin-top: 74.56px;
+      // margin-top: auto;
+      // margin-top: 30px;
+      p {
+        margin-top: 30px;
+        font-size: 24px;
+        color: #222;
+        font-weight: 500;
+        line-height: 36px;
+        b {
+          font-weight: 700;
+          color: #222;
+        }
+      }
+    }
+    .sub-title {
+      text-align: center;
+      font-weight: 700;
+      font-size: 64px;
+      line-height: 56px;
+      color: #222;
+      // margin-bottom: 60px;
+    }
+    .home_btn {
+      position: absolute;
+      right: 35px;
+      top: 35px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background-color: variables.$primary-color;
+      background: url('/assets/icons/home_icon.svg') variables.$primary-color
+        no-repeat center;
+    }
+  }
+  .right_contents_wrap2 {
+    flex-grow: 1;
+    width: 100%;
+    height: 100vh;
+    position: relative;
+    // padding-top: 154px;
+    padding-top: 130px;
+    padding-bottom: 60px;
+    @include mixins.flex_col_center;
+    // justify-content: space-between;
+    .home_btn {
+      position: absolute;
+      right: 35px;
+      top: 35px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background-color: variables.$primary-color;
+      background: url('/assets/icons/home_icon.svg') variables.$primary-color
+        no-repeat center;
+    }
+    .form_title {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 1060px;
+      height: 94px;
+      background-color: #fbb544;
+      border-bottom-left-radius: 16px;
+      border-bottom-right-radius: 16px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 40px;
+      color: #fff;
+      @include mixins.flex_center_center;
+    }
+    .form_name_wrap {
+      position: absolute;
+      left: 0;
+      top: 124px;
+      width: 212px;
+      height: 74px;
+      background-color: #40aad1;
+      border-top-right-radius: 16px;
+      border-bottom-right-radius: 16px;
+      @include mixins.flex_center_center;
+      // padding-left: 5px;
+      span {
+        font-size: 24px;
+        line-height: 30px;
+        color: #fff;
+        word-break: keep-all;
+        text-align: center;
+        b {
+          font-weight: 700;
+          color: #fff;
+        }
+      }
+    }
+    .health_form_wrap {
+      width: 100%;
+      max-width: 1060px;
+      margin: 0 auto;
+      .health_quest_group {
+        margin-bottom: 50px;
+        h5 {
+          font-weight: 700;
+          font-size: 32px;
+          line-height: 133%;
+          color: #222;
+          margin-bottom: 25px;
+          > span {
+            color: #555555;
+            font-size: 24px;
+            margin-left: 15px;
+          }
+        }
+        .health_check_wrap {
+          @include mixins.flex_row_center;
+          gap: 30px;
+          margin-left: 50px;
+          .check_btn_group {
+            cursor: pointer;
+            user-select: none;
+            width: fit-content;
+            @include mixins.flex_row_center;
+            gap: 12px;
+            button.num_btn {
+              width: 40px;
+              height: 40px;
+              min-width: 40px;
+              min-height: 40px;
+              border: 3px solid #ababab;
+              border-radius: 50%;
+              @include mixins.flex_center_center;
+              font-weight: 700;
+              font-size: 20px;
+              // line-height: 30px;
+              // line-height: 100%;
+              color: #222;
+              background-color: #fff;
+              transition: none;
+            }
+            span {
+              font-size: 24px;
+              color: #222;
+              line-height: 100%;
+              white-space: nowrap;
+            }
+            &.active,
+            &:focus,
+            &:active {
+              button.num_btn {
+                border-color: variables.$primary-color;
+                color: variables.$primary-color;
+                position: relative;
+                &::after {
+                  content: '';
+                  width: 43.59px;
+                  height: 36.42px;
+                  display: inline-block;
+                  background: url('/assets/icons/health_check_icon1.svg')
+                    no-repeat center;
+                  background-size: contain;
+                  position: absolute;
+                  // right: -2.94x;
+                  bottom: 23.01px;
+                }
+              }
+            }
+            &.flex1 {
+              flex-grow: 1;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+.healthcheck_input {
+  height: 54px;
+  font-size: 24px !important;
+  color: #222;
+  padding-left: 20px;
+  background-color: #f9f9f9 !important;
+  color: #222;
+  border-color: #e3e3e3;
+  // &:disabled {
+  //   background-color: #f9f9f9;
+  //   color: #222;
+  //   border-color: #e3e3e3;
+  // }
+}
+
+.health_gauge_wrap {
+  position: relative;
+  width: 100%;
+  padding-left: 5.99px;
+  .emoji_wrap {
+    max-width: 1025.29px;
+    width: 100%;
+    @include mixins.flex_row_center_between;
+    margin-bottom: 16.45px;
+    article.emoji {
+      width: 89.3px;
+      height: 89.3px;
+      z-index: 3;
+      @include mixins.flex_center_center;
+      > img {
+        object-fit: contain;
+        width: 100%;
+      }
+    }
+  }
+  .gauge_btns_wrap {
+    width: 100%;
+    max-width: 1025.29px;
+    height: 67.3px;
+    // border-radius: 16px;
+    // overflow: hidden;
+    @include mixins.flex_row_center_between;
+    button.pain_gauge {
+      height: 100%;
+      flex: 1;
+      font-weight: 700;
+      font-size: 30px;
+      line-height: 30px;
+      color: #fff;
+      text-align: center;
+      position: relative;
+      &:nth-of-type(1) {
+        background-color: #78d0bb;
+        border-top-left-radius: 16px;
+        border-bottom-left-radius: 16px;
+      }
+      &:nth-of-type(2) {
+        background-color: #78d085;
+      }
+      &:nth-of-type(3) {
+        background-color: #bbd078;
+      }
+      &:nth-of-type(4) {
+        background-color: #f8db69;
+      }
+      &:nth-of-type(5) {
+        background-color: #f8c169;
+      }
+      &:nth-of-type(6) {
+        background-color: #f89c69;
+      }
+      &:nth-of-type(7) {
+        background-color: #f9925a;
+      }
+      &:nth-of-type(8) {
+        background-color: #f88a69;
+      }
+      &:nth-of-type(9) {
+        background-color: #fe776b;
+      }
+      &:nth-of-type(10) {
+        background-color: #ff6355;
+      }
+      &:nth-of-type(11) {
+        background-color: #fd4646;
+        border-top-right-radius: 16px;
+        border-bottom-right-radius: 16px;
+      }
+      // &.active,
+      // &:active,
+      // &:focus {
+      //   &::after {
+      //     content: '';
+      //     width: 43.59px;
+      //     height: 36.42px;
+      //     display: inline-block;
+      //     background: url('/assets/icons/health_check_icon2.svg') no-repeat
+      //       center;
+      //     background-size: contain;
+      //     position: absolute;
+      //     top: -21.14px;
+      //     left: 50%;
+      //     transform: translateX(-50%);
+      //   }
+      // }
+      &.active {
+        &::after {
+          content: '';
+          width: 43.59px;
+          height: 36.42px;
+          display: inline-block;
+          background: url('/assets/icons/health_check_icon2.svg') no-repeat
+            center;
+          background-size: contain;
+          position: absolute;
+          top: -21.14px;
+          left: 50%;
+          transform: translateX(-50%);
+        }
+      }
+    }
+  }
+  .dashed_wrap {
+    > div {
+      position: absolute;
+      width: 0px;
+      height: 288.66px;
+      border: 1px dashed #b5b5b5;
+      top: 0;
+    }
+    .dashed_border1 {
+      left: 118.16px;
+    }
+    .dashed_border2 {
+      left: 399.35px;
+    }
+    .dashed_border3 {
+      right: 377.98px;
+    }
+    .dashed_border4 {
+      right: 189.53px;
+    }
+  }
+  .gauge_guide_text_wrap {
+    width: 100%;
+    height: 70px;
+    display: flex;
+    flex-direction: row;
+    // justify-content: space-between;
+    margin-top: 21px;
+    span {
+      font-size: 24px;
+      color: #000;
+      line-height: 140%;
+      text-align: center;
+      // position: absolute;
+      &.gauge_text1 {
+        // left: 0;
+        width: 115px;
+        text-align: left;
+      }
+      &.gauge_text2 {
+        width: 281.19px;
+        // left: 162.14px;
+      }
+      &.gauge_text3 {
+        width: 282px;
+        // left: 464.24px;
+      }
+      &.gauge_text4 {
+        width: 188.45px;
+        // left: 709.65px;
+      }
+      &.gauge_text5 {
+        // left: 892.67px;
+        flex: 1;
+      }
+    }
+  }
+}
+
+.health_bottom_btns_wrap {
+  width: 1060px;
+  margin: 0 auto;
+  margin-top: 10px;
+  gap: 20px;
+}
+
+.health_input_wrap {
+  span {
+    white-space: nowrap;
+    font-weight: 700;
+    font-size: 24px;
+    color: #222;
+    margin-right: 16px;
+  }
+}
+
+.healthcheck_textarea {
+  height: 142px;
+  padding: 20px !important;
+  line-height: 140% !important;
+  border-color: #e3e3e3 !important;
+}
+
+.health_input_wrap2 {
+  margin-top: 30px;
+  margin-left: 50px;
+}
+
+.health_bottom_btns_wrap {
+  button.line.health_check {
+    width: 380px !important;
+  }
+  button.color1.health_check {
+    // width: 100%;
+    flex-grow: 1;
+  }
+}
+
+// 반응형 처리
+
+@media (max-height: 1000px) {
+  .healthcheck_wrap {
+    .right_contents_wrap {
+      .sub-title {
+        // font-size: 48px;
+        // margin-bottom: 30px;
+      }
+      .grade_btns_wrap {
+        button {
+          height: 90px;
+        }
+      }
+    }
+  }
+}
+
+// @media (max-width: 1700px) {
+//   .healthcheck_wrap {
+//     .side_list_wrap {
+//       width: 280px;
+//       .side_header {
+//         h3 {
+//           font-size: 25px;
+//         }
+//       }
+//     }
+//   }
+// }
+
+// @media (max-width: 1200px) {
+//   .healthcheck_wrap {
+//     .side_list_wrap {
+//       width: 250px;
+//       .side_header {
+//         h3 {
+//           font-size: 21px;
+//         }
+//       }
+//     }
+//   }
+// }
+
+/* 반응형 768 */
+
+@media (max-width: 1024px) {
+  .healthcheck_wrap {
+    .side_list_wrap {
+      width: 150px;
+      padding-top: 16px;
+      .side_header {
+        padding: 0px 10px;
+        margin-bottom: 15px;
+        h3 {
+          font-size: 13px;
+          &:first-of-type {
+            &::before {
+              width: 22.44px;
+              height: 18.37px;
+            }
+          }
+        }
+      }
+      .wait_list_wrap {
+        height: calc(100vh - 55px);
+        max-height: calc(100vh - 55px);
+        ul {
+          padding: 0px 8px;
+          gap: 6px;
+          li {
+            height: 30px;
+            padding: 7px 8px;
+            border-radius: 6.4px;
+            > span {
+              font-size: 12px;
+            }
+            > .state {
+              font-size: 8px;
+              width: 33px;
+              height: 15px;
+            }
+          }
+        }
+      }
+    }
+    .right_contents_wrap {
+      padding: 48px 0px;
+      padding-bottom: 27px;
+      h2 {
+        font-size: 25px;
+        margin-bottom: 18px;
+        line-height: 22.4px;
+        &::before {
+          width: 28.72px;
+          height: 22.4px;
+        }
+      }
+      .sub-title {
+        font-size: 25px;
+        margin-bottom: 18px;
+        line-height: 22.4px;
+      }
+      p.health-p1 {
+        font-size: 12.8px;
+        line-height: 22.4px;
+      }
+      p.health-p2 {
+        font-size: 9.6px;
+        line-height: 14.4px;
+        span {
+          font-size: 14.4px;
+          line-height: 14.4px;
+        }
+      }
+      .grade_btns_scroll {
+        margin-top: 25px;
+        margin-bottom: 25px;
+      }
+      .grade_btns_wrap {
+        max-width: 540px;
+        gap: 7px 9px;
+        button {
+          height: 40px;
+          font-size: 16px;
+          border-width: 1px;
+          width: 100px;
+          min-height: auto;
+          border-radius: 3.2px;
+        }
+      }
+      .right_bottom_wrap {
+        img {
+          width: 39.83px;
+          height: 36px;
+        }
+        p {
+          margin-top: 17px;
+          font-size: 9.6px;
+          line-height: 14.4px;
+        }
+      }
+      .home_btn {
+        width: 24px;
+        height: 24px;
+        background-size: 20px;
+      }
+    }
+    .right_contents_wrap2 {
+      padding-top: 60px;
+      .form_title {
+        max-width: 424px;
+        font-size: 16px;
+        line-height: 22.4px;
+        height: 37.6px;
+      }
+      .form_name_wrap {
+        top: 50px;
+        width: 84.8px;
+        height: 29.6px;
+        border-top-right-radius: 6.4px;
+        border-bottom-right-radius: 6.4px;
+        span {
+          font-size: 9.6px;
+          line-height: 12px;
+        }
+      }
+      .home_btn {
+        width: 24px;
+        height: 24px;
+        background-size: 20px;
+        top: 14px;
+        right: 14px;
+      }
+      .health_form_wrap {
+        max-width: 424px;
+        .health_quest_group {
+          margin-bottom: 20px;
+          h5 {
+            font-size: 15px;
+            margin-bottom: 10px;
+            span {
+              font-size: 12px;
+              margin-left: 5.8px;
+            }
+          }
+          .health_check_wrap {
+            gap: 12px;
+            margin-left: 20px;
+            .check_btn_group {
+              gap: 4.8px;
+              button.num_btn {
+                width: 16px;
+                height: 16px;
+                min-width: 16px;
+                min-height: 16px;
+                font-size: 10px;
+                // line-height: 100%;
+                border-width: 1px;
+              }
+              &.active,
+              &:focus,
+              &:active {
+                button.num_btn {
+                  &::after {
+                    content: '';
+                    width: 16.8px;
+                    height: 11.4px;
+                    display: inline-block;
+                    background: url('/assets/icons/health_check_icon1.svg')
+                      no-repeat center;
+                    background-size: contain;
+                    position: absolute;
+                    // right: -2.94x;
+                    bottom: 10.4px;
+                  }
+                }
+              }
+              span {
+                font-size: 14px;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  .health_bottom_btns_wrap {
+    width: 424px;
+  }
+  button.line.health_check {
+    font-size: 14px;
+    height: 36px;
+    max-width: 540px;
+    border-radius: 6.4px;
+    border-width: 0.8px;
+    &::before {
+      width: 16px;
+      height: 16px;
+      background-size: contain;
+    }
+  }
+  button.color1.health_check {
+    font-size: 14px;
+    height: 36px;
+    border-radius: 6.4px;
+    border-width: 0.8px;
+  }
+  .health_gauge_wrap {
+    .emoji_wrap {
+      max-width: 410.11px;
+      margin-bottom: 10px;
+      article.emoji {
+        width: 35.72px;
+        height: 35.72px;
+      }
+    }
+    .gauge_btns_wrap {
+      max-width: 410.11px;
+      height: 26.92px;
+      button.pain_gauge {
+        font-size: 12px;
+        line-height: 12px;
+        &:nth-of-type(1) {
+          border-top-left-radius: 6.4px;
+          border-bottom-left-radius: 6.4px;
+        }
+        &:nth-of-type(11) {
+          border-top-right-radius: 6.4px;
+          border-bottom-right-radius: 6.4px;
+        }
+        &.active,
+        &:active,
+        &:focus {
+          &::after {
+            width: 16.8px;
+            height: 11.4px;
+            display: inline-block;
+            background: url('/assets/icons/health_check_icon2.svg') no-repeat
+              center;
+            background-size: contain;
+            position: absolute;
+            top: -5px;
+            left: calc(50% + 2px);
+            transform: translateX(-50%);
+          }
+        }
+      }
+    }
+    .gauge_guide_text_wrap {
+      height: 30px;
+      margin-top: 11px;
+      span {
+        font-size: 9.6px;
+        &.gauge_text1 {
+          width: 45px;
+        }
+        &.gauge_text2 {
+          width: 112.48px;
+        }
+        &.gauge_text3 {
+          width: 115px;
+        }
+        &.gauge_text4 {
+          width: 75.38px;
+        }
+        &.gauge_text5 {
+        }
+      }
+    }
+    .dashed_wrap {
+      > div {
+        border-width: 0.4px;
+        transform: scale(0.4);
+        transform-origin: 0 0;
+      }
+      .dashed_border1 {
+        left: 49.87px;
+      }
+      .dashed_border2 {
+        left: 162.34px;
+      }
+      .dashed_border3 {
+        right: 144.7px;
+      }
+      .dashed_border4 {
+        right: 69.33px;
+      }
+    }
+  }
+  .healthcheck_input {
+    height: 21.6px;
+    font-size: 9.6px !important;
+    padding: 4px 8px;
+    border-radius: 3.2px;
+    border-width: 0.4px;
+  }
+  .health_input_wrap {
+    span {
+      font-size: 12px;
+      margin-right: 8.4px;
+    }
+  }
+  .health_input_wrap2 {
+    margin-top: 12px;
+    margin-left: 20px;
+  }
+  .healthcheck_textarea {
+    height: 56.8px !important;
+    padding: 8px !important;
+    border-radius: 3.2px !important;
+  }
+  .health_bottom_btns_wrap {
+    gap: 8px;
+    button.line.health_check {
+      width: 152px !important;
+    }
+  }
+}
+
+/** 1024 기준 */
+@media (max-width: 1440px) and (min-width: 1025px) {
+  .healthcheck_wrap {
+    .side_list_wrap {
+      width: 200px; // 150px → 200px
+      padding-top: 21px; // 16px → 21px
+      .side_header {
+        padding: 0px 13px; // 10px → 13px
+        margin-bottom: 20px; // 15px → 20px
+        h3 {
+          font-size: 17px; // 13px → 17px
+          &:first-of-type {
+            &::before {
+              width: 30px; // 22.44px → 30px
+              height: 24px; // 18.37px → 24px
+            }
+          }
+        }
+      }
+      .wait_list_wrap {
+        height: calc(100vh - 73px); // 55px → 73px
+        max-height: calc(100vh - 73px); // 55px → 73px
+        ul {
+          padding: 0px 11px; // 8px → 11px
+          gap: 8px; // 6px → 8px
+          li {
+            height: 40px; // 30px → 40px
+            padding: 9px 11px; // 7px 8px → 9px 11px
+            border-radius: 8.5px; // 6.4px → 8.5px
+            > span {
+              font-size: 15px; // 9.6px → 13px
+            }
+            > .state {
+              font-size: 11px; // 8px → 11px
+              width: 44px; // 33px → 44px
+              height: 20px; // 15px → 20px
+            }
+          }
+        }
+      }
+    }
+    .right_contents_wrap {
+      padding: 64px 0px; // 48px → 64px
+      padding-bottom: 36px; // 27px → 36px
+      h2 {
+        font-size: 33px; // 25px → 33px
+        margin-bottom: 24px; // 18px → 24px
+        line-height: 30px; // 22.4px → 30px
+        &::before {
+          width: 38px; // 28.72px → 38px
+          height: 30px; // 22.4px → 30px
+        }
+      }
+      .sub-title {
+        font-size: 33px; // 25px → 33px
+        margin-bottom: 24px; // 18px → 24px
+        line-height: 30px; // 22.4px → 30px
+      }
+      p.health-p1 {
+        font-size: 17px; // 12.8px → 17px
+        line-height: 30px; // 22.4px → 30px
+      }
+      p.health-p2 {
+        font-size: 13px; // 9.6px → 13px
+        line-height: 19px; // 14.4px → 19px
+        span {
+          font-size: 19px; // 14.4px → 19px
+          line-height: 19px; // 14.4px → 19px
+        }
+      }
+      .grade_btns_scroll {
+        margin-top: 33px; // 25px → 33px
+        margin-bottom: 33px; // 25px → 33px
+      }
+      .grade_btns_wrap {
+        max-width: 720px; // 540px → 720px
+        gap: 9px 12px; // 7px 9px → 9px 12px
+        button {
+          height: 53px; // 40px → 53px
+          font-size: 21px; // 16px → 21px
+          border-width: 1.3px; // 1px → 1.3px
+          width: 133px; // 100px → 133px
+          min-height: auto;
+          border-radius: 4.3px; // 3.2px → 4.3px
+        }
+      }
+      .right_bottom_wrap {
+        img {
+          width: 53px; // 39.83px → 53px
+          height: 48px; // 36px → 48px
+        }
+        p {
+          margin-top: 23px; // 17px → 23px
+          font-size: 13px; // 9.6px → 13px
+          line-height: 19px; // 14.4px → 19px
+        }
+      }
+      .home_btn {
+        width: 32px; // 24px → 32px
+        height: 32px; // 24px → 32px
+        background-size: 25px; // 20px → 27px
+      }
+    }
+    .right_contents_wrap2 {
+      padding-top: 80px; // 60px → 80px
+      .form_title {
+        max-width: 565px; // 424px → 565px
+        font-size: 21px; // 16px → 21px
+        line-height: 30px; // 22.4px → 30px
+        height: 50px; // 37.6px → 50px
+      }
+      .form_name_wrap {
+        top: 67px; // 50px → 67px
+        width: 113px; // 84.8px → 113px
+        height: 39px; // 29.6px → 39px
+        border-top-right-radius: 8.5px; // 6.4px → 8.5px
+        border-bottom-right-radius: 8.5px; // 6.4px → 8.5px
+        span {
+          font-size: 13px; // 9.6px → 13px
+          line-height: 16px; // 12px → 16px
+        }
+      }
+      .home_btn {
+        width: 32px; // 24px → 32px
+        height: 32px; // 24px → 32px
+        background-size: 25px; // 20px → 27px
+        top: 19px; // 14px → 19px
+        right: 19px; // 14px → 19px
+      }
+      .health_form_wrap {
+        max-width: 565px; // 424px → 565px
+        .health_quest_group {
+          margin-bottom: 27px; // 20px → 27px
+          h5 {
+            font-size: 20px; // 12.8px → 17px
+            margin-bottom: 15px; // 15px → 20px
+            span {
+              font-size: 15px; // 9.6px → 13px
+              margin-left: 8px; // 5.8px → 8px
+            }
+          }
+          .health_check_wrap {
+            gap: 16px; // 12px → 16px
+            margin-left: 27px; // 20px → 27px
+            .check_btn_group {
+              gap: 6px; // 4.8px → 6px
+              button.num_btn {
+                width: 21px; // 16px → 21px
+                height: 21px; // 16px → 21px
+                min-width: 21px; // 16px → 21px
+                min-height: 21px; // 16px → 21px
+                font-size: 15px; // 8px → 11px
+                // line-height: 16px; // 12px → 16px
+                border-width: 1.3px; // 1px → 1.3px
+              }
+              &.active,
+              &:focus,
+              &:active {
+                button.num_btn {
+                  &::after {
+                    content: '';
+                    width: 22px; // 16.8px → 22px
+                    height: 15px; // 11.4px → 15px
+                    display: inline-block;
+                    background: url('/assets/icons/health_check_icon1.svg')
+                      no-repeat center;
+                    background-size: contain;
+                    position: absolute;
+                    // right: -2.94x;
+                    bottom: 14px; // 10.4px → 14px
+                  }
+                }
+              }
+              span {
+                font-size: 18px; // 9.6px → 13px
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  .health_bottom_btns_wrap {
+    width: 565px; // 424px → 565px
+  }
+  button.line.health_check {
+    font-size: 19px; // 14px → 19px
+    height: 48px; // 36px → 48px
+    max-width: 720px; // 540px → 720px
+    border-radius: 8.5px; // 6.4px → 8.5px
+    border-width: 1.1px; // 0.8px → 1.1px
+    &::before {
+      width: 21px; // 16px → 21px
+      height: 21px; // 16px → 21px
+      background-size: contain;
+    }
+  }
+  button.color1.health_check {
+    font-size: 19px; // 14px → 19px
+    height: 48px; // 36px → 48px
+    border-radius: 8.5px; // 6.4px → 8.5px
+    border-width: 1.1px; // 0.8px → 1.1px
+  }
+  .health_gauge_wrap {
+    .emoji_wrap {
+      max-width: 546px; // 410.11px → 546px
+      margin-bottom: 13px; // 10px → 13px
+      article.emoji {
+        width: 48px; // 35.72px → 48px
+        height: 48px; // 35.72px → 48px
+      }
+    }
+    .gauge_btns_wrap {
+      max-width: 546px; // 410.11px → 546px
+      height: 36px; // 26.92px → 36px
+      button.pain_gauge {
+        font-size: 16px; // 12px → 16px
+        line-height: 16px; // 12px → 16px
+        &:nth-of-type(1) {
+          border-top-left-radius: 8.5px; // 6.4px → 8.5px
+          border-bottom-left-radius: 8.5px; // 6.4px → 8.5px
+        }
+        &:nth-of-type(11) {
+          border-top-right-radius: 8.5px; // 6.4px → 8.5px
+          border-bottom-right-radius: 8.5px; // 6.4px → 8.5px
+        }
+        &.active,
+        &:active,
+        &:focus {
+          &::after {
+            width: 22px; // 16.8px → 22px
+            height: 15px; // 11.4px → 15px
+            display: inline-block;
+            background: url('/assets/icons/health_check_icon2.svg') no-repeat
+              center;
+            background-size: contain;
+            position: absolute;
+            top: -7px; // -5px → -7px
+            left: calc(50% + 3px); // 2px → 3px
+            transform: translateX(-50%);
+          }
+        }
+      }
+    }
+    .gauge_guide_text_wrap {
+      height: 40px; // 30px → 40px
+      margin-top: 15px; // 11px → 15px
+      span {
+        font-size: 13px; // 9.6px → 13px
+        &.gauge_text1 {
+          width: 60px; // 45px → 60px
+        }
+        &.gauge_text2 {
+          width: 150px; // 112.48px → 150px
+        }
+        &.gauge_text3 {
+          width: 153px; // 115px → 153px
+        }
+        &.gauge_text4 {
+          width: 100px; // 75.38px → 100px
+        }
+        &.gauge_text5 {
+        }
+      }
+    }
+    .dashed_wrap {
+      > div {
+        border-width: 0.5px; // 0.4px → 0.5px
+        transform: scale(0.53); // 0.4px → 0.53px
+        transform-origin: 0 0;
+      }
+      .dashed_border1 {
+        left: 66px; // 49.87px → 66px
+      }
+      .dashed_border2 {
+        left: 216px; // 162.34px → 216px
+      }
+      .dashed_border3 {
+        right: 193px; // 144.7px → 193px
+      }
+      .dashed_border4 {
+        right: 92px; // 69.33px → 92px
+      }
+    }
+  }
+  .healthcheck_input {
+    height: 29px; // 21.6px → 29px
+    font-size: 13px !important; // 9.6px → 13px
+    padding: 5px 11px; // 4px 8px → 5px 11px
+    border-radius: 4.3px; // 3.2px → 4.3px
+    border-width: 0.5px; // 0.4px → 0.5px
+  }
+  .health_input_wrap {
+    span {
+      font-size: 13px; // 9.6px → 13px
+      margin-right: 11px; // 8.4px → 11px
+    }
+  }
+  .health_input_wrap2 {
+    margin-top: 16px; // 12px → 16px
+    margin-left: 27px; // 20px → 27px
+  }
+  .healthcheck_textarea {
+    height: 76px !important; // 56.8px → 76px
+    padding: 11px !important; // 8px → 11px
+    border-radius: 4.3px !important; // 3.2px → 4.3px
+  }
+  .health_bottom_btns_wrap {
+    gap: 11px; // 8px → 11px
+    button.line.health_check {
+      width: 203px !important; // 152px → 203px
+    }
+  }
+}
+
+/** 1800 부터 1440까지 */
+
+@media (max-width: 1800px) and (min-width: 1440px) {
+  .healthcheck_wrap {
+    .side_list_wrap {
+      width: 281px; // 200px → 281px
+      padding-top: 30px; // 21px → 30px
+      .side_header {
+        padding: 0px 18px; // 13px → 18px
+        margin-bottom: 28px; // 20px → 28px
+        h3 {
+          font-size: 24px; // 17px → 24px
+          &:first-of-type {
+            &::before {
+              width: 42px; // 30px → 42px
+              height: 34px; // 24px → 34px
+            }
+          }
+        }
+      }
+      .wait_list_wrap {
+        height: calc(100vh - 103px); // 73px → 103px
+        max-height: calc(100vh - 103px);
+        ul {
+          padding: 0px 16px; // 11px → 16px
+          gap: 11px; // 8px → 11px
+          li {
+            height: 56px; // 40px → 56px
+            padding: 13px 16px; // 9px 11px → 13px 16px
+            border-radius: 12px; // 8.5px → 12px
+            > span {
+              font-size: 21px; // 13px → 18px
+            }
+            > .state {
+              font-size: 15px; // 11px → 15px
+              width: 62px; // 44px → 62px
+              height: 28px; // 20px → 28px
+            }
+          }
+        }
+      }
+    }
+    .right_contents_wrap {
+      padding: 90px 0px; // 64px → 90px
+      padding-bottom: 51px; // 36px → 51px
+      h2 {
+        font-size: 46px; // 33px → 46px
+        margin-bottom: 34px; // 24px → 34px
+        line-height: 42px; // 30px → 42px
+        &::before {
+          width: 53px; // 38px → 53px
+          height: 42px; // 30px → 42px
+        }
+      }
+      .sub-title {
+        font-size: 46px;
+        margin-bottom: 34px;
+        line-height: 42px;
+      }
+      p.health-p1 {
+        font-size: 24px; // 17px → 24px
+        line-height: 42px; // 30px → 42px
+      }
+      p.health-p2 {
+        font-size: 18px; // 13px → 18px
+        line-height: 27px; // 19px → 27px
+        span {
+          font-size: 27px; // 19px → 27px
+          line-height: 27px;
+        }
+      }
+      .grade_btns_scroll {
+        margin-top: 46px; // 33px → 46px
+        margin-bottom: 46px;
+      }
+      .grade_btns_wrap {
+        max-width: 1012px; // 720px → 1012px
+        gap: 13px 17px; // 9px 12px → 13px 17px
+        button {
+          height: 75px; // 53px → 75px
+          font-size: 30px; // 21px → 30px
+          border-width: 1.8px; // 1.3px → 1.8px
+          width: 187px; // 133px → 187px
+          border-radius: 6px; // 4.3px → 6px
+        }
+      }
+      .right_bottom_wrap {
+        img {
+          width: 75px; // 53px → 75px
+          height: 67px; // 48px → 67px
+        }
+        p {
+          margin-top: 33px; // 23px → 33px
+          font-size: 18px; // 13px → 18px
+          line-height: 27px; // 19px → 27px
+        }
+      }
+      .home_btn {
+        width: 45px; // 32px → 45px
+        height: 45px;
+        background-size: 38px; // 27px → 38px
+      }
+    }
+    .right_contents_wrap2 {
+      padding-top: 112px; // 80px → 112px
+      .form_title {
+        max-width: 794px; // 565px → 794px
+        font-size: 30px; // 21px → 30px
+        line-height: 42px; // 30px → 42px
+        height: 71px; // 50px → 71px
+      }
+      .form_name_wrap {
+        top: 94px; // 67px → 94px
+        width: 159px; // 113px → 159px
+        height: 55px; // 39px → 55px
+        border-top-right-radius: 12px; // 8.5px → 12px
+        border-bottom-right-radius: 12px;
+        span {
+          font-size: 18px; // 13px → 18px
+          line-height: 23px; // 16px → 23px
+        }
+      }
+      .home_btn {
+        width: 45px;
+        height: 45px;
+        background-size: 38px;
+        top: 27px; // 19px → 27px
+        right: 27px; // 19px → 27px
+      }
+      .health_form_wrap {
+        max-width: 794px;
+        .health_quest_group {
+          margin-bottom: 38px; // 27px → 38px
+          h5 {
+            font-size: 27px; // 17px → 24px
+            margin-bottom: 22px; // 20px → 28px
+            span {
+              font-size: 18px; // 13px → 18px
+              margin-left: 11px; // 8px → 11px
+            }
+          }
+          .health_check_wrap {
+            gap: 22px; // 16px → 22px
+            margin-left: 38px; // 27px → 38px
+            .check_btn_group {
+              gap: 9px; // 6px → 9px
+              button.num_btn {
+                width: 30px; // 21px → 30px
+                height: 30px;
+                min-width: 30px;
+                min-height: 30px;
+                font-size: 18px; // 11px → 15px
+                // line-height: 23px; // 16px → 23px
+                border-width: 1.8px; // 1.3px → 1.8px
+              }
+              &.active,
+              &:focus,
+              &:active {
+                button.num_btn {
+                  &::after {
+                    width: 31px; // 22px → 31px
+                    height: 21px; // 15px → 21px
+                    bottom: 20px; // 14px → 20px
+                  }
+                }
+              }
+              span {
+                font-size: 21px;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  .health_bottom_btns_wrap {
+    width: 794px; // 565px → 794px
+  }
+  button.line.health_check {
+    font-size: 27px; // 19px → 27px
+    height: 67px; // 48px → 67px
+    max-width: 1012px; // 720px → 1012px
+    border-radius: 12px; // 8.5px → 12px
+    border-width: 1.5px; // 1.1px → 1.5px
+    &::before {
+      width: 30px;
+      height: 30px;
+      background-size: contain;
+    }
+  }
+  button.color1.health_check {
+    font-size: 27px;
+    height: 67px;
+    border-radius: 12px;
+    border-width: 1.5px;
+  }
+  .health_gauge_wrap {
+    .emoji_wrap {
+      max-width: 767px; // 546px → 767px
+      margin-bottom: 18px; // 13px → 18px
+      article.emoji {
+        width: 67px; // 48px → 67px
+        height: 67px;
+      }
+    }
+    .gauge_btns_wrap {
+      max-width: 767px;
+      height: 51px; // 36px → 51px
+      button.pain_gauge {
+        font-size: 22px; // 16px → 22px
+        line-height: 22px;
+        &:nth-of-type(1) {
+          border-top-left-radius: 12px;
+          border-bottom-left-radius: 12px;
+        }
+        &:nth-of-type(11) {
+          border-top-right-radius: 12px;
+          border-bottom-right-radius: 12px;
+        }
+        &.active,
+        &:active,
+        &:focus {
+          &::after {
+            width: 31px; // 22px → 31px
+            height: 21px; // 15px → 21px
+            top: -10px; // -7px → -10px
+            left: calc(50% + 4px); // 3px → 4px
+          }
+        }
+      }
+    }
+    .gauge_guide_text_wrap {
+      height: 56px; // 40px → 56px
+      margin-top: 21px; // 15px → 21px
+      span {
+        font-size: 18px;
+        &.gauge_text1 {
+          width: 84px;
+        } // 60px → 84px
+        &.gauge_text2 {
+          width: 215px;
+        } // 150px → 211px
+        &.gauge_text3 {
+          width: 215px;
+        } // 153px → 215px
+        &.gauge_text4 {
+          width: 141px;
+        } // 100px → 141px
+      }
+    }
+    .dashed_wrap {
+      > div {
+        border-width: 0.7px; // 0.5px → 0.7px
+        transform: scale(0.74) translateY(-20%); // 0.53 → 0.74
+      }
+      .dashed_border1 {
+        left: 93px;
+      } // 66px → 93px
+      .dashed_border2 {
+        left: 303px;
+      } // 216px → 303px
+      .dashed_border3 {
+        right: 271px;
+      } // 193px → 271px
+      .dashed_border4 {
+        right: 130px;
+      } // 92px → 130px
+    }
+  }
+  .healthcheck_input {
+    height: 41px; // 29px → 41px
+    font-size: 18px !important;
+    padding: 7px 16px; // 5px 11px → 7px 16px
+    border-radius: 6px; // 4.3px → 6px
+    border-width: 0.7px; // 0.5px → 0.7px
+  }
+  .health_input_wrap {
+    span {
+      font-size: 18px;
+      margin-right: 16px; // 11px → 16px
+    }
+  }
+  .health_input_wrap2 {
+    margin-top: 22px; // 16px → 22px
+    margin-left: 38px; // 27px → 38px
+  }
+  .healthcheck_textarea {
+    height: 107px !important; // 76px → 107px
+    padding: 16px !important; // 11px → 16px
+    border-radius: 6px !important;
+  }
+  .health_bottom_btns_wrap {
+    gap: 16px; // 11px → 16px
+    button.line.health_check {
+      width: 285px !important; // 203px → 285px
+    }
+  }
+}
+
+@media screen and (max-width: 749px) and (min-height: 470px) {
+  .healthcheck_wrap {
+    .right_contents_wrap {
+      padding-left: 10px;
+      padding-right: 10px;
+      .grade_btns_wrap {
+        grid-template-columns: repeat(4, 1fr);
+        button {
+          width: 100%;
+          height: 50px;
+        }
+        &.name_list {
+          button {
+            &:nth-child(10n + 6),
+            &:nth-child(10n + 7),
+            &:nth-child(10n + 8),
+            &:nth-child(10n + 9),
+            &:nth-child(10n + 10) {
+              background-color: #fff;
+            }
+            &:nth-child(8n + 5),
+            &:nth-child(8n + 6),
+            &:nth-child(8n + 7),
+            &:nth-child(8n + 8) {
+              background-color: #f2f2f2;
+            }
+            &.active,
+            &:hover {
+              background-color: variables.$primary-color;
+              color: #fff;
+            }
+          }
+        }
+      }
+    }
+    .right_contents_wrap2 {
+      padding-top: 100px;
+      .home_btn {
+        top: 55px;
+      }
+    }
+  }
+}

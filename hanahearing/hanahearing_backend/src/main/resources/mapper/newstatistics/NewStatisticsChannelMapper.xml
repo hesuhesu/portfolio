@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.newstatistics.mapper.NewStatisticsChannelMapper">
+
+    <select id="selectChannelList"
+            resultType="com.hanahearing.newstatistics.dto.model.NewStatisticsChannelItem">
+        SELECT
+            new_statistics_channel_id,
+            name,
+            created_at,
+            updated_at
+        FROM new_statistics_channel
+        WHERE deleted_at IS NULL
+        ORDER BY new_statistics_channel_id ASC
+    </select>
+
+    <select id="selectChannel"
+            resultType="com.hanahearing.newstatistics.dto.model.NewStatisticsChannelItem">
+        SELECT
+            new_statistics_channel_id,
+            name,
+            created_at,
+            updated_at
+        FROM new_statistics_channel
+        WHERE new_statistics_channel_id = #{channelId}
+          AND deleted_at IS NULL
+    </select>
+
+    <insert id="insertChannel"
+            useGeneratedKeys="true"
+            keyProperty="newStatisticsChannelId">
+        INSERT INTO new_statistics_channel (name)
+        VALUES (#{name})
+    </insert>
+
+    <update id="updateChannel">
+        UPDATE new_statistics_channel
+        SET name = #{name},
+            updated_at = NOW()
+        WHERE new_statistics_channel_id = #{newStatisticsChannelId}
+          AND deleted_at IS NULL
+    </update>
+
+    <update id="deleteChannel">
+        UPDATE new_statistics_channel
+        SET deleted_at = NOW()
+        WHERE new_statistics_channel_id = #{channelId}
+          AND deleted_at IS NULL
+    </update>
+
+    <select id="selectAllPlatforms"
+            resultType="com.hanahearing.newstatistics.dto.model.NewStatisticsPlatformItem">
+        SELECT
+            new_statistics_platform_id,
+            new_statistics_channel_id,
+            name,
+            created_at,
+            updated_at
+        FROM new_statistics_platform
+        WHERE deleted_at IS NULL
+        ORDER BY new_statistics_channel_id ASC,
+                 new_statistics_platform_id ASC
+    </select>
+
+</mapper>

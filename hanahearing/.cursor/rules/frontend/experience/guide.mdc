@@ -1,0 +1,85 @@
+---
+description: 체험(experience) 페이지 — trial 라우트·캘린더·상세·api/experience·고객 중간탭 코드 재사용
+globs: "hanahearing_frontend/src/page/experience/**/*.tsx","hanahearing_frontend/src/page/experience/**/*.ts","hanahearing_frontend/src/api/experience/**/*.ts"
+alwaysApply: false
+---
+
+# experience — 프론트엔드 가이드
+
+**앱 라우트**: `RouterConfig.tsx` 에서 `PrivateLayout` 하위 **`trial/*`** → `page/experience/Experience.tsx` (`/` 만 정의, 나머지 → `not_found`).  
+**백엔드 근거**: REST·결제·재고 경계는 [`backend/experience/guide.mdc`](../../backend/experience/guide.mdc); 판매·체험 통합 플로우는 [`backend/sale-experience/guide.mdc`](../../backend/sale-experience/guide.mdc).
+
+---
+
+## 1. 화면 구조 (`main/Main.tsx`)
+
+- **제목**: "T 착용 관리".
+- **`CustomerDetailCommonDataProvider`** — 쿼리 통합·`defaultNavigateUrl: 'trial'` · `paramExcludeKeys` 에 `customerId`, `btn`, `search` 제외 (`hanahearing_frontend/src/page/experience/main/Main.tsx`).
+- **URL 쿼리** (`useDynamicSearchParams`): `month`(YYYY-MM), `franchiseId`, 선택 `id`(선택된 체험 상세).
+- **`franchiseIdAtom`** 과 동기화: 헤더 매장 변경 시 `setSearchParams` 로 `franchiseId` 갱신.
+
+---
+
+## 2. 캘린더 (`features/CalendarSection.tsx`)
+
+- **FullCalendar** (`dayGridMonth` / `dayGridWeek`), `datesSet` 에서 한글 제목을 파싱해 **`month`** 쿼리 갱신.
+- **이벤트**: API 목록을 `convertEventList` 로 변환 — `experienceType === 'RENT'` 는 파랑, `'EXP'` 는 초록 배경 클래스.
+- **`eventClick`**: `experienceId` 를 쿼리 **`id`** 에 넣고, 클릭 행만 하이라이트(`orange2`).
+
+---
+
+## 3. 우측 상세 (`features/DetailSection.tsx`)
+
+- **`useGetExperienceId(searchParams.id)`** → `getExperienceIdApi` (`GET api/experience/{id}`).
+- **보기 모드**: `ExperienceDetail` — 읽기 전용 요약.
+- **수정 모드**: `react-hook-form` + 고객 상세와 동일한 **`Experience`** 폼 (`page/customer/detail/middle/features/Experience.tsx`) + **`useExperience`** (`page/customer/detail/middle/hooks/funtions/useExperience.ts`) 의 저장·삭제·회수 버튼.
+- **`CardExperience`** (`customer/detail/middle/features/cards/CardExperience.tsx`) — 카드 액션·결제 UI (`hideDetailButton`).
+- **판매·인도 후 출력** (`saleAt` 및 `isDelivered`): `usePrintExperienceContract` → `printExperienceContractApi`, `usePrintExperienceDeliver` → `printExperienceDeliverApi` (PDF 파일명: 판매계약서 / 인도완료증).
+
+---
+
+## 4. API 모듈 — `src/api/experience/index.ts`
+
+base **`api/experience`** (`hanahearing_frontend/src/api/experience/index.ts`). 타입은 `page/experience/interface` 과 맞춘다.
+
+| 함수 | 메서드·경로 | 비고 |
+|------|----------------|------|
+| `getExperienceApi` | GET `api/experience` | 쿼리 `ExperienceRequestType` (month, franchiseId) |
+| `getExperienceIdApi` | GET `api/experience/{id}` | 상세 |
+| `postExperienceApi` / `putExperienceApi` | POST/PUT `api/experience` | `FormData` |
+| `postExperienceRequestPaymentApi` | POST …/requestPayment | VAN 결과 포함 |
+| `postExperienceCancelPaymentApi` | POST …/cancelPayment | |
+| `postExperienceRefundPaymentApi` | POST …/refund | body `{ experienceId }` |
+| `postExperienceRetrieveApi` | POST …/retrieve | body 체험 id (number) |
+| `postExperienceRetrieveCancelApi` | POST …/retrieveCancel | |
+| `postExperienceDeliverApi` | POST …/deliver | `FormData` |
+| `postExperienceDeliverCancelApi` | POST …/deliverCancel | |
+| `previewExperienceContractPrintApi` / `printExperienceContractApi` | GET …/previewContractPrint, …/printContract | 계약 blob 시 JSON 오류 파싱 |
+| `previewExperienceDeliverPrintApi` / `printExperienceDeliverApi` | GET …/previewDeliverPrint, …/printDeliver | 동일 |
+| `printExperienceAcceptanceApi` | GET …/printAcceptance | 동의서 PDF |
+
+---
+
+## 5. 공유 유틸 (`experienceFormData.ts`)
+
+- **`buildExperienceFormData`** — 체험 등록·수정용 multipart **`FormData`** 생성. 고객 상세 **`useExperience`** · 모바일 **`CardExperience`** 에서도 import 하므로 시그니처 변경 시 연쇄 확인.
+
+---
+
+## 6. 데이터 훅
+
+| 훅 | 역할 |
+|----|------|
+| `hooks/useGetExperience.ts` | 캘린더 목록 — `enabled: !!franchiseId` |
+| `hooks/useGetExperienceId.ts` | 상세 — `enabled: !!id` |
+
+---
+
+## 7. 교차 참조 MDC
+
+| 주제 | 규칙 파일 |
+|------|-----------|
+| 고객 상세 체험 카드·훅 | [`frontend/sale-experience/customer-detail-cards.mdc`](../sale-experience/customer-detail-cards.mdc), [`frontend/customer/guide.mdc`](../customer/guide.mdc) |
+| 백엔드 체험 API·결제·Mapper | [`backend/experience/guide.mdc`](../../backend/experience/guide.mdc) |
+
+본 페이지는 **단일 라우트 `trial/`** 이다. 모바일 고객 체험 카드는 `page/mobile-customer/` — API·`buildExperienceFormData` 는 공유되나 라우트 범위는 위 문서와 분리한다.

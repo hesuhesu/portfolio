@@ -1,0 +1,733 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.healingsam.angeljournal.user.usage.status.mapper.UsageStatusMapper">
+
+    <select id="selectHospitalTransfer">
+
+    </select>
+
+    <!--  다빈도 학생 현황  -->
+    <select id="selectHighFrequencyStudentList">
+        SELECT COUNT(*) AS count,
+		       s.stdIdfy_No AS std_idfy_no,
+		       s.grade,
+		       s.class AS class_name,
+		       s.school_sub,
+		       s.gender,
+		       s.oid,
+		       s.special_yn,
+		       s.tocare_yn,
+		       s.health_memo,
+		       s.caution,
+		       CONVERT(
+		           AES_DECRYPT(
+		               UNHEX(s.name),
+		               'ilg1004'
+		           )
+		       USING utf8mb4) AS name
+		FROM ilg1004.diary_log dl
+		JOIN ilg1004.diary d
+		  ON d.oid = dl.diary_oid
+		JOIN ilg1004.student s
+		  ON s.oid = dl.patient_oid AND dl.flag = 'S' AND s.school_oid = d.school_oid AND s.school_sub = d.school_sub
+		WHERE dl.dbsts = 'A'
+		  AND dl.flag = 'S'
+		  AND d.school_oid = #{schoolOid}
+		
+		<if test='startDate != null and !startDate.equals("") and endDate != null and !endDate.equals("")'>
+		    AND d.ddate BETWEEN #{startDate} AND #{endDate}
+		</if>
+		
+		<if test='grade != null and !grade.equals("")'>
+		    AND s.grade = #{grade}
+		</if>
+		
+		<if test='className != null and !className.equals("")'>
+		    AND s.class = #{className}
+		</if>
+
+		<choose>
+            <when test='schoolSub != null'>
+                AND d.school_sub = #{schoolSub}
+            </when>
+            <otherwise>
+                AND #{originSchoolSub} LIKE CONCAT('%', d.school_sub , '%')
+            </otherwise>
+        </choose>
+
+		<if test='name != null and !name.equals("")'>
+		    AND CONVERT(
+		            AES_DECRYPT(
+		                UNHEX(s.name),
+		                'ilg1004'
+		            )
+		        USING utf8mb4) LIKE CONCAT('%', #{name}, '%')
+		</if>
+		
+		GROUP BY dl.patient_oid
+		HAVING COUNT(*) > 0
+		ORDER BY COUNT(*) DESC
+    </select>
+
+    <select id="selectHospitalTransferStudentList">
+	    SELECT
+	        dl.oid AS diary_log_oid,
+	        dl.flag,
+	        IFNULL(st.grade, '') AS grade,
+	        IFNULL(st.class, '') AS class_name,
+
+	        CONVERT(
+	            AES_DECRYPT(
+	                UNHEX(st.name),
+	                'ilg1004'
+	            )
+	        USING utf8mb4) AS name,
+
+	        CONCAT(di.ddate, ' ', dl.l_time) AS date,
+	        st.gender,
+	        IFNULL(GROUP_CONCAT(DISTINCT sl.symptom ORDER BY sl.idx), '') AS symptom,
+	        IFNULL(GROUP_CONCAT(DISTINCT tl.treat_cd ORDER BY sl.idx), '') AS treat_cd,
+	        IFNULL(GROUP_CONCAT(DISTINCT tl.treatment ORDER BY tl.idx), '') AS treatment,
+	        st.tocare_yn,
+	        st.special_yn,
+
+	        -- 병원이송 기록
+	        c.oid AS hospital_transfer_oid,
+	        -- 병원이송 기록 PDF 파일
+	        cf.oid AS hospital_transfer_file_oid
+
+	    FROM ilg1004.diary_log dl
+	    INNER JOIN ilg1004.diary di
+	        ON dl.diary_oid = di.oid
+	    LEFT JOIN ilg1004.symptom_log sl
+	        ON sl.diarylog_oid = dl.oid
+	    LEFT JOIN ilg1004.treatment_log tl
+	        ON tl.diarylog_oid = dl.oid
+	    LEFT JOIN ilg1004.student st
+	        ON dl.patient_oid = st.oid
+	        AND dl.flag = 'S' AND di.school_oid = st.school_oid AND di.school_sub = st.school_sub
+	    LEFT JOIN ilg1004.hospital_transfer c
+	        ON c.diary_log_oid = dl.oid
+	    LEFT JOIN ilg1004.hospital_transfer_file cf
+	        ON cf.hospital_transfer_oid = c.oid
+
+	    WHERE dl.dbsts = 'A'
+          AND dl.flag IN ('S')
+	      AND tl.dbsts = 'A'
+	      AND di.school_oid = #{schoolOid}
+
+	    <if test='startDate != null and !startDate.equals("") and endDate != null and !endDate.equals("")'>
+	        AND di.ddate BETWEEN #{startDate} AND #{endDate}
+	    </if>
+
+	    <choose>
+            <when test='schoolSub != null'>
+                AND di.school_sub = #{schoolSub}
+            </when>
+            <otherwise>
+                AND #{originSchoolSub} LIKE CONCAT('%', di.school_sub , '%')
+            </otherwise>
+        </choose>
+
+	    <if test='grade != null and !grade.equals("")'>
+	        AND st.grade = #{grade}
+	    </if>
+
+	    <if test='className != null and !className.equals("")'>
+	        AND st.class = #{className}
+	    </if>
+
+	    <if test='name != null and !name.equals("")'>
+	        AND CONVERT(
+	                AES_DECRYPT(
+	                    UNHEX(st.name),
+	                    'ilg1004'
+	                )
+	            USING utf8mb4) LIKE CONCAT('%', #{name}, '%')
+	    </if>
+
+	    GROUP BY
+	        dl.oid,
+	        dl.flag,
+	        st.grade,
+	        st.class,
+	        st.name,
+	        di.ddate
+
+	    HAVING treat_cd LIKE '%G%'
+
+	    ORDER BY
+	        di.ddate,
+	        st.grade + 0,
+	        st.class + 0
+	</select>
+
+
+    <select id="selectHealthConsultationStudentList">
+    SELECT
+        dl.oid AS diary_log_oid,
+        dl.flag,
+        IFNULL(st.grade, '') AS grade,
+        IFNULL(st.class, '') AS class_name,
+
+        CONVERT(
+            AES_DECRYPT(
+                UNHEX(st.name),
+                'ilg1004'
+            )
+        USING utf8mb4) AS name,
+
+        CONCAT(di.ddate, ' ', dl.l_time) AS date,
+        st.gender,
+        IFNULL(GROUP_CONCAT(DISTINCT sl.symptom ORDER BY sl.idx), '') AS symptom,
+        IFNULL(GROUP_CONCAT(DISTINCT tl.treat_cd ORDER BY sl.idx), '') AS treat_cd,
+        IFNULL(GROUP_CONCAT(DISTINCT tl.treatment ORDER BY tl.idx), '') AS treatment,
+        st.tocare_yn,
+        st.special_yn,
+
+        -- 건강상담 카드
+        c.oid AS health_consultation_card_oid,
+        -- PDF 파일
+        cf.oid AS health_consultation_card_file_oid,
+
+        CONVERT(
+					       AES_DECRYPT(
+					           UNHEX(st.std_no),
+					           '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+					       )
+					   USING utf8mb4) AS std_no,
+        st.health_memo,
+        st.caution
+
+	    FROM ilg1004.diary_log dl
+	    INNER JOIN ilg1004.diary di
+	        ON dl.diary_oid = di.oid
+	    LEFT JOIN ilg1004.symptom_log sl
+	        ON sl.diarylog_oid = dl.oid
+	    LEFT JOIN ilg1004.treatment_log tl
+	        ON tl.diarylog_oid = dl.oid
+	    LEFT JOIN ilg1004.student st
+	        ON dl.patient_oid = st.oid
+	        AND dl.flag = 'S' AND di.school_oid = st.school_oid = di.school_sub = st.school_sub
+	    LEFT JOIN ilg1004.health_consultation_card c
+	        ON (SELECT patient_oid FROM diary_log WHERE oid = c.diary_log_oid) = st.oid
+	    LEFT JOIN ilg1004.health_consultation_card_file cf
+	        ON cf.health_consultation_card_oid = c.oid
+	
+	    WHERE dl.dbsts = 'A'
+	      AND dl.flag IN ('S')
+	      AND tl.dbsts = 'A'
+	      AND di.school_oid = #{schoolOid}
+	
+	    <if test='startDate != null and !startDate.equals("") and endDate != null and !endDate.equals("")'>
+	        AND di.ddate BETWEEN #{startDate} AND #{endDate}
+	    </if>
+
+	    <choose>
+            <when test='schoolSub != null'>
+                AND di.school_sub = #{schoolSub}
+            </when>
+            <otherwise>
+                AND #{originSchoolSub} LIKE CONCAT('%', di.school_sub , '%')
+            </otherwise>
+        </choose>
+	
+	    <if test='grade != null and !grade.equals("")'>
+	        AND st.grade = #{grade}
+	    </if>
+	
+	    <if test='className != null and !className.equals("")'>
+	        AND st.class = #{className}
+	    </if>
+	
+	    <if test='name != null and !name.equals("")'>
+	        AND CONVERT(
+	                AES_DECRYPT(
+	                    UNHEX(st.name),
+	                    'ilg1004'
+	                )
+	            USING utf8mb4) LIKE CONCAT('%', #{name}, '%')
+	    </if>
+	
+	    GROUP BY
+	        dl.oid,
+	        dl.flag,
+	        st.grade,
+	        st.class,
+	        st.name,
+	        di.ddate
+	
+	    HAVING treat_cd LIKE '%F%'
+	
+	    ORDER BY
+	        di.ddate,
+	        st.grade + 0,
+	        st.class + 0
+	</select>
+
+    <select id="selectHealthConsultationNextNumber">
+        SELECT COUNT(*) + 1
+        FROM health_consultation_card hcc
+                 JOIN diary_log dl ON dl.oid = hcc.diary_log_oid
+        WHERE dl.patient_oid = #{patientOid}
+          AND dl.flag = #{flag}
+        GROUP BY dl.flag, dl.patient_oid
+    </select>
+
+    <select id="selectHospitalTransferByOid">
+        SELECT *
+        FROM hospital_transfer
+        WHERE oid = #{oid}
+    </select>
+
+    <select id="selectHealthConsultationCardByOid">
+        SELECT *
+        FROM health_consultation_card
+        WHERE oid = #{oid}
+    </select>
+
+    <select id="selectHealthConsultationCardLast">
+        SELECT *
+        FROM health_consultation_card hcc
+                 JOIN diary_log dl ON dl.oid = hcc.diary_log_oid
+        WHERE dl.patient_oid = (SELECT patient_oid FROM diary_log WHERE oid = #{diaryLogOid})
+          AND dl.flag = (SELECT flag FROM diary_log WHERE oid = #{diaryLogOid})
+        ORDER BY hcc.regist_dt DESC LIMIT 1
+    </select>
+
+    <select id="selectHospitalTransferByDiaryLogOid">
+        SELECT *
+        FROM hospital_transfer
+        WHERE diary_log_oid = #{dairyLogOid}
+    </select>
+
+    <select id="selectHealthConsultationCardByDiaryLogOid">
+        SELECT *
+        FROM health_consultation_card
+        WHERE diary_log_oid = #{diaryLogOid}
+    </select>
+
+    <insert id="insertHospitalTransfer" useGeneratedKeys="true" keyProperty="oid">
+        INSERT INTO hospital_transfer (diary_log_oid,
+                                       `date`,
+                                       grade_class,
+                                       student_name,
+                                       gender,
+                                       guardian_tel,
+                                       teacher,
+                                       symptom,
+                                       muscul_1_yn,
+                                       muscul_2_yn,
+                                       muscul_3_yn,
+                                       muscul_4_yn,
+                                       muscul_5_yn,
+                                       muscul_6_yn,
+                                       muscul_6_content,
+                                       circul_1_yn,
+                                       circul_2_yn,
+                                       circul_3_yn,
+                                       circul_4_yn,
+                                       circul_4_content,
+                                       breath_1_yn,
+                                       breath_2_yn,
+                                       breath_3_yn,
+                                       breath_3_content,
+                                       neural_1_yn,
+                                       neural_1_content,
+                                       neural_2_yn,
+                                       neural_2_content,
+                                       neural_3_yn,
+                                       neural_3_content,
+                                       neural_4_yn,
+                                       digest_1_yn,
+                                       digest_2_yn,
+                                       digest_3_yn,
+                                       digest_4_yn,
+                                       digest_5_yn,
+                                       digest_5_content,
+                                       conscious_1_yn,
+                                       conscious_2_yn,
+                                       conscious_3_yn,
+                                       conscious_4_yn,
+                                       occur_place,
+                                       occur_first_witness,
+                                       occur_first_found_time,
+                                       occur_teacher_time,
+                                       vs_check_time,
+                                       vs_blood_pressure,
+                                       vs_pulse,
+                                       vs_breath,
+                                       vs_body_temperature,
+                                       vs_sp_02,
+                                       vs_etc,
+                                       accident_overview,
+                                       treat_time,
+                                       treat_content,
+                                       transfer_time,
+                                       transfer_car_1_yn,
+                                       transfer_car_2_yn,
+                                       transfer_car_3_yn,
+                                       transfer_car_3_content,
+                                       transfer_person_1_yn,
+                                       transfer_person_2_yn,
+                                       transfer_person_3_yn,
+                                       transfer_person_4_yn,
+                                       transfer_person_5_yn,
+                                       transfer_person_5_content,
+                                       transfer_hospital,
+                                       regist_memoid,
+                                       update_memoid,
+                                       regist_dt,
+                                       update_dt)
+        VALUES (#{diaryLogOid},
+                #{date},
+                #{gradeClass},
+                #{studentName},
+                #{gender},
+                #{guardianTel},
+                #{teacher},
+                #{symptom},
+                #{muscul1Yn},
+                #{muscul2Yn},
+                #{muscul3Yn},
+                #{muscul4Yn},
+                #{muscul5Yn},
+                #{muscul6Yn},
+                #{muscul6Content},
+                #{circul1Yn},
+                #{circul2Yn},
+                #{circul3Yn},
+                #{circul4Yn},
+                #{circul4Content},
+                #{breath1Yn},
+                #{breath2Yn},
+                #{breath3Yn},
+                #{breath3Content},
+                #{neural1Yn},
+                #{neural1Content},
+                #{neural2Yn},
+                #{neural2Content},
+                #{neural3Yn},
+                #{neural3Content},
+                #{neural4Yn},
+                #{digest1Yn},
+                #{digest2Yn},
+                #{digest3Yn},
+                #{digest4Yn},
+                #{digest5Yn},
+                #{digest5Content},
+                #{conscious1Yn},
+                #{conscious2Yn},
+                #{conscious3Yn},
+                #{conscious4Yn},
+                #{occurPlace},
+                #{occurFirstWitness},
+                #{occurFirstFoundTime},
+                #{occurTeacherTime},
+                #{vsCheckTime},
+                #{vsBloodPressure},
+                #{vsPulse},
+                #{vsBreath},
+                #{vsBodyTemperature},
+                #{vsSp02},
+                #{vsEtc},
+                #{accidentOverview},
+                #{treatTime},
+                #{treatContent},
+                #{transferTime},
+                #{transferCar1Yn},
+                #{transferCar2Yn},
+                #{transferCar3Yn},
+                #{transferCar3Content},
+                #{transferPerson1Yn},
+                #{transferPerson2Yn},
+                #{transferPerson3Yn},
+                #{transferPerson4Yn},
+                #{transferPerson5Yn},
+                #{transferPerson5Content},
+                #{transferHospital},
+                #{registMemoid},
+                #{updateMemoid},
+                NOW(),
+                NOW())
+    </insert>
+
+    <update id="updateHospitalTransfer">
+        UPDATE hospital_transfer
+        SET date                      = #{date},
+            grade_class               = #{gradeClass},
+            student_name              = #{studentName},
+            gender                    = #{gender},
+            guardian_tel              = #{guardianTel},
+            teacher                   = #{teacher},
+            symptom                   = #{symptom},
+            muscul_1_yn               = #{muscul1Yn},
+            muscul_2_yn               = #{muscul2Yn},
+            muscul_3_yn               = #{muscul3Yn},
+            muscul_4_yn               = #{muscul4Yn},
+            muscul_5_yn               = #{muscul5Yn},
+            muscul_6_yn               = #{muscul6Yn},
+            muscul_6_content          = #{muscul6Content},
+            circul_1_yn               = #{circul1Yn},
+            circul_2_yn               = #{circul2Yn},
+            circul_3_yn               = #{circul3Yn},
+            circul_4_yn               = #{circul4Yn},
+            circul_4_content          = #{circul4Content},
+            breath_1_yn               = #{breath1Yn},
+            breath_2_yn               = #{breath2Yn},
+            breath_3_yn               = #{breath3Yn},
+            breath_3_content          = #{breath3Content},
+            neural_1_yn               = #{neural1Yn},
+            neural_1_content          = #{neural1Content},
+            neural_2_yn               = #{neural2Yn},
+            neural_2_content          = #{neural2Content},
+            neural_3_yn               = #{neural3Yn},
+            neural_3_content          = #{neural3Content},
+            neural_4_yn               = #{neural4Yn},
+            digest_1_yn               = #{digest1Yn},
+            digest_2_yn               = #{digest2Yn},
+            digest_3_yn               = #{digest3Yn},
+            digest_4_yn               = #{digest4Yn},
+            digest_5_yn               = #{digest5Yn},
+            digest_5_content          = #{digest5Content},
+            conscious_1_yn            = #{conscious1Yn},
+            conscious_2_yn            = #{conscious2Yn},
+            conscious_3_yn            = #{conscious3Yn},
+            conscious_4_yn            = #{conscious4Yn},
+            occur_place               = #{occurPlace},
+            occur_first_witness       = #{occurFirstWitness},
+            occur_first_found_time    = #{occurFirstFoundTime},
+            occur_teacher_time        = #{occurTeacherTime},
+            vs_check_time             = #{vsCheckTime},
+            vs_blood_pressure         = #{vsBloodPressure},
+            vs_pulse                  = #{vsPulse},
+            vs_breath                 = #{vsBreath},
+            vs_body_temperature       = #{vsBodyTemperature},
+            vs_sp_02                  = #{vsSp02},
+            vs_etc                    = #{vsEtc},
+            accident_overview         = #{accidentOverview},
+            treat_time                = #{treatTime},
+            treat_content             = #{treatContent},
+            transfer_time             = #{transferTime},
+            transfer_car_1_yn         = #{transferCar1Yn},
+            transfer_car_2_yn         = #{transferCar2Yn},
+            transfer_car_3_yn         = #{transferCar3Yn},
+            transfer_car_3_content    = #{transferCar3Content},
+            transfer_person_1_yn      = #{transferPerson1Yn},
+            transfer_person_2_yn      = #{transferPerson2Yn},
+            transfer_person_3_yn      = #{transferPerson3Yn},
+            transfer_person_4_yn      = #{transferPerson4Yn},
+            transfer_person_5_yn      = #{transferPerson5Yn},
+            transfer_person_5_content = #{transferPerson5Content},
+            transfer_hospital         = #{transferHospital},
+            update_memoid             = #{updateMemoid},
+            update_dt                 = NOW()
+        WHERE oid = #{oid}
+    </update>
+
+    <insert id="insertHealthConsultationCard" useGeneratedKeys="true" keyProperty="oid">
+        INSERT INTO health_consultation_card (diary_log_oid,
+                                              student_name,
+                                              grade_class,
+                                              student_number,
+                                              number,
+                                              gender,
+                                              guardian1_name,
+                                              guardian1_tel,
+                                              guardian2_name,
+                                              guardian2_tel,
+                                              disease_name,
+                                              disease_history,
+                                              hospital_name,
+                                              hospital_department,
+                                              treatment,
+                                              health_memo,
+                                              caution,
+                                              memo,
+                                              regist_memoid,
+                                              update_memoid,
+                                              regist_dt,
+                                              update_dt,
+                                              consult_1_date,
+                                              consult_1_content,
+                                              consult_1_memo,
+                                              consult_2_date,
+                                              consult_2_content,
+                                              consult_2_memo,
+                                              consult_3_date,
+                                              consult_3_content,
+                                              consult_3_memo,
+                                              consult_4_date,
+                                              consult_4_content,
+                                              consult_4_memo,
+                                              consult_5_date,
+                                              consult_5_content,
+                                              consult_5_memo,
+                                              consult_6_date,
+                                              consult_6_content,
+                                              consult_6_memo,
+                                              consult_7_date,
+                                              consult_7_content,
+                                              consult_7_memo,
+                                              consult_8_date,
+                                              consult_8_content,
+                                              consult_8_memo,
+                                              consult_9_date,
+                                              consult_9_content,
+                                              consult_9_memo,
+                                              consult_10_date,
+                                              consult_10_content,
+                                              consult_10_memo,
+                                              consult_11_date,
+                                              consult_11_content,
+                                              consult_11_memo,
+                                              consult_12_date,
+                                              consult_12_content,
+                                              consult_12_memo,
+                                              consult_13_date,
+                                              consult_13_content,
+                                              consult_13_memo,
+                                              consult_14_date,
+                                              consult_14_content,
+                                              consult_14_memo,
+                                              extend_data)
+        VALUES (#{diaryLogOid},
+                #{studentName},
+                #{gradeClass},
+                #{studentNumber},
+               ( SELECT COUNT(*) + 1 FROM health_consultation_card hcc JOIN diary_log dl ON dl.oid = hcc.diary_log_oid
+               WHERE dl.flag = (SELECT flag FROM diary_log WHERE oid = #{diaryLogOid})
+                    AND dl.patient_oid = (SELECT patient_oid FROM diary_log WHERE oid = #{diaryLogOid})),
+                #{gender},
+                #{guardian1Name},
+                #{guardian1Tel},
+                #{guardian2Name},
+                #{guardian2Tel},
+                #{diseaseName},
+                #{diseaseHistory},
+                #{hospitalName},
+                #{hospitalDepartment},
+                #{treatment},
+                #{healthMemo},
+                #{caution},
+                #{memo},
+                #{registMemoid},
+                #{updateMemoid},
+                NOW(),
+                NOW(),
+                #{consult1Date},
+                #{consult1Content},
+                #{consult1Memo},
+                #{consult2Date},
+                #{consult2Content},
+                #{consult2Memo},
+                #{consult3Date},
+                #{consult3Content},
+                #{consult3Memo},
+                #{consult4Date},
+                #{consult4Content},
+                #{consult4Memo},
+                #{consult5Date},
+                #{consult5Content},
+                #{consult5Memo},
+                #{consult6Date},
+                #{consult6Content},
+                #{consult6Memo},
+                #{consult7Date},
+                #{consult7Content},
+                #{consult7Memo},
+                #{consult8Date},
+                #{consult8Content},
+                #{consult8Memo},
+                #{consult9Date},
+                #{consult9Content},
+                #{consult9Memo},
+                #{consult10Date},
+                #{consult10Content},
+                #{consult10Memo},
+                #{consult11Date},
+                #{consult11Content},
+                #{consult11Memo},
+                #{consult12Date},
+                #{consult12Content},
+                #{consult12Memo},
+                #{consult13Date},
+                #{consult13Content},
+                #{consult13Memo},
+                #{consult14Date},
+                #{consult14Content},
+                #{consult14Memo},
+                #{extendData})
+    </insert>
+
+    <update id="updateHealthConsultationCard">
+        UPDATE health_consultation_card
+        SET student_name        = #{studentName},
+            grade_class         = #{gradeClass},
+            student_number      = #{studentNumber},
+            gender              = #{gender},
+            number              = #{number},
+            guardian1_name      = #{guardian1Name},
+            guardian1_tel       = #{guardian1Tel},
+            guardian2_name      = #{guardian2Name},
+            guardian2_tel       = #{guardian2Tel},
+            disease_name        = #{diseaseName},
+            disease_history     = #{diseaseHistory},
+            hospital_name       = #{hospitalName},
+            hospital_department = #{hospitalDepartment},
+            treatment           = #{treatment},
+            health_memo         = #{healthMemo},
+            caution             = #{caution},
+            memo                = #{memo},
+            update_memoid       = #{updateMemoid},
+            update_dt           = NOW(),
+            consult_1_date      = #{consult1Date},
+            consult_1_content   = #{consult1Content},
+            consult_1_memo      = #{consult1Memo},
+            consult_2_date      = #{consult2Date},
+            consult_2_content   = #{consult2Content},
+            consult_2_memo      = #{consult2Memo},
+            consult_3_date      = #{consult3Date},
+            consult_3_content   = #{consult3Content},
+            consult_3_memo      = #{consult3Memo},
+            consult_4_date      = #{consult4Date},
+            consult_4_content   = #{consult4Content},
+            consult_4_memo      = #{consult4Memo},
+            consult_5_date      = #{consult5Date},
+            consult_5_content   = #{consult5Content},
+            consult_5_memo      = #{consult5Memo},
+            consult_6_date      = #{consult6Date},
+            consult_6_content   = #{consult6Content},
+            consult_6_memo      = #{consult6Memo},
+            consult_7_date      = #{consult7Date},
+            consult_7_content   = #{consult7Content},
+            consult_7_memo      = #{consult7Memo},
+            consult_8_date      = #{consult8Date},
+            consult_8_content   = #{consult8Content},
+            consult_8_memo      = #{consult8Memo},
+            consult_9_date      = #{consult9Date},
+            consult_9_content   = #{consult9Content},
+            consult_9_memo      = #{consult9Memo},
+            consult_10_date     = #{consult10Date},
+            consult_10_content  = #{consult10Content},
+            consult_10_memo     = #{consult10Memo},
+            consult_11_date     = #{consult11Date},
+            consult_11_content  = #{consult11Content},
+            consult_11_memo     = #{consult11Memo},
+            consult_12_date     = #{consult12Date},
+            consult_12_content  = #{consult12Content},
+            consult_12_memo     = #{consult12Memo},
+            consult_13_date     = #{consult13Date},
+            consult_13_content  = #{consult13Content},
+            consult_13_memo     = #{consult13Memo},
+            consult_14_date     = #{consult14Date},
+            consult_14_content  = #{consult14Content},
+            consult_14_memo     = #{consult14Memo},
+            extend_data         = #{extendData}
+        WHERE oid = #{oid}
+    </update>
+
+</mapper>

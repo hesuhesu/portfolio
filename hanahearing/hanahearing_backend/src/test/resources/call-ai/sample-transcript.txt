@@ -1,0 +1,5 @@
+DBID: integration-flow-test
+RecordId: 1
+GeneratedAt: 2099-01-01 00:00:00
+
+[0~1000][수신] 통합 테스트용 전사 더미입니다.

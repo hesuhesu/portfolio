@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.material.material.mapper.MaterialRequestHistoryMapper">
+    <insert id="insertMaterialRequestHistory" useGeneratedKeys="true" keyProperty="historyId">
+        INSERT INTO material_request_history (
+            request_id,
+            change_date,
+            changer,
+            status,
+            comment,
+            changer_uid
+        )
+        VALUES (#{materialRequestId},
+                #{changeDate},
+                #{changer},
+                #{status},
+                #{comment},
+                #{changerUid})
+    </insert>
+
+    <insert id="insertBatchMaterialRequestHistory">
+        INSERT INTO material_request_history (
+                                              request_id,
+                                              change_date,
+                                              changer,
+                                              status,
+                                              comment,
+                                              changer_uid
+        )
+        VALUES
+        <foreach collection="materialRequestList" item="m" separator=",">
+            (
+                #{m.materialRequestId},
+                #{m.changeDate},
+                #{m.changer},
+                #{m.status},
+                #{m.comment},
+                #{m.changerUid}
+            )
+        </foreach>
+    </insert>
+</mapper>

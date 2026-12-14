@@ -1,0 +1,59 @@
+---
+description: Service Journey 체크리스트 해제 금지 예외코드 분리(E000050) 및 메시지 정책
+alwaysApply: false
+---
+
+# Service Journey 예외 메모 — 체크리스트 해제 금지
+
+## 변경 배경
+
+- 기존 `E000016(INVALID_CONDITION)`은 기본 문구(`조건이 일치하지 않습니다.`) + 추가 문구가 결합되어 메시지가 장황해질 수 있음.
+- 서비스여정 체크리스트 해제 금지 케이스는 도메인 전용 문구만 내려주도록 분리.
+
+## 현재 코드 정책
+
+- 전용 예외코드:
+  - `hanahearing_backend/src/main/java/com/hanahearing/exception/enums/ExceptionCode.java`
+  - `SERVICE_JOURNEY_CHECKLIST_UNCHECK_FORBIDDEN("E000050", "조건을 만족하는 체크 항목은 해제할 수 없습니다.")`
+- throw 지점:
+  - `hanahearing_backend/src/main/java/com/hanahearing/customer/service/servicejourney/orchestration/ServiceJourneyStepCommandFacade.java`
+  - `patchStepChecklist(...)`에서 AUTO/rule 조건 충족 항목 해제 시
+  - `new CommonException(ExceptionCode.SERVICE_JOURNEY_CHECKLIST_UNCHECK_FORBIDDEN)`
+
+## 응답 계약(해당 케이스)
+
+- `code`: `E000050`
+- `message`: `조건을 만족하는 체크 항목은 해제할 수 없습니다.`
+- 전역 `E000016` 문구는 유지(다른 도메인 영향 방지).
+
+## 스텝7 자동항목 토글 정책(2026-04-14)
+
+- 스텝7의 1·2번은 템플릿에서 `allow_manual_yn=false`로 내려오며 프론트에서도 토글 비활성화한다.
+- 백엔드 `patchStepChecklist(...)`의 해제 금지(`E000050`)는 **현재 진행 스텝(CURRENT)** 에만 적용.
+- **WITHIN_WINDOW / HQ_UNLOCKED** 재수정에서는 AUTO 조건 충족 항목도 해제 가능(의도적 수정).
+
+## 과거 스텝 「수정」 UX (2026-10-27)
+
+- FE: `WITHIN_WINDOW`/`HQ_UNLOCKED`는 「수정」 확인 모달 후 `pastStepEditSessionActive`일 때만 체크/메모 쓰기.
+- FE 버그 수정: 체크리스트 PATCH `stepNo`는 **activeStep**(열려 있는 단계). `currentStepNo`로내면 항목 ID 불일치 → `E000003` 「데이터가 일치하지 않습니다.」
+
+## 현재 스텝 강제완료(사유) — 유지 (2026-10-27 재확인)
+
+- **의도**: 미체크가 있으면 「완료 처리」→ 사유 입력 → `PATCH .../force-complete`로 다음 스텝 전진.
+- FE: `canOpenForceComplete` — `editMode=CURRENT` + `isCurrentStep` + `hasUncheckedChecklistItems`.
+- `hasUnchecked`는 BE `countUnchecked`와 같이 **숨김 항목(스텝2 Form A 등) 포함**.
+- **과거 스텝 수정 「완료 처리」**: 필수(`requiredYn`) 미체크가 **하나라도** 있으면 단순 저장 확인이 아니라 **필수 미이행 사유 모달** → 초안 저장 + force-complete. 필수가 모두 체크된 경우에만 기존 확인 모달로 초안 커밋.
+
+## 포커스 저장 요청 제약(2026-08-04 갱신)
+
+- 대상: `PUT /api/customer/{customerId}/service-journey/focus`
+- 정책:
+  - 체험·판매 축은 **각각 독립** 설정 가능(`experienceId`/`saleId` 각각 null 허용).
+  - 판매 단독(`experienceId = null`, `saleId != null`)도 허용한다. (구: E000049로 차단하던 선행 필수 제거)
+  - 둘 다 null이면 포커스 행 삭제.
+- 프론트 UX:
+  - 판매/체험 카드 대표 버튼은 축별 독립 토글. 한 축만 바꿀 때 다른 축은 현재 GET focus 값 유지.
+  - 판매 대표 해제 시 체험이 남아 있으면 `AA -> A`, 체험도 없으면 focus 삭제.
+- 헤더「STEP N」·타임라인·`focus` vs `journey` 관계는 저장소 문서 `hanahearing_frontend/docs/service-journey-focus-and-header.md`에 정리됨.
+- 판매 대표 해제(A 복귀) 시 스텝 복원 소스는 `ServiceJourneyMapper.selectLatestJourneyHistoryExperienceOnly`(헤더 `sale_id IS NULL` 과거 스냅샷 최신). 직전에 삽입한 AA 아카이브는 동일 `experience_id`라 제외해야 체험 단독 진행이 복구된다.
+- 판매 단독 전환 시: `(saleId, null)` exact 아카이브로 스텝6~12 복원(없으면 reset). `bySale`은 AA와 섞이므로 쓰지 않음.

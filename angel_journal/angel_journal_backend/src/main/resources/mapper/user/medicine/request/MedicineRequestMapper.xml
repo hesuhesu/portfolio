@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.healingsam.angeljournal.user.medicine.request.mapper.MedicineRequestMapper">
+
+    <select id="selectMedicineRequestList">
+	    SELECT
+	        mr.oid,
+	        mr.member_oid,
+	        mr.company,
+	        mr.name,
+	        mr.state,
+	        mr.note,
+	        mr.package_unit,
+	        mr.link,
+	        mr.regist_dt,
+	        mr.update_dt,
+	        CONVERT(
+	            AES_DECRYPT(
+	                UNHEX(m.member_name),
+	                '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+	            )
+	        USING utf8mb4) AS member_name,
+	        s.school_name AS school_name
+	    FROM medicine_request mr
+	    JOIN member m ON mr.member_oid = m.oid
+	    JOIN school s ON m.school_oid = s.oid
+	    WHERE 1=1
+	    <if test='schoolOid != null'>
+	        AND s.oid = #{schoolOid}
+	    </if>
+	    <if test='page.limit != null'>
+	        LIMIT #{page.limit}
+	    </if>
+	    <if test='page.offset != null'>
+	        OFFSET #{page.offset}
+	    </if>
+	</select>
+
+
+    <insert id="insertMedicineRequest" useGeneratedKeys="true" keyProperty="oid">
+        INSERT INTO medicine_request (member_oid,
+                                      company,
+                                      name,
+                                      package_unit,
+                                      state,
+                                      note, link, regist_dt, update_dt)
+        VALUES (#{memberOid},
+                #{company},
+                #{name}, #{packageUnit}, 0,
+                #{note}, #{link}, NOW(), NOW())
+    </insert>
+
+    <update id="updateMedicineRequest">
+        UPDATE medicine_request
+        SET member_oid   = #{memberOid},
+            company      = #{company},
+            name         = #{name},
+            package_unit = #{packageUnit},
+            state        = #{state},
+            note         = #{note},
+            link         = #{link},
+            update_dt    = NOW()
+        WHERE oid = #{oid};
+
+    </update>
+
+</mapper>

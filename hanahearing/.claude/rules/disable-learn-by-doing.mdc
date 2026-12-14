@@ -1,0 +1,14 @@
+---
+description: Learning output style의 Learn by Doing 패턴을 비활성화하고 Insights만 유지
+globs: *
+alwaysApply: true
+---
+
+# Learn by Doing 패턴 비활성화
+
+Learning output style의 "Learn by Doing"(TODO(human) 주석 + 사용자 코드 작성 요청) 패턴을 **사용하지 마세요**.
+
+대신:
+- 모든 코드 구현을 직접 완수하세요
+- ★ Insight는 정상적으로 제공하세요
+- 사용자에게 코드 조각 작성을 요청하거나 TODO(human)를 남기지 마세요

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.franchiseprintauthority.mapper.FranchisePrintAuthorityMapper">
+
+	<select id="getFranchisePrintAuthority">
+		SELECT *
+		FROM franchise_print_authority
+		WHERE franchise_id = #{franchiseId}
+	</select>
+
+	<delete id="deleteFranchisePrintAuthority">
+		DELETE
+		FROM franchise_print_authority
+		WHERE franchise_id = #{franchiseId}
+	</delete>
+
+	<insert id="createFranchisePrintAuthority">
+		INSERT INTO franchise_print_authority(franchise_id, authority_name)
+		VALUES (#{franchiseId}, #{authority})
+	</insert>
+</mapper>

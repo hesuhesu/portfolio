@@ -1,0 +1,367 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.tradestatement.mapper.TradeStatementMapper">
+
+
+	<!--	조회 -->
+	<select id="getTradeStatementList">
+		SELECT
+		ts.trade_statement_id,
+		f.franchise_id,
+		f.center_name || '_' ||
+		TO_CHAR(ts.statement_month, 'YYYY') || '년_' ||
+		TO_CHAR(ts.statement_month, 'MM') || '월_명세서' AS title,
+		TO_CHAR(ts.reg_at, 'YYYY-MM-DD') AS issueDate,
+		ts.issued_flag
+		FROM trade_statement ts
+		JOIN franchise f ON f.franchise_id = ts.franchise_id
+		WHERE ts.delete_flag = 'N'
+		<if test="franchiseId != null">
+			AND ts.franchise_id = #{franchiseId}
+		</if>
+		AND ts.statement_month::date <![CDATA[>=]]> (date_trunc('month',#{startAt}::date))
+		AND ts.statement_month::date <![CDATA[<]]> (date_trunc('month',#{endAt}::date) + INTERVAL '1
+		month')
+		ORDER BY
+		<choose>
+			<when test="orderBy != null and orderBy != ''">${orderBy}</when>
+			<otherwise>ts.statement_month DESC, ts.trade_statement_id DESC</otherwise>
+		</choose>
+		LIMIT #{limit} OFFSET #{offset}
+	</select>
+
+	<select id="getTradeStatementListCount">
+		SELECT COUNT(*)
+		FROM trade_statement ts
+		JOIN franchise f ON f.franchise_id = ts.franchise_id
+		WHERE ts.delete_flag = 'N'
+		<if test="franchiseId != null">
+			AND ts.franchise_id = #{franchiseId}
+		</if>
+		AND ts.statement_month::date <![CDATA[>=]]> (date_trunc('month',#{startAt}::date))
+		AND ts.statement_month::date <![CDATA[<=]]> (date_trunc('month',#{endAt}::date) + INTERVAL '1
+		month')
+	</select>
+
+
+	<select id="getTradeStatementTitleById">
+		SELECT f.center_name || '_' ||
+		       TO_CHAR(ts.statement_month, 'YYYY') || '년_' ||
+		       TO_CHAR(ts.statement_month, 'MM') || '월_명세서' AS title
+		FROM trade_statement ts
+					 JOIN franchise f ON f.franchise_id = ts.franchise_id
+		WHERE ts.trade_statement_id = #{tradeStatementId}
+	</select>
+
+
+	<select id="getTransactionStatementBasicInfo">
+		SELECT transaction_statement_basic_id,
+		       business_number,
+		       company_name,
+		       representative_name,
+		       business_type,
+		       business_item,
+		       manager_name,
+		       connect_no,
+		       company_address
+		FROM transaction_statement_basic
+		WHERE transaction_statement_basic_id = 1
+	</select>
+
+
+	<select id="selectByFranchiseAndMonth">
+		WITH line_sum AS (SELECT trade_statement_id,
+		                         SUM(quantity)      AS total_quantity,
+		                         SUM(supply_amount) AS supply_total,
+		                         SUM(tax_amount)    AS tax_total,
+		                         SUM(
+															 CASE
+																 WHEN <![CDATA[ quantity < 0 OR unit_price < 0 ]]>
+            THEN -ABS(amount)
+				                         ELSE ABS(amount)
+																 END
+		                         )                  AS amount_total
+		                  FROM trade_statement_line
+		                  WHERE delete_flag = 'N'
+		                  GROUP BY trade_statement_id)
+
+		SELECT t.trade_statement_id           AS tradeStatementId,
+		       t.franchise_id                 AS franchiseId,
+		       t.statement_month              AS statementMonth,
+		       t.issued_flag                  AS issuedFlag,
+		       t.issued_at                    AS issuedAt,
+		       t.remark                       AS remark,
+		       COALESCE(ls.total_quantity, 0) AS totalQuantity,
+		       COALESCE(ls.supply_total, 0)   AS supplyTotal,
+		       COALESCE(ls.tax_total, 0)      AS taxTotal,
+		       COALESCE(ls.amount_total, 0)   AS amountTotal
+		FROM trade_statement t
+					 LEFT JOIN line_sum ls
+										 ON ls.trade_statement_id = t.trade_statement_id
+		WHERE t.delete_flag = 'N'
+			AND t.franchise_id = #{franchiseId}
+			AND t.statement_month = #{statementMonth} LIMIT 1;
+	</select>
+
+	<select id="getTradeStatementDataById">
+		WITH line_sum AS (SELECT trade_statement_id,
+		                         SUM(quantity)      AS total_quantity,
+		                         SUM(supply_amount) AS supply_total,
+		                         SUM(tax_amount)    AS tax_total,
+		                         SUM(
+															 CASE
+																 WHEN <![CDATA[ quantity < 0 OR unit_price < 0 ]]>
+            THEN -ABS(amount)
+				                         ELSE ABS(amount)
+																 END
+		                         )                  AS amount_total
+		                  FROM trade_statement_line
+		                  WHERE trade_statement_id = #{tradeStatementId}
+		                  GROUP BY trade_statement_id)
+
+		SELECT t.trade_statement_id           AS tradeStatementId,
+		       t.franchise_id                 AS franchiseId,
+		       t.statement_month              AS statementMonth,
+		       t.issued_flag                  AS issuedFlag,
+		       t.issued_at                    AS issuedAt,
+		       t.remark                       AS remark,
+		       COALESCE(ls.total_quantity, 0) AS totalQuantity,
+		       COALESCE(ls.supply_total, 0)   AS supplyTotal,
+		       COALESCE(ls.tax_total, 0)      AS taxTotal,
+		       COALESCE(ls.amount_total, 0)   AS amountTotal
+		FROM trade_statement t
+					 LEFT JOIN line_sum ls
+										 ON ls.trade_statement_id = t.trade_statement_id
+		WHERE t.trade_statement_id = #{tradeStatementId}
+	</select>
+
+	<insert id="insertHeader"
+		useGeneratedKeys="true" keyProperty="tradeStatementId">
+		INSERT INTO trade_statement(franchise_id, statement_month, issued_flag, remark)
+		VALUES (#{franchiseId}, #{statementMonth}, COALESCE(#{issuedFlag}, 'N'), #{remark})
+	</insert>
+
+	<update id="markIssued">
+		UPDATE trade_statement
+		SET issued_flag = 'Y',
+		    issued_at   = NOW(),
+		    mod_at      = NOW()
+		WHERE trade_statement_id = #{tradeStatementId}
+	</update>
+
+	<update id="updateHeaderTotals">
+		UPDATE trade_statement
+		SET total_quantity = #{totalQuantity},
+		    supply_total   = #{supplyTotal},
+		    tax_total      = #{taxTotal},
+		    amount_total   = #{amountTotal},
+		    mod_at         = NOW()
+		WHERE trade_statement_id = #{tradeStatementId}
+	</update>
+
+	<!-- ===== 라인 ===== -->
+	<insert id="insertLine"
+		useGeneratedKeys="true" keyProperty="tradeStatementLineId">
+		INSERT INTO trade_statement_line (trade_statement_id, line_date, source_type, source_id,
+		                                  source_item_id, description,
+		                                  tax_type, quantity, unit_price, supply_amount, tax_amount,
+		                                  amount,
+		                                  adjust_reason, adjust_ref_month, hearing_aid_royalty)
+		VALUES (#{tradeStatementId}, #{lineDate}, #{sourceType}, #{sourceId}, #{sourceItemId},
+		        #{description},
+		        #{taxType}, #{quantity}, #{unitPrice}, #{supplyAmount}, #{taxAmount}, #{amount},
+		        #{adjustReason}, #{adjustRefMonth}, #{hearingAidRoyalty})
+	</insert>
+
+	<select id="sumByStatementId">
+		SELECT COALESCE(SUM(quantity), 0)      AS totalQuantity,
+		       COALESCE(SUM(supply_amount), 0) AS supplyTotal,
+		       COALESCE(SUM(tax_amount), 0)    AS taxTotal,
+		       COALESCE(SUM(amount), 0)        AS amountTotal
+		FROM trade_statement_line
+		WHERE trade_statement_id = #{tradeStatementId}
+			AND delete_flag = 'N'
+	</select>
+
+	<select id="findBySource">
+		SELECT trade_statement_line_id AS tradeStatementLineId,
+		       trade_statement_id      AS tradeStatementId,
+		       line_date               AS lineDate,
+		       source_type             AS sourceType,
+		       source_id               AS sourceId,
+		       source_item_id          AS sourceItemId,
+		       description             AS description,
+		       tax_type                AS taxType,
+		       quantity                AS quantity,
+		       unit_price              AS unitPrice,
+		       supply_amount           AS supplyAmount,
+		       tax_amount              AS taxAmount,
+		       amount                  AS amount,
+		       adjust_reason           AS adjustReason,
+		       adjust_ref_month        AS adjustRefMonth
+		FROM trade_statement_line
+		WHERE source_type = #{sourceType}
+			AND source_id = #{sourceId}
+		ORDER BY trade_statement_line_id DESC LIMIT 1
+	</select>
+
+	<select id="findLinesByStatementId">
+		SELECT tsl.trade_statement_line_id AS tradeStatementLineId,
+		       tsl.trade_statement_id      AS tradeStatementId,
+		       tsl.line_date               AS lineDate,
+		       tsl.source_type             AS sourceType,
+		       tsl.source_id               AS sourceId,
+		       tsl.source_item_id          AS sourceItemId,
+		       tsl.description             AS description,
+		       tsl.tax_type                AS taxType,
+		       tsl.quantity                AS quantity,
+		       tsl.unit_price              AS unitPrice,
+		       tsl.supply_amount           AS supplyAmount,
+		       tsl.tax_amount              AS taxAmount,
+		       tsl.amount                  AS amount,
+		       tsl.adjust_reason           AS adjustReason,
+		       tsl.adjust_ref_month        AS adjustRefMonth,
+		       CASE
+						 WHEN tsl.source_type = '1' THEN p.product_name
+			       WHEN tsl.source_type = '2' THEN h.content
+			       ELSE NULL
+						 END                       AS productName,
+		       CASE
+						 WHEN tsl.source_type = '1' THEN m.manufacturer_name
+			       WHEN tsl.source_type = '2' THEN h.brand
+			       ELSE NULL
+						 END                       AS manufacturerName,
+		       CASE
+						 WHEN tsl.source_type = '1' THEN COALESCE(customer_names.names, '')
+			       WHEN tsl.source_type = '2' THEN c_hq.name
+			       ELSE NULL
+						 END                       AS endUserName,
+		       tsl.hearing_aid_royalty
+-- 					 oi.hearing_aid_royalty
+		FROM trade_statement_line tsl
+					 /* 주문 관련 조인 */
+					 LEFT JOIN orders_item oi
+										 ON tsl.source_item_id = oi.orders_item_id
+											 AND tsl.source_type = '1'
+			     LEFT JOIN orders o
+										 ON oi.orders_id = o.orders_id
+			     LEFT JOIN product p
+										 ON oi.product_id = p.product_id
+											 AND tsl.source_type = '1'
+			     LEFT JOIN manufacturer m
+										 ON m.manufacturer_id = p.manufacturer_id
+			     LEFT JOIN customer c_order
+										 ON c_order.customer_id = o.customer_id
+			     LEFT JOIN (SELECT oi.orders_id,
+			                       STRING_AGG(DISTINCT oid.customer_name, ', ' ORDER BY oid.customer_name) AS names
+			                FROM orders_item oi
+												JOIN orders_item_document oid
+			                ON oi.orders_item_id = oid.orders_item_id
+			                WHERE oid.customer_name IS NOT NULL
+					              AND TRIM (oid.customer_name) != ''
+					              AND oid.is_deleted = false
+			                GROUP BY oi.orders_id) customer_names
+										 ON o.orders_id = customer_names.orders_id
+
+			/* HQ 인보이스 관련 조인 */
+			     LEFT JOIN hq_invoice h
+										 ON tsl.source_id = h.hq_invoice_id
+											 AND tsl.source_type = '2'
+			     LEFT JOIN orders o_hq
+										 ON h.type = '1'
+											 AND h.orders_id = o_hq.orders_id
+											 AND tsl.source_type = '2'
+			     LEFT JOIN repair r_hq
+										 ON h.type = '2'
+											 AND h.repair_id = r_hq.repair_id
+											 AND tsl.source_type = '2'
+			     LEFT JOIN customer c_hq
+										 ON c_hq.customer_id = COALESCE(o_hq.customer_id, r_hq.customer_id)
+											 AND tsl.source_type = '2'
+
+		WHERE tsl.trade_statement_id = #{tradeStatementId}
+			AND tsl.delete_flag = 'N'
+		ORDER BY tsl.line_date ASC, tsl.trade_statement_line_id ASC
+	</select>
+
+	<!-- 원본 라인 직접 수정: 같은 월에서 값만 바뀌는 케이스 -->
+	<update id="updateLineBySource">
+		UPDATE trade_statement_line
+		SET line_date          = #{lineDate},
+		    tax_type           = #{taxType},
+		    quantity           = #{quantity},
+		    unit_price         = #{unitPrice},
+		    supply_amount      = #{supplyAmount},
+		    tax_amount         = #{taxAmount},
+		    amount             = #{amount},
+		    adjust_reason      = #{adjustReason},
+		    adjust_ref_month   = #{adjustRefMonth}
+		    -- 260407 수정
+			,
+			  description        = #{description},
+			  trade_statement_id = #{tradeStatementId}
+		WHERE trade_statement_line_id = (SELECT trade_statement_line_id
+		                                 FROM trade_statement_line
+		                                 WHERE source_type = #{sourceType}
+				                               AND source_id = #{sourceId}
+				                               AND (adjust_reason IS NULL
+																			 OR adjust_reason != '청구 수정 수량 감소')
+				                               AND delete_flag = 'N'
+				                               AND line_date = #{originalAt}
+		                                 ORDER BY trade_statement_line_id DESC LIMIT 1)
+	</update>
+
+	<!-- 원본 라인 삭제: 같은 월에서 삭제 -->
+	<delete id="deleteLineBySource">
+		DELETE FROM trade_statement_line
+		WHERE source_type = #{sourceType}
+		AND source_id = #{sourceId}
+		<if test="sourceItemId != null">
+			AND source_item_id = #{sourceItemId}
+		</if>
+	</delete>
+
+	<!-- 라인 이동: 다른 월/가맹점으로 이동하면서 값도 갱신 -->
+	<update id="reassignLineToHeader">
+		UPDATE trade_statement_line
+		SET trade_statement_id = #{tradeStatementId},  <!-- 타겟 헤더 ID -->
+		line_date = #{lineDate},
+		tax_type = #{taxType},
+		quantity = #{quantity},
+		unit_price = #{unitPrice},
+		supply_amount = #{supplyAmount},
+		tax_amount = #{taxAmount},
+		amount = #{amount},
+		adjust_reason = #{adjustReason},
+		adjust_ref_month = #{adjustRefMonth}
+		WHERE source_type = #{sourceType}
+		AND source_id = #{sourceId}
+		AND delete_flag = 'N'
+	</update>
+
+	<!-- 합계 재계산을 위해 라인이 속한 헤더 ID 조회 -->
+	<select id="getStatementIdBySource" resultType="long">
+		SELECT trade_statement_id
+		FROM trade_statement_line
+		WHERE source_type = #{sourceType}
+			AND source_id = #{sourceId}
+		ORDER BY trade_statement_line_id DESC LIMIT 1
+	</select>
+
+	<update id="issuedTradeStatement">
+		update trade_statement
+		set issued_flag = 'Y',
+		    issued_at   = now()
+		where trade_statement_id = #{tradeStatementId};
+	</update>
+
+	<update id="issueTaxInvoiceTradeStatementCancel">
+		update trade_statement
+		set issued_flag = 'N',
+		    issued_at   = null
+		where trade_statement_id = #{tradeStatementId};
+	</update>
+
+</mapper>

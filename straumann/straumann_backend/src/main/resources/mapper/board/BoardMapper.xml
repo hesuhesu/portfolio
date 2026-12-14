@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.straumann.board.mapper.BoardMapper">
+    <insert id="insertBoard" useGeneratedKeys="true" keyProperty="boardId">
+        INSERT INTO board(
+                          title,
+                          content
+        ) VALUES (
+                  #{req.title},
+                  #{req.content}
+        )
+    </insert>
+
+    <select id="selectBoard">
+        SELECT
+            *
+        FROM board b
+        WHERE b.id = #{id}
+    </select>
+
+    <update id="increaseViewCount">
+        UPDATE board
+        SET view_count = view_count + 1
+        WHERE id = #{id}
+    </update>
+
+    <select id="getBoardListRes">
+        SELECT
+            b.id AS id,
+            b.title AS title,
+            b.content AS content,
+            b.created_at AS createdAt,
+            b.view_count AS viewCount,
+            CASE
+                WHEN EXISTS(
+                    SELECT 1
+                    FROM board_file bf
+                    WHERE bf.board_id = b.id
+                ) THEN TRUE
+                ELSE FALSE
+            END AS isFile
+        FROM board b
+        ORDER BY b.created_at DESC
+        LIMIT #{req.size} OFFSET #{req.offset}
+    </select>
+
+    <select id="getBoardCount">
+        SELECT COUNT(*)
+        FROM board b
+    </select>
+
+    <update id="updateBoard">
+        UPDATE board
+        SET
+            title = #{req.title},
+            content = #{req.content}
+        WHERE id = #{req.boardId}
+    </update>
+
+    <delete id="deleteBoard">
+        DELETE FROM board
+        WHERE id = #{id}
+    </delete>
+</mapper>

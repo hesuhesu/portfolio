@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ctl.special.mapper.DecisionLogMapper">
+
+    <resultMap id="decisionLogCompanyMap" type="com.ctl.company.dto.res.TemplateCompanyRes">
+        <id property="id" column="company_id"/>
+        <result property="name" column="company_name"/>
+        <result property="code" column="company_code"/>
+    </resultMap>
+
+    <resultMap id="companyMemberMap" type="com.ctl.company.dto.res.CompanyMemberRes">
+        <id property="id" column="member_id"/>
+        <result property="loginId" column="member_login_id"/>
+        <result property="name" column="member_name"/>
+    </resultMap>
+
+    <resultMap id="decisionLogListItemMap" type="com.ctl.special.dto.res.DecisionLogListItemRes">
+        <id property="id" column="decision_log_id"/>
+        <result property="logId" column="log_id"/>
+        <result property="inv" column="inv"/>
+        <result property="content" column="content"/>
+        <result property="author" column="author"/>
+        <result property="createdAt" column="created_at"/>
+        <association property="company" resultMap="decisionLogCompanyMap"/>
+    </resultMap>
+
+    <resultMap id="decisionLogDetailMap" type="com.ctl.company.dto.res.DecisionLogDetailRes">
+        <id property="id" column="decision_log_id"/>
+        <result property="logId" column="log_id"/>
+        <result property="inv" column="inv"/>
+        <result property="content" column="content"/>
+        <result property="author" column="author"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+        <association property="company" resultMap="decisionLogCompanyMap"/>
+        <association property="createdBy" resultMap="companyMemberMap" columnPrefix="created_"/>
+        <association property="updatedBy" resultMap="companyMemberMap" columnPrefix="updated_"/>
+    </resultMap>
+
+    <sql id="decisionLogFromClause">
+        FROM decision_log dl
+        INNER JOIN company c ON dl.company_id = c.id
+        LEFT JOIN member created_m ON dl.created_by = created_m.id
+        LEFT JOIN member_info created_mi ON created_m.member_info_id = created_mi.id
+        LEFT JOIN member updated_m ON dl.updated_by = updated_m.id
+        LEFT JOIN member_info updated_mi ON updated_m.member_info_id = updated_mi.id
+    </sql>
+
+    <!-- 전체 조회용 WHERE — company_id 필터 없음 -->
+    <sql id="decisionLogListWhereClause">
+        <where>
+            <if test="startDate != null">
+                AND CAST(dl.created_at AS DATE) &gt;= #{startDate}
+            </if>
+            <if test="endDate != null">
+                AND CAST(dl.created_at AS DATE) &lt;= #{endDate}
+            </if>
+            <if test="searchKeyword != null and searchKeyword != ''">
+                AND (
+                    dl.content LIKE CONCAT('%', #{searchKeyword}, '%')
+                    OR dl.inv LIKE CONCAT('%', #{searchKeyword}, '%')
+                    OR dl.author LIKE CONCAT('%', #{searchKeyword}, '%')
+                )
+            </if>
+            <if test="searchFields != null and searchFields.size() &gt; 0">
+                <foreach collection="searchFields" item="field">
+                    AND ${field.column} LIKE CONCAT('%', #{field.value}, '%')
+                </foreach>
+            </if>
+        </where>
+    </sql>
+
+    <select id="countDecisionLogs" resultType="int">
+        SELECT COUNT(*)
+        FROM decision_log dl
+        <include refid="decisionLogListWhereClause"/>
+    </select>
+
+    <select id="findDecisionLogs" resultMap="decisionLogListItemMap">
+        SELECT
+            dl.id AS decision_log_id,
+            dl.log_id,
+            dl.inv,
+            dl.content,
+            dl.author,
+            dl.created_at,
+            c.id AS company_id,
+            c.name AS company_name,
+            c.code AS company_code
+        FROM decision_log dl
+        LEFT JOIN company c ON dl.company_id = c.id
+        <include refid="decisionLogListWhereClause"/>
+        ORDER BY ${orderBy}, dl.id DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="findAllDecisionLogs" resultMap="decisionLogListItemMap">
+        SELECT
+            dl.id AS decision_log_id,
+            dl.log_id,
+            dl.inv,
+            dl.content,
+            dl.author,
+            dl.created_at,
+            c.id AS company_id,
+            c.name AS company_name,
+            c.code AS company_code
+        FROM decision_log dl
+        INNER JOIN company c ON dl.company_id = c.id
+        <include refid="decisionLogListWhereClause"/>
+        ORDER BY ${orderBy}, dl.id DESC
+    </select>
+
+    <select id="findDecisionLogDetailById" resultMap="decisionLogDetailMap">
+        SELECT
+            dl.id AS decision_log_id,
+            dl.log_id,
+            dl.inv,
+            dl.content,
+            dl.author,
+            dl.created_at,
+            dl.updated_at,
+            c.id AS company_id,
+            c.name AS company_name,
+            c.code AS company_code,
+            created_m.id AS created_member_id,
+            created_m.login_id AS created_member_login_id,
+            created_mi.name AS created_member_name,
+            updated_m.id AS updated_member_id,
+            updated_m.login_id AS updated_member_login_id,
+            updated_mi.name AS updated_member_name
+        <include refid="decisionLogFromClause"/>
+        WHERE dl.id = #{id}
+    </select>
+
+</mapper>

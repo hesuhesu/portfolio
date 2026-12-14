@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+		PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.ema.admin.mapper.EmaStatConfigAdminMapper">
+
+	<!-- 전체 목록 (3행 고정, priority 순) -->
+	<select id="findAll" resultType="com.hanahearing.ema.admin.dto.response.StatConfigResponse">
+		SELECT sc.stat_config_id,
+			   sc.stat_name,
+			   sc.stat_type,
+			   sc.group_question_id,
+			   gq.code          AS group_question_code,
+			   gq.text          AS group_question_text,
+			   sc.target_question_id,
+			   tq.code          AS target_question_code,
+			   tq.text          AS target_question_text,
+			   sc.priority,
+			   sc.updated_at
+		FROM mo_config_ema_stat sc
+			 LEFT JOIN mo_ema_question gq ON gq.ema_question_id = sc.group_question_id
+			 LEFT JOIN mo_ema_question tq ON tq.ema_question_id = sc.target_question_id
+		ORDER BY sc.priority ASC
+	</select>
+
+	<!-- 단건 조회 -->
+	<select id="findById" resultType="com.hanahearing.ema.admin.dto.response.StatConfigResponse">
+		SELECT sc.stat_config_id,
+			   sc.stat_name,
+			   sc.stat_type,
+			   sc.group_question_id,
+			   gq.code          AS group_question_code,
+			   gq.text          AS group_question_text,
+			   sc.target_question_id,
+			   tq.code          AS target_question_code,
+			   tq.text          AS target_question_text,
+			   sc.priority,
+			   sc.updated_at
+		FROM mo_config_ema_stat sc
+			 LEFT JOIN mo_ema_question gq ON gq.ema_question_id = sc.group_question_id
+			 LEFT JOIN mo_ema_question tq ON tq.ema_question_id = sc.target_question_id
+		WHERE sc.stat_config_id = #{statConfigId}
+	</select>
+
+	<!-- 수정 -->
+	<update id="update">
+		UPDATE mo_config_ema_stat
+		SET stat_name          = #{request.statName},
+			stat_type          = #{request.statType},
+			group_question_id  = #{request.groupQuestionId},
+			target_question_id = #{request.targetQuestionId},
+			updated_at         = NOW()
+		WHERE stat_config_id = #{statConfigId}
+	</update>
+
+	<!-- 월간 통계 데이터 조회 (AVG/COUNT 분기) -->
+	<select id="selectStatDataItems" resultType="com.hanahearing.ema.admin.dto.response.StatDataItemResponse">
+		<choose>
+			<when test="statType == 'AVG'">
+				SELECT
+					grp_qi.text AS group_label,
+					ROUND(AVG(scale_qi.value)::numeric, 2) AS value,
+					COUNT(*) AS response_count
+				FROM mo_ema_round r
+					 JOIN mo_ema_item gi ON gi.ema_round_id = r.ema_round_id
+					 JOIN mo_ema_question_item grp_qi
+						 ON grp_qi.ema_question_item_id = gi.ema_question_item_id
+						AND grp_qi.ema_question_id = #{groupQuestionId}
+					 JOIN mo_ema_item si ON si.ema_round_id = r.ema_round_id
+					 JOIN mo_ema_question_item scale_qi
+						 ON scale_qi.ema_question_item_id = si.ema_question_item_id
+						AND scale_qi.ema_question_id = #{targetQuestionId}
+				WHERE TO_CHAR(r.start_at, 'YYYY-MM') = #{yearMonth}
+				GROUP BY grp_qi.ema_question_item_id, grp_qi.text
+				ORDER BY value DESC
+			</when>
+			<otherwise>
+				SELECT
+					grp_qi.text AS group_label,
+					NULL::double precision AS value,
+					COUNT(*) AS response_count
+				FROM mo_ema_round r
+					 JOIN mo_ema_item gi ON gi.ema_round_id = r.ema_round_id
+					 JOIN mo_ema_question_item grp_qi
+						 ON grp_qi.ema_question_item_id = gi.ema_question_item_id
+						AND grp_qi.ema_question_id = #{groupQuestionId}
+				WHERE TO_CHAR(r.start_at, 'YYYY-MM') = #{yearMonth}
+				GROUP BY grp_qi.ema_question_item_id, grp_qi.text
+				ORDER BY response_count DESC
+			</otherwise>
+		</choose>
+	</select>
+
+</mapper>

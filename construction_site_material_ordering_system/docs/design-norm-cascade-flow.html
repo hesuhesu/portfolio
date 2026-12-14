@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>자재 시스템 설계 — 업로드 · Select · 조회 · 직접입력 (Norm Cascade)</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --surface: #1a2332;
+      --surface2: #243044;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent2: #818cf8;
+      --green: #4ade80;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --norm: #38bdf8;
+      --raw: #fbbf24;
+      --product: #4ade80;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 100vh;
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 1.5rem 1rem;
+    }
+
+    nav h2 {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    nav a {
+      display: block;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 0.45rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      margin-bottom: 2px;
+    }
+
+    nav a:hover { background: var(--surface2); color: var(--text); }
+
+    main {
+      max-width: 1100px;
+      padding: 2.5rem 3rem 4rem;
+    }
+
+    header.doc-header {
+      margin-bottom: 2.5rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header.doc-header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    header.doc-header .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .badge-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+
+    .badge {
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+    }
+
+    .badge.norm { border-color: var(--norm); color: var(--norm); }
+    .badge.raw { border-color: var(--raw); color: var(--raw); }
+    .badge.product { border-color: var(--product); color: var(--product); }
+
+    section {
+      margin-bottom: 3.5rem;
+      scroll-margin-top: 1.5rem;
+    }
+
+    section h2 {
+      font-size: 1.35rem;
+      margin-bottom: 1rem;
+      padding-left: 0.75rem;
+      border-left: 3px solid var(--accent);
+    }
+
+    section h3 {
+      font-size: 1.05rem;
+      margin: 1.75rem 0 0.75rem;
+      color: var(--accent2);
+    }
+
+    section p, section li { color: #cbd5e1; }
+
+    section ul { padding-left: 1.25rem; margin: 0.75rem 0; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      margin: 1rem 0;
+    }
+
+    .card.warn { border-color: var(--amber); background: rgba(251, 191, 36, 0.06); }
+    .card.info { border-color: var(--accent); background: rgba(56, 189, 248, 0.06); }
+
+    .mermaid {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin: 1rem 0;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      margin: 1rem 0;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.6rem 0.85rem;
+      text-align: left;
+    }
+
+    th { background: var(--surface2); color: var(--muted); font-weight: 600; }
+
+    td code {
+      font-size: 0.8rem;
+      background: var(--bg);
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      color: var(--accent);
+    }
+
+    .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      nav { position: relative; height: auto; }
+      main { padding: 1.5rem; }
+      .compare { grid-template-columns: 1fr; }
+    }
+
+    /* ── 화면 와이어프레임 ── */
+    .screen-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem;
+      margin: 1.25rem 0;
+    }
+
+    .screen {
+      background: #fff;
+      color: #1e293b;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+      font-size: 0.8rem;
+    }
+
+    .screen-bar {
+      background: #334155;
+      color: #fff;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.7rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .screen-body { padding: 0.85rem; }
+
+    .screen-title {
+      font-weight: 700;
+      font-size: 0.85rem;
+      margin-bottom: 0.65rem;
+      color: #0f172a;
+    }
+
+    .field {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 0.4rem 0.55rem;
+      margin-bottom: 0.45rem;
+      background: #f8fafc;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .field .label { color: #64748b; font-size: 0.7rem; }
+    .field .value { font-weight: 600; }
+    .field.norm { border-left: 3px solid #0ea5e9; }
+    .field.product { border-left: 3px solid #22c55e; }
+    .field.direct { border-left: 3px solid #f59e0b; }
+    .field.disabled { opacity: 0.45; background: #f1f5f9; }
+
+    .btn-row { display: flex; gap: 0.4rem; margin-top: 0.65rem; flex-wrap: wrap; }
+
+    .btn {
+      padding: 0.35rem 0.65rem;
+      border-radius: 5px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      border: none;
+    }
+
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-secondary { background: #e2e8f0; color: #334155; }
+    .btn-tab { background: #dbeafe; color: #1d4ed8; }
+    .btn-tab.active { background: #2563eb; color: #fff; }
+
+    .flow-arrow {
+      text-align: center;
+      color: var(--muted);
+      font-size: 1.5rem;
+      padding: 0.25rem 0;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin: 1rem 0;
+      font-size: 0.8rem;
+    }
+
+    .legend-item { display: flex; align-items: center; gap: 0.4rem; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot.norm { background: var(--norm); }
+    .dot.raw { background: var(--raw); }
+    .dot.product { background: var(--product); }
+
+    .pipeline {
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+      overflow-x: auto;
+      margin: 1.25rem 0;
+      padding-bottom: 0.5rem;
+    }
+
+    .pipe-step {
+      flex: 1;
+      min-width: 140px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      padding: 0.85rem;
+      text-align: center;
+      position: relative;
+    }
+
+    .pipe-step:first-child { border-radius: 8px 0 0 8px; }
+    .pipe-step:last-child { border-radius: 0 8px 8px 0; }
+
+    .pipe-step .num {
+      display: inline-block;
+      width: 22px; height: 22px;
+      line-height: 22px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: var(--bg);
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+
+    .pipe-step h4 { font-size: 0.8rem; margin-bottom: 0.25rem; }
+    .pipe-step p { font-size: 0.7rem; color: var(--muted); }
+
+    .pipe-step::after {
+      content: '→';
+      position: absolute;
+      right: -10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--accent);
+      font-weight: bold;
+      z-index: 1;
+    }
+
+    .pipe-step:last-child::after { display: none; }
+
+    .er-box {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+
+    .er-table {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .er-table h4 {
+      background: var(--surface2);
+      padding: 0.5rem 0.75rem;
+      font-size: 0.85rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .er-table ul {
+      list-style: none;
+      padding: 0.5rem 0;
+    }
+
+    .er-table li {
+      padding: 0.25rem 0.75rem;
+      font-size: 0.78rem;
+      font-family: 'Consolas', monospace;
+      color: #cbd5e1;
+    }
+
+    .er-table li.pk { color: var(--amber); }
+    .er-table li.norm { color: var(--norm); }
+    .er-table li.raw { color: var(--raw); }
+    .er-table li.snap { color: var(--product); }
+
+    footer {
+      margin-top: 3rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <nav>
+      <h2>목차</h2>
+      <a href="#overview">1. 개요</a>
+      <a href="#legend">2. 용어 · 색상</a>
+      <a href="#architecture">3. 아키텍처</a>
+      <a href="#database">4. DB 흐름</a>
+      <a href="#upload">5. 엑셀 업로드</a>
+      <a href="#search">6. 로켓검색 Select</a>
+      <a href="#direct">7. 직접 입력</a>
+      <a href="#request">8. 지급·구매 요청</a>
+      <a href="#detail">9. 상세 · 품목변경</a>
+      <a href="#api">10. API 설계</a>
+      <a href="#compare">11. 현재 vs 변경</a>
+    </nav>
+
+    <main>
+      <header class="doc-header">
+        <h1>자재 시스템 설계서</h1>
+        <p class="subtitle">업로드 → Select(정규 cascade) → 조회 → 직접입력 → 지급·구매 요청 · DB · 화면 흐름</p>
+        <div class="badge-row">
+          <span class="badge">construction_site_material_ordering_system</span>
+          <span class="badge norm">Norm = Select value</span>
+          <span class="badge raw">Raw = DB 원문 (품목 확정 시)</span>
+          <span class="badge product">Product = 최종 disambiguation</span>
+        </div>
+      </header>
+
+      <!-- 1. 개요 -->
+      <section id="overview">
+        <h2>1. 개요 — 설계 핵심</h2>
+        <div class="card info">
+          <p><strong>변경 방향 (지급·구매 request flow)</strong></p>
+          <ul>
+            <li>카테고리 Select는 <strong>정규 표현(norm)</strong>만 사용 — 원문 선택 모달 없음</li>
+            <li>원문이 2개 이상이어도 cascade 계속 → 다음 카테고리 선택지가 <strong>union(합집합)</strong>으로 늘어남</li>
+            <li>cat1·2·3 norm 확정 후 <strong>품목(product/material)</strong>에서 최종 확정</li>
+            <li>카테고리 API response에서 <code>rawVariants</code> 등 원문 필드 <strong>제거 가능</strong></li>
+            <li>저장 시 선택한 <code>materialId</code>의 원문을 <code>category*_raw</code>에 스냅샷</li>
+          </ul>
+        </div>
+
+        <div class="pipeline">
+          <div class="pipe-step">
+            <div class="num">1</div>
+            <h4>자재 DATA</h4>
+            <p>엑셀 업로드 · 등록</p>
+          </div>
+          <div class="pipe-step">
+            <div class="num">2</div>
+            <h4>Norm 생성</h4>
+            <p>category*_norm</p>
+          </div>
+          <div class="pipe-step">
+            <div class="num">3</div>
+            <h4>로켓검색</h4>
+            <p>norm cascade</p>
+          </div>
+          <div class="pipe-step">
+            <div class="num">4</div>
+            <h4>품목 선택</h4>
+            <p>materialId</p>
+          </div>
+          <div class="pipe-step">
+            <div class="num">5</div>
+            <h4>요청 저장</h4>
+            <p>스냅샷</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Legend -->
+      <section id="legend">
+        <h2>2. 용어 · 색상 범례</h2>
+        <div class="legend">
+          <div class="legend-item"><span class="dot norm"></span> 정규 표현 (Select value · API cascade 파라미터)</div>
+          <div class="legend-item"><span class="dot raw"></span> 원문 (material 테이블 · 저장 스냅샷)</div>
+          <div class="legend-item"><span class="dot product"></span> 품목 (materialId · productName · spec)</div>
+        </div>
+        <table>
+          <thead>
+            <tr><th>용어</th><th>저장 위치</th><th>UI에서</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>category*_norm</code></td>
+              <td><code>material</code> 테이블</td>
+              <td>Select 옵션 label/value, cascade 요청</td>
+            </tr>
+            <tr>
+              <td><code>category1/2/3</code> (원문)</td>
+              <td><code>material</code> 테이블</td>
+              <td>화면에 직접 노출 안 함 (request flow)</td>
+            </tr>
+            <tr>
+              <td><code>form_category*</code></td>
+              <td><code>material_request</code> / <code>purchase</code></td>
+              <td>요청 시점 norm 스냅샷 (표시용)</td>
+            </tr>
+            <tr>
+              <td><code>category*_raw</code></td>
+              <td><code>material_request</code> / <code>purchase</code></td>
+              <td>요청 시점 원문 스냅샷 (감사·복원)</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 3. Architecture -->
+      <section id="architecture">
+        <h2>3. 시스템 아키텍처</h2>
+        <div class="mermaid">
+flowchart TB
+  subgraph FE["Frontend (React)"]
+    REG["자재등록\n(Excel · 단건)"]
+    REQ["지급·구매 요청\n(로켓검색 · 직접입력)"]
+    DET["상세 · 품목변경"]
+  end
+
+  subgraph API["Spring Boot API"]
+    CAT["GET selectCategory\n(norm cascade)"]
+    MAT["GET searchWithProduct\n(by norm triple)"]
+    UP["POST excel upload"]
+    SAVE["POST request list"]
+  end
+
+  subgraph DB["MariaDB"]
+    M[("material\ncategory*\ncategory*_norm")]
+    MR[("material_request\nform_category*\ncategory*_raw")]
+    P[("purchase\nform_category*\ncategory*_raw")]
+  end
+
+  REG --> UP --> M
+  REQ --> CAT --> M
+  REQ --> MAT --> M
+  REQ --> SAVE --> MR
+  REQ --> SAVE --> P
+  DET --> MR
+  DET --> P
+  DET --> CAT
+  DET --> MAT
+
+  style CAT fill:#1e3a5f,stroke:#38bdf8
+  style MAT fill:#1a3d2e,stroke:#4ade80
+  style M fill:#2d1f3d,stroke:#818cf8
+        </div>
+
+        <h3>Request flow 데이터 계층</h3>
+        <div class="mermaid">
+flowchart LR
+  A["① Select\n(norm)"] --> B["② Cascade API\nnorm filter"]
+  B --> C["③ cat2·cat3\n옵션 union"]
+  C --> D["④ 품목 API\nnorm 3개 match"]
+  D --> E["⑤ materialId\n선택"]
+  E --> F["⑥ 저장\nraw 스냅샷"]
+
+  style A fill:#0c4a6e,color:#fff
+  style D fill:#14532d,color:#fff
+  style F fill:#422006,color:#fff
+        </div>
+      </section>
+
+      <!-- 4. Database -->
+      <section id="database">
+        <h2>4. DB 흐름 · 테이블 관계</h2>
+
+        <div class="er-box">
+          <div class="er-table">
+            <h4>material (자재 마스터)</h4>
+            <ul>
+              <li class="pk">material_id PK</li>
+              <li>site_id</li>
+              <li class="raw">category1, category2, category3</li>
+              <li class="norm">category1_norm, category2_norm, category3_norm</li>
+              <li class="norm">category_hash (site+원문cat)</li>
+              <li class="product">product_name, spec, size, unit …</li>
+            </ul>
+          </div>
+          <div class="er-table">
+            <h4>material_request (지급요청)</h4>
+            <ul>
+              <li class="pk">material_request_id PK</li>
+              <li>material_id FK</li>
+              <li class="snap">form_category1~3 (norm 스냅샷)</li>
+              <li class="snap">category1_raw~3_raw (원문 스냅샷)</li>
+              <li>quantity, status …</li>
+            </ul>
+          </div>
+          <div class="er-table">
+            <h4>purchase (구매요청)</h4>
+            <ul>
+              <li class="pk">purchase_id PK</li>
+              <li>material_id FK</li>
+              <li class="snap">form_category1~3</li>
+              <li class="snap">category1_raw~3_raw</li>
+              <li>quantity, due_date …</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="mermaid">
+erDiagram
+  MATERIAL ||--o{ MATERIAL_REQUEST : "material_id"
+  MATERIAL ||--o{ PURCHASE : "material_id"
+
+  MATERIAL {
+    bigint material_id PK
+    bigint site_id
+    varchar category1 "원문"
+    varchar category2 "원문"
+    varchar category3 "원문"
+    varchar category1_norm "정규"
+    varchar category2_norm "정규"
+    varchar category3_norm "정규"
+    varchar product_name
+  }
+
+  MATERIAL_REQUEST {
+    bigint material_request_id PK
+    bigint material_id FK
+    varchar form_category1 "norm 스냅샷"
+    varchar category1_raw "원문 스냅샷"
+    int quantity
+  }
+
+  PURCHASE {
+    bigint purchase_id PK
+    bigint material_id FK
+    varchar form_category1 "norm 스냅샷"
+    varchar category1_raw "원문 스냅샷"
+  }
+        </div>
+
+        <h3>Norm cascade 쿼리 개념 (변경 후)</h3>
+        <div class="card">
+          <pre style="font-size:0.78rem;color:#94a3b8;overflow-x:auto;">-- cat2 목록 (예시)
+SELECT category2_norm AS normalizedKey,
+       SUM(initial_qty) AS totalInitialQty
+FROM material
+WHERE site_id = ?
+  AND category1_norm = ?   -- ← 기존: category1 = 원문
+GROUP BY category2_norm
+
+-- 품목 목록 (예시)
+SELECT material_id, category1, category2, category3, product_name, ...
+FROM material
+WHERE site_id = ?
+  AND category1_norm = ?
+  AND category2_norm = ?
+  AND (category3_norm = ? OR category3 IS NULL)</pre>
+        </div>
+      </section>
+
+      <!-- 5. Upload -->
+      <section id="upload">
+        <h2>5. 엑셀 업로드 → 자재 DATA</h2>
+        <p>자재등록 탭1 · ExcelUploadModal — 업로드 후 <code>material</code>에 원문 + norm 컬럼이 채워집니다.</p>
+
+        <div class="mermaid">
+sequenceDiagram
+  actor U as 사용자
+  participant UI as 자재등록 List
+  participant UP as ExcelUploadModal
+  participant API as POST excel
+  participant DB as material
+
+  U->>UI: 엑셀 업로드 클릭
+  UI->>UP: 모달 오픈
+  U->>UP: .xlsx 드래그
+  UP->>API: multipart upload
+  API->>API: 파싱 · norm 계산
+  API->>DB: INSERT/UPDATE\n category*, category*_norm
+  API-->>UP: 성공/실패 건수
+  UP-->>UI: 목록 invalidate
+  UI-->>U: 자재 목록 갱신
+        </div>
+
+        <div class="screen-grid">
+          <div class="screen">
+            <div class="screen-bar"><span>자재등록 · Tab1</span><span>List</span></div>
+            <div class="screen-body">
+              <div class="screen-title">자재 DATA 목록</div>
+              <div class="field"><span class="label">철근 | HRB400 | D13</span><span class="value">qty 120</span></div>
+              <div class="field"><span class="label">철근 | SD400 | D16</span><span class="value">qty 80</span></div>
+              <div class="btn-row">
+                <button class="btn btn-secondary">엑셀 다운</button>
+                <button class="btn btn-primary">엑셀 업로드</button>
+              </div>
+            </div>
+          </div>
+          <div class="screen">
+            <div class="screen-bar"><span>ExcelUploadModal</span></div>
+            <div class="screen-body">
+              <div class="screen-title">파일 업로드</div>
+              <div class="field direct" style="height:60px;justify-content:center;color:#64748b;">드래그 앤 드롭</div>
+              <p style="font-size:0.7rem;color:#64748b;margin-top:0.5rem;">→ material.category* (원문)<br/>→ material.category*_norm (서버 계산)</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Search Select -->
+      <section id="search">
+        <h2>6. 로켓검색 — Norm Select Cascade</h2>
+        <p>지급·구매 <strong>자재 담기</strong> 모달 (MaterialRequestDetailModal) · 검색 모드</p>
+
+        <div class="card warn">
+          <strong>핵심 UX (변경 후)</strong>
+          <ul>
+            <li>cat1 norm 선택 → <em>원문 모달 없음</em> → cat2 norm 옵션이 해당 norm 아래 <strong>모든 원문 경로 합집합</strong></li>
+            <li>cat2 norm → cat3 norm 동일</li>
+            <li>cat3까지 → 품목 목록 (norm 3개 일치하는 material 전부)</li>
+          </ul>
+        </div>
+
+        <div class="mermaid">
+flowchart TD
+  START([로켓검색 모드]) --> K[키워드 입력 optional]
+  K --> C1[cat1 Select\nnorm 옵션]
+  C1 --> API2[API: cat2 by category1_norm]
+  API2 --> C2[cat2 Select\nunion 옵션]
+  C2 --> API3[API: cat3 by norm1+norm2]
+  API3 --> C3[cat3 Select]
+  C3 --> API4[API: 품목 by norm triple]
+  API4 --> N{품목 수}
+  N -->|1건| AUTO[자동 선택]
+  N -->|2건+| PICK[품목 Select\nproductName·spec 표시]
+  AUTO --> ADD[담기]
+  PICK --> ADD
+
+  style C1 fill:#0c4a6e,color:#fff
+  style C2 fill:#0c4a6e,color:#fff
+  style C3 fill:#0c4a6e,color:#fff
+  style PICK fill:#14532d,color:#fff
+        </div>
+
+        <h3>화면 단계 (와이어프레임)</h3>
+        <div class="screen-grid">
+          <div class="screen">
+            <div class="screen-bar"><span>Step 1</span><span>cat1</span></div>
+            <div class="screen-body">
+              <div class="btn-row"><button class="btn btn-tab active">로켓검색</button><button class="btn btn-tab">직접입력</button></div>
+              <div class="field norm"><span class="label">키워드</span><span class="value">철근</span></div>
+              <div class="field norm"><span class="label">cat1 (norm)</span><span class="value">철근 ▼</span></div>
+              <div class="field disabled norm"><span class="label">cat2</span><span class="value">—</span></div>
+              <div class="field disabled norm"><span class="label">cat3</span><span class="value">—</span></div>
+              <p style="font-size:0.65rem;color:#94a3b8;">원문 hint / 모달 없음</p>
+            </div>
+          </div>
+          <div class="screen">
+            <div class="screen-bar"><span>Step 2</span><span>cat2 union</span></div>
+            <div class="screen-body">
+              <div class="field norm"><span class="label">cat1</span><span class="value">철근</span></div>
+              <div class="field norm"><span class="label">cat2 (norm)</span><span class="value">HRB400 ▼</span></div>
+              <div class="field norm"><span class="label">옵션 예</span><span class="value">HRB400, SD400, …</span></div>
+              <p style="font-size:0.65rem;color:#94a3b8;">원문 A·B 경로 cat2 norm 합집합</p>
+            </div>
+          </div>
+          <div class="screen">
+            <div class="screen-bar"><span>Step 3</span><span>품목</span></div>
+            <div class="screen-body">
+              <div class="field norm"><span class="label">cat1~3</span><span class="value">철근 | HRB400 | D13</span></div>
+              <div class="field product"><span class="label">품목 Select</span><span class="value">D13 10m EA ▼</span></div>
+              <div class="field product"><span class="label">품목 Select</span><span class="value">D13 12m EA ▼</span></div>
+              <p style="font-size:0.65rem;color:#22c55e;">여기서 원문 경로 확정 (materialId)</p>
+              <button class="btn btn-primary">담기</button>
+            </div>
+          </div>
+        </div>
+
+        <h3>원문 2개 이상일 때 — Before / After</h3>
+        <div class="compare">
+          <div class="card">
+            <strong style="color:var(--rose);">현재 (Before)</strong>
+            <div class="mermaid">
+flowchart LR
+  N1[cat1 norm] --> M[원문 모달\nA or B]
+  M --> C2[cat2\nA 경로만]
+            </div>
+          </div>
+          <div class="card">
+            <strong style="color:var(--green);">변경 (After)</strong>
+            <div class="mermaid">
+flowchart LR
+  N1[cat1 norm] --> C2[cat2 union\nA+B 경로]
+  C2 --> C3[cat3 union]
+  C3 --> P[품목 선택]
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. Direct input -->
+      <section id="direct">
+        <h2>7. 직접 입력 모드</h2>
+        <p>로켓검색에서 찾지 못할 때 · <code>*-/*1</code> 등 direct token 사용</p>
+
+        <div class="mermaid">
+sequenceDiagram
+  actor U as 사용자
+  participant UI as MaterialRequestDetailModal
+  participant F as Form
+
+  U->>UI: 직접입력 탭
+  UI->>F: mode = direct
+  U->>F: cat1·2·3 텍스트 입력
+  Note over F: formCategory* = normalize(입력값)
+  U->>F: productName, spec, qty
+  U->>UI: 담기
+  UI->>UI: materialId = nope 또는 null
+  Note over UI: category* = 입력 원문\nform_category* = norm
+        </div>
+
+        <div class="screen-grid">
+          <div class="screen">
+            <div class="screen-bar"><span>직접입력</span></div>
+            <div class="screen-body">
+              <div class="btn-row"><button class="btn btn-tab">로켓검색</button><button class="btn btn-tab active">직접입력</button></div>
+              <div class="field direct"><span class="label">cat1</span><span class="value">✍ 입력</span></div>
+              <div class="field direct"><span class="label">cat2</span><span class="value">✍ 입력</span></div>
+              <div class="field direct"><span class="label">cat3</span><span class="value">✍ 입력</span></div>
+              <div class="field product"><span class="label">품명</span><span class="value">입력</span></div>
+              <div class="field"><span class="label">수량</span><span class="value">1</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <p>직접입력은 <strong>norm cascade / 품목 API를 타지 않음</strong>. 사용자 입력값이 그대로 요청 스냅샷으로 저장됩니다.</p>
+        </div>
+      </section>
+
+      <!-- 8. Request save -->
+      <section id="request">
+        <h2>8. 지급·구매 요청 — 담기 → 저장</h2>
+
+        <div class="mermaid">
+sequenceDiagram
+  participant DET as MaterialRequestDetailModal
+  participant LIST as MaterialRequestModal
+  participant API as POST request list
+  participant DB as material_request / purchase
+
+  DET->>LIST: onConfirm(item)
+  Note over LIST: items[] 에 추가\n norm 표시 · materialId
+  LIST->>API: submit
+  API->>DB: INSERT\n material_id\n form_category1~3 (norm)\n category1_raw~3 (material 원문)\n quantity, memo …
+  DB-->>API: OK
+  API-->>LIST: 목록 refresh
+        </div>
+
+        <div class="screen-grid">
+          <div class="screen">
+            <div class="screen-bar"><span>MaterialRequestModal</span></div>
+            <div class="screen-body">
+              <div class="screen-title">담은 자재 목록</div>
+              <div class="field norm"><span class="label">카테고리</span><span class="value">철근 | HRB400 | D13</span></div>
+              <div class="field product"><span class="label">품명</span><span class="value">D13 10m</span></div>
+              <div class="field"><span class="label">수량</span><span class="value">5</span></div>
+              <button class="btn btn-primary">지급요청 제출</button>
+            </div>
+          </div>
+        </div>
+
+        <h3>저장 payload 개념</h3>
+        <table>
+          <thead><tr><th>필드</th><th>로켓검색</th><th>직접입력</th></tr></thead>
+          <tbody>
+            <tr><td><code>materialId</code></td><td>선택한 품목 ID</td><td>null / nope</td></tr>
+            <tr><td><code>form_category*</code></td><td>Select norm 값</td><td>normalize(입력)</td></tr>
+            <tr><td><code>category*_raw</code></td><td>material row 원문</td><td>입력값</td></tr>
+            <tr><td><code>category*</code></td><td>표시/legacy (norm 또는 raw)</td><td>입력값</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 9. Detail -->
+      <section id="detail">
+        <h2>9. 상세 · 품목변경</h2>
+
+        <div class="mermaid">
+flowchart TB
+  subgraph READ["조회 (RequestDetailModal)"]
+    R1[DB에서 form_category* 읽기] --> R2[norm 라벨 표시]
+    R3[category*_raw] --> R4[필요 시 원문 2줄 optional]
+  end
+
+  subgraph CHANGE["품목변경 (ItemChangeModal)"]
+    C1[상세 snapshot → form] --> C2[norm Select cascade]
+    C2 --> C3[품목 Select]
+    C3 --> C4[PATCH materialId + snapshot 갱신]
+  end
+
+  READ --> CHANGE
+        </div>
+
+        <div class="screen-grid">
+          <div class="screen">
+            <div class="screen-bar"><span>RequestDetailModal</span></div>
+            <div class="screen-body">
+              <div class="screen-title">지급요청 상세</div>
+              <div class="field norm"><span class="label">카테고리</span><span class="value">철근 | HRB400 | D13</span></div>
+              <div class="field product"><span class="label">품명</span><span class="value">D13 10m EA</span></div>
+              <div class="field"><span class="label">수량</span><span class="value">5</span></div>
+              <button class="btn btn-secondary">품목변경</button>
+            </div>
+          </div>
+          <div class="screen">
+            <div class="screen-bar"><span>ItemChangeModal</span></div>
+            <div class="screen-body">
+              <div class="screen-title">품목변경 (변경 후)</div>
+              <div class="field norm"><span class="label">cat1~3</span><span class="value">norm Select</span></div>
+              <div class="field product"><span class="label">품목</span><span class="value">Select</span></div>
+              <p style="font-size:0.65rem;color:#94a3b8;">원문 모달 없음 · 품목에서 확정</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. API -->
+      <section id="api">
+        <h2>10. API 설계 (Request flow)</h2>
+
+        <table>
+          <thead>
+            <tr><th>API</th><th>요청 파라미터</th><th>Response (변경 후)</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>selectCategory</code></td>
+              <td><code>category1Norm</code>, <code>category2Norm</code>, <code>categoryIndex</code></td>
+              <td><code>normalizedKey</code>, <code>categoryDisplay</code>, <code>totalInitialQty</code><br/><em>rawVariants 제거</em></td>
+            </tr>
+            <tr>
+              <td><code>searchWithProduct</code></td>
+              <td>norm 1·2·3 (+ keyword)</td>
+              <td><code>materialId</code>, <code>category1~3</code>(원문), <code>productName</code>, spec …</td>
+            </tr>
+            <tr>
+              <td><code>POST request</code></td>
+              <td>materialId, form_category*, category*_raw</td>
+              <td>—</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="card info">
+          <strong>역할 분리</strong>
+          <ul>
+            <li><strong>카테고리 API</strong> → norm만 (Select · cascade)</li>
+            <li><strong>품목 API</strong> → material row (원문 + product) — disambiguation</li>
+            <li><strong>저장 API</strong> → 스냅샷 (norm + raw + materialId)</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 11. Compare -->
+      <section id="compare">
+        <h2>11. 현재 vs 변경 요약</h2>
+        <table>
+          <thead>
+            <tr><th>항목</th><th>현재</th><th>변경 후</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>cat Select value</td><td>norm 또는 원문</td><td><strong>norm만</strong></td></tr>
+            <tr><td>원문 2개+</td><td>원문 선택 모달</td><td><strong>모달 없음</strong></td></tr>
+            <tr><td>cat2/cat3 옵션</td><td>선택한 원문 경로만</td><td><strong>norm union (더 많음)</strong></td></tr>
+            <tr><td>최종 확정</td><td>원문 단계 + 품목</td><td><strong>품목(materialId)</strong></td></tr>
+            <tr><td>category API response</td><td>rawVariants 포함</td><td><strong>norm 필드만</strong></td></tr>
+            <tr><td>자재등록</td><td>별도 flow</td><td><strong>유지 (변경 최소)</strong></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <footer>
+        <p>문서 생성: design-norm-cascade-flow.html · construction_site_material_ordering_system</p>
+        <p>브라우저에서 이 파일을 열면 Mermaid 다이어gram이 렌더링됩니다.</p>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'dark',
+      themeVariables: {
+        primaryColor: '#1a2332',
+        primaryTextColor: '#e2e8f0',
+        primaryBorderColor: '#334155',
+        lineColor: '#64748b',
+        secondaryColor: '#243044',
+        tertiaryColor: '#0f1419',
+      },
+      flowchart: { curve: 'basis' },
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.straumann.dashboard.mapper.DashBoardMapper">
+    <sql id="roleCondition">
+        <choose>
+            <when test="user.role == 2">
+                AND v.manager_id = #{user.uid}
+            </when>
+            <when test="user.role == 4">
+                AND (
+                    v.manager_id = #{user.uid}
+                    OR v.manager_id IN (
+                        SELECT m.member_sgrp
+                        FROM sales_team_member m
+                        INNER JOIN sales_team t ON t.team_code = m.team_code
+                        WHERE t.leader_sgrp = #{user.uid}
+                    )
+                )
+            </when>
+            <when test="user.role == 3">
+                AND v.code = #{user.uid}
+            </when>
+        </choose>
+    </sql>
+    <select id="getPaymentDashBoard">
+        SELECT
+            COALESCE(SUM(p.amount_in_local_currency), 0) AS paymentAmount
+        FROM payment_history p
+        LEFT JOIN vendor v ON v.code = p.account
+        WHERE p.document_date >= CONCAT(YEAR(CURDATE()), '-01-01')
+        AND p.document_date &lt; CONCAT(YEAR(CURDATE()) + 1, '-01-01')
+        <include refid="roleCondition"/>
+    </select>
+
+    <select id="getOrderAmountDashBoard">
+        SELECT
+            COALESCE(SUM(s.invoiced_amount), 0) AS orderAmount
+        FROM sale_history s
+        LEFT JOIN vendor v ON v.code = s.sold_to_party
+        WHERE s.created_on >= CONCAT(YEAR(CURDATE()), '-01-01')
+        AND s.created_on &lt; CONCAT(YEAR(CURDATE()) + 1, '-01-01')
+        <include refid="roleCondition"/>
+    </select>
+
+    <select id="getBalanceDashBoard">
+        SELECT
+            COALESCE(SUM(b.total_balance), 0) AS balanceAmount
+        FROM transaction_balance b
+        INNER JOIN (
+            SELECT
+                code,
+                MAX(base_date) AS max_base_date
+            FROM transaction_balance
+            GROUP BY code
+        ) latest ON latest.code = b.code
+        AND latest.max_base_date = b.base_date
+        JOIN vendor v
+        ON v.code = b.code
+        WHERE 1=1
+        <include refid="roleCondition"/>
+    </select>
+
+    <select id="getManyPurchaseMaterial">
+        SELECT
+            s.description AS description,
+            s.price_per_unit AS netPrice,
+            SUM(s.invoiced_quantity) AS total_order_quantity
+        FROM sale_history s
+        LEFT JOIN vendor v ON v.code = s.sold_to_party
+        WHERE s.created_on >= DATE_SUB(NOW(), INTERVAL 1 YEAR)
+        <include refid="roleCondition"/>
+        GROUP BY s.description, s.price_per_unit
+        ORDER BY total_order_quantity DESC
+        LIMIT 10
+    </select>
+
+    <select id="getMonthMaterialOrder">
+        SELECT
+            s.description,
+            SUM(s.invoiced_amount) AS totalOrderPrice
+        FROM sale_history s
+        LEFT JOIN vendor v ON v.code = s.sold_to_party
+        WHERE s.created_on >= DATE_FORMAT(NOW(), '%Y-%m-01')
+        AND s.created_on &lt; DATE_ADD(DATE_FORMAT(NOW(), '%Y-%m-01'), INTERVAL 1 MONTH)
+
+        <include refid="roleCondition"/>
+
+        GROUP BY s.description
+        ORDER BY totalOrderPrice DESC
+    </select>
+
+    <select id="getVendorSales">
+        SELECT
+            s.sold_to_party AS code,
+            v.name AS name,
+            SUM(s.invoiced_amount) AS totalOrderPrice
+        FROM sale_history s
+        LEFT JOIN vendor v ON v.code = s.sold_to_party
+        WHERE s.created_on >= DATE_FORMAT(NOW(), '%Y-01-01')
+        AND s.created_on &lt; DATE_ADD(DATE_FORMAT(NOW(), '%Y-01-01'), INTERVAL 1 YEAR)
+
+        <include refid="roleCondition"/>
+
+        GROUP BY s.sold_to_party, v.name
+        ORDER BY totalOrderPrice DESC
+    </select>
+
+    <select id="getTransaction">
+        SELECT
+            s.created_on AS contractDate,
+            s.sold_to_party AS code,
+            v.name AS name,
+            s.description AS description,
+            s.invoiced_quantity AS orderQuantity,
+            s.price_per_unit AS netPrice,
+            s.invoiced_amount AS netValue
+        FROM sale_history s
+        JOIN vendor v ON v.code = s.sold_to_party
+        WHERE s.sold_to_party = #{user.uid}
+        ORDER BY s.created_on DESC
+        LIMIT 5
+    </select>
+
+    <select id="getContract">
+        SELECT
+            sh.used_date AS transactionDate,
+            v.name AS vendorName,
+            c.contract_date AS contractDate,
+            c.contract_amount AS contractAmount,
+            v.person_in_charge_name AS personInChargeName,
+            IFNULL(sh.used_amount, 0) AS usedAmount
+        FROM contract c
+        LEFT JOIN vendor v ON v.code = c.code
+        LEFT JOIN (
+            SELECT
+                sold_to_party,
+                DATE(created_on) AS used_date,
+                SUM(invoiced_amount) AS used_amount
+            FROM sale_history
+            GROUP BY sold_to_party, DATE(created_on)
+        ) sh ON sh.sold_to_party = c.code AND sh.used_date = c.contract_date
+        WHERE 1=1
+        <include refid="roleCondition"/>
+        ORDER BY sh.used_date DESC, c.id DESC
+        LIMIT 5
+    </select>
+</mapper>

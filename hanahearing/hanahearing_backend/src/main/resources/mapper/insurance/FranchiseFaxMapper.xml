@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.insurance.mapper.FranchiseFaxMapper">
+  <select id="getFax" resultType="com.hanahearing.domain.FranchiseFax">
+    SELECT *
+    FROM franchise_fax
+    WHERE franchise_id = #{franchiseId}
+  </select>
+  
+  <insert id="insertFax">
+    INSERT INTO franchise_fax (franchise_id, fax)
+    VALUES (#{franchiseId}, #{fax})
+  </insert>
+  
+  <update id="updateFax">
+    UPDATE franchise_fax
+    SET fax = #{fax}
+    WHERE franchise_id = #{franchiseId}
+  </update>
+</mapper>

@@ -1,0 +1,28 @@
+---
+description: "VAN(결제) 모듈에서 참조하는 DB 테이블 목록"
+globs: "hanahearing_backend/**/van/**/*.java","hanahearing_backend/**/resources/mapper/van/**/*.xml"
+alwaysApply: false
+---
+
+# VAN(결제) — 테이블 참조
+
+본 모듈의 Mapper XML에서 참조하는 DB 테이블 목록입니다. (모듈 내 영향 범위 파악용)
+
+## 테이블 목록
+
+| 테이블명 | 참조 위치 | 용도(한 줄) |
+|----------|-----------|-------------|
+| sales_purchase_history | RequestPaymentMapper.xml (`insertSalesPurchaseHistory`, `deleteSaleHistory`) | 결제/매입 이력 등록·취소(`is_deleted`, `cancelled_at`) |
+
+---
+
+## 코드 동기화 (근거)
+
+| 항목 | 내용 |
+|------|------|
+| 검증일 | 2026-04-18 |
+| Mapper 정본 | `hanahearing_backend/src/main/resources/mapper/van/RequestPaymentMapper.xml` |
+| 추출 기준 | 위 파일만 대상으로 `INSERT INTO` / `UPDATE` 구문의 테이블명 |
+| 결과 | 본 모듈 Mapper는 **`sales_purchase_history` 단일 테이블**만 참조함 |
+
+**연관 문서**: 단말 검증·타모듈 진입점은 [`guide.mdc`](guide.mdc).

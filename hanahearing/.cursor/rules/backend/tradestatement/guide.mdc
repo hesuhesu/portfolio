@@ -1,0 +1,128 @@
+---
+description: "거래명세(월별 청구 trade_statement) — API·라인 소스 타입·세금계산서·Jasper·타 모듈 진입점"
+globs: "hanahearing_backend/**/tradestatement/**/*.java","hanahearing_backend/**/resources/mapper/tradestatement/**/*.xml"
+alwaysApply: false
+---
+
+# tradestatement — 로직 요약 (L1)
+
+근거 코드: `com.hanahearing.tradestatement` (`TradeStatementController`, `TradeStatementService`), `resources/mapper/tradestatement/TradeStatementMapper.xml`, 도메인 `TradeStatement`·`TradeStatementLine`.
+
+**역할**: 가맹점별 **월 단위 청구 헤더**(`trade_statement`)와 **라인**(`trade_statement_line`)을 유지하고, 목록·상세·미리보기·엑셀/PDF·바로빌 세금계산서 발행/취소를 제공한다. 주문(`source_type = '1'`)·본사 청구서(`source_type = '2'`, `hq_invoice`) 기준으로 라인이 쌓이며, `OrdersService`·`HqInvoiceService`·`ReturnsService`가 **서비스 메서드**로 라인을 추가·조정한다.
+
+**구분**: 월별 **거래명세서(Jasper)** 레거시 경로는 [`../statement/guide.mdc`](../statement/guide.mdc) 의 `transaction_statement_*` 와 다른 테이블/DTO 계열이다. 명칭이 비슷하므로 혼동 시 두 가이드를 함께 본다.
+
+---
+
+## 1. `TradeStatementController` — `/api/tradestatment`
+
+클래스: `com.hanahearing.tradestatement.controller.TradeStatementController`.
+
+**경로 철자**: 클래스 상수는 **`tradestatment`**(stat**e** 없음) — 프론트 `hanahearing_frontend/src/api/bill/search.ts` 의 `specUrl` 과 일치해야 한다.
+
+| 메서드 | HTTP | 경로 | 요약 |
+|--------|------|------|------|
+| `getTradeStatementList` | GET | `/api/tradestatment` | `SearchTradeStatementReq`(가맹·기간·페이징) → 목록·건수 |
+| `getStatement` | GET | `/{tradeStatementId}` | 상세 `TradeStatementDetailRes` |
+| `getStatementTaxReq` | GET | `/{tradeStatementId}/taxReq` | 바로빌 등록용 `RegistTaxInvoiceReq` 목록 |
+| `issueTaxInvoice` | POST | `/{tradeStatementId}/IssueTaxInvoice` | 세금계산서 일괄 발행 + DB 발행표시 |
+| `issueTaxInvoiceCancel` | POST | `/{tradeStatementId}/IssueTaxInvoiceCancel` | 발행 취소 + HQ 인보이스 표시 롤백 |
+| `previewTradeStatement` | GET | `/{tradeStatementId}/preview` | Jasper 페이지별 PNG 바이트 목록 |
+| `downloadTransactionStatementExcel` | GET | `/{tradeStatementId}/excel` | XLSX |
+| `downloadTransactionStatementPdf` | GET | `/{tradeStatementId}/pdf` | PDF |
+
+컨트롤러에 `@PreAuthorize` 없음 — 프로젝트 공통 보안 정책에 따름.
+
+---
+
+## 2. `TradeStatementService` — 핵심 분기
+
+클래스: `com.hanahearing.tradestatement.service.TradeStatementService`.
+
+### 2.1 의존성
+
+| 빈 | 용도 |
+|----|------|
+| `TradeStatementMapper` | 헤더·라인 CRUD·목록·합계 |
+| `FranchiseMapper` | 상세·Jasper 시 가맹 정보, 본부(9999) 사업자번호 등 |
+| `TaxInvoiceService` | `convertTradeStatementToRegistTaxInvoiceReqs`, `registAndIssueTaxInvoice` |
+| `HqInvoiceMapper` | 발행 성공 시 `batchMarkIssued`, 취소 시 `batchCancelMarkIssued` (`source_type = "2"` 인 라인의 `source_id`) |
+
+### 2.2 상세 조회 `getTradeStatementDetail`
+
+1. `getTradeStatementDataById`, `franchiseMapper.getFranchiseDetail`, `getTransactionStatementBasicInfo`(본문 공급자 기본값, id=1 고정).
+2. `findLinesByStatementId` 후 **보청기 로열티**를 라인별로 전개해 `hearingAidRoyaltySum`·세액·단가를 메모리에서 보정(Mapper 금액과 합계 로직 보완).
+
+### 2.3 세금계산서 발행 `issueTaxInvoiceTradeStatement`
+
+1. 상세로 `convertTradeStatementToRegistTaxInvoiceReqs` 후 요청별 `registAndIssueTaxInvoice`.
+2. 실패 시 메시지에서 바로빌 음수 코드 추출 → `BarobillException`.
+3. 성공 시 `source_type = "2"` 라인의 `source_id` 로 `hq_invoice` 일괄 발행 표시(`batchMarkIssued`).
+4. `issuedTradeStatement(tradeStatementId)` 로 헤더 `issued_flag = Y`.
+
+### 2.4 세금계산서 발행 취소 `issueTaxInvoiceTradeStatementCancel`
+
+1. Mapper `issueTaxInvoiceTradeStatementCancel` 가 **1행** 업데이트되지 않으면 `HQ_TAX_INVOICE_CANCEL_FAILED`.
+2. 동일하게 INVOICE 라인의 `hq_invoice` 발행표시 롤백(`batchCancelMarkIssued`).
+
+### 2.5 월 헤더·라인 유지 보조 API (타 모듈 전용)
+
+| 메서드 | 요약 |
+|--------|------|
+| `ensureHeaderLocked` | 가맹·월(月初)별 헤더 조회 또는 `insertHeader` 후 재조회 |
+| `rebuildTotals` | 라인 합으로 헤더 수량·공급가·세액·금액 합 갱신 |
+| `addNewOccurrenceLine` | 신규 라인(+), 과세액은 `TaxCalc.supplyOf` |
+| `addCancelAdjustment` | 취소 월에 음수 라인, `adjust_reason`·`adjust_ref_month` |
+| `addReplaceAdjustment` | 수정 월에 -원본 +신규 (청구 수정) |
+| `issueMonth` | 월 마감 발행(`markIssued`), 이미 발행이면 `EXIST_TRADE_STATEMENT` |
+| `updateOriginalLineWhenUnissued` / `deleteOriginalLineWhenUnissued` / `moveOriginalLineWhenUnissued` | 미발행 월에서 원본 라인 직접 수정·삭제·다른 월/가맹으로 이동 (`reassignLineToHeader`) |
+| `nextUnissuedMonth` | 최대 24개월 선행 탐색, 없으면 `CANNOT_FOUND_UNISSUED_MONTH` |
+
+발행된 월(`issued_flag = Y`)에 대한 가드는 일부 메서드에서 **주석 처리**되어 있음(코드 주석 `ALREADY_ISSUED_MONTH`).
+
+### 2.6 Jasper·다운로드
+
+- 템플릿: `reports/transaction_statement_2_margin.jrxml` / `transaction_statement_2_no_margin.jrxml`.
+- 미리보기: 페이지별 PNG(`JRGraphics2DExporter`). 엑셀/PDF는 `getStatementJasperPrint` 공유.
+- HQ 사업자번호 등: `franchiseMapper.getFranchiseDetail(9999)` 와 상세 DTO 혼합.
+
+---
+
+## 3. 라인 `source_type` (Mapper 조인 기준)
+
+`TradeStatementMapper.xml` 의 `findLinesByStatementId`:
+
+| source_type | 의미 | 조인 요약 |
+|-------------|------|-----------|
+| `'1'` | 주문 기반 | `orders_item` → `orders`·`product`·`manufacturer`·고객명(`customer`·`orders_item_document` 집계) |
+| `'2'` | 본사 청구서(INVOICE) | `hq_invoice` → 주문 또는 `repair`·고객 |
+
+그 외 타입은 상품명·제조사·최종고객 컬럼이 NULL 일 수 있음.
+
+---
+
+## 4. 타 모듈에서의 호출
+
+| 호출측 | 메서드(개요) |
+|--------|----------------|
+| `OrdersService` | 청구 반영 시 `ensureHeaderLocked`, `nextUnissuedMonth`, `addNewOccurrenceLine` |
+| `HqInvoiceService` | 등록 시 `addNewOccurrenceLine`; 수정 시 `ensureHeaderLocked`·`updateOriginalLineWhenUnissued` 등 ([`../hqinvoice/guide.mdc`](../hqinvoice/guide.mdc)) |
+| `ReturnsService` | 완료 시 `ensureHeaderLocked`, `nextUnissuedMonth`, `addCancelAdjustment` |
+| `TaxInvoiceService` | `convertTradeStatementToRegistTaxInvoiceReqs`(거래명세 상세 → 세금 요청 DTO) |
+| `FranchiseService` | 가맹 **거래명세 기본 정보** 조회에 `tradeStatementMapper.getTransactionStatementBasicInfo()` (문서화는 [`../franchise/guide.mdc`](../franchise/guide.mdc) 측이 정본) |
+
+---
+
+## 5. Mapper 유의사항
+
+- **`getStatementIdBySource`**: XML·인터페이스에만 존재하고, Java 서비스에서 **호출 없음**(2026-04-18 기준).
+- **`deleteLineBySource`**: 물리 `DELETE`(소프트 삭제 아님).
+
+---
+
+## 6. 프론트 연동 (요약)
+
+- API 베이스: `hanahearing_frontend/src/api/bill/search.ts` — `api/tradestatment`.
+- 화면: `src/page/bill/search/`, `src/page/mobile-bill/search/` — 목록·미리보기·PDF/엑셀·세금 발행/취소 훅.
+
+DB 테이블 목록은 [`tables.mdc`](tables.mdc). 세금·바로빌 심층은 [`../taxinvoice/tables.mdc`](../taxinvoice/tables.mdc) 및 `TaxInvoiceService` 코드.

@@ -1,0 +1,58 @@
+---
+description: Hook 배치 — src/hooks(API 전용) vs 페이지 hooks/(UI·페이지 전용)
+globs: ctl_frontend/src/**/*.{ts,tsx}
+alwaysApply: true
+---
+
+# Hook 배치
+
+## `src/hooks/**` — API 연동 전용
+
+- React Query(`useQuery` / `useMutation`) + API 함수 호출 + mutation 공통 처리(onSuccess, invalidate, modal 등)
+- `src/test/hooks`에서 promote한 뒤, **필요하면 `src/hooks`에서 자유롭게 개선·수정** 가능 (승인 절차 없음)
+- 재생성·병합 시 보존 구간은 `@preserve` 사용
+
+## 페이지·features·mod — API 로직 금지
+
+- `pages/**/features/**`, `pages/**/mod/**` TSX에 **API 호출·mutation·queryKey 조립을 지저분하게 넣지 않는다**
+- 컴포넌트는 hook을 import하고 `data` / `mutate` / `isPending` 등만 사용
+- **`mutate(data, { onSuccess, onError })`를 페이지·features·mod TSX에 두지 않는다** — 응답 `code` 검사·모달·invalidate는 `src/hooks`의 mutation 옵션에서 처리 (참고: `usePostAuthLogin`)
+
+## `src/hooks` mutation 작성 표준
+
+- `useMutation`의 `onSuccess` / `onError`, `res.data.code !== '0000'` 비즈니스 실패 처리, `errorModal` / `alertModal`은 **hook 내부**
+- 페이지에서는 `const { mutate: postXxx, isPending } = usePostXxx()` 로 destructure 후 **`mutate(formData)`만 호출**
+- 요청 타입은 `src/interfaces/{Tag}` 사용 (`useForm<PostXxxApiForm>()` 등)
+- 성공 후 **화면 상태만** 바꿔야 하면 hook 옵션 콜백(`onCodeSent`, `onVerified` 등) 또는 아래 **페이지 hook**에서 API hook을 조립
+- 인라인 폼 에러 등 hook 기본 `errorModal`과 UX가 겹치면, 해당 hook은 콜백만 호출하고 모달은 호출부(페이지 hook)에서 결정 (예: 인증번호 불일치)
+
+## 모달
+
+- 단순 알림·에러: `alertModal` / `errorModal`
+- confirm·`closeAction` 등 커스텀: `handleModal`
+
+## 페이지 전용 hook — `features`/`mod`와 **동일 레벨** `hooks/`
+
+도메인·UI 전용 로직(필터 state, 탭 전환, 테이블 정렬, 폼 조립 등)이 필요하면:
+
+```
+pages/{page}/main/
+  features/
+  mod/
+  hooks/          ← 여기
+```
+
+`main` 없이 단일 화면인 경우: `pages/login/find-password/hooks/` 처럼 **해당 페이지 폴더 바로 아래** `hooks/`
+
+예: `pages/user-management/main/hooks/useUserManagementFilter.ts`, `pages/login/find-password/hooks/useFindPassword.ts`
+
+- `src/hooks`에 UI-only hook을 두지 않는다
+- `features` 폴더 안에 `useXxx.ts`를 두지 않는다 (예외: 기존 파일이 이미 있으면 점진 이전)
+
+## 선택 가이드
+
+| 로직                     | 위치                |
+| ------------------------ | ------------------- |
+| API 호출·서버 상태       | `src/hooks/{Tag}/`  |
+| 페이지 UI·필터·로컬 조립 | `pages/.../hooks/`  |
+| 공통 UI (modal, 파일 등) | `src/common/hooks/` |

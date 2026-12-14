@@ -1,0 +1,35 @@
+{
+  "autoRun": {
+    "allow_instructions": [
+      "Allow creating, editing, copying, and moving files in this portfolio workspace without asking.",
+      "Allow npm, git, maven, java, python, PowerShell listing/read, and local analysis commands without asking.",
+      "Allow reading project source files and configs in this workspace."
+    ],
+    "block_instructions": [
+      "Ask before deleting files or folders.",
+      "Ask before git push --force, git reset --hard, or rewriting git history.",
+      "Ask before modifying SSH keys, credentials, or .env secrets."
+    ]
+  },
+  "terminalAllowlist": [
+    "npm",
+    "npx",
+    "node",
+    "tsx",
+    "vitest",
+    "curl",
+    "git",
+    "mvn",
+    "mvnw",
+    "java",
+    "python",
+    "robocopy",
+    "powershell",
+    "pwsh",
+    "cmd",
+    "Get-ChildItem",
+    "Get-Content",
+    "Select-String",
+    "Test-Path"
+  ]
+}

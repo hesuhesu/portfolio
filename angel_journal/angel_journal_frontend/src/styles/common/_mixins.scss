@@ -1,0 +1,72 @@
+@use 'variables';
+
+@mixin section_size {
+  width: 100%;
+  margin: 0 auto;
+}
+
+@mixin responsive($breakpoint) {
+  @media screen and (max-width: $breakpoint) {
+    @content;
+  }
+}
+
+@mixin basic_btn {
+  width: 100%;
+  background-color: variables.$primary-color;
+  color: #fff;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 100%;
+  padding: 15px;
+  box-sizing: border-box;
+  // height: 48px;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@mixin flex_row_center {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+@mixin flex_row_center_between {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@mixin flex_row_between {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+@mixin flex_col {
+  display: flex;
+  flex-direction: column;
+}
+
+@mixin flex_col_center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+@mixin flex_col_center_between {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@mixin flex_center_center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

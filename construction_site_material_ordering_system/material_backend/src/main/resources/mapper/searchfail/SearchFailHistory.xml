@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.material.searchfail.mapper.SearchFailHistoryMapper">
+    <insert id="insertFailHistory">
+        INSERT INTO search_fail_history (
+            fail_keyword,
+            searcher_name,
+            searcher_phone_number,
+            site_code,
+            site_id
+        )
+        SELECT
+            #{failKeyword},
+            u.uname,
+            u.uphone,
+            s.site_code,
+            s.site_id
+        FROM user u
+        JOIN site s
+        WHERE u.uid = #{user.uid} AND s.site_id = #{siteId}
+    </insert>
+
+    <select id="getSearchFailList">
+        SELECT
+            sfh.fail_keyword AS failKeyword,
+            sfh.created_at AS searchDateTime,
+            sfh.searcher_name AS searcherName,
+            sfh.searcher_phone_number AS searcherPhoneNumber,
+            sfh.site_code AS siteCode,
+            COUNT(*) OVER() AS totalCount
+        FROM search_fail_history sfh
+        ORDER BY sfh.created_at DESC
+        <if test="page != null">
+            LIMIT #{page.limit} OFFSET #{page.offset}
+        </if>
+
+    </select>
+
+    <select id="getSearchFailListPerSiteIds">
+        SELECT
+            sfh.fail_keyword AS failKeyword,
+            sfh.created_at AS searchDateTime,
+            sfh.searcher_name AS searcherName,
+            sfh.searcher_phone_number AS searcherPhoneNumber,
+            sfh.site_code AS siteCode,
+            COUNT(*) OVER() AS totalCount
+        FROM search_fail_history sfh
+        WHERE
+        sfh.site_id IN
+            <foreach collection="siteList"
+                     item="site"
+                     open="("
+                     separator=","
+                     close=")">
+                #{site}
+            </foreach>
+        ORDER BY sfh.created_at DESC
+        <if test="page != null">
+            LIMIT #{page.limit} OFFSET #{page.offset}
+        </if>
+
+    </select>
+
+</mapper>

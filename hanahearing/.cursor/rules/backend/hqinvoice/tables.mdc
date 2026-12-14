@@ -1,0 +1,28 @@
+---
+description: "본사 청구서 모듈에서 참조하는 DB 테이블 목록"
+globs: "hanahearing_backend/**/hqinvoice/**/*.java","hanahearing_backend/**/resources/mapper/hqinvoice/**/*.xml"
+alwaysApply: false
+---
+
+# 본사 청구서 — 테이블 참조
+
+본 모듈의 Mapper XML(`mapper/hqinvoice/HqInvoiceMapper.xml`)에서 참조하는 DB 테이블 목록입니다.
+
+## 테이블 목록
+
+| 테이블명 | 참조 위치 | 용도(한 줄) |
+|----------|-----------|-------------|
+| hq_invoice | HqInvoiceMapper.xml (전 쿼리 id) | 본사 청구서 마스터; 삭제는 `delete_flag` 소프트 삭제(`deleteHqInvoice`) |
+| franchise | `getHqInvoiceList`, `getHqInvoiceListCount`, `getHqInvoiceDetail` | 가맹점명(`center_name`) 조인 |
+| customer_hearing_aid | `getChargeProductInfoByHearingAidId` | 보청기 → 상품·플랫폼 조회 시 경로 |
+| product | `getChargeProductInfoByHearingAidId` | 상품명 |
+| platform | `getChargeProductInfoByHearingAidId` | 플랫폼명 |
+
+## Mapper 쿼리 id (추적용)
+
+`getHqInvoiceList`, `getHqInvoiceListCount`, `getHqInvoiceDetail`, `insertHqInvoice`, `markIssuedWithKey`, `updateHqInvoice`, `getChargeProductInfoByHearingAidId`, `getHqInvoiceInfoByRepairId`, `findHqInvoiceByOrdersId`, `deleteHqInvoice`, `selectInvoicesByIds`, `batchMarkInvoicesPaid`, `batchMarkIssued`, `batchCancelMarkIssued`, `updateHqInvoicePayAvailableFlag`.
+
+## 검증
+
+- 근거 파일: `hanahearing_backend/src/main/resources/mapper/hqinvoice/HqInvoiceMapper.xml` (2026-04-18).
+- 목록·상세·카운트는 `delete_flag = false` 조건으로 미삭제 행만 조회.

@@ -1,0 +1,36 @@
+---
+description: VAN 결제 실패 DB 로그(van_payment_fail_log) — FE 신고 API·BE_PERSIST·correlation
+alwaysApply: false
+---
+
+# VAN 결제 실패 로그 (`van_payment_fail_log`)
+
+## 핵심
+
+- VAN은 **브라우저 → `127.0.0.1:9088`** 이라 BE는 원시 전문을 못 봄 → **FE 실패 신고 API 필수**.
+- 성공 결제는 기록하지 않음. phase: `VAN_REQUEST` | `VAN_RESPONSE` | `BE_PERSIST` | `ABORT`.
+- `correlation_id`로 한 결제 시도의 VAN→BE→ABORT를 묶음. `log_source`는 `FE`/`BE` (중복 허용).
+
+## 경로 정본
+
+| 구분 | 경로 |
+|------|------|
+| Flyway | `hanahearing_backend/src/main/resources/db/migration/V202608131600__create_van_payment_fail_log.sql` |
+| API | `POST /api/van/payment-fail-log` (JWT 필수, whitelist 아님) |
+| Service | `com.hanahearing.van.service.VanPaymentFailLogService` (`REQUIRES_NEW`) |
+| FE API | `hanahearing_frontend/src/api/van/index.ts` |
+| FE util | `hanahearing_frontend/src/common/utils/vanPaymentFailLog.ts` |
+| VAN timeout | `hanahearing_frontend/src/common/constants/vanPaymentConstants.ts` → `postSaleRequestToVanApi` |
+
+## 심은 위치
+
+- FE: desktop/mobile `useRequestToVan` onError + 6× `use*PaymentRequest` (`VAN_RESPONSE`/`ABORT`)
+- FE `franchiseId`: `franchiseIdAtom` → `buildFailLogContext.franchiseId` (6 hooks)
+- BE: `SaleController` / `ExperienceController` / `RepairController` `requestPayment` catch → `BE_PERSIST`
+- BE `franchise_id` 보강: `VanPaymentFailLogService.fillFranchiseIdFromDomain` — 요청에 없으면 `sale`/`experience`/`repair` PK로 SELECT
+- 메일 알림: insert 커밋 후 `van.fail-log.notify-email`(기본 `support@g9soft.com`)로 행 JSON 평문 발송 (`MailSendManager.sendPlainMail`). 메일 실패는 insert에 영향 없음
+- `RequestPaymentReqBase.correlationId` / `clientSource` 로 FE→BE 전달
+
+## 범위 밖 (1차)
+
+- 「취소하기」 cancelPayment 전용 플로우 (`operation=CANCEL` 확장은 동일 테이블로 가능)

@@ -1,0 +1,60 @@
+@use '../../../styles/common/mixins' as *;
+
+/* EmptyTable 영역과 동일한 외곽 — 내부만 블러·모자이크 스켈레톤 */
+.loading-placeholder {
+  position: relative;
+  width: 100%;
+  min-height: 273px;
+  background-color: #f8f8fa;
+  box-shadow: 0px 0px 4px 0px #00000026;
+  border-radius: 16px;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+
+  &--compact {
+    min-height: 144px;
+    border-radius: 12px;
+    box-shadow: none;
+    background-color: #f4f4f6;
+  }
+
+  &--chart {
+    min-height: 200px;
+    border-radius: 12px;
+  }
+
+  &__mosaic {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 36px 40px;
+    box-sizing: border-box;
+    filter: blur(0.55px);
+    opacity: 0.78;
+  }
+
+  &__row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  &--compact &__mosaic {
+    padding: 24px 20px;
+    gap: 12px;
+  }
+
+  &--chart &__mosaic {
+    padding: 28px 32px;
+    gap: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-placeholder__mosaic {
+    filter: none;
+    opacity: 1;
+  }
+}

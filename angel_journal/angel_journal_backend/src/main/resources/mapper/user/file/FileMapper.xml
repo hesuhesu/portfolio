@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.healingsam.angeljournal.user.file.mapper.FileMapper">
+
+    <select id="selectByOid">
+        SELECT oid,
+               ${parentColumn}
+                   AS parent_domain_oid,
+               name,
+               origin_name,
+               path,
+               regist_dt,
+               update_dt,
+               type
+        FROM ${table}
+        WHERE oid = #{oid}
+    </select>
+
+    <select id="selectByParentDomainOid">
+        SELECT oid,
+               ${parentColumn}
+                   AS parent_domain_oid,
+               name,
+               origin_name,
+               path,
+               regist_dt,
+               update_dt,
+               type
+        FROM ${table}
+        WHERE ${parentColumn} = #{oid}
+    </select>
+
+    <select id="selectByOidList">
+        SELECT oid,
+        <choose>
+            <when test='fileDomain == @com.healingsam.angeljournal.user.file.enums.FileDomain@DIARY_LOG'>
+                diarylog_oid
+            </when>
+        </choose>
+        AS parent_domain_oid,
+        name,
+        origin_name,
+        path,
+        regist_dt,
+        update_dt,
+        type
+        FROM ${table}
+        WHERE oid in
+        <foreach collection="oidList" item="item" separator="," open="(" close=")">
+            #{item.oid}
+        </foreach>
+    </select>
+
+    <select id="selectFileList">
+        SELECT oid,
+               ${parentColumn}
+                   AS parent_domain_oid,
+               name,
+               origin_name,
+               path,
+               regist_dt,
+               update_dt,
+               type
+        FROM ${table}
+        WHERE ${parentColumn} = #{parentDomainOid}
+          AND type = #{fileType}
+        ORDER BY oid ASC
+    </select>
+
+    <!-- 슬롯 계산: fileList()는 디스크 로드 실패 시 행을 빼므로 개수와 DB 불일치 가능 → COUNT 사용 -->
+    <select id="countByParentAndType" resultType="int">
+        SELECT COUNT(*)
+        FROM ${table}
+        WHERE ${parentColumn} = #{parentDomainOid}
+          AND type = #{fileType}
+    </select>
+
+    <select id="selectPrentDomain">
+        SELECT *
+        FROM ${table}
+        WHERE oid = #{oid}
+    </select>
+
+    <insert id="insertFile" useGeneratedKeys="true" keyProperty="file.oid">
+        INSERT INTO ${table} (${parentColumn},
+                              name,
+                              origin_name,
+                              path,
+                              regist_dt,
+                              update_dt,
+                              type)
+        VALUES (#{file.parentDomainOid},
+                #{file.name},
+                #{file.originName},
+                #{file.path},
+                NOW(),
+                NOW(),
+                #{file.type})
+    </insert>
+
+    <insert id="updateFile">
+        UPDATE ${table}
+        SET name        = #{file.name},
+            origin_name = #{file.originName},
+            path        = #{file.path},
+            update_dt   = NOW()
+        WHERE oid = #{oid}
+    </insert>
+
+    <delete id="deleteByOid">
+        DELETE
+        FROM ${table}
+        WHERE oid = #{oid}
+    </delete>
+
+    <delete id="deleteByOidList">
+        DELETE FROM
+        ${table}
+        WHERE oid IN
+        <foreach collection="oidList" item="item" separator="," open="(" close=")">
+            #{item.oid}
+        </foreach>
+    </delete>
+
+</mapper>

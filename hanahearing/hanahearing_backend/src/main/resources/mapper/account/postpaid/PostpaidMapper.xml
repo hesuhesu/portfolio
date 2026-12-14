@@ -1,0 +1,380 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.account.postpaid.mapper.PostpaidMapper">
+
+
+	<!-- 가맹점별 총 미수금 조회 -->
+	<select id="getUnpaidAmountByFranchise">
+		SELECT COALESCE(
+						 SUM(
+							 ABS(h.amount) *
+				       CASE
+								 WHEN h.quantity <![CDATA[<]]> 0
+									 OR h.amount <![CDATA[<]]> 0
+									 THEN -1
+					       ELSE 1
+								 END
+			       ),
+			       0
+		       ) AS unpaid_amount
+		FROM hq_invoice h
+					 JOIN franchise f ON f.franchise_id = h.franchise_id
+		WHERE h.delete_flag = false
+			AND h.paid_flag = false -- 미납 조건
+			AND f.franchise_id = #{franchiseId} -- 특정 가맹점
+	</select>
+
+	<select id="existsOverdueUnpaidByFranchise" resultType="boolean">
+		SELECT EXISTS (SELECT 1
+		               FROM hq_invoice
+		               WHERE franchise_id = #{franchiseId}
+				             AND delete_flag = false
+				             AND paid_flag = false
+										 -- @formatter:off
+										 AND invoice_date <![CDATA[ < ]]> (CURRENT_DATE - make_interval(months => #{months})))
+										 -- @formatter:on
+	</select>
+
+
+	<!-- 후입금 조회 -->
+	<select id="getPostPaidList">
+		SELECT
+		h.hq_invoice_id,
+		f.center_name,
+		CASE
+		WHEN h."type" IN ('1','ORDER') THEN '주문'
+		WHEN h."type" IN ('2','REPAIR') THEN '수리'
+		ELSE '기타'
+		END AS type_name,
+		h.brand,
+		h.content,
+		h.quantity,
+		h.amount,
+		h.invoice_date,
+		h.issued_flag,
+		h.paid_flag,
+		CASE
+		WHEN h.paid_flag = false THEN '미수금'
+		WHEN h.paid_flag = true THEN '납부'
+		ELSE ''
+		END AS paidFlagName,
+		h.remark,
+		h.pay_available_flag
+		FROM public.hq_invoice h
+		LEFT JOIN public.franchise f ON f.franchise_id = h.franchise_id
+		<where>
+			<!-- 기간: invoice_date 포함 범위 -->
+			<if test="fromDate != null and fromDate != ''">
+				AND h.invoice_date <![CDATA[>=]]> #{fromDate}::date
+			</if>
+			<if test="toDate != null and toDate != ''">
+				AND h.invoice_date <![CDATA[<=]]> #{toDate}::date
+			</if>
+
+			<!-- 전체(-1)가 아닐 때만 가맹점 필터 적용 -->
+			<if test="franchiseId != null and franchiseId != -1">
+				AND h.franchise_id = #{franchiseId}
+			</if>
+
+			<!-- 납부 여부: paid_flag -->
+			<if test="isActive != null">
+				AND h.paid_flag = #{isActive}
+			</if>
+			and h.delete_flag = false
+		</where>
+		ORDER BY
+		<choose>
+			<when test="orderBy != null and orderBy != ''">${orderBy}</when>
+			<otherwise>h.invoice_date DESC, h.hq_invoice_id DESC</otherwise>
+		</choose>
+		<if test="limit != null and offset != null and excel != true">
+			LIMIT #{limit} OFFSET #{offset}
+		</if>
+	</select>
+
+	<!-- count -->
+	<select id="getPostPaidListCount">
+		SELECT
+		count(*)
+		FROM public.hq_invoice h
+		LEFT JOIN public.franchise f ON f.franchise_id = h.franchise_id
+		<where>
+			<!-- 기간: invoice_date 포함 범위 -->
+			<if test="fromDate != null and fromDate != ''">
+				AND h.invoice_date <![CDATA[>=]]> #{fromDate}::date
+			</if>
+			<if test="toDate != null and toDate != ''">
+				AND h.invoice_date <![CDATA[<=]]> #{toDate}::date
+			</if>
+
+			<!-- 전체(-1)가 아닐 때만 가맹점 필터 적용 -->
+			<if test="franchiseId != null and franchiseId != -1">
+				AND h.franchise_id = #{franchiseId}
+			</if>
+
+			<!-- 납부 여부: paid_flag -->
+			<if test="isActive != null">
+				AND h.paid_flag = #{isActive}
+			</if>
+			and h.delete_flag = false
+		</where>
+	</select>
+	<select id="getPostPaidListAmount">
+		SELECT
+		COALESCE(
+		SUM(
+		ABS(h.amount) *
+		CASE
+		WHEN h.quantity <![CDATA[<]]> 0
+		OR h.amount <![CDATA[<]]> 0
+		THEN -1
+		ELSE 1
+		END
+		),
+		0
+		)
+		FROM public.hq_invoice h
+		LEFT JOIN public.franchise f ON f.franchise_id = h.franchise_id
+		<where>
+			<!-- 기간: invoice_date 포함 범위 -->
+			<if test="fromDate != null and fromDate != ''">
+				AND h.invoice_date <![CDATA[>=]]> #{fromDate}::date
+			</if>
+			<if test="toDate != null and toDate != ''">
+				AND h.invoice_date <![CDATA[<=]]> #{toDate}::date
+			</if>
+
+			<!-- 전체(-1)가 아닐 때만 가맹점 필터 적용 -->
+			<if test="franchiseId != null and franchiseId != -1">
+				AND h.franchise_id = #{franchiseId}
+			</if>
+
+			<!-- 납부 여부: paid_flag -->
+			<if test="isActive != null">
+				AND h.paid_flag = #{isActive}
+			</if>
+			and h.delete_flag = false
+		</where>
+	</select>
+
+
+	<!-- 후입금 상세 조회 -->
+	<select id="getPostPaidDetail">
+		SELECT h.hq_invoice_id,
+		       h.franchise_id,
+		       f.center_name,
+		       h.type,
+		       CASE
+						 WHEN h."type" IN ('1', 'ORDER') THEN '주문'
+			       WHEN h."type" IN ('2', 'REPAIR') THEN '수리'
+			       ELSE '기타'
+						 END AS type_name,
+		       h.brand,
+		       h.content,
+		       h.quantity,
+		       h.amount,
+		       h.invoice_date,
+		       h.issued_flag,
+		       h.paid_flag,
+		       h.issued_at,
+		       h.paid_at,
+		       h.remark,
+		       h.orders_id,
+		       h.repair_id,
+		       h.mgt_key,
+		       h.tax_type
+		FROM hq_invoice h
+					 LEFT JOIN franchise f ON f.franchise_id = h.franchise_id
+		WHERE hq_invoice_id = #{hqInvoiceId}
+	</select>
+
+
+	<!-- 가맹점 미수금 조회 -->
+	<select id="findUnpaidAmount">
+		SELECT COALESCE(
+						 SUM(
+							 ABS(h.amount) *
+				       CASE
+								 WHEN h.quantity <![CDATA[<]]> 0
+									 OR h.amount <![CDATA[<]]> 0
+									 THEN -1
+					       ELSE 1
+								 END
+			       ),
+			       0
+		       ) AS unpaid_amount
+		FROM hq_invoice h
+					 JOIN franchise f ON f.franchise_id = h.franchise_id
+		WHERE h.delete_flag = false
+			AND h.paid_flag = false -- 미납 조건
+			AND f.franchise_id = #{franchiseId} -- 특정 가맹점
+	</select>
+
+	<select id="findPostpaidById"
+		resultType="com.hanahearing.account.postpaid.dto.response.PostpaidListData">
+		SELECT p.postpaid_id,
+		       f.franchise_id,
+		       f.center_name as franchise_name,
+		       p.repair_id,
+		       p.amount,
+		       p.created_at,
+		       p.paid_completed_at,
+		       p.is_paid,
+		       p.paid_method
+		FROM postpaid p
+					 LEFT JOIN franchise f ON p.franchise_id = f.franchise_id
+		WHERE p.postpaid_id = #{postpaidId}
+	</select>
+
+	<!-- 후입금 내역 개수 조회 -->
+	<select id="countPostpaidList" resultType="Long">
+		SELECT COUNT(*) FROM postpaid p
+		LEFT JOIN franchise f ON p.franchise_id = f.franchise_id
+		WHERE 1=1
+		<if test="franchiseId != null">
+			AND f.franchise_id = #{franchiseId}
+		</if>
+		<if test="isPaid != null">
+			AND is_paid = #{isPaid}
+		</if>
+		<if test="startDate != null and endDate != null">
+			AND created_at BETWEEN #{startDate} AND #{endDate}
+		</if>
+	</select>
+
+
+	<!-- 수리 - 후입금 선택 시 -->
+	<insert id="insertPostpaidRequest" useGeneratedKeys="true" keyProperty="postpaidId">
+		INSERT INTO postpaid (franchise_id, repair_id, amount, created_at, updated_at)
+		VALUES (#{franchiseId}, #{repairId}, #{amount}, NOW(), NOW()) RETURNING postpaid_id
+	</insert>
+
+	<!-- 미수금 납부 신청시 상태 변경 -->
+	<update id="updatePostpaidStatus">
+		UPDATE postpaid
+		SET payment_status = 'W',
+		    updated_at     = NOW(),
+		    paid_method    = #{paidMethod}
+		WHERE postpaid_id = #{postpaidId}
+	</update>
+
+	<!-- 미수금 완납 시 상태 변경 -->
+	<update id="updatePostpaidStatusCompleted">
+		UPDATE postpaid
+		SET payment_status    = 'F',
+		    is_paid           = true,
+		    updated_at        = NOW(),
+		    paid_completed_at = NOW()
+		WHERE postpaid_id = #{postpaidId}
+	</update>
+
+	<!-- 1. 최근 2개월 내 미납 건수 -->
+	<select id="countUnpaidBetween" resultType="int">
+		SELECT COUNT(*)
+		FROM postpaid
+		WHERE franchise_id = #{franchiseId}
+			AND is_paid = false
+			AND created_at BETWEEN #{fromDate} AND #{toDate}
+	</select>
+
+	<select id="checkRepairExist">
+		SELECT count(*)
+		FROM repair
+		WHERE repair_id = #{repairId}
+	</select>
+
+	<select id="checkPostpaid">
+        <![CDATA[
+		SELECT COUNT(*)
+		FROM invoice i
+		WHERE i.created_at IS NOT NULL
+			AND i.franchise_id = #{franchiseId}
+			AND i.created_at < now() - INTERVAL '30 days'
+			AND EXISTS (
+			SELECT 1
+			FROM postpaid p
+			WHERE p.repair_id = i.repair_id
+			AND (p.is_paid = false
+			 OR p.paid_completed_at IS NULL)
+			)
+		]]>
+    </select>
+
+
+	<resultMap id="PostpaidDetailDataMap"
+		type="com.hanahearing.account.postpaid.dto.response.PostpaidDetailData">
+		<result column="repair_id" property="repairId"/>
+		<result column="repair_date" property="date"/>
+		<result column="category_name" property="productType"/>
+		<result column="product_name" property="productName"/>
+		<result column="repair_price" property="repairPrice"/>
+	</resultMap>
+
+	<select id="findPostpaidDetail" resultMap="PostpaidDetailDataMap">
+		SELECT r.repair_id      as repair_id,
+		       r.repair_date    as repair_date,
+		       p.product_name   as product_name,
+		       pc.category_name as category_name,
+		       r.repair_price   as repair_price
+		FROM postpaid pp
+					 LEFT JOIN repair r ON pp.repair_id = r.repair_id
+			     LEFT JOIN product p ON p.product_id = r.product_id
+			     LEFT JOIN product_category pc on p.category_id = pc.product_category_id
+		WHERE pp.postpaid_id = #{postpaidId}
+	</select>
+
+
+	<!--    이니시스 승인 데이터 삽입하기 -->
+	<insert id="createPostpaidPaymentInicis" useGeneratedKeys="true"
+		keyProperty="postpaidPaymentInicisId">
+		INSERT INTO postpaid_payment_inicis (postpaid_ids, result_code, result_msg, tid, oid, tot_price,
+		                                     good_name, pay_method, appl_date, appl_time, event_code,
+		                                     buyer_name, buyer_tel, buyer_email, cust_email, paid_at,
+		                                     amount, mid)
+		VALUES (#{postpaidIds}, #{resultCode}, #{resultMsg}, #{tid}, #{oid}, #{totPrice}, #{goodName},
+		        #{payMethod}, #{applDate}, #{applTime}, #{eventCode}, #{buyerName}, #{buyerTel},
+		        #{buyerEmail}, #{custEmail}, #{paidAt}, #{amount},
+		        #{mid}) RETURNING postpaid_payment_inicis_id
+	</insert>
+
+
+	<select id="getPostpaidPaymentInicisByPostpaidId">
+		SELECT postpaid_payment_inicis_id,
+		       postpaid_id,
+		       created_at,
+		       updated_at,
+		       is_deleted,
+		       deleted_at,
+		       result_code,
+		       result_msg,
+		       tid,
+		       oid,
+		       tot_price,
+		       good_name,
+		       pay_method,
+		       appl_date,
+		       appl_time,
+		       event_code,
+		       buyer_name,
+		       buyer_tel,
+		       buyer_email,
+		       cust_email,
+		       paid_at,
+		       amount,
+		       mid
+		FROM postpaid_payment_inicis
+		WHERE is_deleted = false
+			AND #{postpaidId} = ANY (string_to_array(postpaid_ids, ',')::BIGINT[])
+	</select>
+
+	<insert id="createPaymentCancelFailLog" useGeneratedKeys="true"
+		keyProperty="paymentCancelFailLogId">
+		INSERT INTO payment_cancel_fail_log (postpaid_ids, result_code, result_msg, timestamp, tid, mid,
+		                                     oid, select_pay_method, amount)
+		VALUES (#{postpaidIds}, #{resultCode}, #{resultMsg}, #{timestamp}, #{tid}, #{mid}, #{oid},
+		        #{selectPayMethod}, #{amount}) RETURNING payment_cancel_fail_log_id
+	</insert>
+
+</mapper>

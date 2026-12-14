@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+		PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.ema.admin.mapper.EmaQuestionAdminMapper">
+
+	<!-- 공통 WHERE 조건 -->
+	<sql id="searchWhere">
+		<where>
+			<if test="keyword != null and keyword != ''">
+				AND (code LIKE '%' || #{keyword} || '%'
+				OR text LIKE '%' || #{keyword} || '%')
+			</if>
+			<if test="isStartOnly != null and isStartOnly == true">
+				AND is_start = true
+			</if>
+			<if test="isMultiResponseOnly != null and isMultiResponseOnly == true">
+				AND is_multi_response = true
+			</if>
+			<if test="showInactive == null or showInactive == false">
+				AND is_active = true
+			</if>
+		</where>
+	</sql>
+
+	<!-- 목록 조회 -->
+	<select id="searchQuestions" resultType="com.hanahearing.ema.admin.dto.response.EmaQuestionResponse">
+		SELECT ema_question_id,
+			   code,
+			   text,
+			   is_start,
+			   is_multi_response,
+			   is_active,
+			   created_at,
+			   updated_at,
+			   (SELECT EXISTS (
+			       SELECT 1 FROM mo_ema_question_branch
+			       WHERE ema_question_id = mo_ema_question.ema_question_id
+			         AND is_default = true
+			   )) AS has_default_rule,
+			   (SELECT EXISTS (
+			       SELECT 1 FROM mo_ema_question_item
+			       WHERE ema_question_id = mo_ema_question.ema_question_id
+			         AND is_active = true
+			   )) AS has_question_items
+		FROM mo_ema_question
+		<include refid="searchWhere"/>
+		ORDER BY ema_question_id ASC
+		LIMIT #{limit} OFFSET #{offset}
+	</select>
+
+	<!-- 목록 카운트 -->
+	<select id="countQuestions" resultType="int">
+		SELECT COUNT(*)
+		FROM mo_ema_question
+		<include refid="searchWhere"/>
+	</select>
+
+	<!-- 상세 조회 -->
+	<select id="selectQuestionById" resultType="com.hanahearing.ema.admin.dto.response.EmaQuestionDetailResponse">
+		SELECT ema_question_id,
+			   code,
+			   text,
+			   is_start,
+			   is_multi_response,
+			   is_active,
+			   created_at,
+			   updated_at
+		FROM mo_ema_question
+		WHERE ema_question_id = #{id}
+	</select>
+
+	<!-- 코드 중복 체크 -->
+	<select id="existsByCode" resultType="boolean">
+		SELECT EXISTS (
+			SELECT 1 FROM mo_ema_question WHERE code = #{code}
+		)
+	</select>
+
+	<!-- 등록 -->
+	<insert id="insertQuestion" useGeneratedKeys="true"
+			keyProperty="emaQuestionId" keyColumn="ema_question_id">
+		INSERT INTO mo_ema_question (code, text, is_start, is_multi_response, is_active, created_at)
+		VALUES (#{code},
+				#{text},
+				#{isStart, jdbcType=BOOLEAN},
+				#{isMultiResponse, jdbcType=BOOLEAN},
+				true,
+				NOW())
+	</insert>
+
+	<!-- 수정 (code 제외) -->
+	<update id="updateQuestion">
+		UPDATE mo_ema_question
+		SET text              = #{request.text},
+			is_start          = #{request.isStart, jdbcType=BOOLEAN},
+			is_multi_response = #{request.isMultiResponse, jdbcType=BOOLEAN},
+			updated_at        = NOW()
+		WHERE ema_question_id = #{id}
+	</update>
+
+	<!-- 활성/비활성 전환 -->
+	<update id="updateIsActive">
+		UPDATE mo_ema_question
+		SET is_active  = #{isActive, jdbcType=BOOLEAN},
+			updated_at = NOW()
+		WHERE ema_question_id = #{id}
+	</update>
+
+	<!-- 기존 시작질문 해제 -->
+	<update id="clearStartQuestion">
+		UPDATE mo_ema_question
+		SET is_start  = false,
+			updated_at = NOW()
+		WHERE is_start = true
+	</update>
+
+	<!-- 분기 규칙 참조 체크 -->
+	<select id="isReferencedInBranch" resultType="boolean">
+		SELECT EXISTS (
+			SELECT 1
+			FROM mo_ema_question_branch
+			WHERE ema_question_id = #{emaQuestionId}
+			   OR next_ema_question_id = #{emaQuestionId}
+		)
+	</select>
+
+</mapper>

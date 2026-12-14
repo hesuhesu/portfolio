@@ -1,0 +1,29 @@
+---
+description: "알림 모듈에서 참조하는 DB 테이블 목록"
+globs: "hanahearing_backend/**/alert/**/*.java","hanahearing_backend/**/resources/mapper/alert/**/*.xml"
+alwaysApply: false
+---
+
+# 알림 — 테이블 참조
+
+본 모듈의 Mapper XML에서 참조하는 DB 테이블 목록입니다. (모듈 내 영향 범위 파악용)
+
+## 테이블 목록
+
+| 테이블명 | 참조 위치 | 용도(한 줄) |
+|----------|-----------|-------------|
+| alert | AlertMapper.xml (`getAlert`, `createAlert`, `insertAlert`, `findConfirmedFranchiseListByNoticesId`, `existsSurveyView` 등) | 알림 생성·조회·읽음/삭제(soft)·팝업·공지·설문 조회 기록 |
+| franchise | AlertMapper.xml (`getAlertFragment`, `findConfirmedFranchiseListByNoticesId` 등 JOIN) | 가맹점명·공지 확인 목록 조인 |
+| user | AlertMapper.xml (`getAlertTargetNotice`, `findConfirmedFranchiseListByNoticesId` 등, `"user"`) | 역할별 알림 대상·공지 확인자 |
+| user_franchise | AlertMapper.xml (`getAlertTargetUnpaid`, `findConfirmedFranchiseListByNoticesId` 등) | 사용자–가맹점 매핑·미수 알림 대상 |
+
+---
+
+## 코드 동기화 (근거)
+
+| 항목 | 내용 |
+|------|------|
+| 검증일 | 2026-04-18 |
+| Mapper 정본 | `hanahearing_backend/src/main/resources/mapper/alert/AlertMapper.xml` |
+| 추출 기준 | 위 파일의 `FROM` / `JOIN` / `INSERT INTO` / `UPDATE` / 서브쿼리 내 `FROM` 에 등장하는 테이블명 (`public.` 접두 생략). |
+| 결과 | 상단 4개 테이블이 본 XML 전체와 일치 (추가 테이블 없음). |

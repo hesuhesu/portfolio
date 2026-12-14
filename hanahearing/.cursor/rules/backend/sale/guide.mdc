@@ -1,0 +1,101 @@
+---
+description: "판매(sale) 도메인 — API·결제·선결제·인도·인쇄·타모듈 Mapper/Service 진입점 요약 (L1)"
+globs: "hanahearing_backend/**/sale/**/*.java","hanahearing_backend/**/resources/mapper/sale/**/*.xml","hanahearing_frontend/src/page/sales/**/*.{ts,tsx}","hanahearing_frontend/src/api/sale/**/*.{ts,tsx}"
+alwaysApply: false
+---
+
+# 판매(sale) — 로직 요약 (L1)
+
+근거 코드: `com.hanahearing.sale`, `mapper/sale/SaleMapper.xml`. DB 테이블 목록은 [`tables.mdc`](tables.mdc).
+
+**고객 카드·결제 UX·예외 처리 심층**은 [`sale-experience/guide.mdc`](../sale-experience/guide.mdc) 와 고객·모바일 중간탭 코드를 함께 본다. 본 문서는 **`sale` 패키지·`/api/sale`** 중심이다.
+
+---
+
+## 1. 컨트롤러·베이스 경로
+
+| Controller | `@RequestMapping` | Service |
+|------------|-------------------|---------|
+| `SaleController` | `/api/sale` | `SaleService` |
+
+---
+
+## 2. REST API 요약 (`SaleController`)
+
+| 메서드 | 경로 | 서비스·비고 |
+|--------|------|-------------|
+| GET | `` | `getSaleList` — 목록·페이징(`GetSaleListReq`; 엑셀 시 `excel=true`) |
+| GET | `/presale/list` | `getPresaleList` — 선결제(재고 미할당·주문 미연결) 목록; `@AuthenticationPrincipal` + `franchiseId` 소속 검증 |
+| GET | `/{saleId}` | `getSaleDetail` |
+| POST | `` | `insertSaleDetail` — 담당자 `user.getUserId()` → `manager_id` |
+| POST | `/requestMobilePaymentCheck` | `requestMobilePaymentCheck` — 모바일 중복 승인 방지 (`sales_purchase_history`) |
+| POST | `/requestPayment` | `requestSalePayment` — 단말 응답 검증 후 `RequestPaymentService.insertSalesPurchaseHistory`; 비로그인 시 `registeredBy` ← 요청 `userId` |
+| POST | `/cancelPayment` | `cancelSalePayment` — `deleteSaleHistory` 후 상태·재고·고객구분·예약문자 취소 |
+| POST | `/refund` | `refundSale` — **미취소 결제 있으면 불가**; 인도 완료 시 먼저 `deliverCancelSale`; 재고·반품(`ReturnsService`) |
+| POST | `/deliver` | `deliverSale` — multipart 서명; 입고 미완 재고면 금지 |
+| POST | `/deliverCancel` | `deliverCancelSale` |
+| PUT | `` | `updateSaleDetail` — 결제액 대비 판매가 수정 제약·품목 전체 삭제 후 재삽입 |
+| GET | `/printDeliver`, `/previewDeliverPrint` | 인도완료증 PDF/미리보기 (`reports/sale_deliver.jrxml`) |
+| GET | `/printContract`, `/previewContractPrint` | 판매계약서 (`contract.jrxml`; 직영 H/HH → `contract2.jrxml` + 로그인 계정 담당자 파라미터) |
+| GET | `/excel-download` | `excelDownload` — `@PreAuthorize("@authValidator.validateFranchisePrintAuthority(..., \"EXCEL\")")` |
+
+---
+
+## 3. `sale_status`·결제 연동
+
+- Mapper: `sale.sale_status` 갱신은 주로 `updateSaleDetailSaleStatus(saleId, newStatus)` (`SaleMapper.xml`).
+- 값: **`PENDING`**, **`INPROGRESS`**, **`PAID`**, **`CANCELED`** (컨트롤러·서비스 주석·엑셀 라벨 `convertSaleStatus` 참고).
+- 결제 적재: `RequestPaymentService.insertSalesPurchaseHistory` — `type = 2`, `details = "판매"`, **`ref_table_name = 'sale'`**, `ref_table_pk = sale_id` (`SaleService.requestSalePayment`).
+- 금액 검증: `requestSalePayment`에서 품목 `pay_amount` 합 vs 기결제(취소 제외) vs 이번 결제액; 완납 시 `PAID` + 재고 판매완료(3) + `CustomerService.updateCustomerTypeInSale(SALE)` + 알리고 설정 시 점검/보증 예약 SMS (`SmsScheduledService`).
+- 부분 결제: `INPROGRESS`, 재고는 판매대기(2).
+- 결제 취소: 남은 활성 결제 없으면 `PENDING`, 일부만 취소면 `INPROGRESS`; 재고 2로·고객 `SALE_CANCEL` 동기화·점검/보증 예약 취소 (`smsUtil.getSmsReserveMessageMsgId("C"|"W", saleId)`).
+
+---
+
+## 4. 등록·품목 (`insertSaleDetail`)
+
+- 재고 있는 품목: `inventoryService.updateInventorySide` / `inventoryMapper` 시리얼·색상 → **`updateInventorySaleStatus(..., 2)`** (판매 대기).
+- **`inventory_id == null`**: 기타품목 `product_id ∈ {99999999, 99999998}` 이면 전용 `Inventory` 생성 후 동일하게 2로 올림; 그 외는 선결제 품목으로 로그만(재고 나중에 주문/입고 등에서 연결).
+
+---
+
+## 5. 선결제 목록 (`getPresaleList`)
+
+- SQL: `SaleMapper.getPresaleList` / `getPresaleCount` — `sd.inventory_id IS NULL`, `orders_item` 미연결, 플레이스홀더 상품 제외 등.
+- 서비스: **`FranchisePriceStrategy`** 로 표시 가격 계산 후, HH가 아니고 프로모션 시 프로모션가 우선 (`SaleService.getPresaleList`).
+
+---
+
+## 6. 인도·파일
+
+- 서명 저장: `CommonFileManager.saveFile` / 도메인 `sale` 경로 (`getFileUrl("sale", saleId)`); DB는 **`sale_file`** UPSERT `file_type = 'DELIVERY_SIGNATURE'` (`updateSaleDeliverSignature`).
+- 인도 플래그: `updateSaleDeliver`; 취소 시 `deleteFile` + `deleteSaleDeliver`.
+- 출력: `CommonFileService.getResource`, `FranchiseService.getFranchiseDetail`, `UserMapper`/`UserService` 서명, `customerService.getFranchiseOwner` 등 (인도증·계약서 각각 Jasper).
+
+---
+
+## 7. 타 모듈에서의 `SaleMapper` / `SaleService`
+
+| 호출측 | 메서드·용도 |
+|--------|-------------|
+| `CustomerMiddleService` | `saleService.getSaleForCustomerMiddleCard` — 고객 중간탭 판매 카드 |
+| `CustomerService` | `getSaleDetailItemData`, `updateSaleDetailSide` — 보청기 방향 등 동기화 |
+| `OrdersService` | `getSaleDetailItemData`, `findSaleById`, **`updateSaleDetailInventoryId`** — 주문 결제 후 선결제 줄에 재고 매핑 |
+| `IncomingService` | `getSaleIdBySaleDetailId`, `findSaleById` — 입고 완료 시 선결제 매칭 재고 상태 |
+| `ReturnsService` | `getSaleDetailBySaleId`, **`findSaleDetailIdByInventoryId`**, **`clearSaleDetailInventoryId`** — 제조사 반품 등으로 선결제 재연결 해제 |
+| `InsuranceDeviceService` / `InsuranceAccessoryService` | `saleService.getSaleDetail` — 판매 맥락 조회 |
+| `RepairService` | `saleService.getSaleDetailItemData` — 수리 품목과 판매 상세 연결 |
+
+---
+
+## 8. 프론트 진입점 (요약)
+
+- 목록·상세·엑셀: `hanahearing_frontend/src/page/sales/`, `api/sale`.
+- 고객 상세·모바일 중간탭: `postSaleApi` / `putSaleApi`, 결제·환불·인도·미리보기 훅들이 동일 `api/sale` 호출.
+- 주문 등록 선결제 픽커: `order/register/hooks/useGetPresaleList` → `getPresaleListApi`.
+
+---
+
+## 9. Mapper 참고
+
+- `getSaleDetailItemBySaleId`(XML): 현재 **Java에서 호출되지 않음**; 조인이 `inventory.product_id = sale_detail.product_id` 로 되어 있어 `getSaleDetailBySaleId`(`sd.inventory_id` 조인)와 다르다 — 재사용 시 동작 검증 필요.

@@ -1,0 +1,88 @@
+---
+description: 계정수락(account) 페이지 — 라우트·목록·승인/거절·API·백엔드 user 교차 참조
+globs: "hanahearing_frontend/src/page/account/**/*.tsx","hanahearing_frontend/src/page/account/**/*.ts","hanahearing_frontend/src/api/account/**/*.ts","hanahearing_frontend/src/common/hooks/usePostUserMyInfo.ts","hanahearing_frontend/src/common/hooks/useGetUserSignFileUserId.ts","hanahearing_frontend/src/common/hooks/usePostUserSignFileUserId.ts"
+alwaysApply: false
+---
+
+# account — 프론트엔드 가이드
+
+**라우트**: `RouterConfig.tsx` 에서 Private 하위 `account/*` → `page/account/Account.tsx`.  
+**백엔드 근거**: 사용자·승인 API는 [`backend/user/guide.mdc`](../../backend/user/guide.mdc) (`UserController` `/api/user/*`).
+
+---
+
+## 1. 라우팅·역할 분리
+
+| 경로 | 컴포넌트 | 용도 |
+|------|-----------|------|
+| `account/hq` | `hq/HQ.tsx` | **본부(HQ)**: 승인 대기 **가맹점주**(role 요청 `"2"`) 목록 |
+| `account/franchise` | `franchise/Franchise.tsx` | **가맹점주**: 승인 대기 **직원**(role 요청 `"3"`) 목록 |
+
+- `Account.tsx`: `<Routes>` — `/hq`, `/franchise`, 그 외 `*` → `not_found`.
+- 페이지 제목 공통: **「계정수락」**.
+
+---
+
+## 2. API — `src/api/account/main.ts` (`basePath`: `api/user`)
+
+| 함수 | HTTP | 경로 | 사용처 요약 |
+|------|------|------|-------------|
+| `getUserPendingHqApi` | GET | `/pending/hq` | HQ 목록 (`FindAccountReq`: limit, pageNo, franchiseId) |
+| `getUserPendingFranchiseApi` | GET | `/pending/franchise` | 가맹 목록 (**franchiseId 필수** — 훅에서 `enabled`) |
+| `putUserStatusApi` | PUT | `/status` | 승인/거절 (`userIdList`, `role`, `status`) |
+| `getUserApprovedApi` | GET | `/approved` | (현재 FE에서 미사용; API만 정의) |
+| `getUserApi` | GET | `/` | 전체 회원 — (현재 FE에서 미사용) |
+| `getUserSignFileUserIdApi` | GET | `/signFile/{userId}` | 서명 조회 — `common/hooks/useGetUserSignFileUserId.ts` |
+| `postUserSignFileUserIdApi` | POST | `/signFile/{userId}` | 서명 업로드 — `usePostUserSignFileUserId.ts` |
+| `postUserMyInfoApi` | POST | `/myInfo` | 본인 정보 수정 — `usePostUserMyInfo.ts` |
+
+응답 `result` 형식(대기 목록): 백엔드 `FindPendingUserRes` — **`userList`**, **`totalCount`** (`useGetUserPending*` 의 `select`가 `data?.data?.result` 사용).
+
+---
+
+## 3. React Query 훅
+
+| 훅 | queryKey | 비고 |
+|------|-----------|------|
+| `useGetUserPendingHq` | `['getUserPendingHq', data]` | 가맹 필터·페이지 파라미터 포함 |
+| `useGetUserPendingFranchise` | `['getUserPendingFranchise', data]` | `enabled: !!data.franchiseId` |
+| `usePutUserStatus` (HQ·Franchise 각각 파일) | mutation | 성공 시 `code === '0000'` 이면 각각 `getUserPendingHq` / `getUserPendingFranchise` 무효화·모달 |
+
+---
+
+## 4. 화면 구성
+
+### 4.1 HQ (`hq/`)
+
+- **필터** `features/Filter.tsx`: `FranchiseSelectForFilter` + `useFranchiseIdForFilter` (`useGetFranchise` 목록).
+- **목록** `features/AccountRequestList.tsx`: 체크박스 다중 선택 → **수락** / **거절**.
+  - 수락·거절 시 `putUserStatus` 에 **`role: '2'`** 고정, `status`: `'A'` | `'R'`.
+- **검색 제출**: `searchParamsNavigation('account/hq', { ...data, pageNo: 1 }, false)`.
+- **페이지네이션**: `PaginationMain` — URL 쿼리 `pageNo` / `page` 사용 (`common/component/pagination/PaginationMain.tsx`).
+
+### 4.2 Franchise (`franchise/`)
+
+- **필터** `features/Filter.tsx`: `useGetFranchiseUserIdFranchise(jwt.userId)` 로 센터 셀렉트 옵션; `franchiseIdAtom` 과 동기화(`useEffect`로 `franchiseId` 세팅).
+- **목록** `features/AccountRequestList.tsx`: 동일 UI, 수락/거절 시 **`role: '3'`** 고정.
+- **검색 제출**: `searchParamsNavigation('account/franchise', ...)` + `setSelectfranchiseId(data.franchiseId)`.
+
+### 4.3 상태 표시·직급 라벨 (목록 공통)
+
+- 계정 상태: `P` 대기중, `A` 승인, `R` 거절됨 — 거절 행 `grey` 클래스.
+- 직급 표시: `role` `1` 본부, `2` 가맹점주, `3` 가맹점 직원, `4` 제조사용.
+
+---
+
+## 5. `api/account/main.ts` 를 쓰는 공통 훅 (페이지 외)
+
+- **서명 파일**: `useGetUserSignFileUserId`, `usePostUserSignFileUserId` — 고객/설정 등 타 화면에서 재사용 가능.
+- **본인 정보 수정**: `usePostUserMyInfo` — 회원 정보 폼 등.
+
+도메인 규칙 변경 시 위 훅 호출 화면까지 영향 여부를 확인한다.
+
+---
+
+## 6. 관련 규칙
+
+- 백엔드 사용자·승인·`updateUserStatus` 검증: [`backend/user/guide.mdc`](../../backend/user/guide.mdc)
+- 가맹 ID 전역 상태: [`frontend/core/franchise-id-flow.mdc`](../core/franchise-id-flow.mdc)

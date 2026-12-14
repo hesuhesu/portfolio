@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hanahearing_mobile.mycare.mapper.MyCareDocumentMapper">
+
+	<!-- 홈 documentCount(HomeMapper)와 동일 테이블·file_key·서명 제외 조건 -->
+	<select id="selectDocumentsByCustomerId"
+			resultType="com.hanahearing_mobile.mycare.dto.MyCareDocumentRow">
+		SELECT *
+		FROM (
+			SELECT
+				('accessory-file-' || iaf.insurance_accessory_file_id) AS documentId,
+				CAST(iaf.file_type AS VARCHAR) AS sourceType,
+				iaf.file_org_name AS fileOrgName,
+				iaf.file_url AS fileUrl,
+				iaf.file_key AS fileKey,
+				iaf.created_at AS registeredAt,
+				id.sale_id AS saleId
+			FROM insurance_accessory_file iaf
+			INNER JOIN insurance_document id ON id.insurance_document_id = iaf.insurance_document_id
+			WHERE id.customer_id = #{customerId}
+			  AND id.is_deleted = false
+			  AND COALESCE(TRIM(iaf.file_key), '') != ''
+
+			UNION ALL
+
+			SELECT
+				('device-file-' || idf.insurance_device_file_id) AS documentId,
+				CAST(idf.file_type AS VARCHAR) AS sourceType,
+				idf.file_org_name AS fileOrgName,
+				idf.file_url AS fileUrl,
+				idf.file_key AS fileKey,
+				idf.created_at AS registeredAt,
+				id.sale_id AS saleId
+			FROM insurance_device_file idf
+			INNER JOIN insurance_document id ON id.insurance_document_id = idf.insurance_document_id
+			WHERE id.customer_id = #{customerId}
+			  AND id.is_deleted = false
+			  AND COALESCE(TRIM(idf.file_key), '') != ''
+
+			UNION ALL
+
+			SELECT
+				('payment-claim-' || ipc.insurance_payment_claim_id) AS documentId,
+				'PAYMENT_CLAIM' AS sourceType,
+				ipc.file_org_name AS fileOrgName,
+				ipc.file_url AS fileUrl,
+				ipc.file_key AS fileKey,
+				COALESCE(ipc.file_updated_at, ipc.updated_at, ipc.created_at) AS registeredAt,
+				id.sale_id AS saleId
+			FROM insurance_payment_claim ipc
+			INNER JOIN insurance_document id ON id.insurance_document_id = ipc.insurance_document_id
+			WHERE id.customer_id = #{customerId}
+			  AND id.is_deleted = false
+			  AND COALESCE(TRIM(ipc.file_key), '') != ''
+
+			UNION ALL
+
+			SELECT
+				('authorization-' || iau.insurance_authorization_id) AS documentId,
+				'AUTHORIZATION' AS sourceType,
+				iau.file_org_name AS fileOrgName,
+				iau.file_url AS fileUrl,
+				iau.file_key AS fileKey,
+				COALESCE(iau.file_updated_at, iau.updated_at, iau.created_at) AS registeredAt,
+				id.sale_id AS saleId
+			FROM insurance_authorization iau
+			INNER JOIN insurance_document id ON id.insurance_document_id = iau.insurance_document_id
+			WHERE id.customer_id = #{customerId}
+			  AND id.is_deleted = false
+			  AND COALESCE(TRIM(iau.file_key), '') != ''
+
+			UNION ALL
+
+			SELECT
+				('device-authorization-' || ida.insurance_device_authorization_id) AS documentId,
+				'DEVICE_AUTHORIZATION' AS sourceType,
+				ida.file_org_name AS fileOrgName,
+				ida.file_url AS fileUrl,
+				ida.file_key AS fileKey,
+				COALESCE(ida.file_updated_at, ida.updated_at, ida.created_at) AS registeredAt,
+				id.sale_id AS saleId
+			FROM insurance_device_authorization ida
+			INNER JOIN insurance_document id ON id.insurance_document_id = ida.insurance_document_id
+			WHERE id.customer_id = #{customerId}
+			  AND id.is_deleted = false
+			  AND COALESCE(TRIM(ida.file_key), '') != ''
+
+			UNION ALL
+
+			SELECT
+				('suitable-claim-' || ismc.insurance_suitable_management_claim_id) AS documentId,
+				'SUITABLE_MANAGEMENT_CLAIM' AS sourceType,
+				ismc.file_org_name AS fileOrgName,
+				ismc.file_url AS fileUrl,
+				ismc.file_key AS fileKey,
+				COALESCE(ismc.file_updated_at, ismc.updated_at, ismc.created_at) AS registeredAt,
+				id.sale_id AS saleId
+			FROM insurance_suitable_management_claim ismc
+			INNER JOIN insurance_document id ON id.insurance_document_id = ismc.insurance_document_id
+			WHERE id.customer_id = #{customerId}
+			  AND id.is_deleted = false
+			  AND COALESCE(TRIM(ismc.file_key), '') != ''
+
+			UNION ALL
+
+			SELECT
+				('suitable-claim-second-' || ismc2.insurance_suitable_management_claim_second_id) AS documentId,
+				'SUITABLE_MANAGEMENT_CLAIM_SECOND' AS sourceType,
+				ismc2.file_org_name AS fileOrgName,
+				ismc2.file_url AS fileUrl,
+				ismc2.file_key AS fileKey,
+				COALESCE(ismc2.file_updated_at, ismc2.updated_at, ismc2.created_at) AS registeredAt,
+				id.sale_id AS saleId
+			FROM insurance_suitable_management_claim_second ismc2
+			INNER JOIN insurance_document id ON id.insurance_document_id = ismc2.insurance_document_id
+			WHERE id.customer_id = #{customerId}
+			  AND id.is_deleted = false
+			  AND COALESCE(TRIM(ismc2.file_key), '') != ''
+
+			UNION ALL
+
+			SELECT
+				('suitable-claim-third-' || ismc3.insurance_suitable_management_claim_third_id) AS documentId,
+				'SUITABLE_MANAGEMENT_CLAIM_THIRD' AS sourceType,
+				ismc3.file_org_name AS fileOrgName,
+				ismc3.file_url AS fileUrl,
+				ismc3.file_key AS fileKey,
+				COALESCE(ismc3.file_updated_at, ismc3.updated_at, ismc3.created_at) AS registeredAt,
+				id.sale_id AS saleId
+			FROM insurance_suitable_management_claim_third ismc3
+			INNER JOIN insurance_document id ON id.insurance_document_id = ismc3.insurance_document_id
+			WHERE id.customer_id = #{customerId}
+			  AND id.is_deleted = false
+			  AND COALESCE(TRIM(ismc3.file_key), '') != ''
+
+			UNION ALL
+
+			SELECT
+				('suitable-claim-fourth-' || ismc4.insurance_suitable_management_claim_fourth_id) AS documentId,
+				'SUITABLE_MANAGEMENT_CLAIM_FOURTH' AS sourceType,
+				ismc4.file_org_name AS fileOrgName,
+				ismc4.file_url AS fileUrl,
+				ismc4.file_key AS fileKey,
+				COALESCE(ismc4.file_updated_at, ismc4.updated_at, ismc4.created_at) AS registeredAt,
+				id.sale_id AS saleId
+			FROM insurance_suitable_management_claim_fourth ismc4
+			INNER JOIN insurance_document id ON id.insurance_document_id = ismc4.insurance_document_id
+			WHERE id.customer_id = #{customerId}
+			  AND id.is_deleted = false
+			  AND COALESCE(TRIM(ismc4.file_key), '') != ''
+		) docs
+		<!-- 보험 서류 서명 이미지 — 문서함 노출 불필요 -->
+		WHERE LOWER(TRIM(docs.fileorgname)) != 'signature.png'
+		ORDER BY registeredAt DESC NULLS LAST, documentId DESC
+	</select>
+
+</mapper>

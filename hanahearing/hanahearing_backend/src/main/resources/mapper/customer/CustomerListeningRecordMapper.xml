@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hanahearing.customer.listeningrecord.mapper.CustomerListeningRecordMapper">
+
+	<resultMap id="moAppCodeSummaryMap" type="com.hanahearing.customer.mobileappcode.dto.MoAppCodeSummary">
+		<id property="appCodeId" column="app_code_id"/>
+		<result property="code" column="code"/>
+		<result property="termsAgreedAt" column="terms_agreed_at"/>
+		<result property="tutorialEmaCompletedAt" column="tutorial_ema_completed_at"/>
+		<result property="tutorialGuideCompletedAt" column="tutorial_guide_completed_at"/>
+		<result property="createdAt" column="created_at"/>
+	</resultMap>
+
+	<resultMap id="roundRowMap" type="com.hanahearing.customer.listeningrecord.dto.model.CustomerListeningRecordRoundRow">
+		<id property="emaRoundId" column="ema_round_id"/>
+		<result property="emaId" column="ema_id"/>
+		<result property="emaDate" column="ema_date"/>
+		<result property="dailySequence" column="daily_sequence"/>
+		<result property="sendTime" column="send_time"/>
+		<result property="startAt" column="start_at"/>
+		<result property="endAt" column="end_at"/>
+	</resultMap>
+
+	<select id="selectMoAppCodeByCustomerId" resultMap="moAppCodeSummaryMap">
+		SELECT app_code_id,
+		       code,
+		       terms_agreed_at,
+		       tutorial_ema_completed_at,
+		       tutorial_guide_completed_at,
+		       created_at
+		FROM mo_app_code
+		WHERE customer_id = #{customerId}
+		ORDER BY created_at DESC
+		LIMIT 1
+	</select>
+
+	<select id="selectLatestPracticeRoundByAppCodeId" resultMap="roundRowMap">
+		SELECT r.ema_round_id,
+		       r.ema_id,
+		       e.ema_date,
+		       r.daily_sequence,
+		       NULL AS send_time,
+		       r.start_at,
+		       r.end_at
+		FROM mo_ema_round r
+		JOIN mo_ema e ON r.ema_id = e.ema_id
+		WHERE e.app_code_id = #{appCodeId}
+		  AND r.daily_sequence = 0
+		ORDER BY r.end_at DESC NULLS LAST, r.start_at DESC NULLS LAST, r.ema_round_id DESC
+		LIMIT 1
+	</select>
+
+	<select id="selectPracticeRoundsByAppCodeIdAndDateRange" resultMap="roundRowMap">
+		SELECT r.ema_round_id,
+		       r.ema_id,
+		       e.ema_date,
+		       r.daily_sequence,
+		       NULL AS send_time,
+		       r.start_at,
+		       r.end_at
+		FROM mo_ema_round r
+		JOIN mo_ema e ON r.ema_id = e.ema_id
+		WHERE e.app_code_id = #{appCodeId}
+		  AND r.daily_sequence = 0
+		<if test="startDate != null">
+			AND e.ema_date &gt;= #{startDate}
+		</if>
+		<if test="endDate != null">
+			AND e.ema_date &lt;= #{endDate}
+		</if>
+		ORDER BY e.ema_date DESC, r.end_at DESC NULLS LAST, r.start_at DESC NULLS LAST, r.ema_round_id DESC
+	</select>
+
+	<select id="selectRoundsByAppCodeIdAndDateRange" resultMap="roundRowMap">
+		SELECT r.ema_round_id,
+		       r.ema_id,
+		       e.ema_date,
+		       r.daily_sequence,
+		       st.send_time,
+		       r.start_at,
+		       r.end_at
+		FROM mo_ema_round r
+		JOIN mo_ema e ON r.ema_id = e.ema_id
+		LEFT JOIN mo_ema_daily_scheduled_send_time st
+			ON DATE(st.send_time) = e.ema_date
+			AND st.daily_sequence = r.daily_sequence
+		WHERE e.app_code_id = #{appCodeId}
+		  AND r.daily_sequence BETWEEN 1 AND 4
+		<if test="startDate != null">
+			AND e.ema_date &gt;= #{startDate}
+		</if>
+		<if test="endDate != null">
+			AND e.ema_date &lt;= #{endDate}
+		</if>
+		ORDER BY e.ema_date DESC, r.daily_sequence ASC
+	</select>
+
+	<select id="selectScheduledSendTimesByDate" resultMap="roundRowMap">
+		SELECT NULL AS ema_round_id,
+		       NULL AS ema_id,
+		       DATE(send_time) AS ema_date,
+		       daily_sequence,
+		       send_time,
+		       NULL AS start_at,
+		       NULL AS end_at
+		FROM mo_ema_daily_scheduled_send_time
+		WHERE DATE(send_time) = #{emaDate}
+		ORDER BY daily_sequence ASC
+	</select>
+
+	<select id="existsRoundByCustomerIdAndRoundId" resultType="boolean">
+		SELECT EXISTS (
+			SELECT 1
+			FROM mo_ema_round r
+			JOIN mo_ema e ON r.ema_id = e.ema_id
+			JOIN mo_app_code ac ON e.app_code_id = ac.app_code_id
+			WHERE ac.customer_id = #{customerId}
+			  AND r.ema_round_id = #{emaRoundId}
+		)
+	</select>
+
+	<select id="selectSummaryRowsByRoundId"
+			resultType="com.hanahearing.customer.listeningrecord.dto.model.CustomerListeningRecordSummaryRow">
+		SELECT e.ema_id AS emaId,
+		       r.daily_sequence AS dailySequence,
+		       e.ema_date AS emaDate,
+		       q.ema_question_id AS questionId,
+		       q.code AS questionCode,
+		       q.text AS questionText,
+		       qi.ema_question_item_id AS itemId,
+		       qi.text AS itemText
+		FROM mo_ema_round r
+		JOIN mo_ema e ON r.ema_id = e.ema_id
+		JOIN mo_ema_item i ON r.ema_round_id = i.ema_round_id
+		JOIN mo_ema_question_item qi ON i.ema_question_item_id = qi.ema_question_item_id
+		JOIN mo_ema_question q ON qi.ema_question_id = q.ema_question_id
+		WHERE r.ema_round_id = #{emaRoundId}
+		ORDER BY q.ema_question_id, qi.ema_question_item_id
+	</select>
+
+	<select id="selectCommentByRoundId" resultType="string">
+		SELECT comment
+		FROM mo_ema_comment
+		WHERE ema_round_id = #{emaRoundId}
+	</select>
+
+	<select id="selectRecordUrlByRoundId" resultType="string">
+		SELECT 'mo_ema/' || file_key
+		FROM mo_ema_file
+		WHERE ema_round_id = #{emaRoundId}
+		  AND file_type = 'EMA_RECORD'
+		ORDER BY ema_file_id DESC
+		LIMIT 1
+	</select>
+
+	<select id="selectCommentRecordUrlByRoundId" resultType="string">
+		SELECT 'mo_ema/' || file_key
+		FROM mo_ema_file
+		WHERE ema_round_id = #{emaRoundId}
+		  AND file_type = 'EMA_COMMENT_RECORD'
+		ORDER BY ema_file_id DESC
+		LIMIT 1
+	</select>
+
+	<select id="selectListeningRecordCardsByCustomerId"
+			resultType="com.hanahearing.customer.listeningrecord.dto.model.ListeningRecordCardData">
+		SELECT r.ema_round_id AS emaRoundId,
+		       e.ema_id AS emaId,
+		       ac.customer_id AS customerId,
+		       c.name AS customerName,
+		       e.ema_date AS emaDate,
+		       r.daily_sequence AS dailySequence,
+		       CASE
+		           WHEN r.daily_sequence = 0 THEN '연습'
+		           ELSE r.daily_sequence || '차'
+		       END AS label,
+		       r.start_at AS startAt,
+		       r.end_at AS endAt,
+		       'C' AS status,
+		       '완료' AS statusName,
+		       EXISTS (
+		           SELECT 1
+		           FROM mo_ema_item i
+		           WHERE i.ema_round_id = r.ema_round_id
+		       ) AS hasSurveyAnswers,
+		       (ec.comment IS NOT NULL AND BTRIM(ec.comment) &lt;&gt; '') AS hasComment,
+		       EXISTS (
+		           SELECT 1
+		           FROM mo_ema_file f
+		           WHERE f.ema_round_id = r.ema_round_id
+		             AND f.file_type = 'EMA_RECORD'
+		       ) AS hasRecordFile,
+		       EXISTS (
+		           SELECT 1
+		           FROM mo_ema_file f
+		           WHERE f.ema_round_id = r.ema_round_id
+		             AND f.file_type = 'EMA_COMMENT_RECORD'
+		       ) AS hasCommentRecordFile
+		FROM mo_ema_round r
+		JOIN mo_ema e ON r.ema_id = e.ema_id
+		JOIN mo_app_code ac ON e.app_code_id = ac.app_code_id
+		JOIN customer c ON ac.customer_id = c.customer_id
+		LEFT JOIN mo_ema_comment ec ON ec.ema_round_id = r.ema_round_id
+		WHERE ac.customer_id = #{customerId}
+		  AND r.end_at IS NOT NULL
+		<if test="keyword != null and keyword != ''">
+			AND (
+				ec.comment LIKE CONCAT('%', #{keyword}, '%')
+				OR CASE
+					WHEN r.daily_sequence = 0 THEN '연습'
+					ELSE r.daily_sequence || '차'
+				END LIKE CONCAT('%', #{keyword}, '%')
+				OR c.name LIKE CONCAT('%', #{keyword}, '%')
+			)
+		</if>
+		ORDER BY r.end_at DESC, r.ema_round_id DESC
+	</select>
+
+</mapper>

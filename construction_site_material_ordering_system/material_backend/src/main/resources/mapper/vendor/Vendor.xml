@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.material.vendor.mapper.VendorMapper">
+
+    <!-- 목록 조회 -->
+    <select id="getVendorList" resultType="com.material.vendor.dto.res.GetVendorRes">
+        SELECT
+            v.vendor_id AS vendorId,
+            v.site_id AS siteId,
+            v.vendor_name AS vendorName,
+            v.ceo_name AS ceoName,
+            v.managers,
+            v.manager_phone AS managerPhone,
+            v.manager_email AS managerEmail,
+            v.description,
+            v.created_at AS createdAt,
+            v.updated_at AS updatedAt,
+            s.site_name AS siteName
+        FROM vendor v
+        LEFT JOIN site s ON v.site_id = s.site_id
+        WHERE 1=1
+
+        <if test="siteId != null">
+            AND v.site_id = #{siteId}
+        </if>
+
+        <if test="keyword != null and keyword != ''">
+            AND (
+                v.vendor_name LIKE CONCAT('%', #{keyword}, '%')
+                OR v.managers LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+
+        ORDER BY v.vendor_id DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+    
+    <select id="getVendorListCount" resultType="int">
+	    SELECT COUNT(*)
+	    FROM vendor v
+	    LEFT JOIN site s ON v.site_id = s.site_id
+	    WHERE 1=1
+	
+	    <if test="siteId != null">
+	        AND v.site_id = #{siteId}
+	    </if>
+	
+	    <if test="keyword != null and keyword != ''">
+	        AND (
+	            v.vendor_name LIKE CONCAT('%', #{keyword}, '%')
+	            OR v.managers LIKE CONCAT('%', #{keyword}, '%')
+	        )
+	    </if>
+	</select>
+    
+
+    <!-- 상세 조회 -->
+    <select id="getVendorDetail" resultType="com.material.vendor.dto.res.GetVendorRes">
+        SELECT
+            v.vendor_id AS vendorId,
+            v.site_id AS siteId,
+            v.vendor_name AS vendorName,
+            v.ceo_name AS ceoName,
+            v.managers,
+            v.manager_phone AS managerPhone,
+            v.manager_email AS managerEmail,
+            v.description,
+            v.created_at AS createdAt,
+            v.updated_at AS updatedAt,
+            s.site_name AS siteName
+        FROM vendor v
+        LEFT JOIN site s ON v.site_id = s.site_id
+        WHERE v.vendor_id = #{id}
+    </select>
+
+    <!-- 현장 내 동일 거래처명 존재 여부 -->
+    <select id="existsBySiteIdAndVendorName" resultType="boolean">
+        SELECT EXISTS(
+            SELECT 1
+            FROM vendor v
+            WHERE v.site_id = #{siteId}
+              AND v.vendor_name = #{vendorName}
+              <if test="excludeVendorId != null">
+                  AND v.vendor_id != #{excludeVendorId}
+              </if>
+        )
+    </select>
+
+    <!-- 등록 -->
+    <insert id="insertVendor" useGeneratedKeys="true" keyProperty="vendorId">
+        INSERT INTO vendor (
+            site_id,
+            vendor_name,
+            managers,
+            ceo_name,
+            manager_phone,
+            manager_email,
+            description
+        ) VALUES (
+            #{siteId},
+            #{vendorName},
+            #{managers},
+            #{ceoName},
+            #{managerPhone},
+            #{managerEmail},
+            #{description}
+        )
+    </insert>
+
+    <!-- 수정 -->
+    <update id="updateVendor">
+        UPDATE vendor
+        <set>
+            <if test="req.vendorName != null and req.vendorName != ''">
+                vendor_name = #{req.vendorName},
+            </if>
+            <if test="req.ceoName != null and req.ceoName != ''">
+                ceo_name = #{req.ceoName},
+            </if>
+            <if test="req.managers != null and req.managers != ''">
+                managers = #{req.managers},
+            </if>
+            <if test="req.managerPhone != null and req.managerPhone != ''">
+                manager_phone = #{req.managerPhone},
+            </if>
+            <if test="req.managerEmail != null and req.managerEmail != ''">
+                manager_email = #{req.managerEmail},
+            </if>
+            <if test="req.description != null and req.description != ''">
+                description = #{req.description},
+            </if>
+            updated_at = CURRENT_TIMESTAMP
+        </set>
+        WHERE vendor_id = #{id}
+    </update>
+    
+    <!-- 상태 업데이트 -->
+    <delete id="deleteVendor">
+        DELETE FROM vendor
+        WHERE vendor_id = #{id}
+    </delete>
+
+    <select id="getSiteId">
+        SELECT
+            v.site_id AS siteId
+        FROM vendor v
+        WHERE v.vendor_id = #{vendorId}
+    </select>
+
+</mapper>

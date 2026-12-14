@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.healingsam.angeljournal.user.medicine.stock.mapper.MedicineStockMapper">
+
+    <select id="selectStockList">
+        SELECT
+            medicine_oid,
+            drug_name,
+            abbr_name,
+            CASE
+                WHEN bang_1004_item_oid IS NULL THEN NULL
+                ELSE CONCAT(
+                    'https://www.healingsam.com/shop/item.php?it_id=',
+                    bang_1004_item_oid
+                )
+            END AS url,
+            unit_dose,
+            qtty_dose,
+            expire_date_1,
+            expire_date_2,
+            memo,
+            abbr_name,
+            used,
+            buy,
+            stock,
+            -- IFNULL(SUM(qtty), 0) AS buy,
+            -- IFNULL(SUM(qtty), 0) - used AS stock,
+            symp_catcode,
+            bang_1004_item_oid
+        FROM (
+            SELECT
+                m.oid AS medicine_oid,
+                m.bang_1004_item_oid,
+                m.drug_name,
+                m.abbr_name,
+                ml.store_link,
+                m.unit_dose,
+                m.qtty_dose,
+                m.memo,
+                ms.qtty,
+                m.expire_date_1,
+                m.expire_date_2,
+
+                (
+                    SELECT
+                        COUNT(*)
+                    FROM treatment_log tl
+                    JOIN diary_log dl
+                        ON dl.oid = tl.diarylog_oid
+                    JOIN diary d
+                        ON d.oid = dl.diary_oid
+                    WHERE d.school_oid = #{schoolOid}
+                      AND tl.medicine_oid = m.oid
+                      AND dl.dbsts = 'A'
+                      AND tl.dbsts = 'A'
+                ) AS used,
+
+                (
+                    SELECT
+                        IFNULL(SUM(qtty), 0)
+                    FROM med_stock mes
+                    JOIN medicine me
+                        ON me.oid = mes.medicine_oid
+                       AND me.bang_1004_item_oid IS NOT NULL
+                    WHERE me.oid = m.oid
+                      AND mes.dbsts = 'A'
+                ) AS buy,
+
+                NULL AS stock,
+                -- COUNT(DISTINCT t.idx) * IFNULL(m.qtty_dose, 0) AS used,
+                m.symp_catcode
+
+            FROM med_stock ms
+            RIGHT JOIN medicine m
+                ON ms.medicine_oid = m.oid
+               AND ms.dbsts = 'A'
+               AND ms.date BETWEEN #{startDate} AND #{endDate}
+               AND m.bang_1004_item_oid IS NOT NULL
+
+            LEFT JOIN med_link ml
+                ON m.drug_code = ml.drug_code
+               AND ml.dbsts = 'A'
+               AND ml.opensts = 'A'
+
+            LEFT JOIN (
+                SELECT
+                    tl.medicine_oid,
+                    tl.idx
+                FROM treatment_log tl
+                INNER JOIN diary_log dl
+                    ON tl.diarylog_oid = dl.oid
+                   AND dl.dbsts = 'A'
+                INNER JOIN diary d
+                    ON dl.diary_oid = d.oid
+            ) t
+                ON m.oid = t.medicine_oid
+
+            WHERE m.dbsts = 'A'
+              AND m.bang_1004_item_oid IS NOT NULL
+              AND m.school_oid = #{schoolOid}
+              AND (
+                    m.expire_date_1 BETWEEN #{startDate} AND #{endDate}
+                 OR m.expire_date_2 BETWEEN #{startDate} AND #{endDate}
+                 OR m.expire_date_1 IS NULL
+                 OR m.expire_date_2 IS NULL
+              )
+
+            <if test="type != null and keyword != null and !keyword.equals('')">
+                <choose>
+                    <when test="type.name().equals('MEDICINE')">
+                        AND m.drug_name LIKE CONCAT('%', #{keyword}, '%')
+                    </when>
+
+                    <when test="type.name().equals('SYMPTOM')">
+                        AND (
+                            SELECT
+                                GROUP_CONCAT(sl.symptom SEPARATOR ',')
+                            FROM treatment_log trl
+                            LEFT JOIN symptom_log sl
+                                ON trl.diarylog_oid = sl.diarylog_oid
+                               AND sl.dbsts = 'A'
+                            WHERE trl.dbsts = 'A'
+                              AND trl.medicine_oid = m.oid
+                        ) LIKE CONCAT('%', #{keyword}, '%')
+                    </when>
+
+                    <when test="type.name().equals('MEMO')">
+                        AND m.memo LIKE CONCAT('%', #{keyword}, '%')
+                    </when>
+                </choose>
+            </if>
+
+            GROUP BY
+                m.oid,
+                ms.idx,
+                ml.store_link
+        ) t
+        GROUP BY
+            medicine_oid,
+            drug_name,
+            store_link,
+            unit_dose,
+            memo,
+            used
+        ORDER BY
+            drug_name
+    </select>
+
+
+    <resultMap id="historyMap"
+        type="com.healingsam.angeljournal.user.medicine.stock.dto.res.MedicineUsingHistoryRes">
+
+    </resultMap>
+    <select id="selectMedicineUsingHistory" resultMap="historyMap">
+        SELECT dr.ddate AS `date`,
+        m.drug_name,
+        m.abbr_name,
+        m.unit_dose,
+        TRIM(SUM(m.qtty_dose)) + 0 AS qtty,
+        m.qtty_dose,
+        COUNT(dr.ddate) AS `count`
+        FROM ilg1004.treatment_log tl
+        INNER JOIN diary_log dl
+        ON tl.diarylog_oid = dl.oid
+        AND dl.dbsts = 'A'
+        INNER JOIN diary dr
+        ON dl.diary_oid = dr.oid
+        INNER JOIN medicine m
+        ON tl.medicine_oid = m.oid
+        AND m.dbsts = 'A'
+        WHERE m.oid = #{medicineOid}
+        AND m.dbsts = 'A'
+        <if test="startDate != null and endDate != null">
+            AND dr.ddate BETWEEN #{startDate}
+            AND #{endDate}
+        </if>
+        GROUP BY dr.ddate,
+        m.drug_name,
+        m.unit_dose
+        ORDER BY date ASC
+    </select>
+
+    <select id="selectCorrectionList">
+        SELECT *
+        FROM med_stock ms
+        JOIN medicine m ON m.oid = ms.medicine_oid AND m.bang_1004_item_oid IS NOT NULL
+        WHERE ms.dbsts = 'A'
+        AND m.school_oid = #{schoolOid}
+        AND ms.type = #{type}
+        <if test="medicineOid != null">
+            AND ms.medicine_oid = #{medicineOid}
+        </if>
+        order by ms.date desc
+    </select>
+
+    <select id="selectByOid">
+        SELECT *
+        FROM med_stock
+        WHERE idx = #{idx}
+          AND dbsts = 'A'
+    </select>
+
+    <insert id="insertStock" useGeneratedKeys="true" keyProperty="idx">
+        INSERT INTO med_stock(medicine_oid, type, qtty, date, regist_dt, update_dt, regist_memoid, note,
+                              update_memoid, dbsts)
+        VALUES (#{medicineOid}, #{type}, #{qtty}, #{date}, NOW(), NOW(), #{registMemoid}, #{note},
+                #{updateMemoid},'A')
+    </insert>
+
+    <update id="updateStock">
+        UPDATE med_stock
+        SET update_dt     = NOW(),
+            update_memoid = #{updateMemoid},
+            date          = #{date},
+            qtty          = #{qtty},
+            note          = #{note},
+            medicine_oid = #{medicineOid}
+        WHERE idx = #{idx}
+    </update>
+
+    <update id="setDeleteByOid">
+        UPDATE med_stock
+        SET dbsts         ='D',
+            update_memoid = #{memberOid}
+        WHERE idx = #{oid}
+    </update>
+</mapper>

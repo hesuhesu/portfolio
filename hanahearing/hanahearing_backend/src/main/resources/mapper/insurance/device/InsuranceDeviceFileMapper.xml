@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.insurance.device.mapper.InsuranceDeviceFileMapper">
+
+	<!-- 파일 키 목록으로 특정 파일 타입 개수 확인 -->
+	<select id="checkFileTypeByKeys" resultType="int">
+		SELECT COUNT(*)
+		FROM insurance_device_file
+		WHERE file_key IN
+		<foreach collection="fileKeys" item="key" open="(" separator="," close=")">
+			#{key}
+		</foreach>
+		AND file_type = #{fileType}
+	</select>
+
+</mapper>

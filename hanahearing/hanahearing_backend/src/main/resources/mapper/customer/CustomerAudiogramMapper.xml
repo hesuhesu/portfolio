@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.customer.mapper.CustomerAudiogramMapper">
+
+	<select id="getDefaultAudiogram" resultType="com.hanahearing.domain.Audiogram">
+		SELECT * FROM audiogram WHERE customer_id = #{customerId}
+		order by inspect_dt desc, updated_at
+		limit 1
+	</select>
+
+	<select id="getAudiogramList" resultType="com.hanahearing.domain.Audiogram">
+		SELECT * FROM audiogram WHERE customer_id = #{customerId}
+		order by inspect_dt desc, updated_at desc
+	</select>
+
+	<insert id="insertAudiogram" parameterType="com.hanahearing.domain.Audiogram" useGeneratedKeys="true" keyProperty="audiogramId" keyColumn="audiogram_id">
+		INSERT INTO audiogram (
+			customer_id, created_at, updated_at,
+			r_srt, r_mcl, r_ucl, r_wrs_speech_lv, r_wrs_speech_score, r_wrs_noise_lv, r_wrs_noise_score, r_srs_speech_lv, r_srs, r_srs_noise_lv, r_srs_noise_score,
+			l_srt, l_mcl, l_ucl, l_wrs_speech_lv, l_wrs_speech_score, l_wrs_noise_lv, l_wrs_noise_score, l_srs_speech_lv, l_srs, l_srs_noise_lv, l_srs_noise_score,
+			au_wrs_speech_lv, au_wrs_speech_score, au_wrs_noise_lv, au_wrs_noise_score, au_srs_speech_lv, au_srs, au_srs_noise_lv, au_srs_noise_score,
+			r_aided_wrs_speech_lv, l_aided_wrs_speech_lv, r_aided_wrs_speech_score, l_aided_wrs_speech_score,
+			r_aided_wrs_noise_lv, l_aided_wrs_noise_lv, r_aided_wrs_noise_score, l_aided_wrs_noise_score,
+			r_aided_srs_speech_lv, l_aided_srs_speech_lv, r_aided_srs, l_aided_srs, r_aided_srs_noise_lv, l_aided_srs_noise_lv, r_aided_srs_noise_score, l_aided_srs_noise_score,
+			au_aided_wrs_speech_lv, au_aided_wrs_speech_score, au_aided_wrs_noise_lv, au_aided_wrs_noise_score,
+			au_aided_srs_speech_lv, au_aided_srs, au_aided_srs_noise_lv, au_aided_srs_noise_score,
+			inspect_dt, remark,
+			r_click, r_shift_click, r_ucl_click, r_mcl_click, r_click_masking, r_shift_click_masking, r_ucl_click_masking, r_ff,
+			l_click, l_shift_click, l_ucl_click, l_mcl_click, l_click_masking, l_shift_click_masking, l_ucl_click_masking, l_ff
+		) VALUES (
+			#{customerId}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP,
+			#{rSrt}, #{rMcl}, #{rUcl}, #{rWrsSpeechLv, jdbcType=DOUBLE}, #{rWrsSpeechScore, jdbcType=DOUBLE}, #{rWrsNoiseLv, jdbcType=DOUBLE}, #{rWrsNoiseScore, jdbcType=DOUBLE}, #{rSrsSpeechLv, jdbcType=DOUBLE}, #{rSrs, jdbcType=DOUBLE}, #{rSrsNoiseLv, jdbcType=DOUBLE}, #{rSrsNoiseScore, jdbcType=DOUBLE},
+			#{lSrt}, #{lMcl}, #{lUcl}, #{lWrsSpeechLv, jdbcType=DOUBLE}, #{lWrsSpeechScore, jdbcType=DOUBLE}, #{lWrsNoiseLv, jdbcType=DOUBLE}, #{lWrsNoiseScore, jdbcType=DOUBLE}, #{lSrsSpeechLv, jdbcType=DOUBLE}, #{lSrs, jdbcType=DOUBLE}, #{lSrsNoiseLv, jdbcType=DOUBLE}, #{lSrsNoiseScore, jdbcType=DOUBLE},
+			#{auWrsSpeechLv, jdbcType=DOUBLE}, #{auWrsSpeechScore, jdbcType=DOUBLE}, #{auWrsNoiseLv, jdbcType=DOUBLE}, #{auWrsNoiseScore, jdbcType=DOUBLE}, #{auSrsSpeechLv, jdbcType=DOUBLE}, #{auSrs, jdbcType=DOUBLE}, #{auSrsNoiseLv, jdbcType=DOUBLE}, #{auSrsNoiseScore, jdbcType=DOUBLE},
+			#{rAidedWrsSpeechLv, jdbcType=DOUBLE}, #{lAidedWrsSpeechLv, jdbcType=DOUBLE}, #{rAidedWrsSpeechScore, jdbcType=DOUBLE}, #{lAidedWrsSpeechScore, jdbcType=DOUBLE},
+			#{rAidedWrsNoiseLv, jdbcType=DOUBLE}, #{lAidedWrsNoiseLv, jdbcType=DOUBLE}, #{rAidedWrsNoiseScore, jdbcType=DOUBLE}, #{lAidedWrsNoiseScore, jdbcType=DOUBLE},
+			#{rAidedSrsSpeechLv, jdbcType=DOUBLE}, #{lAidedSrsSpeechLv, jdbcType=DOUBLE}, #{rAidedSrs, jdbcType=DOUBLE}, #{lAidedSrs, jdbcType=DOUBLE}, #{rAidedSrsNoiseLv, jdbcType=DOUBLE}, #{lAidedSrsNoiseLv, jdbcType=DOUBLE}, #{rAidedSrsNoiseScore, jdbcType=DOUBLE}, #{lAidedSrsNoiseScore, jdbcType=DOUBLE},
+			#{auAidedWrsSpeechLv, jdbcType=DOUBLE}, #{auAidedWrsSpeechScore, jdbcType=DOUBLE}, #{auAidedWrsNoiseLv, jdbcType=DOUBLE}, #{auAidedWrsNoiseScore, jdbcType=DOUBLE},
+			#{auAidedSrsSpeechLv, jdbcType=DOUBLE}, #{auAidedSrs, jdbcType=DOUBLE}, #{auAidedSrsNoiseLv, jdbcType=DOUBLE}, #{auAidedSrsNoiseScore, jdbcType=DOUBLE},
+			#{inspectDt}, #{remark},
+			#{rClick}, #{rShiftClick}, #{rUclClick}, #{rMclClick}, #{rClickMasking}, #{rShiftClickMasking}, #{rUclClickMasking}, #{rFf},
+			#{lClick}, #{lShiftClick}, #{lUclClick}, #{lMclClick}, #{lClickMasking}, #{lShiftClickMasking}, #{lUclClickMasking}, #{lFf}
+		)
+	</insert>
+
+	<update id="updateAudiogram" parameterType="com.hanahearing.domain.Audiogram">
+		UPDATE audiogram SET
+			updated_at = CURRENT_TIMESTAMP,
+			r_srt = #{rSrt},
+			r_mcl = #{rMcl},
+			r_ucl = #{rUcl},
+			r_wrs_speech_lv = #{rWrsSpeechLv, jdbcType=DOUBLE},
+			r_wrs_speech_score = #{rWrsSpeechScore, jdbcType=DOUBLE},
+			r_wrs_noise_lv = #{rWrsNoiseLv, jdbcType=DOUBLE},
+			r_wrs_noise_score = #{rWrsNoiseScore, jdbcType=DOUBLE},
+			r_srs_speech_lv = #{rSrsSpeechLv, jdbcType=DOUBLE},
+			r_srs = #{rSrs, jdbcType=DOUBLE},
+			r_srs_noise_lv = #{rSrsNoiseLv, jdbcType=DOUBLE},
+			r_srs_noise_score = #{rSrsNoiseScore, jdbcType=DOUBLE},
+			l_srt = #{lSrt},
+			l_mcl = #{lMcl},
+			l_ucl = #{lUcl},
+			l_wrs_speech_lv = #{lWrsSpeechLv, jdbcType=DOUBLE},
+			l_wrs_speech_score = #{lWrsSpeechScore, jdbcType=DOUBLE},
+			l_wrs_noise_lv = #{lWrsNoiseLv, jdbcType=DOUBLE},
+			l_wrs_noise_score = #{lWrsNoiseScore, jdbcType=DOUBLE},
+			l_srs_speech_lv = #{lSrsSpeechLv, jdbcType=DOUBLE},
+			l_srs = #{lSrs, jdbcType=DOUBLE},
+			l_srs_noise_lv = #{lSrsNoiseLv, jdbcType=DOUBLE},
+			l_srs_noise_score = #{lSrsNoiseScore, jdbcType=DOUBLE},
+			au_wrs_speech_lv = #{auWrsSpeechLv, jdbcType=DOUBLE},
+			au_wrs_speech_score = #{auWrsSpeechScore, jdbcType=DOUBLE},
+			au_wrs_noise_lv = #{auWrsNoiseLv, jdbcType=DOUBLE},
+			au_wrs_noise_score = #{auWrsNoiseScore, jdbcType=DOUBLE},
+			au_srs_speech_lv = #{auSrsSpeechLv, jdbcType=DOUBLE},
+			au_srs = #{auSrs, jdbcType=DOUBLE},
+			au_srs_noise_lv = #{auSrsNoiseLv, jdbcType=DOUBLE},
+			au_srs_noise_score = #{auSrsNoiseScore, jdbcType=DOUBLE},
+			r_aided_wrs_speech_lv = #{rAidedWrsSpeechLv, jdbcType=DOUBLE},
+			l_aided_wrs_speech_lv = #{lAidedWrsSpeechLv, jdbcType=DOUBLE},
+			r_aided_wrs_speech_score = #{rAidedWrsSpeechScore, jdbcType=DOUBLE},
+			l_aided_wrs_speech_score = #{lAidedWrsSpeechScore, jdbcType=DOUBLE},
+			r_aided_wrs_noise_lv = #{rAidedWrsNoiseLv, jdbcType=DOUBLE},
+			l_aided_wrs_noise_lv = #{lAidedWrsNoiseLv, jdbcType=DOUBLE},
+			r_aided_wrs_noise_score = #{rAidedWrsNoiseScore, jdbcType=DOUBLE},
+			l_aided_wrs_noise_score = #{lAidedWrsNoiseScore, jdbcType=DOUBLE},
+			r_aided_srs_speech_lv = #{rAidedSrsSpeechLv, jdbcType=DOUBLE},
+			l_aided_srs_speech_lv = #{lAidedSrsSpeechLv, jdbcType=DOUBLE},
+			r_aided_srs = #{rAidedSrs, jdbcType=DOUBLE},
+			l_aided_srs = #{lAidedSrs, jdbcType=DOUBLE},
+			r_aided_srs_noise_lv = #{rAidedSrsNoiseLv, jdbcType=DOUBLE},
+			l_aided_srs_noise_lv = #{lAidedSrsNoiseLv, jdbcType=DOUBLE},
+			r_aided_srs_noise_score = #{rAidedSrsNoiseScore, jdbcType=DOUBLE},
+			l_aided_srs_noise_score = #{lAidedSrsNoiseScore, jdbcType=DOUBLE},
+			au_aided_wrs_speech_lv = #{auAidedWrsSpeechLv, jdbcType=DOUBLE},
+			au_aided_wrs_speech_score = #{auAidedWrsSpeechScore, jdbcType=DOUBLE},
+			au_aided_wrs_noise_lv = #{auAidedWrsNoiseLv, jdbcType=DOUBLE},
+			au_aided_wrs_noise_score = #{auAidedWrsNoiseScore, jdbcType=DOUBLE},
+			au_aided_srs_speech_lv = #{auAidedSrsSpeechLv, jdbcType=DOUBLE},
+			au_aided_srs = #{auAidedSrs, jdbcType=DOUBLE},
+			au_aided_srs_noise_lv = #{auAidedSrsNoiseLv, jdbcType=DOUBLE},
+			au_aided_srs_noise_score = #{auAidedSrsNoiseScore, jdbcType=DOUBLE},
+			inspect_dt = #{inspectDt},
+			remark = #{remark},
+			r_click = #{rClick},
+			r_shift_click = #{rShiftClick},
+			r_ucl_click = #{rUclClick},
+			r_mcl_click = #{rMclClick},
+			r_click_masking = #{rClickMasking},
+			r_shift_click_masking = #{rShiftClickMasking},
+			r_ucl_click_masking = #{rUclClickMasking},
+			r_ff = #{rFf},
+			l_click = #{lClick},
+			l_shift_click = #{lShiftClick},
+			l_ucl_click = #{lUclClick},
+			l_mcl_click = #{lMclClick},
+			l_click_masking = #{lClickMasking},
+			l_shift_click_masking = #{lShiftClickMasking},
+			l_ucl_click_masking = #{lUclClickMasking},
+			l_ff = #{lFf}
+		WHERE audiogram_id = #{audiogramId}
+	</update>
+
+	<delete id="deleteAudiogram" parameterType="Long">
+		DELETE FROM audiogram WHERE audiogram_id = #{audiogramId}
+	</delete>
+
+</mapper>

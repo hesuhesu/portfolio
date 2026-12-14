@@ -1,0 +1,137 @@
+---
+description: 로그인 후 PrivateLayout에서 미읽음 공지·설문 안내 게이트(PostLoginModalGate) 조건·쿠키·API·모달 종료 플로우
+globs: "hanahearing_frontend/src/common/layout/PrivateLayout.jsx","hanahearing_frontend/src/common/component/notice/**/*.tsx","hanahearing_frontend/src/common/component/survey/**/*.tsx","hanahearing_frontend/src/common/hooks/notice/**/*.ts","hanahearing_frontend/src/common/hooks/survey/**/*.ts","hanahearing_frontend/src/common/utils/cookieUtils.ts","hanahearing_frontend/src/api/notice/**/*.ts","hanahearing_frontend/src/api/board/survey/**/*.ts"
+alwaysApply: false
+---
+
+# 전역 공지사항 모달(루트 레이아웃) — 조건 플로우
+
+**요약**: 인증된 Private 라우트에서 `jwt`가 있으면 [`PostLoginModalGate`](../../../../hanahearing_frontend/src/common/component/survey/PostLoginModalGate.tsx)가 마운트된다. 내부 [`NoticeChecker`](../../../../hanahearing_frontend/src/common/component/notice/NoticeChecker.tsx)는 **쿠키가 없거나 만료된 경우에만** `GET /api/board/notice/unread`를 호출한다. 미읽음이 있으면 전역 `useModal`로 [`NoticeModalInner`](../../../../hanahearing_frontend/src/common/component/notice/NoticeModalInner.tsx)를 연다. 미읽음이 없으면 **당일(다음 오전 5시까지)** 재조회를 막기 위해 쿠키를 심는다. 공지 플로우가 끝난 뒤(미읽음 없음·쿠키 스킵·전부 읽음·조회 실패)에만 `onGateComplete`로 [`SurveyPromptChecker`](../../../../hanahearing_frontend/src/common/component/survey/SurveyPromptChecker.tsx)를 마운트해 **설문 안내 모달이 공지와 겹치지 않게** 한다.
+
+**기존 문서와의 관계**: `api/notice`·훅 목록은 [`frontend/board/guide.mdc`](../board/guide.mdc) §3. **공지 차단 계정·백엔드 빈 목록**은 [`backend/board/notices-api.mdc`](../../backend/board/notices-api.mdc). 커스텀 모달 패턴은 [`modal.mdc`](modal.mdc). 레이아웃 배선은 [`route-access-layout-guard.mdc`](route-access-layout-guard.mdc).
+
+---
+
+## 1. 마운트 위치(“루트 화면”)
+
+| 파일                                                                                        | 조건                            | 내용                                                                                                                                                                                                                                                                                                                                                |
+| ------------------------------------------------------------------------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`PrivateLayout.jsx`](../../../../hanahearing_frontend/src/common/layout/PrivateLayout.jsx) | `jwt && <PostLoginModalGate />` | 로그인·토큰 유효 후 `jwtInfo` atom에 claims가 올라온 뒤에만 렌더. `<TermsChecker />` 바로 다음. 게이트가 [`NoticeChecker`](../../../../hanahearing_frontend/src/common/component/notice/NoticeChecker.tsx) → 완료 후 [`SurveyPromptChecker`](../../../../hanahearing_frontend/src/common/component/survey/SurveyPromptChecker.tsx) 순으로 배선한다. |
+
+즉 **대시보드 한 페이지가 아니라**, 모든 Private 화면 공통 레이아웃에서 동일하게 시도한다(쿠키·`enabled`로 실제 API는 제한).
+
+### 1.1 NoticeChecker `onGateComplete`
+
+- **목적**: 공지 모달이 뜨지 않는 모든 종료 경로에서 **단 한 번** 후속(설문 안내) 마운트를 허용한다.
+- **호출 시점**: `hanahearing_noticeViewed` 쿠키로 unread API를 건너뛴 직후 · unread 결과가 빈 배열(쿠키 설정 직후) · `handleAllComplete` 직후 · unread 조회가 `isError`인 경우(설문 쪽이 막히지 않도록).
+- **미호출**: 미읽음이 있어 `NoticeModalInner`를 연 경우 — 사용자가 전부 읽음 처리할 때까지 설문 체커는 마운트되지 않는다.
+
+---
+
+## 2. 조건 분기(플로우)
+
+```mermaid
+flowchart TD
+  A[NoticeChecker 마운트] --> B{쿠키 hanahearing_noticeViewed === true?}
+  B -->|예| C[shouldCheck = false]
+  C --> D[useGetUnreadNotices enabled=false → API 미호출]
+  B -->|아니오| E[shouldCheck = true]
+  E --> F[GET unread]
+  F --> G{result.length === 0?}
+  G -->|예| H[setCookie 다음 오전 5시]
+  G -->|아니오| I[unreadNotices state 설정]
+  I --> J[handleModal: NoticeModalInner]
+  J --> K[사용자 확인/읽음 처리]
+  K --> L{전부 완료 onComplete}
+  L --> M[setCookie + resetModal1 + invalidate unreadNotices]
+```
+
+### 2.1 쿠키 게이트
+
+| 키                         | 의미                                                                                  |
+| -------------------------- | ------------------------------------------------------------------------------------- |
+| `hanahearing_noticeViewed` | 값이 `'true'`이면 **미읽음 API를 아예 호출하지 않음** (`useGetUnreadNotices(false)`). |
+
+만료 시각은 [`getNext5AM()`](../../../../hanahearing_frontend/src/common/utils/cookieUtils.ts) — **오늘 05:00이 지났으면 내일 05:00**, 아니면 오늘 05:00까지 `expires` 설정.
+
+### 2.2 미읽음 API가 도착한 뒤(`unreadNoticesData` effect)
+
+| 조건                                      | 동작                                                              |
+| ----------------------------------------- | ----------------------------------------------------------------- |
+| `isLoading` 또는 `unreadNoticesData` 없음 | return (대기)                                                     |
+| `unreadNoticesData.length === 0`          | `setCookie(..., getNext5AM())` 만 하고 종료 — **모달 없음**       |
+| 길이 > 0                                  | `setUnreadNotices(unreadNoticesData)` → 다음 effect에서 모달 오픈 |
+
+### 2.3 모달 오픈 effect
+
+| 조건                       | 동작                                                                                                                                                                                             |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `unreadNotices.length > 0` | `handleModal({ isOpen: true, type: '', noHeader: true, modalSize: 'lg', className: 'my_modal my_modal_1000', contents: <NoticeModalInner … />, depth: 1, backdrop: 'static', keyboard: false })` |
+
+`backdrop: 'static'` · `keyboard: false` 로 바깥 클릭·ESC로 닫기 비활성.
+
+---
+
+## 3. NoticeModalInner 내부
+
+- **이전**: 인덱스 감소.
+- **확인/완료** (`handleConfirm`): 현재 글이 로컬 `readStates`에 없으면 `POST /api/board/notice/{noticesId}/read` (`useMarkNoticeAsRead`) 후 다음 글로 이동 또는 마지막이면 `onComplete()`.
+- **이미 읽음 표시된 항목**(같은 세션에서 표시만 된 경우): API 생략, 다음/완료만.
+- **실패 시**: `handleModal`로 `type: 'error'`, `depth: 2` (공지 모달 위 에러 레이어).
+
+---
+
+## 4. 전부 읽음 후(`handleAllComplete`)
+
+1. `setCookie('hanahearing_noticeViewed', 'true', getNext5AM())`
+2. `resetModal(1)` — 공지 모달 닫기
+3. `setUnreadNotices([])`, `setShouldCheck(false)`
+4. `queryClient.invalidateQueries({ queryKey: ['unreadNotices'] })` — 캐시 무효화(다음 5시 이후·재로그인 등과 맞물릴 때 서버와 재동기화 용도)
+
+---
+
+## 5. React Query(`useGetUnreadNotices`)
+
+| 항목                   | 값                                         |
+| ---------------------- | ------------------------------------------ |
+| `queryKey`             | `['unreadNotices']`                        |
+| `enabled`              | 인자 `shouldCheck` (쿠키 없을 때만 `true`) |
+| `staleTime` / `gcTime` | 5분 / 10분                                 |
+| `retry`                | 2                                          |
+
+API 함수: [`getUnreadNoticesApi`](../../../../hanahearing_frontend/src/api/notice/index.ts) → `GET api/board/notice/unread`, `code === '0000'` 시 `result` 배열.
+
+---
+
+## 6. 공지 차단·백엔드와의 정합
+
+- **차단 가맹 JWT**: 서버가 `getUnreadNotices`에서 **빈 배열**을 주면, 프론트는 “미읽음 없음”과 동일하게 쿠키를 박고 모달을 띄우지 않는다. (메뉴·라우트는 `isNoticeBlockedAccount` 등 — `notices-api.mdc` 참고.)
+- **최종 권한·데이터 진실**은 백엔드; 이 문서는 **프론트 조건 분기**만 정리한다.
+
+---
+
+## 7. 변경 시 점검
+
+- 쿠키 키·만료 정책(5시)을 바꾸면 **동일 사용자 재노출 빈도**가 바뀐다.
+- `handleModal` / `resetModal` depth를 바꾸면 `NoticeModalInner`의 에러 모달 `depth: 2`와 **스택 순서**를 함께 맞출 것.
+- `useGetUnreadNotices`의 `enabled` 조건을 바꾸면 **불필요한 unread 호출** 또는 **모달 미표시** 회귀가 난다.
+
+---
+
+## 8. 설문 안내(`SurveyPromptChecker`, 데스크톱만)
+
+| 항목            | 내용                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 마운트          | `PostLoginModalGate`에서 `NoticeChecker`의 `onGateComplete` 이후에만 자식으로 렌더                                                                                                                                                                                                                                                                                                                                                              |
+| 대상 계정       | JWT `role`이 **`'2'` 또는 `'3'`(가맹)** 일 때만 미참여 목록 쿼리를 켠다(`SurveyPromptChecker`의 `queryEnabled`). 본부(`'1'`)·제조사(`'4'`)는 설문 프롬프트 비표시 — `Menu.tsx` 역할 구분과 맞춤                                                                                                                                                                                                                                                 |
+| 데이터          | [`useGetSurveyPendingPrompt`](../../../../hanahearing_frontend/src/common/hooks/survey/useGetSurveyPendingPrompt.ts) → `GET /api/survey` (`inProgressFlag: true`, `userId`, 넓은 기간, `limit` 100) 후 클라이언트에서 `answeredYn === '미참여'` && `status === 1` 필터                                                                                                                                                                          |
+| 쿠키 키         | `hanahearing_surveyPromptDismissed` — 값 `'true'`이면 **당일(다음 오전 5시까지)** 설문 목록 API를 호출하지 않음                                                                                                                                                                                                                                                                                                                                 |
+| 미참여 0건      | 공지와 동일하게 `setCookie(..., getNext5AM())` 로 당일 재조회 억제                                                                                                                                                                                                                                                                                                                                                                              |
+| 미참여 1건 이상 | [`SurveyPromptChecker`](../../../../hanahearing_frontend/src/common/component/survey/SurveyPromptChecker.tsx)에서 `handleModal({ type: 'warning', … })`(내장 `CustomModal` 경고 UI, 우측 X·취소 시 `closeAction`으로 로그아웃) → 확인 시 쿠키 설정 후 1건이면 `board/survey/input/:id` 이동, 다건이면 `setTimeout(0)` 뒤 [`SurveyPickModalInner`](../../../../hanahearing_frontend/src/common/component/survey/SurveyPickModalInner.tsx)로 선택 |
+| 조회 실패       | 당일 쿠키는 심지 않고 `localDismissed`만 세션 내로 올려 같은 세션에서 반복 호출을 막음(새로고침 시 재시도)                                                                                                                                                                                                                                                                                                                                      |
+
+모달 depth·`backdrop: 'static'` 은 공지와 동일하게 depth 1을 사용한다(설문 인트로는 내장 `warning` 타입으로 `keyboard` 미전달·기본값).
+
+---
+
+**검증일**: 2026-05-13 — `PrivateLayout.jsx`, `PostLoginModalGate.tsx`, `NoticeChecker.tsx`, `SurveyPromptChecker.tsx`, `surveyPromptInputLocationState.ts`, `SurveyPickModalInner.tsx`, `NoticeModalInner.tsx`, `useGetUnreadNotices.ts`, `useGetSurveyPendingPrompt.ts`, `cookieUtils.ts`, `api/notice/index.ts`, `api/board/survey/index.ts` 기준.

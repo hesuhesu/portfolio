@@ -1,0 +1,359 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.insurance.mapper.InsuranceDocumentMapper">
+
+	<!-- 보험서류 목록 검색 -->
+	<select id="searchInsuranceDocuments" resultType="com.hanahearing.insurance.dto.InsuranceDocumentDTO">
+		SELECT 
+			id.insurance_document_id,
+			id.delegate,
+			id.price,
+			id.my_charge,
+			id.delegate_amount,
+			id.prescription,
+			id.inspection,
+			id.charge_dt,
+			id.has_id_card,
+			id.finished,
+			id.delegate_checked,
+			id.is_deleted,
+			
+			id.submit_dt1,
+			id.submit_checked1,
+			id.submit_dt2,
+			id.submit_checked2,
+			id.submit_dt3,
+			id.submit_checked3,
+			id.submit_dt4,
+			id.submit_checked4,
+			
+			-- franchise table
+			id.franchise_id,
+			f.center_name,
+			
+			-- sale table  
+			id.sale_id,
+			s.sale_date,
+			
+			-- customer table
+			id.customer_id,
+			c.name as customer_name,
+			c.alias AS customer_alias,
+			c.birth as customer_birth,
+      c.is_beneficiary,
+			
+			-- product table
+			id.product_id,
+			p.can_subsidy,
+			p.product_name,
+			p.product_code,
+			p.category_id,
+			
+			-- manufacturer table
+			p.manufacturer_id,
+			m.manufacturer_name,
+
+			<!-- 목록: 재출력 시 printed_at만 바뀌므로 최초 출력일은 created_at 사용 -->
+			pl1.created_at as pay_bill_txt,
+			pl2.created_at as std_contract_txt,
+			isc.contract_dt as standard_contract_dt
+		FROM insurance_document id
+		LEFT JOIN franchise f ON id.franchise_id = f.franchise_id
+		LEFT JOIN sale s ON id.sale_id = s.sale_id
+		LEFT JOIN customer c ON id.customer_id = c.customer_id
+		LEFT JOIN product p ON id.product_id = p.product_id
+		LEFT JOIN manufacturer m ON p.manufacturer_id = m.manufacturer_id
+		LEFT JOIN insurance_document_print_log pl1 on pl1.insurance_document_id = id.insurance_document_id and pl1.document_type = 'PAYMENT_CLAIM'
+		LEFT JOIN insurance_document_print_log pl2 on pl2.insurance_document_id = id.insurance_document_id and pl2.document_type = 'STANDARD_CONTRACT'
+		LEFT JOIN insurance_standard_contract isc ON isc.insurance_document_id = id.insurance_document_id
+		WHERE id.is_deleted = false
+		<if test="franchiseId != null and franchiseId != 9999">
+			AND id.franchise_id = #{franchiseId}
+		</if>
+		<if test="startDt != null">
+			AND s.sale_date >= #{startDt}
+		</if>
+		<if test="endDt != null">
+			AND s.sale_date &lt; #{endDt}
+		</if>
+		<if test="manufacturerId != null">
+			AND p.manufacturer_id = #{manufacturerId}
+		</if>
+    <if test="productId != null">
+      AND p.product_id = #{productId}
+    </if>
+		<if test="status == 1">
+      AND id.submit_checked4 = 'Y'
+    </if>
+    <if test="status == 2">
+      AND (id.submit_checked4 != 'Y' or id.submit_checked4 is null)
+    </if>
+		ORDER BY
+		<choose>
+			<when test="orderBy != null and orderBy != ''">
+				${orderBy}
+			</when>
+			<otherwise>
+				id.insurance_document_id DESC
+			</otherwise>
+		</choose>
+		LIMIT #{limit} OFFSET #{offset}
+	</select>
+	
+	<!-- 보험서류 목록 개수 조회 -->
+	<select id="searchInsuranceDocumentsCount" resultType="int">
+		SELECT COUNT(*)
+		FROM insurance_document id
+		LEFT JOIN franchise f ON id.franchise_id = f.franchise_id
+		LEFT JOIN sale s ON id.sale_id = s.sale_id
+		LEFT JOIN customer c ON id.customer_id = c.customer_id
+		LEFT JOIN product p ON id.product_id = p.product_id
+		LEFT JOIN manufacturer m ON p.manufacturer_id = m.manufacturer_id
+		WHERE id.is_deleted = false
+		<if test="franchiseId != null and franchiseId != 9999">
+			AND id.franchise_id = #{franchiseId}
+		</if>
+		<if test="startDt != null">
+			AND s.sale_date >= #{startDt}
+		</if>
+		<if test="endDt != null">
+			AND s.sale_date &lt; #{endDt}
+		</if>
+		<if test="manufacturerId != null">
+			AND p.manufacturer_id = #{manufacturerId}
+		</if>
+    <if test="productId != null">
+      AND p.product_id = #{productId}
+    </if>
+    <if test="status == 1">
+      AND id.submit_checked4 = 'Y'
+    </if>
+    <if test="status == 2">
+      AND (id.submit_checked4 != 'Y' or id.submit_checked4 is null)
+    </if>
+	</select>
+
+	<!-- 보험서류 생성 -->
+	<insert id="insertInsuranceDocument" parameterType="com.hanahearing.domain.InsuranceDocument"
+			useGeneratedKeys="true" keyProperty="insuranceDocumentId">
+		INSERT INTO insurance_document (
+			franchise_id,
+			sale_id,
+			customer_id,
+			product_id,
+			manufacturer_id,
+			delegate,
+			price,
+			my_charge,
+			delegate_amount,
+			prescription,
+			inspection,
+			charge_dt,
+			has_id_card,
+			finished,
+			delegate_checked,
+			submit_dt1,
+			submit_checked1,
+			submit_dt2,
+			submit_checked2,
+			submit_dt3,
+			submit_checked3,
+			submit_dt4,
+			submit_checked4,
+			is_deleted
+		) VALUES (
+			#{franchiseId},
+			#{saleId},
+			#{customerId},
+			#{productId},
+			#{manufacturerId},
+			#{delegate},
+			#{price},
+			#{myCharge},
+			#{delegateAmount},
+			#{prescription},
+			#{inspection},
+			#{chargeDt},
+			#{hasIdCard},
+			#{finished},
+			#{delegateChecked},
+			#{submitDt1},
+			#{submitChecked1},
+			#{submitDt2},
+			#{submitChecked2},
+			#{submitDt3},
+			#{submitChecked3},
+			#{submitDt4},
+			#{submitChecked4},
+			false
+		)
+	</insert>
+
+	<!-- 보험서류 개별 수정 -->
+	<update id="updateInsuranceDocument" parameterType="com.hanahearing.insurance.controller.req.InsuranceDocumentUpdateReq">
+		UPDATE insurance_document 
+		SET 
+		<trim suffixOverrides=",">
+			<if test="delegate != null">delegate = #{delegate},</if>
+			<if test="productId != null">product_id = #{productId},</if>
+			<if test="manufacturerId != null">manufacturer_id = #{manufacturerId},</if>
+			<if test="price != null">price = #{price},</if>
+			<if test="myCharge != null">my_charge = #{myCharge},</if>
+			<if test="prescription != null">prescription = #{prescription},</if>
+			<if test="inspection != null">inspection = #{inspection},</if>
+			<if test="chargeDt != null">charge_dt = #{chargeDt},</if>
+			<if test="hasIdCard != null">has_id_card = #{hasIdCard},</if>
+			<if test="finished != null">finished = #{finished},</if>
+			<if test="delegateChecked != null">delegate_checked = #{delegateChecked},</if>
+			<if test="submitChecked1 != null">
+				submit_checked1 = #{submitChecked1},
+				<if test='submitChecked1 == "Y"'>
+					<if test="submitDt1 != null">submit_dt1 = #{submitDt1},</if>
+					<if test="submitDt1 == null">submit_dt1 = NOW(),</if>
+				</if>
+				<if test='submitChecked1 == "N"'>submit_dt1 = NULL,</if>
+			</if>
+			<if test="submitChecked2 != null">
+				submit_checked2 = #{submitChecked2},
+				<if test='submitChecked2 == "Y"'>
+					<if test="submitDt2 != null">submit_dt2 = #{submitDt2},</if>
+					<if test="submitDt2 == null">submit_dt2 = NOW(),</if>
+				</if>
+				<if test='submitChecked2 == "N"'>submit_dt2 = NULL,</if>
+			</if>
+			<if test="submitChecked3 != null">
+				submit_checked3 = #{submitChecked3},
+				<if test='submitChecked3 == "Y"'>
+					<if test="submitDt3 != null">submit_dt3 = #{submitDt3},</if>
+					<if test="submitDt3 == null">submit_dt3 = NOW(),</if>
+				</if>
+				<if test='submitChecked3 == "N"'>submit_dt3 = NULL,</if>
+			</if>
+			<if test="submitChecked4 != null">
+				submit_checked4 = #{submitChecked4},
+				<if test='submitChecked4 == "Y"'>
+					<if test="submitDt4 != null">submit_dt4 = #{submitDt4},</if>
+					<if test="submitDt4 == null">submit_dt4 = NOW(),</if>
+				</if>
+				<if test='submitChecked4 == "N"'>submit_dt4 = NULL,</if>
+			</if>
+			updated_at = NOW()
+		</trim>
+		WHERE insurance_document_id = #{insuranceDocumentId}
+		AND is_deleted = false
+	</update>
+
+	<!-- 보험서류 소프트 삭제 -->
+	<update id="softDeleteInsuranceDocument">
+		UPDATE insurance_document 
+		SET is_deleted = true,
+		    updated_at = NOW()
+		WHERE insurance_document_id = #{insuranceDocumentId}
+		AND is_deleted = false
+	</update>
+	
+	<!-- 보험서류 다중 소프트 삭제 -->
+	<update id="softDeleteInsuranceDocuments">
+		UPDATE insurance_document 
+		SET is_deleted = true,
+		    updated_at = NOW()
+		WHERE insurance_document_id IN
+		<foreach collection="insuranceDocumentIds" item="id" open="(" close=")" separator=",">
+			#{id}
+		</foreach>
+		AND is_deleted = false
+	</update>
+	
+	<!-- ID로 보험 문서 조회 -->
+	<select id="findById" resultType="com.hanahearing.domain.InsuranceDocument">
+		SELECT 
+			insurance_document_id,
+			franchise_id,
+			customer_id,
+			sale_id,
+			product_id,
+			delegate,
+			price,
+			my_charge,
+			delegate_amount,
+			prescription,
+			inspection,
+			charge_dt,
+			has_id_card,
+			finished,
+			delegate_checked,
+			submit_dt1,
+			submit_checked1,
+			submit_dt2,
+			submit_checked2,
+			submit_dt3,
+			submit_checked3,
+			submit_dt4,
+			submit_checked4,
+			is_deleted
+		FROM insurance_document
+		WHERE insurance_document_id = #{insuranceDocumentId}
+		AND is_deleted = false
+	</select>
+	
+	<!-- 보험 문서 ID로 판매일 조회 -->
+	<select id="getSaleDateByInsuranceId" resultType="java.time.LocalDate">
+		SELECT s.sale_date::date
+		FROM insurance_document id
+		JOIN sale s ON id.sale_id = s.sale_id
+		WHERE id.insurance_document_id = #{insuranceId}
+	</select>
+	
+	<!-- 1차 적합관리 제출일 업데이트 -->
+	<update id="updateSubmitDt1">
+		UPDATE insurance_document
+		SET submit_dt1 = #{submitDate},
+		    updated_at = NOW()
+		WHERE insurance_document_id = #{insuranceId}
+	</update>
+	
+	<!-- 2차 적합관리 제출일 업데이트 -->
+	<update id="updateSubmitDt2">
+		UPDATE insurance_document
+		SET submit_dt2 = #{submitDate},
+		    updated_at = NOW()
+		WHERE insurance_document_id = #{insuranceId}
+	</update>
+	
+	<!-- 3차 적합관리 제출일 업데이트 -->
+	<update id="updateSubmitDt3">
+		UPDATE insurance_document
+		SET submit_dt3 = #{submitDate},
+		    updated_at = NOW()
+		WHERE insurance_document_id = #{insuranceId}
+	</update>
+	
+	<!-- 4차 적합관리 제출일 업데이트 -->
+	<update id="updateSubmitDt4">
+		UPDATE insurance_document
+		SET submit_dt4 = #{submitDate},
+		    updated_at = NOW()
+		WHERE insurance_document_id = #{insuranceId}
+	</update>
+	
+	<!-- 고객 구매 제품 목록 조회 -->
+	<select id="selectCustomerPurchasedProducts" 
+			resultType="com.hanahearing.insurance.controller.res.CustomerPurchasedProductResponse">
+		SELECT DISTINCT ON (p.product_id)
+			p.product_id,
+			p.product_name,
+			sd.pay_amount as amount,
+      s.sale_date as buyDt,
+      s.sale_id,
+      p.manufacturer_id
+    FROM sale s
+		INNER JOIN sale_detail sd ON s.sale_id = sd.sale_id
+		INNER JOIN product p ON sd.product_id = p.product_id
+		WHERE s.customer_id = #{customerId}
+		  AND s.sale_status IN ('PENDING', 'INPROGRESS', 'PAID')
+		ORDER BY p.product_id, s.sale_date DESC
+	</select>
+</mapper>

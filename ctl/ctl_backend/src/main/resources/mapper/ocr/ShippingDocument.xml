@@ -1,0 +1,422 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ctl.ocr.mapper.ShippingDocumentMapper">
+
+    <resultMap id="shippingDocumentMap" type="com.ctl.common.entity.ShippingDocuments">
+        <id property="id" column="id"/>
+        <result property="fileUrl" column="file_url"/>
+        <result property="fileName" column="file_name"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="ocrStatus" column="ocr_status"
+                typeHandler="com.ctl.common.mybatis.typehandler.OcrProcessStatusTypeHandler"/>
+        <result property="identifyKey" column="identify_key"/>
+        <result property="type" column="type"/>
+        <result property="fileSize" column="file_size"/>
+        <result property="pageCount" column="page_count"/>
+        <result property="isDelete" column="is_delete"/>
+    </resultMap>
+
+    <sql id="activeShippingDocumentCondition">
+        COALESCE(is_delete, 0) = 0
+    </sql>
+
+    <select id="findById" resultMap="shippingDocumentMap">
+        SELECT id,
+               file_url,
+               file_name,
+               created_at,
+               ocr_status,
+               identify_key,
+               type,
+               file_size,
+               page_count,
+               is_delete
+        FROM shipping_documents
+        WHERE id = #{id}
+          AND <include refid="activeShippingDocumentCondition"/>
+    </select>
+
+    <select id="findByIdentifyKey" resultMap="shippingDocumentMap">
+        SELECT id,
+               file_url,
+               file_name,
+               created_at,
+               ocr_status,
+               identify_key,
+               type,
+               file_size,
+               page_count,
+               is_delete
+        FROM shipping_documents
+        WHERE identify_key = #{identifyKey}
+          AND <include refid="activeShippingDocumentCondition"/>
+    </select>
+
+    <insert id="insertShippingDocument" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO shipping_documents (
+            file_url,
+            file_name,
+            ocr_status,
+            identify_key,
+            type,
+            file_size,
+            page_count,
+            is_delete
+        ) VALUES (
+            #{fileUrl},
+            #{fileName},
+            #{ocrStatus, typeHandler=com.ctl.common.mybatis.typehandler.OcrProcessStatusTypeHandler},
+            #{identifyKey},
+            #{type},
+            #{fileSize},
+            #{pageCount},
+            COALESCE(#{isDelete}, 0)
+        )
+    </insert>
+
+    <update id="updateShippingDocumentOcrStatus">
+        UPDATE shipping_documents
+        SET ocr_status = #{ocrStatus, typeHandler=com.ctl.common.mybatis.typehandler.OcrProcessStatusTypeHandler}
+        WHERE id = #{id}
+    </update>
+
+    <sql id="shippingDocumentListFromClause">
+        FROM shipping_documents sd
+    </sql>
+
+    <!-- 목록은 shipping_documents 1건당 1행 — invoice_ocr 품목 JOIN 시 행 중복 방지 -->
+    <sql id="shippingDocumentListInvoiceNoExpr">
+        COALESCE(
+            (
+                SELECT io.invoice_no
+                FROM invoice_ocr io
+                LEFT JOIN invoice_ocr_material iom ON iom.invoice_ocr_id = io.id
+                WHERE io.shipping_documents_id = sd.id
+                ORDER BY iom.line_no, iom.id, io.id
+                LIMIT 1
+            ),
+            (
+                SELECT blo.invoice_no
+                FROM bill_of_landing_ocr blo
+                WHERE blo.shipping_documents_id = sd.id
+                LIMIT 1
+            ),
+            (
+                SELECT plo.invoice_no
+                FROM packing_list_ocr plo
+                WHERE plo.shipping_documents_id = sd.id
+                LIMIT 1
+            )
+        )
+    </sql>
+
+    <sql id="shippingDocumentListBlNoExpr">
+        (
+            SELECT blo.bl_no
+            FROM bill_of_landing_ocr blo
+            WHERE blo.shipping_documents_id = sd.id
+            LIMIT 1
+        )
+    </sql>
+
+    <sql id="shippingDocumentListWhereClause">
+        <where>
+            AND COALESCE(sd.is_delete, 0) = 0
+            <choose>
+                <when test="documentType == 'IP'">
+                    AND (
+                        sd.type = 'IP'
+                        OR (
+                            sd.type = 'INV'
+                            AND EXISTS (
+                                SELECT 1
+                                FROM invoice_ocr io_pair
+                                INNER JOIN packing_list_ocr plo_pair ON plo_pair.invoice_no = io_pair.invoice_no
+                                INNER JOIN shipping_documents sd_pl ON sd_pl.id = plo_pair.shipping_documents_id
+                                WHERE io_pair.shipping_documents_id = sd.id
+                                  AND sd_pl.type = 'PL'
+                                  AND COALESCE(sd_pl.is_delete, 0) = 0
+                            )
+                        )
+                    )
+                </when>
+                <when test="documentType != null and documentType != ''">
+                    AND sd.type = #{documentType}
+                </when>
+            </choose>
+            <if test="searchFields != null and searchFields.size() &gt; 0">
+                <foreach collection="searchFields" item="field">
+                    AND ${field.column} LIKE CONCAT('%', #{field.value}, '%')
+                </foreach>
+            </if>
+        </where>
+    </sql>
+
+    <sql id="shippingDocumentListColumns">
+        sd.id,
+        sd.created_at AS uploadedAt,
+        sd.type AS documentType,
+        sd.file_name AS fileName,
+        <include refid="shippingDocumentListInvoiceNoExpr"/> AS invoiceNo,
+        <include refid="shippingDocumentListBlNoExpr"/> AS blNo
+    </sql>
+
+    <select id="countShippingDocuments" resultType="int">
+        SELECT COUNT(*)
+        <include refid="shippingDocumentListFromClause"/>
+        <include refid="shippingDocumentListWhereClause"/>
+    </select>
+
+    <select id="findShippingDocuments" resultType="com.ctl.ocr.dto.res.ShippingDocumentListItemRes">
+        SELECT
+        <include refid="shippingDocumentListColumns"/>
+        <include refid="shippingDocumentListFromClause"/>
+        <include refid="shippingDocumentListWhereClause"/>
+        GROUP BY sd.id
+        ORDER BY ${orderBy}
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <resultMap id="billOfLandingOcrDetailMap" type="com.ctl.common.entity.BillOfLandingOcr">
+        <id property="id" column="ocr_id"/>
+        <result property="invoiceNo" column="ocr_invoice_no"/>
+        <result property="blNo" column="ocr_bl_no"/>
+        <result property="weight" column="ocr_weight"/>
+        <result property="pieces" column="ocr_pieces"/>
+        <result property="shipper" column="ocr_shipper"/>
+        <result property="consignee" column="ocr_consignee"/>
+        <result property="type" column="ocr_type"
+                typeHandler="com.ctl.common.mybatis.typehandler.BillOfLandingTypeHandler"/>
+        <result property="shippingDocumentsId" column="ocr_shipping_documents_id"/>
+    </resultMap>
+
+    <resultMap id="invoiceOcrDetailMap" type="com.ctl.common.entity.InvoiceOcr">
+        <id property="id" column="ocr_material_id"/>
+        <result property="invoiceOcrId" column="ocr_header_id"/>
+        <result property="invoiceNo" column="ocr_invoice_no"/>
+        <result property="materialNo" column="ocr_material_no"/>
+        <result property="quantity" column="ocr_quantity"/>
+        <result property="uom" column="ocr_uom"/>
+        <result property="unitPrice" column="ocr_unit_price"/>
+        <result property="extendedPrice" column="ocr_extended_price"/>
+        <result property="coo" column="ocr_coo"/>
+        <result property="invoiceTotal" column="ocr_invoice_total"/>
+        <result property="hsCode" column="ocr_hs_code"/>
+        <result property="exporter" column="ocr_exporter"/>
+        <result property="consignee" column="ocr_consignee"/>
+        <result property="lineNo" column="ocr_line_no"/>
+        <result property="shippingDocumentsId" column="ocr_shipping_documents_id"/>
+    </resultMap>
+
+    <resultMap id="packingListOcrDetailMap" type="com.ctl.common.entity.PackingListOcr">
+        <id property="id" column="ocr_id"/>
+        <result property="invoiceNo" column="ocr_invoice_no"/>
+        <result property="pieces" column="ocr_pieces"/>
+        <result property="shippingDocumentsId" column="ocr_shipping_documents_id"/>
+    </resultMap>
+
+    <resultMap id="shippingDocumentBillOfLandingDetailMap" type="com.ctl.ocr.dto.res.ShippingDocumentDetailRes">
+        <id property="id" column="id"/>
+        <result property="fileName" column="file_name"/>
+        <result property="fileUrl" column="file_url"/>
+        <result property="pageCount" column="page_count"/>
+        <result property="documentType" column="type"/>
+        <association property="billOfLandingOcr" resultMap="billOfLandingOcrDetailMap"/>
+    </resultMap>
+
+    <resultMap id="shippingDocumentInvoiceDetailMap" type="com.ctl.ocr.dto.res.ShippingDocumentDetailRes">
+        <id property="id" column="id"/>
+        <result property="fileName" column="file_name"/>
+        <result property="fileUrl" column="file_url"/>
+        <result property="pageCount" column="page_count"/>
+        <result property="documentType" column="type"/>
+        <collection property="invoiceOcrRows" ofType="com.ctl.common.entity.InvoiceOcr" resultMap="invoiceOcrDetailMap"/>
+    </resultMap>
+
+    <resultMap id="shippingDocumentPackingListDetailMap" type="com.ctl.ocr.dto.res.ShippingDocumentDetailRes">
+        <id property="id" column="id"/>
+        <result property="fileName" column="file_name"/>
+        <result property="fileUrl" column="file_url"/>
+        <result property="pageCount" column="page_count"/>
+        <result property="documentType" column="type"/>
+        <association property="packingListOcr" resultMap="packingListOcrDetailMap"/>
+    </resultMap>
+
+    <select id="findBillOfLandingDetailByInvoiceNo" resultMap="shippingDocumentBillOfLandingDetailMap">
+        SELECT sd.id,
+               sd.file_name,
+               sd.file_url,
+               sd.page_count,
+               sd.type,
+               blo.id AS ocr_id,
+               blo.invoice_no AS ocr_invoice_no,
+               blo.bl_no AS ocr_bl_no,
+               blo.weight AS ocr_weight,
+               blo.pieces AS ocr_pieces,
+               blo.shipper AS ocr_shipper,
+               blo.consignee AS ocr_consignee,
+               blo.type AS ocr_type,
+               blo.shipping_documents_id AS ocr_shipping_documents_id
+        FROM shipping_documents sd
+        INNER JOIN bill_of_landing_ocr blo ON blo.shipping_documents_id = sd.id
+        WHERE sd.type = 'BL'
+          AND blo.invoice_no = #{invoiceNo}
+          AND COALESCE(sd.is_delete, 0) = 0
+        ORDER BY sd.created_at DESC
+        LIMIT 1
+    </select>
+
+    <select id="findInvoiceDetailByInvoiceNo" resultMap="shippingDocumentInvoiceDetailMap">
+        SELECT sd.id,
+               sd.file_name,
+               sd.file_url,
+               sd.page_count,
+               sd.type,
+               iom.id AS ocr_material_id,
+               io.id AS ocr_header_id,
+               io.invoice_no AS ocr_invoice_no,
+               iom.material_no AS ocr_material_no,
+               iom.quantity AS ocr_quantity,
+               iom.uom AS ocr_uom,
+               iom.unit_price AS ocr_unit_price,
+               iom.extended_price AS ocr_extended_price,
+               iom.coo AS ocr_coo,
+               io.invoice_total AS ocr_invoice_total,
+               iom.hs_code AS ocr_hs_code,
+               io.exporter AS ocr_exporter,
+               io.consignee AS ocr_consignee,
+               iom.line_no AS ocr_line_no,
+               io.shipping_documents_id AS ocr_shipping_documents_id
+        FROM shipping_documents sd
+        INNER JOIN invoice_ocr io ON io.shipping_documents_id = sd.id
+        LEFT JOIN invoice_ocr_material iom ON iom.invoice_ocr_id = io.id
+        WHERE sd.id = (
+            SELECT sd2.id
+            FROM shipping_documents sd2
+            INNER JOIN invoice_ocr io2 ON io2.shipping_documents_id = sd2.id
+            WHERE sd2.type = #{documentType}
+              AND io2.invoice_no = #{invoiceNo}
+              AND COALESCE(sd2.is_delete, 0) = 0
+            ORDER BY sd2.created_at DESC
+            LIMIT 1
+        )
+        ORDER BY iom.line_no, iom.id
+    </select>
+
+    <resultMap id="packingListOcrCombinedDetailMap" type="com.ctl.common.entity.PackingListOcr">
+        <id property="id" column="pl_ocr_id"/>
+        <result property="invoiceNo" column="pl_ocr_invoice_no"/>
+        <result property="pieces" column="pl_ocr_pieces"/>
+        <result property="shippingDocumentsId" column="pl_ocr_shipping_documents_id"/>
+    </resultMap>
+
+    <resultMap id="shippingDocumentCombinedInvPlDetailMap" type="com.ctl.ocr.dto.res.ShippingDocumentDetailRes">
+        <id property="id" column="id"/>
+        <result property="fileName" column="file_name"/>
+        <result property="fileUrl" column="file_url"/>
+        <result property="pageCount" column="page_count"/>
+        <result property="documentType" column="type"/>
+        <association property="packingListOcr" resultMap="packingListOcrCombinedDetailMap"/>
+        <collection property="invoiceOcrRows" ofType="com.ctl.common.entity.InvoiceOcr" resultMap="invoiceOcrDetailMap"/>
+    </resultMap>
+
+    <select id="findCombinedInvPlDetailByInvoiceNo" resultMap="shippingDocumentCombinedInvPlDetailMap">
+        SELECT sd.id,
+               sd.file_name,
+               sd.file_url,
+               sd.page_count,
+               sd.type,
+               iom.id AS ocr_material_id,
+               io.id AS ocr_header_id,
+               io.invoice_no AS ocr_invoice_no,
+               iom.material_no AS ocr_material_no,
+               iom.quantity AS ocr_quantity,
+               iom.uom AS ocr_uom,
+               iom.unit_price AS ocr_unit_price,
+               iom.extended_price AS ocr_extended_price,
+               iom.coo AS ocr_coo,
+               io.invoice_total AS ocr_invoice_total,
+               iom.hs_code AS ocr_hs_code,
+               io.exporter AS ocr_exporter,
+               io.consignee AS ocr_consignee,
+               iom.line_no AS ocr_line_no,
+               io.shipping_documents_id AS ocr_shipping_documents_id,
+               plo.id AS pl_ocr_id,
+               plo.invoice_no AS pl_ocr_invoice_no,
+               plo.pieces AS pl_ocr_pieces,
+               plo.shipping_documents_id AS pl_ocr_shipping_documents_id
+        FROM shipping_documents sd
+        INNER JOIN invoice_ocr io ON io.shipping_documents_id = sd.id
+        INNER JOIN invoice_ocr_material iom ON iom.invoice_ocr_id = io.id
+        LEFT JOIN packing_list_ocr plo ON plo.invoice_no = io.invoice_no
+        LEFT JOIN shipping_documents sd_pl ON sd_pl.id = plo.shipping_documents_id
+            AND sd_pl.type = 'PL'
+            AND COALESCE(sd_pl.is_delete, 0) = 0
+        WHERE sd.id = (
+            SELECT sd2.id
+            FROM shipping_documents sd2
+            INNER JOIN invoice_ocr io2 ON io2.shipping_documents_id = sd2.id
+            WHERE io2.invoice_no = #{invoiceNo}
+              AND COALESCE(sd2.is_delete, 0) = 0
+              AND (
+                  sd2.type = 'IP'
+                  OR sd2.type = 'INV'
+              )
+            ORDER BY sd2.created_at DESC
+            LIMIT 1
+        )
+        ORDER BY iom.line_no, iom.id
+    </select>
+
+    <select id="findPackingListDetailByInvoiceNo" resultMap="shippingDocumentPackingListDetailMap">
+        SELECT sd.id,
+               sd.file_name,
+               sd.file_url,
+               sd.page_count,
+               sd.type,
+               plo.id AS ocr_id,
+               plo.invoice_no AS ocr_invoice_no,
+               plo.pieces AS ocr_pieces,
+               plo.shipping_documents_id AS ocr_shipping_documents_id
+        FROM shipping_documents sd
+        INNER JOIN packing_list_ocr plo ON plo.shipping_documents_id = sd.id
+        WHERE sd.type = 'PL'
+          AND plo.invoice_no = #{invoiceNo}
+          AND COALESCE(sd.is_delete, 0) = 0
+        ORDER BY sd.created_at DESC
+        LIMIT 1
+    </select>
+
+    <select id="countOcrReferencesByShippingDocumentsId" resultType="int">
+        SELECT
+            (SELECT COUNT(*) FROM bill_of_landing_ocr WHERE shipping_documents_id = #{shippingDocumentsId})
+            + (SELECT COUNT(*) FROM invoice_ocr WHERE shipping_documents_id = #{shippingDocumentsId})
+            + (SELECT COUNT(*) FROM packing_list_ocr WHERE shipping_documents_id = #{shippingDocumentsId})
+    </select>
+
+    <update id="markShippingDocumentAsDeleted">
+        UPDATE shipping_documents
+        SET is_delete = 1
+        WHERE id = #{id}
+          AND COALESCE(is_delete, 0) = 0
+    </update>
+
+    <select id="findActiveDocumentsCreatedOnOrBefore" resultMap="shippingDocumentMap">
+        SELECT id,
+               file_url,
+               file_name,
+               created_at,
+               ocr_status,
+               identify_key,
+               type,
+               file_size,
+               page_count,
+               is_delete
+        FROM shipping_documents
+        WHERE COALESCE(is_delete, 0) = 0
+          AND CAST(created_at AS DATE) &lt;= #{cutoffDate}
+        ORDER BY id ASC
+    </select>
+</mapper>

@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.healingsam.angeljournal.user.medical.survey.mapper.MedicalSurveyMapper">
+
+    <resultMap id="waitingListMap"
+        type="com.healingsam.angeljournal.user.medical.survey.dto.res.MedicalSurveyWaitingListRes">
+        <id column="oid" property="oid"/>
+        <result column="state" property="state"/>
+        <association property="patient"
+            javaType="com.healingsam.angeljournal.user.medical.survey.dto.res.MedicalSurveyWaitingListRes$Patient">
+            <result column="school_sub" property="schoolType"/>
+            <result column="patient_oid" property="patientOid"/>
+            <result column="grade" property="grade"/>
+            <result column="class" property="classNumber"/>
+            <result column="std_no" property="patientNumber"/>
+            <result column="name" property="name"/>
+            <result column="gender" property="gender"/>
+            <result column="tocare_yn" property="tocareYn"/>
+            <result column="special_yn" property="specialYn"/>
+            <result column="health_memo" property="healthMemo"/>
+            <result column="caution" property="caution"/>
+            <result column="worker_type" property="workerType"/>
+            <result column="department" property="department"/>
+            <result column="patient_type" property="patientType"/>
+        </association>
+    </resultMap>
+
+    <!--  문진표 상세 조회  -->
+    <select id="selectByOid">
+        SELECT *
+        FROM medical_survey
+        WHERE oid = #{oid}
+        FOR UPDATE
+    </select>
+
+	<select id="selectSchoolOidListByOid">
+        SELECT DISTINCT s.oid
+        FROM medical_survey ms
+        JOIN student s
+        ON s.oid = ms.patient_oid
+        WHERE ms.oid IN
+        	<foreach collection="oid" item="i" open="(" close=")" separator=",">
+				#{i}
+			</foreach>
+    </select>
+
+    <!--  진료 대기자 조회  -->
+    <select id="selectWaitingList" resultMap="waitingListMap">
+	    SELECT *
+	    FROM (
+	        SELECT
+	            s.grade,
+	            s.class,
+	            CONVERT(
+	                AES_DECRYPT(
+	                    UNHEX(std_no),
+	                    '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+	                )
+	            USING utf8mb4) AS std_no,
+	            CONVERT(
+	                AES_DECRYPT(
+	                    UNHEX(name),
+	                    '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+	                )
+	            USING utf8mb4) AS name,
+	            s.gender,
+	            s.tocare_yn,
+	            s.special_yn,
+	            s.health_memo,
+	            s.caution,
+	            ms.oid,
+	            s.school_sub,
+	            s.oid AS patient_oid,
+	            ms.state,
+	            ms.regist_dt,
+	            NULL AS worker_type,
+	            NULL AS department,
+	            'S' AS patient_type
+	        FROM medical_survey ms
+	        JOIN student s ON ms.patient_oid = s.oid
+	        JOIN school sc ON s.school_oid = sc.oid
+	        WHERE s.school_oid = #{schoolOid}
+	        	<if test="schoolSub != null">
+					AND s.school_sub = #{schoolSub}
+				</if>
+	
+	        UNION
+	
+	        SELECT
+	            NULL AS grade,
+	            NULL AS class,
+	            CONVERT(
+	                AES_DECRYPT(
+	                    UNHEX(idfy_no),
+	                    '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+	                )
+	            USING utf8mb4) AS std_no,
+	            CONVERT(
+	                AES_DECRYPT(
+	                    UNHEX(name),
+	                    '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+	                )
+	            USING utf8mb4) AS name,
+	            w.gender,
+	            w.tocare_yn,
+	            NULL AS special_yn,
+	            w.health_memo,
+	            w.caution,
+	            ms.oid,
+	            NULL AS school_sub,
+	            w.oid AS patient_oid,
+	            ms.state,
+	            ms.regist_dt,
+	            w.category AS worker_type,
+	            w.department,
+	            'W' AS patient_type
+	        FROM medical_survey ms
+	        JOIN worker w
+	            ON ms.patient_oid = w.oid
+	        JOIN school sc
+	            ON w.school_oid = sc.oid
+	        WHERE w.school_oid = #{schoolOid}
+	    ) r
+	    WHERE r.state IN
+	    <foreach collection="stateList" item="i" separator="," open="(" close=")">
+	        #{i}
+	    </foreach>
+	    <if test='date != "" and date != null'>
+	        AND DATE(r.regist_dt) = #{date}
+	    </if>
+	    ORDER BY r.regist_dt
+	</select>
+
+
+    <!--  문진표 작성 저장  -->
+    <insert id="insertMedicalSurvey">
+        INSERT INTO ilg1004.medical_survey (patient_oid,
+                                            no1_answer,
+                                            no2_answer,
+                                            no3_answer,
+                                            no4_answer,
+                                            no4_medicine_name,
+                                            no4_meal_time,
+                                            no5_answer,
+                                            no5_medicine_name,
+                                            no5_food_name,
+                                            no6_answer,
+                                            state,
+                                            regist_dt, update_dt)
+        VALUES (#{patientOid},
+                #{no1Answer},
+                #{no2Answer},
+                #{no3Answer},
+                #{no4Answer},
+                #{no4MedicineName},
+                #{no4MealTime},
+                #{no5Answer},
+                #{no5MedicineName},
+                #{no5FoodName},
+                #{no6Answer},
+                #{state},
+                NOW(), NOW())
+    </insert>
+
+    <!--  진료 상태 업데이트  -->
+    <update id="updateWaitingStatus">
+        UPDATE medical_survey
+        SET state = #{state}
+        WHERE oid = #{oid}
+    </update>
+
+    <update id="updateDiaryLogInfo">
+        UPDATE medical_survey
+        SET diary_log_oid = #{diaryLogOid},
+            update_dt     = NOW()
+        WHERE oid = #{oid}
+    </update>
+
+    <!-- 문진표에 연결된 환자(학생/교직원)의 학교 OID -->
+    <select id="selectSchoolOidByMedicalSurveyOid" resultType="java.lang.Integer">
+        SELECT COALESCE(s.school_oid, w.school_oid) AS school_oid
+        FROM medical_survey ms
+                 LEFT JOIN student s ON ms.patient_oid = s.oid
+                 LEFT JOIN worker w ON ms.patient_oid = w.oid
+        WHERE ms.oid = #{medicalSurveyOid}
+        LIMIT 1
+    </select>
+</mapper>

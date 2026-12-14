@@ -1,0 +1,110 @@
+---
+description: 모듈별 테이블 MDC 작성 시 모든 에이전트가 따를 공통 규격
+alwaysApply: false
+---
+
+# 모듈별 테이블 MDC 공통 스펙
+
+모듈별 `tables.mdc` 생성 시 **반드시** 아래 규격을 따른다.
+
+---
+
+## 1. 출력 파일
+
+- **경로**: `.cursor/rules/backend/{module}/` (모듈별 폴더)
+- **파일명**: `tables.mdc` (테이블 참조 문서). 동일 모듈에 추가 mdc가 필요하면 같은 폴더에 둔다.
+- **모듈명**: Java 1depth 패키지명. 하위 패키지는 하나의 모듈로 묶음 (account=deposit+postpaid, sms=common+scheduled+template+senderNumbers 등).
+- **예**: `backend/sale/tables.mdc`, `backend/account/tables.mdc`
+
+---
+
+## 2. 문서 구조 (통일 템플릿)
+
+```markdown
+---
+description: "{모듈 한글명} 모듈에서 참조하는 DB 테이블 목록"
+globs: "hanahearing_backend/**/패키지경로/**/*.java","hanahearing_backend/**/resources/mapper/매퍼경로/**/*.xml"
+alwaysApply: false
+---
+
+# {모듈 한글명} — 테이블 참조
+
+본 모듈의 Mapper XML에서 참조하는 DB 테이블 목록입니다. (모듈 내 영향 범위 파악용)
+
+## 테이블 목록
+
+| 테이블명 | 참조 위치 | 용도(한 줄) |
+|----------|-----------|-------------|
+| 테이블명 | Mapper파일.xml (쿼리 id) | 한 줄 설명 |
+```
+
+- **테이블명**: DB 테이블명 그대로, 소문자.
+- **참조 위치**: `파일명.xml (쿼리 id 또는 역할)` 형식. 여러 곳이면 대표 1~2개 + "등".
+- **용도**: 해당 모듈 관점에서 한 줄.
+- **Mapper XML이 없는 모듈**: 테이블 목록 대신 "본 모듈에서 직접 참조하는 Mapper XML이 없습니다." 한 줄만 기재.
+
+---
+
+## 3. 테이블 수집 범위
+
+- **대상**: 해당 모듈에 속한 Mapper XML만. 경로는 아래 "모듈–Mapper 경로 매핑" 참고.
+- **수집 방법**: XML 내 `FROM`, `JOIN`, `INSERT INTO`, `UPDATE` 뒤의 **테이블명** 추출. 서브쿼리·래터럴 내부 테이블도 포함.
+- **중복**: 같은 테이블은 한 행으로, 참조 위치만 합쳐서 기재.
+- **제외**: 다른 모듈 XML, domain/config/exception.
+
+---
+
+## 4. 모듈–Mapper 경로 매핑
+
+| 모듈(파일명) | Mapper XML 경로 (hanahearing_backend/src/main/resources/mapper 기준) |
+|--------------|----------------------------------------------------------------------|
+| account | account/deposit/, account/postpaid/ |
+| alert | alert/ |
+| authentication | (없음) |
+| bank | bank/ |
+| board | board/ |
+| call | call/history/ |
+| common | common/ |
+| consultation | consultation/ |
+| config | (없음) — 패키지 `com.hanahearing.config`(Swagger/WebClient/Barobill 빈만; `.cursor/rules/backend/config/tables.mdc`) |
+| customer | customer/ |
+| experience | experience/ |
+| filemanagement | file/ (FileMapper.xml) |
+| franchise | franchise/ |
+| franchiseprintauthority | franchiseprintauthority/ |
+| hqinvoice | hqinvoice/ |
+| hqinvoicestatement | hqinvoicestatement/ |
+| hqprocesshistory | hqprocesshistory/ |
+| incoming | incoming/ |
+| incentive | incentive/ |
+| insurance | insurance/, insurance/accessory/, insurance/device/ |
+| inventory | inventory/ |
+| mainpage | mainpage/ |
+| orders | orders/ |
+| product | product/ |
+| purchase | purchase/ |
+| repair | repair/ |
+| reserve | reserve/ |
+| returns | returns/ |
+| sale | sale/ |
+| schedule | schedule/ |
+| sms | sms/ |
+| reserve-sms | sms/ (`SmsMapper.xml` 등 예약 발송 연관 쿼리 범위는 `backend/reserve-sms/tables.mdc` 참조) |
+| statement | statement/ |
+| statistics | statistics/ |
+| survey | survey/ |
+| systemsetting | systemsetting/ |
+| taxinvoice | taxinvoice/ |
+| tradestatement | tradestatement/ |
+| user | user/ |
+| van | van/ |
+| scheduler | **(없음)** — `@Scheduled` 횡단; DB는 각 도메인 Mapper. 인덱스는 [`../scheduler/tables.mdc`](../scheduler/tables.mdc) |
+| **core** | **(없음)** — `backend/core` 는 Java/Mapper 모듈이 아니라 규격 문서 폴더. DB 테이블 문서는 [`tables.mdc`](tables.mdc) |
+
+---
+
+## 5. globs 예시
+
+- 단일 패키지: `hanahearing_backend/**/sale/**/*.java`, `hanahearing_backend/**/resources/mapper/sale/**/*.xml`
+- 하위 포함: `hanahearing_backend/**/account/**/*.java`, `hanahearing_backend/**/resources/mapper/account/**/*.xml`
+- insurance: `hanahearing_backend/**/insurance/**/*.java`, `hanahearing_backend/**/resources/mapper/insurance/**/*.xml`

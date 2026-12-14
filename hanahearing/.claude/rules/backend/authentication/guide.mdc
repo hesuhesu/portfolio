@@ -1,0 +1,96 @@
+---
+description: "인증(authentication) 도메인 — JWT·Spring Security·로그인 API·프론트 연동 요약"
+globs: "hanahearing_backend/**/authentication/**/*.java","hanahearing_backend/**/exception/handler/UserExceptionHandler.java","hanahearing_backend/**/common/DefaultRes.java","hanahearing_frontend/**/common/utils/axiosConfig.tsx","hanahearing_frontend/**/api/login/**/*.ts","hanahearing_frontend/**/page/login/main/hooks/usePostAuthLogin.ts"
+alwaysApply: false
+---
+
+# 인증(authentication) — 로직 요약 (L1)
+
+근거 코드: `com.hanahearing.authentication` 패키지, 및 아래에서 인용한 **클래스·메서드**.
+
+---
+
+## 1. REST API (`LoginController`)
+
+기본 경로: `/api/auth/` (`@RequestMapping`).
+
+| 메서드 | 경로 | 역할 |
+|--------|------|------|
+| POST | `/api/auth/login` | `LoginRequest` 검증 → `AuthenticationService.login` → `DefaultRes.buildWithCookie` |
+| POST | `/api/auth/reissue` | `AuthenticationService.reissue` — refresh는 **쿠키 `hanahearing_refreshToken` 우선**, 없으면 `ReissueRequest.refreshToken`(body) |
+| POST | `/api/auth/test-token` | 개발용 장기 액세스 토큰 — `testAlias` 쿼리로 로그인 ID 매핑 (`testuserHQ` / `testuserEMPLOYEE` / `testuserSTORE` 등 Swagger 설명) |
+| GET | `/api/auth/client-info` | 비인증 — `extractClientIp` 반환 (`ip` 키). 회원가입 서명용 |
+
+**응답 래핑**: `DefaultRes.build` / `buildWithCookie` — `{ code: "0000", message, result }` 형태. 토큰 필드는 `result` 안의 `LoginResultRes`(accessToken, refreshToken).
+
+**쿠키 refresh**: `app.auth.use-cookie-refresh-token` 이 true이면 `buildWithCookie`가 `hanahearing_refreshToken` HttpOnly 쿠키 설정(`DefaultRes.buildWithCookie`). 프론트는 `REACT_APP_USE_COOKIE_REFRESH_TOKEN`과 동일 계약 (`axiosConfig.tsx`, `usePostAuthLogin`).
+
+---
+
+## 2. `AuthenticationService`
+
+| 단계 | 내용 |
+|------|------|
+| 사용자 해석 | **`UserMapper`** (`user` 모듈): `readUserByLoginId`, `getUserInfo`, `findById` |
+| 비밀번호 | `PasswordEncoder.matches` — 불일치 시 `InvalidPWException` |
+| 로그인 가능 상태 | 정적 **`UserExceptionHandler.validateLoginUserStatus`** — status `R`(거절)·`P`(대기) 시 `UserAuthenticationException` |
+| 출력 토큰 재료 | 가맹점별 **`FranchisePrintAuthorityService.getFranchisePrintAuthority`** 로 목록 구성 후 **`TokenProvider.generateToken(..., getFranchisePrintAuthorityResList)`** |
+
+**만료(초) — 코드 그대로**:
+
+- `login`: access `60*60*24`(1일), refresh `60*60*24*30`(30일).
+- `reissue`: access `60*30`(30분), refresh `24*60*60`(1일).
+- `testToken`: access 매우 김(`60*5*12*24*30`), refresh `24*60*60`.
+
+**클라이언트 IP**: `RequestUtils.extractClientIp(request)` (`extractClientIp`).
+
+---
+
+## 3. `TokenProvider` (JWT)
+
+- **알고리즘**: RS256 — `jwt.base-private-key` / `jwt.base-public-key`(Base64 RSA), `jwt.base-key` 프로퍼티 존재.
+- **페이로드**: 최상위 `claims` 맵에 `userId`, `loginId`, `role`, `status`, `franchiseIds`(콤마 문자열), `manufacturerIds`/`manufacturerNames`(선택), `isBoardExcluded` 등. 오버로드 **`printAuthorityList`** 에 `GetFranchisePrintAuthorityRes` 리스트 포함.
+- **검증**: `getClaimsFromToken` — 공개키 파싱, 만료 시 `TokenException(EXPIRED_TOKEN)`, 기타 `INVALID_TOKEN`, `claims` 없으면 `MISSING_CLAIMS`.
+
+---
+
+## 4. Spring Security (`SecurityConfig`)
+
+- **세션**: `STATELESS`.
+- **필터**: `JwtAuthenticationFilter`를 `UsernamePasswordAuthenticationFilter` 앞에 추가.
+- **미인증 처리**: `AuthenticationEntryPoint` 구현체 — JSON으로 `TokenException(INVALID_TOKEN)` 형태(code/message), 요청 속성 `accessToken` 있으면 응답에 포함.
+- **허용 URL**: `SECURITY_WHITELIST`(예: `/api/auth/*`, 회원가입·결제 관련 일부 `/api/user/*`, `/api/sale/*` 일부 등), 프론트 정적 경로 `FRONTEND_URL_LIST`, Swagger `SWAGGER_URL_LIST`, `GET /api/franchise` 단건 등 — **코드 내 배열이 정본**.
+- **메서드 보안**: `@EnableMethodSecurity(prePostEnabled = true, securedEnabled = true)`.
+- **CORS**: `ORIGINS_WHITELIST` 고정 목록 + credentials.
+
+---
+
+## 5. `JwtAuthenticationFilter`
+
+- `Authorization: Bearer …` 있으면 토큰 파싱 후 `TokenProvider.getClaimsFromToken`.
+- **예외 시**: `TokenException` 또는 기타 예외 → **인증 설정 없이** `filterChain.doFilter`만 수행(로그 없이 통과).
+- 클레임으로 `User` 객체 채운 뒤 `UsernamePasswordAuthenticationToken`(principal=`User`, **authorities=null**) 설정.
+- **예외 경로**: `GET /api/franchise` 단독 요청은 `shouldNotFilter` 로 필터 스킵.
+
+---
+
+## 6. 기타 타 모듈·프론트
+
+| 구분 | 참고 |
+|------|------|
+| DB | 본 패키지 **Mapper XML 없음**. 사용자 데이터는 **`user` 모듈 Mapper** 경유 — [`tables.mdc`](tables.mdc). |
+| DTO | `LoginResponse`는 레포 내 **미참조**(Dead). 실사용은 `LoginResultRes`. |
+| `UserGrantedAuthority` | **미사용**(정의만 존재). |
+| 통합 테스트 JWT | [`../core/integration-test-auth.mdc`](../core/integration-test-auth.mdc) 참고. |
+| 프론트 로그인 | `api/login/Login.ts` → `postAuthloginApi` (`api/auth/login`), 토큰은 localStorage `hanahearing_accessToken` / 선택적 refresh 저장. JWT 페이로드 디코드 후 `jwtInfo` 등 전역 상태 — `usePostAuthLogin.ts`. |
+| 401 재발급 | `axiosConfig.tsx` 응답 인터셉터가 `/api/auth/reissue` 호출(쿠키 vs body는 env와 동일). |
+
+---
+
+## 7. Mapper·테이블 정본
+
+- 테이블 목록: 동일 폴더 [`tables.mdc`](tables.mdc).
+
+---
+
+**검증일**: 2026-04-18 — `LoginController`, `AuthenticationService`, `SecurityConfig`, `TokenProvider`, `JwtAuthenticationFilter`, `UserExceptionHandler.validateLoginUserStatus`, 프론트 `axiosConfig`·`usePostAuthLogin`·`api/login` 기준.

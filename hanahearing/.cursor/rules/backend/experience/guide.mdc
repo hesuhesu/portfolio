@@ -1,0 +1,118 @@
+---
+description: "체험(experience) 도메인 — API·결제·재고·고객·타 모듈 진입점 요약"
+globs: "hanahearing_backend/**/experience/**/*.java","hanahearing_backend/**/resources/mapper/experience/**/*.xml","hanahearing_backend/**/customer/service/CustomerMiddleService.java","hanahearing_backend/**/customer/service/CustomerService.java"
+alwaysApply: false
+---
+
+# 체험(experience) — 로직 요약 (L1)
+
+근거 코드: `com.hanahearing.experience` 패키지, `ExperienceMapper.xml`, 및 아래 인용 **클래스·메서드**.
+
+**통합 심층·판매 연계 플로우**는 [`sale-experience/guide.mdc`](../sale-experience/guide.mdc) 가 정본이다. 본 문서는 **`experience` 단일 모듈**의 컨트롤러·서비스·Mapper·외부 호출만 정리한다.
+
+---
+
+## 1. REST API (`ExperienceController`)
+
+기본 경로: `/api/experience`.
+
+| 메서드 | 경로 | 서비스 메서드 | 비고 |
+|--------|------|----------------|------|
+| GET | `/api/experience` | `getExperienceCalendar` | `GetExperienceCalendarReq` |
+| GET | `/api/experience/{id}` | `getExperienceDetail` | |
+| POST | `/api/experience` | `insertExperience` | multipart: `InsertExperienceReq` + 동의서·신분증·서명 파일들; `@AuthenticationPrincipal` → `managerId` |
+| PUT | `/api/experience` | `updateExperience` | Swagger: 파일은 null/업로드/`removeFlag` 조합 규칙 |
+| POST | `/api/experience/requestPayment` | `requestExperiencePayment` | 선수금·2차 결제 분기 (컨트롤러 설명 참고) |
+| POST | `/api/experience/cancelPayment` | `cancelExperiencePayment` | |
+| POST | `/api/experience/refund` | `refundExperience` | 미결제 취소 상태에서만 허용 등 |
+| POST | `/api/experience/retrieve` | `retrieveExperience` | |
+| POST | `/api/experience/retrieveCancel` | `retrieveCancelExperience` | |
+| POST | `/api/experience/deliver` | `deliverExperience` | `experienceId`, `deliverSignature` |
+| POST | `/api/experience/deliverCancel` | `deliverCancelExperience` | body `experienceId` |
+| GET | `/api/experience/printDeliver` | `downloadExperienceDeliverPrint` | PDF |
+| GET | `/api/experience/previewDeliverPrint` | `previewExperienceDeliverPrint` | 미리보기 PNG 페이지들 |
+| GET | `/api/experience/printContract` | `downloadExperienceContractPrint` | |
+| GET | `/api/experience/previewContractPrint` | `previewExperienceContractPrint` | |
+| GET | `/api/experience/printAcceptance` | `downloadExperienceAcceptance` | T 동의 PDF (`getExperienceAcceptanceJasperPrint`) |
+
+---
+
+## 2. `ExperienceService` — 조회·보강
+
+- **`getExperienceCalendar` / `getExperienceDetail`** — `ExperienceMapper` 조회 후, 품목·캘린더 행마다 **`ProductMapper.findProductInfoByProductId`** 로 상품 상세 주입; 상세는 **`getExperiencePaymentItemByExperienceId`** (`sales_purchase_history`, `ref_table_name = 'experience'`), **`getExperienceFile`**, **`getExperienceDetailsByExperienceId`**, **`getExperienceAcceptanceDataOne`** 로 판매·파일·다중 품목·동의서 조합.
+- **`getExperienceForCustomerMiddleCard(GetCustomerMiddleCardReq)`** — `getExperienceForCustomerMiddleCard` 매퍼 → 위와 동일하게 상품·결제·파일·품목·동의서 보강. **고객 중간 카드**에서만 호출된다 (`CustomerMiddleService`, 아래 §4).
+
+---
+
+## 3. `ExperienceService` — 등록·수정·결제·상태
+
+### 3.1 `insertExperience`
+
+- `insertExperience` → 품목별 `product`에서 `warranty_period`, `tax_type` 보강 후 **`insertExperienceDetailList`**.
+- 파일: `saveExperienceFile` — `CommonFileManager` 저장 경로 `experience/{id}` 로 **`experience_file`** (`ACCEPTANCE`, `IDCOPY`, `ACCEPTANCE_SIG`, `ACCEPTANCE_AGENT_SIG`).
+- **`insertExperienceAcceptance`** 동의 텍스트.
+- 재고: 품목별 **`inventoryService.updateInventorySaleStatus(..., 6)`** (체험 대기), **`updateInventorySide`**.
+- **선수금 합계 0원**이면 내부에서 **`requestExperiencePayment`** 를 0원 1차 결제로 호출해 `paid_at`·`sales_purchase_history`(0원 1건)·후속 재고·고객 상태를 일괄 처리.
+
+### 3.2 `updateExperience`
+
+- 결제 이력이 있으면 품목 `pay_amount` 합이 **누적 결제(취소 제외) 미만**이면 `EXPERIENCE_SALE_PRICE_BELOW_PAID_TOTAL`.
+- 기존 품목 재고 **`updateInventorySaleStatus(..., 1)`** 후 **`deleteExperienceDetails`** → 새 품목 insert·재고 6·색/방향 등 (`incomingMapper.updateCustomerHearingAidSideByInventory` 등).
+- **`sale_amount` 저장된 경우** 품목 합과 맞추기 위해 **`updateExperienceSaleAmount`**.
+- 분기: 품목 판매가 합 == 누적 결제 **이고** 결제 있음 → **`updateExperienceSaleStatus`**, 재고 3, `customerService.deleteHearingAidsByExperienceId` + **`updateCustomerTypeInExperience`(SALE)**, C2/W2 예약 문자(`SmsScheduledService`) 등.
+- `sale_at` 있고 품목 합 > 누적 결제 → 판매 해제 분기: `sale_at`/`sale_amount` null, 재고 7, 고객 체험 중, **`cancelExperienceSaleSms` / `cancelExperienceSaleWarrantySms`**.
+- 파일: 타입별 삭제(`deleteFile` + `deleteExperienceFile`) / `saveExperienceFile`; 동의 행 **`updateExperienceAcceptance`** 또는 없으면 **`insertExperienceAcceptance`**.
+
+### 3.3 `requestExperiencePayment` / `cancelExperiencePayment` / `refundExperience`
+
+- **결제 저장**: **`RequestPaymentService.insertSalesPurchaseHistory`** — `type` 4, `details` "체험", **`ref_table_name` = `"experience"`**, `ref_table_pk` = 체험 ID.  
+- **금액·1차/2차·미수금** 로직은 `experience.price`(선수금), `experience_detail` 합, `experience.sale_amount`, `sales_purchase_history` 누적을 조합 (소스 내 주석·검증 블록 참고).
+- **1차 완료**: **`updateExperiencePaidStatus`**, 재고 7, **`updateCustomerTypeInExperience`(EXPERIENCE)**.
+- **전액 완료(2차 구간)**: **`updateExperienceSaleStatus`**, 재고 3, 고객 SALE, C2/W2 SMS.
+- **`cancelExperiencePayment`**: `deleteSaleHistory` 후 남은 결제 여부에 따라 `paid_at`/`sale_at`/`sale_amount`·재고·고객·SMS 취소 분기.
+- **`refundExperience`**: 미취소 결제 규칙(0원 1건 예외 등) 후 **`updateExperienceCanceledStatus`**, 재고 1, `deleteHearingAidsByExperienceId`, **`updateCustomerTypeInExperience`(EXPERIENCE_CANCEL)**, SMS 정리. 고객 상세 **T 보청기**는 `CustomerMapper.selectExperienceCustomerHearingAid`의 **`canceled_at IS NULL`** 로 비노출(회수와 동일 패턴).
+
+### 3.4 회수·인도
+
+- **`retrieveExperience`** / **`retrieveCancelExperience`** — `retrieve_at` 갱신 및 재고 1↔7. JavaDoc: 고객 T착용 목록은 `retrieve_at IS NULL` 조건으로 비노출시키는 설계.
+- **`deliverExperience`** — `sale_at` 필수; 서명 파일 `DELIVER` 타입 **`experience_file`**, **`updateExperienceDeliverStatus`**.
+- **`deliverCancelExperience`** — DELIVER 파일 삭제·상태 되돌리기.
+
+### 3.5 출력 (JasperReports + PDF)
+
+- 동의서: `reports/experience_acceptance.jrxml`, 서명·가맹점 직인 등 `CommonFileService.getResource`.
+- 계약서/인도증: `sale_hearing_aid_contract.jrxml`(가맹) / `sale_hearing_aid_contract2.jrxml`(직영 H/HH, 로그인 계정 담당자), `sale_deliver.jrxml` — `sale_at`·`is_delivered` 등 전제 검증 후 PDF/미리보기.
+
+---
+
+## 4. 타 모듈에서의 `experience` 진입
+
+| 호출측 | 메서드·역할 |
+|--------|-------------|
+| **`CustomerMiddleService`** | `experienceService.getExperienceForCustomerMiddleCard(req)` — 중간 탭 카드 목록에 체험 카드 합류 |
+| **`CustomerService.updateCustomer`** | 마지막에 **`experienceMapper.updateExperienceAcceptancePartial`** — 고객 이름·성별·생년·연락처·주소 등이 바뀌면 **해당 `customer_id`의 `experience_acceptance`** 일괄 부분 갱신 (체험 동의서 T 동의와 동기화) |
+
+---
+
+## 5. 연동 요약 (의존)
+
+| 모듈 | 역할 |
+|------|------|
+| `van` (`RequestPaymentService`) | 매입/매출 이력 `sales_purchase_history` |
+| `inventory` (`InventoryService`) | 재고 상태·측면·색 |
+| `customer` (`CustomerService`) | 고객 유형·보청기 행·동의 부분 동기화 |
+| `product` (`ProductMapper`) | 품목 상세·과세 |
+| `franchise` | 알리고·가맹 정보 |
+| `sms` (`SmsScheduledService`, `SmsUtil`) | 체험 판매 완료 C2/W2 예약·취소 |
+| `incoming` (`IncomingMapper`) | 체험 수정 시 보청기 측면 동기화 |
+| `filemanagement` | `CommonFileManager` / `CommonFileService` 저장·삭제·리포트 리소스 |
+| `user` (`UserMapper`, `UserService`) | 인쇄용 서명 해석 |
+
+---
+
+## 6. Mapper·파일 타입
+
+- **`ExperienceMapper.xml`** — 본 모듈 DB 정본.
+- **`experience_file.file_type`**: `ACCEPTANCE`, `IDCOPY`, `ACCEPTANCE_SIG`, `ACCEPTANCE_AGENT_SIG`, `DELIVER` (서비스·매퍼 주석·쿼리와 일치).
+
+재고 상태 코드(서비스 주석 기준): **1** 판매가능, **6** 체험 대기, **7** 체험 중, **3** 판매완료.

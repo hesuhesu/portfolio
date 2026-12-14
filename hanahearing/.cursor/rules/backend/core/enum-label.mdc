@@ -1,0 +1,31 @@
+---
+description: 코드 enum의 표시명은 DTO 한 줄 getter로 감싸지 않고 호출부에서 enum 메서드를 직접 쓴다
+globs: hanahearing_backend/**/dto/**/*.java,hanahearing_frontend/src/page/experience/**/*.{ts,tsx},hanahearing_frontend/src/common/inventory/**/*.ts
+alwaysApply: false
+---
+
+# enum 표시명 — 한 줄 래퍼 금지
+
+코드와 한글 표시명이 enum에 있으면, DTO에 `getXxxName()`처럼 **그 enum만 호출하는 getter를 두지 않는다**. Jackson은 public getter를 JSON 필드로 직렬화하므로, 파생 이름 필드가 응답에 생긴다.
+
+호출부에서 enum 메서드를 직접 쓴다.
+
+- 체험 구분: `ExperienceTypeEnum.labelOf(experienceType)`
+- 재고 구분: `InventoryTypeEnum.getDescriptionSafe(inventoryType)`
+
+프론트는 API에 없는 파생 필드를 기다리지 않고, 코드로 표시명을 만든다.
+
+- `experienceTypeNameOf(experienceType)`
+- `inventoryTypeNameOf(inventoryType)`
+
+```java
+// 금지 — DTO가 enum을 한 줄로 전달하고, JSON에 experienceTypeName이 생긴다
+public String getExperienceTypeName() {
+  return ExperienceTypeEnum.labelOf(getExperienceType());
+}
+
+// 호출부
+String name = ExperienceTypeEnum.labelOf(card.getExperienceType());
+```
+
+재고 조회 API가 응답 계약으로 `inventoryTypeName`을 이미 내려주는 경우는 그 소비처를 바꾸기 전에 getter를 지우지 않는다. 체험 카드·상세처럼 코드만 있으면 되는 응답에는 표시명 getter를 다시 넣지 않는다.

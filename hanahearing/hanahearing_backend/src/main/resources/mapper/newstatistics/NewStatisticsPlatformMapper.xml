@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.newstatistics.mapper.NewStatisticsPlatformMapper">
+
+    <select id="selectPlatformList"
+            resultType="com.hanahearing.newstatistics.dto.model.NewStatisticsPlatformItem">
+        SELECT
+            p.new_statistics_platform_id,
+            p.new_statistics_channel_id,
+            c.name AS channel_name,
+            p.name,
+            p.created_at,
+            p.updated_at
+        FROM new_statistics_platform p
+        JOIN new_statistics_channel c
+            ON p.new_statistics_channel_id = c.new_statistics_channel_id
+            AND c.deleted_at IS NULL
+        WHERE p.deleted_at IS NULL
+        <if test='channelId != null'>
+            AND p.new_statistics_channel_id = #{channelId}
+        </if>
+        ORDER BY p.new_statistics_channel_id ASC,
+                 p.new_statistics_platform_id ASC
+    </select>
+
+    <select id="selectPlatform"
+            resultType="com.hanahearing.newstatistics.dto.model.NewStatisticsPlatformItem">
+        SELECT
+            p.new_statistics_platform_id,
+            p.new_statistics_channel_id,
+            c.name AS channel_name,
+            p.name,
+            p.created_at,
+            p.updated_at
+        FROM new_statistics_platform p
+        JOIN new_statistics_channel c
+            ON p.new_statistics_channel_id = c.new_statistics_channel_id
+            AND c.deleted_at IS NULL
+        WHERE p.new_statistics_platform_id = #{platformId}
+          AND p.deleted_at IS NULL
+    </select>
+
+    <insert id="insertPlatform"
+            useGeneratedKeys="true"
+            keyProperty="newStatisticsPlatformId">
+        INSERT INTO new_statistics_platform (
+            new_statistics_channel_id, name
+        ) VALUES (
+            #{newStatisticsChannelId}, #{name}
+        )
+    </insert>
+
+    <update id="updatePlatform">
+        UPDATE new_statistics_platform
+        SET new_statistics_channel_id = #{newStatisticsChannelId},
+            name = #{name},
+            updated_at = NOW()
+        WHERE new_statistics_platform_id = #{newStatisticsPlatformId}
+          AND deleted_at IS NULL
+    </update>
+
+    <update id="deletePlatform">
+        UPDATE new_statistics_platform
+        SET deleted_at = NOW()
+        WHERE new_statistics_platform_id = #{platformId}
+          AND deleted_at IS NULL
+    </update>
+
+</mapper>

@@ -1,0 +1,146 @@
+---
+description: 서비스 여정(service_journey) 백엔드 구현 규칙 — API 계약·DB·Flyway·트랜잭션·규칙 엔진
+globs:
+  - "hanahearing_backend/src/main/java/com/hanahearing/customer/**/*Journey*.java"
+  - "hanahearing_backend/src/main/java/com/hanahearing/customer/**/*journey*/**/*.java"
+  - "hanahearing_backend/src/main/java/com/hanahearing/customer/service/servicejourney/**/*.java"
+  - "hanahearing_backend/src/main/java/com/hanahearing/customer/dto/servicejourney/**/*.java"
+  - "hanahearing_backend/src/main/resources/mapper/customer/*Journey*.xml"
+  - "hanahearing_backend/src/main/resources/db/migration/*journey*.sql"
+  - "hanahearing_backend/src/main/resources/db/migration/*Journey*.sql"
+  - "hanahearing_backend/src/main/resources/db/migration/V202604100001*.sql"
+  - "hanahearing_backend/src/main/resources/db/migration/V202604100002*.sql"
+alwaysApply: false
+---
+
+# 서비스 여정(service_journey) 백엔드 구현 규칙
+
+**역할**: 하나히어링 서비스 여정 백엔드 작업을 `docs/patient-journey/implementation-plan-detailed.md` 와 일관성 있게 구현한다.
+
+## 1. 필독 문서 순서
+
+1. `docs/patient-journey/README.md`
+2. `docs/patient-journey/implementation-plan-detailed.md` — REST·시퀀스·DDL·구현 순서 **정본**
+3. `docs/patient-journey-developer-questions.md` §1~§13
+4. `docs/patient-journey/backend-integration.md`
+5. `docs/patient-journey/files-sms-scheduled-hints.md` — 예정일·SMS 매핑
+
+## 2. 용어
+
+- 화면 표기: **「하나히어링 서비스 여정」**
+- 코드·URL·테이블: `service_journey` 등 **스네이크/코드 네이밍 유지**
+
+## 3. API 계약 (변경 금지 without 문서 개정)
+
+- **권한**: `@PreAuthorize("@authValidator.validateAuthCustomerId(#user, #customerId)")` — `backend-integration.md` 준수.
+- **성공 응답**: `DefaultRes` → `{ code, message, result }`.
+- **`GET /api/customer/{customerId}/service-journey`**: `result`에 **`focus`·`journey` 키 항상 존재** (null 허용). 패널은 journey null이어도 **레이아웃 유지**, 본문만 비움.
+- **포커스 저장 단위**: `customer_journey_focus` 기준 **고객 단위 1건 공유**(`customer_id` PK, `updated_by` 추적). 필드는 **`focus_experience_id`·`focus_sale_id`**(각 nullable, 동시 설정 가능).
+- **`POST .../service-journey/reconcile`**: 고객 상세 **진입 1회** 호출 전제; GET은 reconcile 직후 스냅샷(또는 reconcile 응답에 journey 포함 시 GET 생략 가능).
+- **`PUT .../service-journey/focus`**: JSON **`{ experienceId, saleId }`**(각 null = 해당 축 대표 없음, 둘 다 null이면 포커스 행 삭제). 활성 `service_journey` 앵커·이력 복원은 **(sale_id, experience_id) 쌍** 기준. UI는 **체험/판매 카드의 대표설정**에서 호출.
+- **`PATCH .../steps/{stepNo}/checklist`**: **필수** 항목 해제 시도 → **400** (과거·현재·미래 동일).
+- **첨부 Multipart**: **`templateItemId` 필수**; DB `journey_step_attachment.template_item_id` **NOT NULL**. 응답 `fileUrl`은 디렉터리 저장 경로이며, 브라우저 `<img>`·파일 보기는 **`/hanahearingFile/service_journey/{fileKey}`** + `service_journey_file` 동기화 — 상세 **`backend/core/checklist.mdc`** 및 **memory 참조**.
+
+## 4. 백엔드 아키텍처
+
+### 계층 구조
+```
+Controller → Service → Mapper → Database
+```
+
+- **계층**: Controller → Service → Mapper (`project-overview.mdc`). Lombok·DTO 규칙은 `backend/core/*` 따름.
+- **제안 클래스/패키지** (상세 플랜 §2):
+  - `CustomerServiceJourneyController`
+  - `ServiceJourneyService` (유스케이스 조율)
+  - `service.servicejourney.ServiceJourneyFactory`
+  - `ServiceJourneyAutoRuleEvaluator`
+  - `ServiceJourneyDetailAssembler`
+  - `ServiceJourneyAnchorSupport`
+  - `ServiceJourneyFileStorage` (기본 구현 `CommonFileManagerServiceJourneyFileStorage`)
+  - `ServiceJourneyMapper`
+  - `dto.servicejourney.*`
+  - XML `mapper/customer/ServiceJourneyMapper.xml`
+
+### 트랜잭션 & 동시성
+- **체크리스트 PATCH + 스텝 전진**: **단일 `@Transactional`**
+- **Lazy 유니크 충돌**: **재시도/select** (플랜 Q23)
+- **재트래킹**: 동일 앵커 재개 시 **신규 `service_journey` 행** + **직전 소프트삭제 행**에서 스텝·item·첨부·메모 복사 (한 트랜잭션)
+
+### 스텝 컨텍스트
+- `journey_step.context_type` = **전 스텝 `COMMON` 고정**, `context_id` = **NULL** (Flyway `V202610301200`).
+- 구정책 `1~5=COMMON`, `6=EXPERIENCE`, `7~12=SALE|EXPERIENCE` — **폐기**. CHECK도 COMMON만 허용.
+- 자동체크(결제·서명·전달·체험 등)는 **고객 단위 최소 1건(existsAny)** — 대표설정/`context_id`에 의존하지 않음.
+- **`PUT .../focus`**: 포커스 행 upsert/delete만. **아카이브·스텝 복원/리셋 없음** (진행 되돌아감 방지). `ServiceJourneyFocusTransitionUseCase`.
+- 스텝 번호로 체크리스트를 앵커 미충족 차단하지 않음 (`isStepAllowedByAnchors` → 항상 true)
+
+## 5. 데이터베이스 (Flyway)
+
+### 파일 정책
+- 경로: `hanahearing_backend/src/main/resources/db/migration/`
+- 파일명 프로젝트 관례: `V{yyyymmdd}...`
+- 상세 체크리스트: `implementation-plan-detailed.md` §4
+
+### 핵심 마이그레이션
+- **`V202604100001__create_service_journey_core_tables.sql`**: 코어 DDL
+  - `journey_step.started_at`, `force_complete_reason`, `service_journey_file`
+  - **`rule_type`·`rule_param_int`** (규칙 엔진용)
+  - `rule_json` **없음**
+
+- **`V202604100002__seed_service_journey_checklist_template.sql`**: 템플릿 시드
+  - 전 스텝 **`INSERT … ON CONFLICT DO NOTHING`**
+  - **`rule_type`·`rule_param_int`만** 포함
+
+## 6. 예정일·규칙 엔진 (오디오그램 & 파일 자동 평가)
+
+### rule_type & rule_param_int
+- **`rule_type`** (Evaluator `switch` 문자열과 1:1): 오디오그램 계열 예
+  - `AUDIOGRAM_EXISTS` — 오디오그램 존재 여부
+  - `AUDIOGRAM_BC_PRESENT` — 골도 청력 포함
+  - `AUDIOGRAM_AC_MASKING_PTA_GAP` — 공기도 마스킹 PTA 간격
+  - `AUDIOGRAM_BC_MASKING_OR_REMARK` — 골도 마스킹 또는 비고
+  - `AUDIOGRAM_SRT_BOTH` — 양쪽 SRT 입력
+  - `AUDIOGRAM_MCL_BOTH` — 양쪽 MCL 입력
+  - `AUDIOGRAM_UCL_BOTH` — 양쪽 UCL 입력
+  - `AUDIOGRAM_WRS_RULE` — 어음명료도 규칙
+  - `AUDIOGRAM_SRS_RULE` — 한국어 어음 규칙
+
+- **`rule_param_int`** (타입별):
+  - `FILE_MIN_COUNT` → 최소 개수
+  - `MONTHS_FROM_SALE` → 개월
+  - `AUDIOGRAM_WRS_RULE`/`AUDIOGRAM_SRS_RULE` → threshold (미입력 시 Evaluator 기본 **20**)
+  - 그 외 타입은 NULL
+- 스텝9 하나케어 앱 사용 기록: `MANUAL_ONLY` · **비필수**(`required_yn=FALSE`, `V202610291100`) + 이벤트 발동(스텝8 인증 AND `mo_app_code`, `HanacareAppUsageAutoCheckService`) · 스텝10–12 EMA 3행: `HANACARE_APP_USAGE_RECORD_SYNC` (Flyway `V202610281610`·`V202610281620`)
+- 스텝 완료 판정(`countUncheckedJourneyStepItems`): 활성 템플릿 중 **`required_yn=TRUE` 미체크만** 카운트 (비필수는 진행을 막지 않음)
+
+### reconcile 구현
+- **조회**: [ServiceJourneyMapper.xml](hanahearing_backend/src/main/resources/mapper/customer/ServiceJourneyMapper.xml) `selectJourneyStepItemsForReconcile` → [ServiceJourneyItemReconcileRow](hanahearing_backend/src/main/java/com/hanahearing/customer/dto/servicejourney/ServiceJourneyItemReconcileRow.java) `ruleType`·`ruleParamInt`
+- **자동 평가**: 파일 개수 등으로 **AUTO 체크**; 조건 미달 시 **해제 가능**; 삭제 후 reconcile/재평가와 정합
+- **JSON 파싱**: 없음 (plain columns)
+
+### 코드 구성
+- `ServiceJourneyAudiogramRuleSupport` — 오디오그램 데이터 처리
+- `ServiceJourneyAutoRuleEvaluator` — 규칙 평가 로직
+- **구 reconcile 타입** (마스킹 필수·구 어음 묶음 등): DB·코드 모두 미사용
+
+### 데이터 소스
+- `getDefaultAudiogram` — `inspect_dt DESC` 1건 + `cleanup`
+
+### 테스트
+- `ServiceJourneyAudiogramRuleSupportTest`
+- `ServiceJourneyAutoRuleEvaluatorTest`
+
+## 7. 구현 순서
+
+상세 플랜 **§9** 따름:
+1. DDL (Flyway)
+2. Mapper/DTO
+3. GET/PUT/focus·복사
+4. reconcile
+5. PATCH·첨부
+6. 프론트 연동
+
+## 8. 하지 말 것
+
+- **GET에 부작용 넣기**: 쓰기는 reconcile/PATCH 등으로만
+- **여정 범위 초과**: 판매·체험 카드 도메인 무단 변경 금지 — 필요 시 `sale-experience-boundaries.mdc` 확인
+- **구 reconcile 타입 사용**: 마스킹 필수, 구 어음 묶음 등 DB·코드 모두 미사용 상태 유지

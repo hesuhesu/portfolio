@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ctl.approval.mapper.ApprovalMapper">
+
+    <resultMap id="approvalDocumentListItemMap" type="com.ctl.approval.dto.res.ApprovalDocumentListItemRes">
+        <id property="id" column="id"/>
+        <result property="isEmergency" column="is_emergency"/>
+        <result property="invoiceNo" column="invoice_no"/>
+        <result property="billOfLandingNumber" column="bill_of_landing_number"/>
+        <result property="degree" column="degree"/>
+        <result property="totalRuleCount" column="total_rule_count"/>
+        <result property="outOfRangeRuleCount" column="out_of_range_rule_count"/>
+        <result property="requestDate" column="request_date"/>
+        <result property="status" column="status"/>
+    </resultMap>
+
+    <!-- 승인 처리 대상: 대기·요청·승인 완료만 (AUTO 제외) -->
+    <sql id="approvalDocumentFromClause">
+        FROM progress_status ps
+        LEFT JOIN (
+            SELECT
+                progress_status_id,
+                COUNT(*) AS total_rule_count,
+                COALESCE(SUM(CASE WHEN decision = 'OUT_OF_RANGE' THEN 1 ELSE 0 END), 0) AS out_of_range_rule_count
+            FROM rule_decision_result
+            GROUP BY progress_status_id
+        ) rdr ON rdr.progress_status_id = ps.id
+    </sql>
+
+    <sql id="approvalDocumentWhereClause">
+        <where>
+            ps.status IN ('WAITING', 'REQUEST', 'COMPLETE')
+            <if test="startDate != null">
+                AND (ps.request_date IS NULL OR ps.request_date &gt;= #{startDate})
+            </if>
+            <if test="endDate != null">
+                AND (ps.request_date IS NULL OR ps.request_date &lt;= #{endDate})
+            </if>
+            <if test="degree != null">
+                AND ps.degree = #{degree}
+            </if>
+            <if test="status != null">
+                AND ps.status = #{status}
+            </if>
+            <if test="searchKeyword != null and searchKeyword != ''">
+                AND ps.bill_of_landing_number LIKE CONCAT('%', #{searchKeyword}, '%')
+            </if>
+            <if test="searchFields != null and searchFields.size() &gt; 0">
+                <foreach collection="searchFields" item="field">
+                    AND ${field.column} LIKE CONCAT('%', #{field.value}, '%')
+                </foreach>
+            </if>
+        </where>
+    </sql>
+
+    <select id="countApprovalDocuments" resultType="int">
+        SELECT COUNT(*)
+        <include refid="approvalDocumentFromClause"/>
+        <include refid="approvalDocumentWhereClause"/>
+    </select>
+
+    <select id="findApprovalDocuments" resultMap="approvalDocumentListItemMap">
+        SELECT
+            ps.id,
+            COALESCE(ps.is_emergency, 0) AS is_emergency,
+            ps.invoice_no,
+            ps.bill_of_landing_number,
+            ps.degree,
+            COALESCE(rdr.total_rule_count, 0) AS total_rule_count,
+            COALESCE(rdr.out_of_range_rule_count, 0) AS out_of_range_rule_count,
+            ps.request_date,
+            ps.status
+        <include refid="approvalDocumentFromClause"/>
+        <include refid="approvalDocumentWhereClause"/>
+        ORDER BY ${orderBy}
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="findApprovalDocumentById" resultType="com.ctl.approval.dto.res.ApprovalDocumentDetailRow">
+        SELECT
+            ps.id,
+            COALESCE(ps.is_emergency, 0) AS isEmergency,
+            ps.invoice_no AS invoiceNo,
+            ps.company_id AS companyId,
+            ps.company_name AS companyName,
+            ps.degree,
+            ps.status,
+            ps.bill_of_landing_number AS billOfLandingNumber,
+            ps.request_date AS requestDate,
+            uploader_mi.name AS uploaderName,
+            ps.approver_id AS approverId,
+            ps.uploader_id AS uploaderId,
+            approver_mi.name AS approverName,
+            approver_p.name AS approverPosition,
+            COALESCE(rule_cnt.total_rule_count, 0) AS totalRuleCount,
+            COALESCE(rule_cnt.out_of_range_rule_count, 0) AS outOfRangeRuleCount
+        FROM progress_status ps
+        INNER JOIN member uploader_m ON ps.uploader_id = uploader_m.id
+        INNER JOIN member_info uploader_mi ON uploader_m.member_info_id = uploader_mi.id
+        LEFT JOIN member approver_m ON ps.approver_id = approver_m.id
+        LEFT JOIN member_info approver_mi ON approver_m.member_info_id = approver_mi.id
+        LEFT JOIN position approver_p ON approver_mi.position_id = approver_p.id
+        LEFT JOIN (
+            SELECT
+                progress_status_id,
+                COUNT(*) AS total_rule_count,
+                COALESCE(SUM(CASE WHEN decision = 'OUT_OF_RANGE' THEN 1 ELSE 0 END), 0) AS out_of_range_rule_count
+            FROM rule_decision_result
+            GROUP BY progress_status_id
+        ) rule_cnt ON rule_cnt.progress_status_id = ps.id
+        WHERE ps.id = #{id}
+          AND ps.status IN ('WAITING', 'REQUEST', 'COMPLETE')
+    </select>
+
+    <select id="findOutOfRangeRulesByProgressStatusId"
+            resultType="com.ctl.approval.dto.res.ApprovalOutOfRangeRuleRow">
+        SELECT
+            rdr.reason,
+            r.id AS rulePk,
+            rdr.rule_id AS ruleId,
+            rdr.`condition` AS `condition`,
+            rdr.risk_score AS riskScore,
+            rdr.weight,
+            rdr.detail,
+            rdr.purpose
+        FROM rule_decision_result rdr
+        LEFT JOIN rule r ON r.rule_id = rdr.rule_id
+        WHERE rdr.progress_status_id = #{progressStatusId}
+          AND rdr.decision = 'OUT_OF_RANGE'
+        ORDER BY rdr.id ASC
+    </select>
+
+    <select id="findOutOfRangeRulePksByProgressStatusId" resultType="long">
+        SELECT r.id
+        FROM rule_decision_result rdr
+        INNER JOIN rule r ON r.rule_id = rdr.rule_id
+        WHERE rdr.progress_status_id = #{progressStatusId}
+          AND rdr.decision = 'OUT_OF_RANGE'
+        ORDER BY rdr.id ASC
+    </select>
+
+    <select id="findActiveMemberContactById"
+            resultType="com.ctl.approval.dto.res.ApprovalMemberContactRow">
+        SELECT
+            mi.name AS name,
+            mi.email AS email,
+            p.id AS positionId,
+            p.name AS positionName,
+            d.name AS departmentName
+        FROM member m
+        INNER JOIN member_info mi ON m.member_info_id = mi.id
+        INNER JOIN position p ON mi.position_id = p.id
+        LEFT JOIN department d ON mi.department_id = d.id
+        WHERE m.id = #{memberId}
+          AND m.status = '1'
+    </select>
+
+    <update id="updateOutOfRangeRuleReason">
+        UPDATE rule_decision_result rdr
+        INNER JOIN rule r ON r.rule_id = rdr.rule_id
+        SET rdr.reason = #{reason}
+        WHERE rdr.progress_status_id = #{progressStatusId}
+          AND r.id = #{ruleId}
+          AND rdr.decision = 'OUT_OF_RANGE'
+    </update>
+
+    <insert id="insertOutOfRangeReasonDecisionLog">
+        INSERT INTO decision_log (
+            log_id,
+            inv,
+            bl_no,
+            content,
+            author,
+            company_id,
+            created_at,
+            updated_at,
+            created_by,
+            updated_by
+        )
+        SELECT
+            CONCAT(r.rule_id, '-', ps.id, '-', DATE_FORMAT(CURDATE(), '%y%m%d')),
+            ps.invoice_no,
+            ps.bill_of_landing_number,
+            #{reason},
+            COALESCE(mi.name, m.login_id, 'SYSTEM'),
+            ps.company_id,
+            NOW(),
+            NOW(),
+            #{memberId},
+            #{memberId}
+        FROM progress_status ps
+        INNER JOIN rule r ON r.id = #{ruleId}
+        LEFT JOIN member m ON m.id = #{memberId}
+        LEFT JOIN member_info mi ON mi.id = m.member_info_id
+        WHERE ps.id = #{progressStatusId}
+    </insert>
+
+    <update id="updateProgressStatusForApprovalRequest">
+        UPDATE progress_status
+        SET approver_id = #{approverId},
+            is_emergency = #{isEmergency},
+            request_date = #{requestDate},
+            status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 이미 승인 요청된 건에 긴급만 지정 (상태·결재자·요청일 유지) -->
+    <update id="updateProgressStatusForEmergency">
+        UPDATE progress_status
+        SET is_emergency = 1
+        WHERE id = #{id}
+          AND status = 'REQUEST'
+          AND (is_emergency IS NULL OR is_emergency = 0)
+    </update>
+
+    <update id="updateProgressStatusForApprovalComplete">
+        UPDATE progress_status
+        SET status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 결재 대상자: 활성 회원만, 제외 대상(본인·업로더 등) 제외 -->
+    <sql id="approverCandidateFromClause">
+        FROM member m
+        INNER JOIN member_info mi ON m.member_info_id = mi.id
+        INNER JOIN department d ON mi.department_id = d.id
+        INNER JOIN position p ON mi.position_id = p.id
+    </sql>
+
+    <sql id="approverCandidateWhereClause">
+        <where>
+            m.status = '1'
+            <if test="excludeMemberIds != null and excludeMemberIds.size() > 0">
+                AND m.id NOT IN
+                <foreach collection="excludeMemberIds" item="memberId" open="(" separator="," close=")">
+                    #{memberId}
+                </foreach>
+            </if>
+        </where>
+    </sql>
+
+    <select id="findAllApproverCandidates"
+            resultType="com.ctl.approval.dto.res.ApprovalApproverCandidateRes">
+        SELECT
+            m.id AS id,
+            mi.name AS name,
+            d.name AS department,
+            p.name AS position
+        <include refid="approverCandidateFromClause"/>
+        <include refid="approverCandidateWhereClause"/>
+        ORDER BY mi.name ASC, m.id ASC
+    </select>
+
+</mapper>

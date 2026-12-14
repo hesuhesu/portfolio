@@ -1,0 +1,231 @@
+@use '../common/variables';
+@use '../common/mixins';
+
+@import url('https://cdn.jsdelivr.net/gh/fonts-archive/AppleSDGothicNeo/AppleSDGothicNeo.css');
+
+.login_wrap {
+  width: 100%;
+  height: 100vh;
+  min-height: 100vh;
+  @include mixins.flex_center_center;
+  background: url('/assets/images/login_bg.jpg') no-repeat center;
+  background-size: cover;
+  .login_contents {
+    width: 480px;
+    height: fit-content;
+    background-color: #fff;
+    border-radius: 16px;
+    box-shadow: 4px 4px 4px 0px #0000001a;
+    @include mixins.flex_col_center;
+    // padding: 60px;
+    padding: 38px 40px 60px 40px;
+    position: relative;
+    > h2 {
+      @include mixins.font_props(700, 24px, #222);
+      margin-bottom: 26px;
+      text-align: center;
+    }
+    .step_sec {
+      @include mixins.flex_row_center;
+      gap: 22px;
+      width: 100%;
+      margin-bottom: 33px;
+    }
+    .step_wrap {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1px solid #c8c8c8;
+      background-color: #e4e4e4;
+      @include mixins.flex_col_center;
+      justify-content: center;
+      > span {
+        @include mixins.font_props(600, 11px, #777777);
+        line-height: 140%;
+        text-align: center;
+      }
+      > b {
+        @include mixins.font_props(700, 16px, #777777);
+        text-align: center;
+      }
+      &.active {
+        border: 1px solid #ffcaa4;
+        background-color: #fff9f3;
+        > span {
+          @include mixins.font_props(600, 11px, variables.$primary-color);
+          line-height: 140%;
+          text-align: center;
+        }
+        > b {
+          @include mixins.font_props(700, 16px, variables.$primary-color);
+          text-align: center;
+        }
+      }
+    }
+    > p {
+      @include mixins.font_props(500, 16px, #777);
+      line-height: 140%;
+      margin-top: 9px;
+      margin-bottom: 26px;
+      text-align: center;
+    }
+  }
+  button {
+    &.kakao-btn {
+      width: 298px;
+      height: 48px;
+      background-color: #fee500;
+      border-radius: 12px;
+      span {
+        color: #000000;
+        font-family: 'Apple SD Gothic Neo';
+        font-weight: 400;
+        font-size: 15px;
+        line-height: 21px;
+        @include mixins.flex_row_center;
+        &::before {
+          content: '';
+          width: 14px;
+          height: 13px;
+          display: inline-block;
+          background: url('/assets/icons/kakao_logo.svg') no-repeat center;
+          margin-right: 8px;
+        }
+      }
+    }
+  }
+  .btns_wrap {
+    width: 100%;
+    @include mixins.flex_row;
+    gap: 8px;
+    button.login_btn {
+      width: 50%;
+      height: 100px;
+      border-radius: 8px;
+      > span {
+        // @include mixins.font_props(500, 16px);
+        font-weight: 500;
+        font-size: 16px;
+        @include mixins.flex_col_center;
+        gap: 10px;
+        &::before {
+          content: '';
+          width: 44px;
+          height: 44px;
+          display: inline-block;
+        }
+      }
+      &.a {
+        > span {
+          &::before {
+            background: url('/assets/icons/login-icon1.svg') no-repeat center;
+          }
+        }
+      }
+      &.b {
+        > span {
+          &::before {
+            background: url('/assets/icons/login-icon2.svg') no-repeat center;
+          }
+        }
+      }
+      &.c {
+        border: 1px solid;
+        > span {
+          &::before {
+            background: url('/assets/icons/login-icon3.svg') no-repeat center;
+          }
+        }
+      }
+      &.d {
+        > span {
+          &::before {
+            background: url('/assets/icons/ico_login03.svg') no-repeat center;
+          }
+        }
+      }
+      &.e {
+        > span {
+          &::before {
+            background: url('/assets/icons/ico_login04.svg') no-repeat center;
+          }
+        }
+      }
+    }
+  }
+  button.login_close_btn {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+  }
+}
+
+.login_btns_wrap {
+  width: 100%;
+  @include mixins.flex_row;
+  gap: 8px;
+  button.login_btn {
+    width: 50%;
+    // min-width: 145px;
+    height: 100px;
+    border-radius: 8px;
+    > span {
+      // @include mixins.font_props(500, 16px);
+      font-weight: 500;
+      font-size: 16px;
+      @include mixins.flex_col_center;
+      gap: 10px;
+      &::before {
+        content: '';
+        width: 44px;
+        height: 44px;
+        display: inline-block;
+      }
+    }
+    &.a {
+      > span {
+        &::before {
+          background: url('/assets/icons/login-icon1.svg') no-repeat center;
+        }
+      }
+    }
+    &.b {
+      > span {
+        &::before {
+          background: url('/assets/icons/login-icon2.svg') no-repeat center;
+        }
+      }
+    }
+    &.c {
+      border: 1px solid;
+      > span {
+        &::before {
+          background: url('/assets/icons/login-icon3.svg') no-repeat center;
+        }
+      }
+    }
+    &.d {
+      > span {
+        &::before {
+          background: url('/assets/icons/ico_login03.svg') no-repeat center;
+        }
+      }
+    }
+    &.e {
+      > span {
+        &::before {
+          background: url('/assets/icons/ico_login04.svg') no-repeat center;
+        }
+      }
+    }
+  }
+}
+
+p.mod_p {
+  text-align: center;
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 140%;
+  color: #777;
+  margin-bottom: 24px;
+}

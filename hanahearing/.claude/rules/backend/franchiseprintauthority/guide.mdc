@@ -1,0 +1,118 @@
+---
+description: "가맹점 출력(인쇄) 권한 도메인 — API·토큰·Spring Security·타 모듈 진입점 요약"
+globs: "hanahearing_backend/**/franchiseprintauthority/**/*.java","hanahearing_backend/**/resources/mapper/franchiseprintauthority/**/*.xml","hanahearing_backend/**/common/valid/AuthValidator.java","hanahearing_backend/**/resources/mapper/common/AuthValidatorMapper.xml","hanahearing_backend/**/authentication/service/AuthenticationService.java","hanahearing_backend/**/authentication/security/TokenProvider.java","hanahearing_backend/**/franchise/service/FranchiseService.java","hanahearing_backend/**/domain/Franchise.java"
+alwaysApply: false
+---
+
+# 가맹점 출력(인쇄) 권한 — 로직 요약 (L1)
+
+근거 코드: `com.hanahearing.franchiseprintauthority` 패키지, 및 아래에서 인용한 **클래스·메서드**.
+
+---
+
+## 1. REST API (`FranchisePrintAuthorityController`)
+
+기본 경로: `/api/franchise/pauth`.
+
+| 메서드 | 경로 | 역할 |
+|--------|------|------|
+| GET | `/api/franchise/pauth` | 쿼리 `franchiseId` → `FranchisePrintAuthorityService.getFranchisePrintAuthority` → `GetFranchisePrintAuthorityRes` |
+| POST | `/api/franchise/pauth` | body `EditFranchisePrintAuthorityReq` → `editFranchisePrintAuthority` — 메시지 문자열 반환 (`DefaultRes.build`) |
+
+---
+
+## 2. `FranchisePrintAuthorityService`
+
+- **조회** `getFranchisePrintAuthority(Long franchiseId)`  
+  `FranchisePrintAuthorityMapper.getFranchisePrintAuthority` → `authorityList`를 응답 DTO에 담음.
+
+- **편집** `editFranchisePrintAuthority(EditFranchisePrintAuthorityReq)` (`@Transactional`)  
+  1. 해당 가맹점 행 전부 삭제 — `deleteFranchisePrintAuthority(franchiseId)`  
+  2. `authorityList`가 비어 있지 않으면 각 코드에 대해 `FranchisePrintAuthorityEnum.isValidCode` 후 `createFranchisePrintAuthority`  
+  3. INSERT 영향 행이 1이 아니면 `CommonException` (`ExceptionCode.FRANCHISE_FAILED_EDIT_PRINT_AUTHORITY`)
+
+---
+
+## 3. 권한 코드 (`FranchisePrintAuthorityEnum`)
+
+| code (`@JsonValue`) | 비고 |
+|---------------------|------|
+| `PDF` | PDF 출력 |
+| `EXCEL` | 엑셀 출력 |
+
+- `isValidCode(String)` — enum에 없으면 `FRANCHISE_INVALID_PRINT_AUTHORITY` (요청 코드를 메시지에 포함).
+
+---
+
+## 4. Mapper 정본 (`FranchisePrintAuthorityMapper.xml`)
+
+| 쿼리 id | 동작 |
+|---------|------|
+| `getFranchisePrintAuthority` | `franchise_print_authority` SELECT |
+| `deleteFranchisePrintAuthority` | 가맹점 ID 기준 DELETE |
+| `createFranchisePrintAuthority` | `(franchise_id, authority_name)` INSERT |
+
+테이블 목록·추출 근거: 동일 폴더 [`tables.mdc`](tables.mdc).
+
+---
+
+## 5. Spring Security — 출력 권한 검증 (`AuthValidator`)
+
+**`validateFranchisePrintAuthority(User user, int franchiseId, String authorityName)`** (`common/valid/AuthValidator.java`)
+
+1. `FranchisePrintAuthorityEnum.isValidCode(authorityName)` — 잘못된 코드면 예외.
+2. 다음 중 하나면 `true`:
+   - 관리자 `user.getRole()` equals `"1"`
+   - `user.getFranchiseIds()` 에 `9999` 포함 (코드상 특수 가맹점 배열)
+   - **`AuthValidatorMapper.validateFranchisePrintAuthority(franchiseId, authorityName)`** 결과가 0보다 큼  
+
+DB 검증 쿼리는 **`mapper/common/AuthValidatorMapper.xml`** 의 `validateFranchisePrintAuthority` — 동일 테이블 `franchise_print_authority` 를 `franchise_id` + `authority_name` 으로 COUNT.
+
+---
+
+## 6. JWT에 권한 스냅샷 (`AuthenticationService` · `TokenProvider`)
+
+- **`AuthenticationService`**: 로그인 `login`, `testToken`, 토큰 재발급 `reissue` 시 사용자의 각 `franchiseId`에 대해 `franchisePrintAuthorityService.getFranchisePrintAuthority` 를 호출해 `List<GetFranchisePrintAuthorityRes>` 를 만든 뒤, `tokenProvider.generateToken(..., getFranchisePrintAuthorityResList)` 에 전달.
+- **`TokenProvider`**: 클레임에 **`printAuthorityList`** 로 위 리스트를 넣음 (프론트는 JWT 디코드로 가맹점별 권한 사용).
+
+권한이 **변경된 뒤**에는 DB는 갱신되지만, 이미 발급된 액세스 토큰의 클레임은 재로그인·재발급 전까지 이전 스냅샷일 수 있다(구현상 `reissue` 시 재조회).
+
+---
+
+## 7. 가맹점 도메인 연동 (`FranchiseService`)
+
+| 메서드 | 출력 권한 관련 동작 |
+|--------|---------------------|
+| `insertFranchise` | `req.getAuthorityList() != null` 이면 `EditFranchisePrintAuthorityReq` 로 감싸 `editFranchisePrintAuthority` 호출 |
+| `updateFranchise` | 동일 |
+| `getFranchiseDetail` | `getFranchisePrintAuthority` 로 조회해 `Franchise.setAuthorityList` |
+
+도메인 모델 **`Franchise`** · 요청 **`FranchiseReq`** 에 `authorityList` 필드가 있고, Swagger 스키마는 `FranchisePrintAuthorityEnum` 을 참조한다.
+
+---
+
+## 8. `@PreAuthorize` 로 `EXCEL` 검사하는 API (코드 기준 전부 `"EXCEL"`)
+
+`@PreAuthorize("@authValidator.validateFranchisePrintAuthority(#user, ..., \"EXCEL\")")` 패턴:
+
+| 컨트롤러 | 용도(메서드는 엑셀·다운로드 계열) |
+|----------|-----------------------------------|
+| `account/deposit/controller/DepositController` | 예치금 엑셀 등 |
+| `account/postpaid/controller/PostpaidController` | 후입금 |
+| `sale/controller/SaleController` | 매출 |
+| `repair/controller/RepairController` | 수리 |
+| `orders/controller/OrdersController` | 주문 |
+| `inventory/controller/InventoryController` | 재고 |
+
+*(새 엔드포인트 추가 시 동일 패턴인지 grep 으로 확인.)*
+
+---
+
+## 9. `guide` globs에 포함되지 않은 참고 경로
+
+- 위 8번 컨트롤러들 — 작업 시 `validateFranchisePrintAuthority` grep 권장.
+- 인증 도메인 상세: [`backend/authentication/guide.mdc`](../authentication/guide.mdc), [`backend/common/guide.mdc`](../common/guide.mdc).
+
+---
+
+**검증일**: 2026-04-18 — `FranchisePrintAuthorityController`, `FranchisePrintAuthorityService`, `AuthValidator`, `AuthenticationService`, `TokenProvider`, `FranchiseService`, Mapper XML, `@PreAuthorize` grep 기준.

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.schedule.mapper.ScheduleMapper">
+
+	<sql id="getScheduleCalendarWhereFragment">
+		WHERE
+		${dateColumn}::date BETWEEN #{startDate}::date AND #{endDate}::date
+		<if test="franchiseId != null and franchiseId != 0">
+			AND franchise_id = #{franchiseId}
+		</if>
+		<if test="userId != null and userId.size() > 0">
+			AND manager_id IN
+			<foreach item="id" collection="userId" open="(" separator="," close=")">
+				#{id}
+			</foreach>
+		</if>
+	</sql>
+
+	<select id="getScheduleCalendar">
+		SELECT date::date AS date,
+		COUNT(*) FILTER (WHERE source = 'consultation') AS consultation_count,
+    COUNT(*) FILTER (WHERE source = 'call')  AS call_count,
+		COUNT(*) FILTER (WHERE source = 'reserve') AS reserve_count,
+		COUNT(*) FILTER (WHERE source = 'sale') AS sale_count,
+		COUNT(*) FILTER (WHERE source = 'repair') AS repair_count
+		FROM (
+    select ch.created_at::date AS date, 'call' AS source
+    from call_history ch
+    join franchise f on f.franchise_id = ch.franchise_id
+    WHERE ch.created_at BETWEEN #{startDate}::date AND #{endDate}::date
+    <if test="franchiseId != null and franchiseId != 0">
+      AND f.franchise_id = #{franchiseId}
+    </if>
+
+		UNION ALL
+
+		SELECT consultation_date::date AS date, 'consultation' AS source
+		FROM consultation
+		<bind name="dateColumn" value="'consultation_date'"/>
+		<include refid="getScheduleCalendarWhereFragment"/>
+
+		UNION ALL
+
+		SELECT reserve_at::date AS date, 'reserve' AS source
+		FROM reserve
+		<bind name="dateColumn" value="'reserve_at'"/>
+		<include refid="getScheduleCalendarWhereFragment"/>
+
+		UNION ALL
+
+		SELECT sale_date::date AS date, 'sale' AS source
+		FROM sale
+		<bind name="dateColumn" value="'sale_date'"/>
+		<include refid="getScheduleCalendarWhereFragment"/>
+
+		UNION ALL
+
+		SELECT repair_date::date AS date, 'repair' AS source
+		FROM repair
+		<bind name="dateColumn" value="'repair_date'"/>
+		<include refid="getScheduleCalendarWhereFragment"/>
+
+		UNION ALL
+
+		SELECT sale_at::date AS date, 'sale' AS source
+		FROM experience
+		<bind name="dateColumn" value="'sale_at'"/>
+		<include refid="getScheduleCalendarWhereFragment"/>
+		AND sale_at IS NOT NULL
+		) AS combined
+		GROUP BY date
+		ORDER BY date
+	</select>
+
+</mapper>

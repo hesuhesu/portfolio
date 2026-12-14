@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ctl.progress.mapper.RuleDecisionResultMapper">
+
+    <delete id="deleteByProgressStatusId">
+        DELETE FROM rule_decision_result
+        WHERE progress_status_id = #{progressStatusId}
+    </delete>
+
+    <insert id="insertRuleDecisionResults">
+        INSERT INTO rule_decision_result (
+            progress_status_id,
+            decision,
+            reason,
+            rule_id,
+            company_id,
+            `condition`,
+            risk_score,
+            weight,
+            detail,
+            purpose
+        ) VALUES
+        <foreach collection="results" item="result" separator=",">
+            (
+                #{result.progressStatusId},
+                #{result.decision},
+                #{result.reason},
+                #{result.ruleId},
+                #{result.companyId},
+                #{result.condition},
+                #{result.riskScore},
+                #{result.weight},
+                #{result.detail},
+                #{result.purpose}
+            )
+        </foreach>
+    </insert>
+
+</mapper>

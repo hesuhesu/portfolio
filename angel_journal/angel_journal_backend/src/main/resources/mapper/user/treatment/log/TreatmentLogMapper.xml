@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.healingsam.angeljournal.user.treatment.log.mapper.TreatmentLogMapper">
+
+    <select id="selectByOid">
+        SELECT *
+        FROM treatment_log
+        WHERE idx = #{oid}
+          AND dbsts = 'A'
+    </select>
+
+    <!-- 마감 확인 -->
+    <select id="selectDiaryClosing">
+        SELECT dc.school_oid,
+               dc.year,
+               dc.isClosed
+        FROM diary_closing dc
+                 INNER JOIN diary di ON dc.school_oid = di.school_oid
+                 INNER JOIN diary_log dl ON di.oid = dl.diary_oid
+        WHERE dl.oid = #{diaryLogOid}
+          AND dc.year = YEAR (di.ddate)
+          AND dc.isClosed = 'Y'
+    </select>
+
+    <select id="selectByDiaryLogOid">
+        SELECT *
+        FROM treatment_log
+        WHERE diarylog_oid = #{diaryLogOid}
+          AND dbsts = 'A'
+    </select>
+
+    <insert id="insertTreatment2" useGeneratedKeys="true" keyProperty="idx">
+        INSERT INTO ilg1004.treatment_log (diarylog_oid,
+                                           treat_cd,
+                                           medicine_oid,
+                                           treatment,
+                                           regist_dt,
+                                           update_dt,
+                                           regist_memoid,
+                                           update_memoid,
+                                           medicine_qtty,
+                                           treatment_detail, dbsts, handwriting_yn)
+        VALUES (#{diarylogOid},
+                #{treatCd},
+                #{medicineOid},
+                #{treatment},
+                NOW(),
+                NOW(),
+                #{registMemoid},
+                #{updateMemoid},
+                #{medicineQtty},
+                #{treatmentDetail}, #{dbsts}, #{handwritingYn})
+    </insert>
+
+    <!-- 처치 저장 -->
+    <insert id="insertTreatment"
+        useGeneratedKeys="true"
+        keyProperty="treatmentLogOid">
+        INSERT INTO treatment_log (diarylog_oid, medicine_oid, treat_cd, treatment,
+        treatment_detail, handwriting_yn, regist_memoid, update_memoid)
+        <choose>
+            <when
+                test='(medicineOid == null or medicineOid == "") and (treatmentCode != null and treatmentCode != "")'>
+                VALUES (#{diaryLogOid}, NULL, #{treatmentCode}, #{treatment},
+                #{treatmentDetailJson}, #{handwritingYn}, #{registMemoid}, #{updateMemoid})
+            </when>
+            <when
+                test='(medicineOid != null and medicineOid != "") and (treatmentCode == null or treatmentCode == "")'>
+                VALUES (#{diaryLogOid}, #{medicineOid}, '', #{treatment}, #{treatmentDetailJson},
+                #{handwritingYn}, #{registMemoid}, #{updateMemoid})
+            </when>
+        </choose>
+    </insert>
+
+    <!--  oid, school oid로 조회  -->
+    <select id="selectByOidAndSchoolOid">
+        SELECT *
+        FROM treatment_log tl
+                 JOIN diary_log dl ON tl.diarylog_oid = dl.oid
+                 JOIN diary d ON dl.diary_oid = d.oid
+        WHERE tl.idx = #{oid}
+          AND d.school_oid = #{schoolOid}
+    </select>
+
+    <update id="updateTreatmentLogContent">
+        UPDATE ilg1004.treatment_log
+        SET treatment     = #{treatment},
+            update_dt     = NOW(),
+            update_memoid = #{updateMemoid}
+        WHERE idx = #{idx}
+    </update>
+
+    <update id="updateAsDelete">
+        UPDATE ilg1004.treatment_log
+        SET dbsts = 'D'
+        WHERE idx = #{oid}
+    </update>
+
+    <update id="updateAsActive">
+        UPDATE ilg1004.treatment_log
+        SET dbsts = 'A'
+        WHERE idx = #{oid}
+    </update>
+
+    <!-- oid로 삭제 -->
+    <delete id="deleteByOid">
+        DELETE
+        FROM ilg1004.treatment_log
+        WHERE idx = #{oid}
+    </delete>
+
+</mapper>

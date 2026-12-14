@@ -1,0 +1,372 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.healingsam.angeljournal.user.school.mapper.SchoolMapper">
+
+    <!--  학교 검색 필터링 (페이지네이션)  -->
+    <select id="searchSchoolPagination">
+        SELECT *
+        FROM school
+        WHERE school_name LIKE CONCAT('%', #{input}, '%')
+            AND del_yn != 'Y'
+        ORDER BY school_name
+        <if test='limit != null'>
+            LIMIT #{limit}
+        </if>
+        <if test='offset != null'>
+            OFFSET #{offset}
+        </if>
+    </select>
+
+    <!--  oid로 학교 조회  -->
+    <select id="selectByOid">
+        SELECT *
+        FROM school
+        WHERE oid = #{oid}
+    </select>
+
+    <!--  학교 소속 목록 조회  -->
+    <select id="selectStudentAffiliations">
+        SELECT DISTINCT classroom,
+        grade,
+        class as class_name,
+        school_sub
+        FROM (SELECT CONCAT(grade, '-', class) AS classroom,
+        grade,
+        class,
+        CONVERT(
+		    AES_DECRYPT(
+		        UNHEX(name),
+		        '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+		    )
+		USING utf8mb4) AS name,
+        gender,
+        tocare_yn,
+        special_yn,
+        health_memo,
+        school_oid,
+        school_sub
+        FROM student
+        WHERE school_oid = #{schoolOid}
+        AND year = #{year}
+        <choose>
+            <when test='schoolSub != null'>
+                AND school_sub = #{schoolSub}
+            </when>
+            <when test='schoolType != null'>
+                AND school_sub = #{schoolType}
+            </when>
+        </choose>
+        ) AS tbl
+        ORDER BY
+            CASE
+                WHEN grade LIKE '유%' THEN 1
+                WHEN grade LIKE '만%' THEN 2
+                WHEN grade LIKE '%세' THEN 3
+                WHEN grade REGEXP '^[0-9]+$' THEN 4
+                WHEN grade LIKE '초%' THEN 5
+                WHEN grade LIKE '중%' THEN 6
+                WHEN grade LIKE '고%' THEN 7
+                ELSE 8
+            END,
+            grade
+    </select>
+
+    <select id="selectExternalStudentAffiliations">
+        SELECT DISTINCT classroom,
+        grade,
+        class as class_name,
+        school_sub
+        FROM (SELECT CONCAT(grade, '-', class) AS classroom,
+        grade,
+        class,
+        CONVERT(
+		    AES_DECRYPT(
+		        UNHEX(name),
+		        '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+		    )
+		USING utf8mb4) AS name,
+        gender,
+        tocare_yn,
+        special_yn,
+        health_memo,
+        school_oid,
+        school_sub
+        FROM external_person
+        WHERE school_oid = #{schoolOid}
+        AND type = 'ES'
+        AND year = #{year}
+        <choose>
+            <when test='schoolSub != null'>
+                AND school_sub = #{schoolSub}
+            </when>
+            <when test='schoolType != null'>
+                AND school_sub = #{schoolType}
+            </when>
+        </choose>
+        ) AS tbl
+        ORDER BY
+            CASE
+                WHEN grade LIKE '유%' THEN 1
+                WHEN grade LIKE '만%' THEN 2
+                WHEN grade LIKE '%세' THEN 3
+                WHEN grade REGEXP '^[0-9]+$' THEN 4
+                WHEN grade LIKE '초%' THEN 5
+                WHEN grade LIKE '중%' THEN 6
+                WHEN grade LIKE '고%' THEN 7
+                ELSE 8
+            END,
+            grade
+    </select>
+
+    <!--  특정 학교의 모든 학년 목록 조회  -->
+    <select id="selectSchoolGrades">
+        SELECT DISTINCT
+        grade
+        FROM (SELECT
+        grade
+        FROM student
+        WHERE school_oid = #{schoolOid}
+        <if test='year != null'>
+            AND year = #{year}
+        </if>
+        <choose>
+            <when test='schoolSub != null'>
+                AND school_sub = #{schoolSub}
+            </when>
+            <when test='schoolType != null'>
+                AND school_sub = #{schoolType}
+            </when>
+        </choose>
+        ) AS tbl
+        ORDER BY grade + 0 ASC, grade ASC
+    </select>
+
+    <!--  특정 학교의 특정 학년에 속한 반 목록 조회  -->
+    <select id="selectSchoolClasses">
+        SELECT DISTINCT
+        class as class_
+        FROM (SELECT
+        class
+        FROM student
+        WHERE school_oid = #{schoolOid}
+        AND year = #{year} AND grade = #{grade}
+        <choose>
+            <when test='schoolSub != null'>
+                AND school_sub = #{schoolSub}
+            </when>
+            <when test='schoolType != null'>
+                AND school_sub = #{schoolType}
+            </when>
+        </choose>
+        ) AS tbl
+        ORDER BY class_ + 0 ASC, class_ ASC
+    </select>
+
+    <!--  특정 학교 반에 속한 학생 목록 조회  -->
+    <select id="selectAffiliatedStudentList">
+        SELECT oid,
+        school_oid,
+        school_sub,
+        grade,
+        class as class_name,
+        CONVERT(
+		    AES_DECRYPT(
+		        UNHEX(std_no),
+		        '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+		    )
+		USING utf8mb4) AS std_no,
+		CONVERT(
+		    AES_DECRYPT(
+		        UNHEX(name),
+		        '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+		    )
+		USING utf8mb4) AS name,
+        gender,
+        tocare_yn,
+        special_yn,
+        health_memo,
+        transfered_yn,
+        caution
+        FROM student
+        WHERE school_oid = #{schoolOid}
+            AND transfered_yn != 'Y'
+        <if test='year != null and grade != null and class_ != null'>
+            AND year = #{year}
+            AND grade = #{grade}
+            AND class = #{class_}
+        </if>
+        <choose>
+            <when test='schoolSub != null'>
+                AND school_sub = #{schoolSub}
+            </when>
+            <when test='schoolType != null'>
+                AND school_sub = #{schoolType}
+            </when>
+        </choose>
+        <choose>
+            <when test="studentRegistSort == 0">
+                ORDER BY CONVERT(
+                     AES_DECRYPT(
+                         UNHEX(std_no),
+                         '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+                     )
+                    USING utf8mb4) + 0 ASC
+            </when>
+            <otherwise>
+                ORDER BY CONVERT(
+                     AES_DECRYPT(
+                         UNHEX(name),
+                         '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+                     )
+                    USING utf8mb4) ASC
+            </otherwise>
+        </choose>
+    </select>
+
+    <!--  특정 학교에 속한 교직원 목록 조회  -->
+    <select id="selectAffiliatedWorkerList">
+        SELECT oid,
+               category,
+               school_oid,
+               idfy_no,
+               CONVERT(
+				    AES_DECRYPT(
+				        UNHEX(name),
+				        '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+				    )
+				USING utf8mb4) AS name,
+               gender,
+               tocare_yn,
+               health_memo,
+               transfered_yn
+        FROM worker
+        WHERE school_oid = #{schoolOid}
+                  AND category = #{category}
+                  AND year = #{year}
+        <choose>
+            <when test="employeeRegistSort == 0">
+                ORDER BY regist_dt ASC
+            </when>
+            <otherwise>
+                ORDER BY CONVERT(
+                     AES_DECRYPT(
+                         UNHEX(name),
+                         '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+                     )
+                    USING utf8mb4) ASC
+            </otherwise>
+        </choose>
+    </select>
+
+    <!--  특정 학교 소속 학생 교직원 검색  -->
+    <select id="searchSchoolMember">
+	    SELECT 'W' AS type,
+	           oid,
+	           school_oid,
+	           department AS classroom,
+	           CONVERT(
+	               AES_DECRYPT(
+	                   UNHEX(name),
+	                   '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+	               )
+	           USING utf8mb4) AS name,
+	           gender,
+	           NULL AS grade,
+	           NULL AS class_name,
+	           category,
+	           'N' AS special_yn,
+	           tocare_yn
+	    FROM worker
+	    WHERE CONVERT(
+	              AES_DECRYPT(
+	                  UNHEX(name),
+	                  '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+	              )
+	          USING utf8mb4) LIKE CONCAT('%', #{keyword}, '%')
+	      AND school_oid = #{schoolOid}
+	      AND year = #{year}
+	
+	    UNION
+	
+	    SELECT 'S' AS type,
+	           oid,
+	           school_oid,
+	           CONCAT(grade, '-', class) AS classroom,
+	           CONVERT(
+	               AES_DECRYPT(
+	                   UNHEX(name),
+	                   '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+	               )
+	           USING utf8mb4) AS name,
+	           gender,
+               grade,
+               class AS class_name,
+               NULL category,
+               special_yn,
+               tocare_yn
+	    FROM student
+	    WHERE CONVERT(
+	              AES_DECRYPT(
+	                  UNHEX(name),
+	                  '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+	              )
+	          USING utf8mb4) LIKE CONCAT('%', #{keyword}, '%')
+	      AND school_oid = #{schoolOid}
+	      AND year = #{year}
+	      AND school_sub = #{schoolSub}
+
+	    UNION
+
+        SELECT type,
+               oid,
+               school_oid,
+               CONCAT(grade, '-', class) AS classroom,
+               CONVERT(
+                   AES_DECRYPT(
+                       UNHEX(name),
+                       '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+                   )
+                   USING utf8mb4) AS name,
+               gender,
+               grade,
+               class AS class_name,
+               NULL category,
+               special_yn,
+               tocare_yn
+        FROM external_person
+        WHERE CONVERT(
+                  AES_DECRYPT(
+                      UNHEX(name),
+                      '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+                  )
+                  USING utf8mb4) LIKE CONCAT('%', #{keyword}, '%')
+                  AND school_oid = #{schoolOid}
+                  AND year = #{year}
+          AND school_sub = #{schoolSub}
+	</select>
+
+
+    <!--  배너 제목 업데이트  -->
+    <update id="updateBannerTitle">
+        UPDATE school
+        <choose>
+            <when test='type.name() == "A"'>
+                SET memo1_name = #{title}
+            </when>
+            <when test='type.name() == "B"'>
+                SET memo2_name = #{title}
+            </when>
+        </choose>
+        WHERE oid = #{schoolOid}
+    </update>
+
+    <update id="updateBusinessNum">
+        UPDATE school
+        SET business_num = #{businessNum},
+            update_dt    = NOW()
+        WHERE oid = #{oid}
+    </update>
+</mapper>

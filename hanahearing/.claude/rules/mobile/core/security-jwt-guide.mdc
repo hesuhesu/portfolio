@@ -1,0 +1,100 @@
+---
+description: "모바일 백엔드 JWT·Security — SecurityConfig, JwtAuthenticationFilter, TokenProvider, MobileAppPrincipal"
+globs: "hanahearing_mobile/backend/**/common/config/security/**/*.java","hanahearing_mobile/backend/**/common/config/SecurityConfig.java","hanahearing_mobile/backend/**/auth/**/*.java"
+alwaysApply: false
+---
+
+# 모바일 백엔드 — JWT·Security (L0)
+
+근거: `com.hanahearing_mobile.common.config.security`, `com.hanahearing_mobile.auth`
+
+예외 코드: [`exception-guide.mdc`](exception-guide.mdc) — 토큰 계열 `CommonExceptionCode` E000010~015
+
+---
+
+## 1. 흐름 요약
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant Filter as JwtAuthenticationFilter
+    participant Token as TokenProvider
+    participant Ctx as SecurityContext
+    participant Entry as AuthenticationEntryPoint
+
+    Client->>Filter: Authorization Bearer
+    Filter->>Token: getClaimsFromToken
+    alt valid claims
+        Token-->>Filter: appCodeId customerId
+        Filter->>Ctx: MobileAppPrincipal
+    else invalid token on protected route
+        Note over Filter: fail-open — SecurityContext 미설정
+        Ctx-->>Entry: authenticated() 실패
+        Entry-->>Client: E000012 INVALID_TOKEN
+    end
+```
+
+| 컴포넌트                                                                                                                                                    | 프로필  | 역할                                   |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | -------------------------------------- |
+| [`SecurityConfig`](../../../hanahearing_mobile/backend/src/main/java/com/hanahearing_mobile/common/config/SecurityConfig.java)                              | `!test` | whitelist, stateless, CORS, EntryPoint |
+| [`JwtAuthenticationFilter`](../../../hanahearing_mobile/backend/src/main/java/com/hanahearing_mobile/common/config/security/JwtAuthenticationFilter.java)   | `!test` | Bearer → `MobileAppPrincipal`          |
+| [`TokenProvider`](../../../hanahearing_mobile/backend/src/main/java/com/hanahearing_mobile/common/config/security/TokenProvider.java)                       | `!test` | RS256 JWT 발급·검증                    |
+| [`AuthenticationEntryPoint`](../../../hanahearing_mobile/backend/src/main/java/com/hanahearing_mobile/common/config/security/AuthenticationEntryPoint.java) | `!test` | 미인증 401 JSON                        |
+
+테스트 프로필(`test`)에서는 Security 빈이 비활성 — `@WebMvcTest`는 `addFilters = false` 또는 mock principal 사용.
+
+---
+
+## 2. SecurityConfig
+
+- **whitelist** (`permitAll`): `/api/auth/**`, Swagger, `/error`
+- **그 외**: `authenticated()`
+- **세션**: `STATELESS`
+- **필터 순서**: `JwtAuthenticationFilter` → `UsernamePasswordAuthenticationFilter` 앞
+
+---
+
+## 3. JwtAuthenticationFilter
+
+- **skip**: `servletPath`가 `/api/auth/`로 시작
+- **Bearer** 헤더 있으면 `TokenProvider.getClaimsFromToken` → `MobileAppPrincipal` → `SecurityContext`
+- **토큰 오류** (`CommonException` 포함): **fail-open** — SecurityContext 설정 없이 chain 계속 → 보호 URL에서 EntryPoint 401
+- **필수 클레임**: `appCodeId`, `customerId` — 없으면 `MISSING_CLAIMS` (filter 내부 throw 후 fail-open)
+
+---
+
+## 4. TokenProvider
+
+- **알고리즘**: RS256 (`jwt.base-private-key`, `jwt.base-public-key` — yml 정본, 문서에 값 기록 금지)
+- **claims 구조**: JWT body의 `claims` 맵에 `appCodeId`, `customerId`, `code`, `customerName`
+- **sub**: `appCodeId` 문자열
+
+| 상황           | CommonExceptionCode               |
+| -------------- | --------------------------------- |
+| 키 초기화 실패 | `GENERATE_TOKEN_FAILED` (E000015) |
+| claims 맵 null | `MISSING_CLAIMS` (E000014)        |
+| 만료           | `EXPIRED_TOKEN` (E000013)         |
+| 기타 파싱 실패 | `INVALID_TOKEN` (E000012)         |
+
+---
+
+## 5. MobileAppPrincipal · Controller
+
+- [`MobileAppPrincipal`](../../../hanahearing_mobile/backend/src/main/java/com/hanahearing_mobile/common/config/security/MobileAppPrincipal.java): `appCodeId`, `customerId`, `code`, `customerName`
+- Controller: `@AuthenticationPrincipal MobileAppPrincipal principal` — **null if 금지**, 미인증은 [`auth.mdc`](auth.mdc) · EntryPoint (`CommonExceptionCode.INVALID_TOKEN`)
+
+---
+
+## 6. Auth API
+
+- 패키지: `com.hanahearing_mobile.auth`
+- OTP 로그인: `AuthenticationService` — 실패 시 `CommonExceptionCode.INVALID_OTP` / `INVALID_TOKEN`
+- reissue·login 경로: `/api/auth/**` (필터 skip)
+
+---
+
+## 7. 주의
+
+- 메인 백엔드 `@AuthenticationPrincipal User`(직원) 패턴과 **다름** — 모바일은 앱 코드·고객 JWT 기준
+- fail-open 필터 + EntryPoint 조합: 잘못된 Bearer만 보내도 chain은 통과, **인증 필요 URL**에서만 401
+- 민감 설정(JWT 키, DB)은 `application-*.yml`에만 — 규칙 문서·주석에 값 금지

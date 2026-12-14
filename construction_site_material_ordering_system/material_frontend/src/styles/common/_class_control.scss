@@ -1,0 +1,675 @@
+@use './variables';
+@use './mixins';
+
+.point {
+  color: variables.$primary-color !important;
+  font-size: inherit;
+  font-weight: inherit;
+  &.modal_point {
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: -0.5px;
+    line-height: 140%;
+  }
+}
+
+.pointer {
+  cursor: pointer;
+}
+
+.t-left {
+  text-align: left !important;
+}
+.t-center {
+  text-align: center !important;
+}
+.t-right {
+  text-align: right !important;
+}
+
+.t-444 {
+  color: #444 !important;
+}
+.t-777 {
+  color: #777 !important;
+}
+.t-75 {
+  color: #757575 !important;
+}
+.t-red {
+  color: #fe6b6b !important;
+}
+.t-primary {
+  color: variables.$primary-color !important;
+}
+.t-mini {
+  font-size: 14px;
+  color: #777;
+  display: inline-block;
+}
+
+.f-500 {
+  font-weight: 500 !important;
+}
+.f-14px {
+  font-size: 14px;
+}
+.f-16px {
+  font-size: 16px !important;
+}
+.f-18px {
+  font-size: 18px !important;
+}
+
+.lh-140 {
+  line-height: 140% !important;
+}
+.lh-160 {
+  line-height: 160% !important;
+}
+
+.separator {
+  font-size: inherit;
+  color: #d6d6d6;
+  margin: 0px 4px;
+}
+
+.divider {
+  width: 100%;
+  // margin: 0;
+  // padding: 0;
+  height: 1px;
+  background-color: #d9d9d9;
+}
+
+.required {
+  font-size: inherit;
+  color: #fe6b6b;
+  margin-left: 4px;
+  font-weight: 500;
+}
+
+span.excel {
+  width: 16px;
+  height: 16px;
+  display: inline-block;
+  background: url('/assets/icons/ico_excel.svg') no-repeat center;
+  margin-right: 4px;
+}
+
+h3.title {
+  @include mixins.font_props(500, 18px);
+  @include mixins.flex_row_center;
+
+  &::before {
+    content: '';
+    width: 15px;
+    height: 15px;
+    display: inline-block;
+    background: url('/assets/icons/title-icon.svg') no-repeat center;
+    margin-right: 10px;
+  }
+  > span.point {
+    margin-left: 5px;
+  }
+}
+
+/* 버튼 커스텀 */
+button.color1 {
+  background-color: variables.$primary-color;
+  color: #fff;
+  border-color: variables.$primary-color;
+  span {
+    color: #fff;
+  }
+  &:hover {
+    background-color: variables.$primary-color-hover;
+  }
+  &.plus {
+    @include mixins.flex_row_center;
+    &::before {
+      content: '';
+      width: 16px;
+      height: 16px;
+      display: inline-block;
+      background: url('/assets/icons/icon_plus.svg') no-repeat center;
+      margin-right: 4px;
+    }
+  }
+}
+
+button.color2 {
+  background-color: variables.$sub-color;
+  color: variables.$primary-color;
+  border-color: variables.$primary-color;
+  span {
+    color: variables.$primary-color;
+  }
+  &:hover {
+    color: variables.$primary-color-hover;
+    border-color: variables.$primary-color-hover;
+    span {
+      color: variables.$primary-color-hover;
+    }
+  }
+}
+
+button.color3 {
+  background-color: #ffeedd;
+  color: #ff6c01;
+  span {
+    color: #ff6c01;
+  }
+  &:hover {
+    background-color: #ffd8b2;
+    color: #ed6400;
+    span {
+      color: #ed6400;
+    }
+  }
+}
+
+button.grey1 {
+  background-color: #aaaaaa;
+  color: #fff;
+  span {
+    color: #fff;
+  }
+  &:hover {
+    background-color: #888888;
+  }
+}
+
+button.grey2 {
+  background-color: #f6f6f6;
+  color: #666;
+  border: 1px solid #d9d9d9;
+  span {
+    color: #666;
+  }
+  &:hover {
+    background-color: #e2e2e2;
+    border-color: #888888;
+    color: #222;
+    span {
+      color: #222;
+    }
+  }
+  &.excel {
+    @include mixins.flex_row_center;
+    &::before {
+      content: '';
+      width: 16px;
+      height: 16px;
+      display: inline-block;
+      background: url('/assets/icons/ico_excel.svg') no-repeat center;
+      margin-right: 4px;
+    }
+  }
+  &.manual {
+    @include mixins.flex_row_center;
+    &::before {
+      content: '';
+      width: 16px;
+      height: 16px;
+      display: inline-block;
+      background: url('/assets/icons/ico_manual.svg') no-repeat center;
+      margin-right: 4px;
+    }
+  }
+  &.material-register-load {
+    @include mixins.flex_row_center;
+    &::before {
+      content: '';
+      width: 16px;
+      height: 16px;
+      display: inline-block;
+      background: url('/assets/icons/ico_material_list_load_all.svg') no-repeat center;
+      margin-right: 4px;
+    }
+    &.is-refresh::before {
+      background: url('/assets/icons/ico_material_list_refresh.svg') no-repeat center;
+    }
+    &:hover::before {
+      filter: brightness(0.35);
+    }
+  }
+}
+button.line {
+  background-color: #fff;
+  color: #666;
+  border: 1px solid;
+  border-color: #d9d9d9;
+  span {
+    color: #666;
+  }
+  &:hover {
+    color: #222;
+    border-color: #888888;
+    span {
+      color: #222;
+    }
+  }
+  &.reset {
+    &::before {
+      content: '';
+      width: 12px;
+      height: 12px;
+      display: inline-block;
+      background: url('/assets/icons/reset-icon.svg') no-repeat center;
+      margin-right: 6px;
+    }
+  }
+}
+
+button.line2 {
+  background-color: #fff;
+  height: 42px;
+  width: fit-content;
+  padding: 12px 15px;
+  border-radius: 8px;
+  border: 1px solid #d9d9d9;
+  color: #222;
+  font-size: 16px;
+  &::after {
+    content: '';
+    width: 18px;
+    height: 18px;
+    display: inline-block;
+    margin-left: 10px;
+    background-size: contain;
+  }
+  &.select {
+    &::after {
+      background: url('/assets/icons/ico_select.svg') no-repeat center;
+    }
+  }
+  &.filter {
+    &::after {
+      background: url('/assets/icons/ico_btn_filter.svg') no-repeat center;
+    }
+  }
+}
+
+button.red {
+  background-color: #ffe8e8;
+  color: #fe6b6b;
+  span {
+    color: #fe6b6b;
+  }
+  &:hover {
+    background-color: #ffc3c3;
+    color: #ff5959;
+    span {
+      color: #ff5959;
+    }
+  }
+}
+
+button.search-btn {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  background-color: #fff;
+  border: 1px solid #d9d9d9;
+  background: url('/assets/icons/search-icon.svg') no-repeat center;
+  border-radius: 8px;
+  &:hover {
+    border-color: #888;
+  }
+}
+
+button.mo-search-btn {
+  width: 18px;
+  height: 18px;
+  background: url('/assets/icons/mo-header-icon1.svg') no-repeat center;
+}
+
+button.edit-btn {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  background-color: #fff;
+  border: 1px solid #d9d9d9;
+  border-radius: 8px;
+  background: url('/assets/icons/edit_icon.svg') no-repeat center;
+  &:hover {
+    border-color: #888;
+  }
+}
+button.confirm-btn {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  background-color: #fff;
+  border: 1px solid #d9d9d9;
+  border-radius: 8px;
+  background: url('/assets/icons/confirm_icon.svg') no-repeat center;
+  &:hover {
+    border-color: #888;
+  }
+}
+
+button.alarm {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  flex-shrink: 0;
+  background: url('/assets/icons/alarm-off.svg') no-repeat center;
+  background-size: contain;
+  &.on {
+    background: url('/assets/icons/alarm-on.svg') no-repeat center;
+    background-size: contain;
+  }
+  &.ver2 {
+    width: 18px;
+    height: 18px;
+    min-width: 18px;
+    background-size: contain;
+  }
+}
+
+button.logout {
+  color: variables.$primary-color;
+  font-weight: 500;
+  @include mixins.flex_row_center;
+  &::before {
+    content: '';
+    display: inline-block;
+    width: 19px;
+    height: 19px;
+    background: url('/assets/icons/logout-icon.svg') no-repeat center;
+    margin-right: 8px;
+  }
+}
+
+span.status {
+  margin: 0 auto;
+  min-width: 42px;
+  width: fit-content;
+  height: 26px;
+  padding: 4px 8px;
+  @include mixins.flex_center_center;
+  border-radius: 3px;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: center;
+  &.a {
+    background-color: #e0eeff !important;
+    color: #2c8bff !important;
+  }
+  &.b {
+    background-color: #dfdfdf !important;
+    color: #666666 !important;
+  }
+  &.c {
+    background-color: #fff4e0 !important;
+    color: #ffae2c !important;
+  }
+  &.d {
+    background-color: #ffe8e8 !important;
+    color: #fe6b6b !important;
+  }
+  &.e {
+    background-color: #e8f8ee !important;
+    color: #2f9e44 !important;
+  }
+}
+
+/* flex */
+.flex_wrap {
+  flex-wrap: wrap;
+}
+
+.flex_row {
+  @include mixins.flex_row;
+}
+.flex_row_center {
+  @include mixins.flex_row_center;
+}
+.flex_row_center_wrap {
+  @include mixins.flex_row_center_wrap;
+}
+.flex_row_between {
+  @include mixins.flex_row_between;
+}
+.flex_row_between_center {
+  @include mixins.flex_row_between_center;
+}
+
+.flex_col {
+  @include mixins.flex_col;
+}
+.flex_col_center {
+  @include mixins.flex_col_center;
+}
+.flex_col_between {
+  @include mixins.flex_col_between;
+}
+.flex_col_between_center {
+  @include mixins.flex_col_between_center;
+}
+.flex_end {
+  @include mixins.flex_end;
+}
+.flex_center_center {
+  @include mixins.flex_center_center;
+}
+
+.align_start {
+  align-items: flex-start;
+}
+
+/* flex gap */
+.g-4px {
+  gap: 4px !important;
+}
+.g-6px {
+  gap: 6px;
+}
+.g-8px {
+  gap: 8px;
+}
+.g-10px {
+  gap: 10px !important;
+}
+.g-11px {
+  gap: 11px !important;
+}
+.g-12px {
+  gap: 12px;
+}
+.g-14px {
+  gap: 14px;
+}
+.g-15px {
+  gap: 15px;
+}
+.g-16px {
+  gap: 16px;
+}
+.g-20px {
+  gap: 20px;
+}
+.g-23px {
+  gap: 23px;
+}
+
+/* margin */
+.m-auto {
+  margin: 0 auto !important;
+}
+.m-0 {
+  margin: 0px !important;
+}
+
+.mt-3px {
+  margin-top: 3px !important;
+}
+.mt-5px {
+  margin-top: 5px !important;
+}
+.mt-15px {
+  margin-top: 15px;
+}
+.mt-16px {
+  margin-top: 16px !important;
+}
+.mt-20px {
+  margin-top: 20px !important;
+}
+
+.mb-0px {
+  margin-bottom: 0px !important;
+}
+.mb-2px {
+  margin-bottom: 2px;
+}
+.mb-4px {
+  margin-bottom: 4px;
+}
+.mb-5px {
+  margin-bottom: 5px;
+}
+.mb-10px {
+  margin-bottom: 10px;
+}
+.mb-8px {
+  margin-bottom: 8px;
+}
+.mb-12px {
+  margin-bottom: 12px;
+}
+.mb-14px {
+  margin-bottom: 14px !important;
+}
+.mb-15px {
+  margin-bottom: 15px;
+}
+.mb-16px {
+  margin-bottom: 16px;
+}
+.mb-20px {
+  margin-bottom: 20px !important;
+}
+.mb-24px {
+  margin-bottom: 24px;
+}
+
+.mr-4px {
+  margin-right: 4px !important;
+}
+.mr-10px {
+  margin-right: 10px;
+}
+.mr-12px {
+  margin-right: 12px;
+}
+.mr-14px {
+  margin-right: 14px;
+}
+
+.me-20px {
+  margin-left: 20px;
+}
+
+/* padding */
+.pd_0_16 {
+  padding: 0px 16px;
+}
+.pd-8px {
+  padding: 8px;
+}
+
+.pb_10px {
+  padding-bottom: 10px !important;
+}
+
+.pr-12px {
+  padding-right: 12px !important;
+}
+
+.pt-8px {
+  padding-top: 8px !important;
+}
+
+/* width */
+.w-fit {
+  width: fit-content !important;
+}
+.w-100 {
+  width: 100% !important;
+}
+.w-auto {
+  width: auto !important;
+}
+
+.w-42px {
+  width: 42px !important;
+}
+.w-88px {
+  width: 88px !important;
+}
+.w-90px {
+  width: 90px !important;
+}
+.w-106px {
+  width: 106px !important;
+  min-width: 106px;
+}
+.w-116px {
+  width: 116px !important;
+}
+.w-120px {
+  width: 120px !important;
+}
+.w-140px {
+  width: 140px !important;
+}
+.w-180px {
+  width: 180px !important;
+}
+.w-212px {
+  width: 212px !important;
+}
+.w-213px {
+  width: 213px !important;
+}
+.w-260px {
+  width: 260px !important;
+}
+
+/* height */
+.h-100 {
+  height: 100% !important;
+}
+.h-30px {
+  height: 30px !important;
+}
+.h-32px {
+  height: 32px !important;
+}
+.h-36px {
+  height: 36px !important;
+}
+.h-42px {
+  height: 42px !important;
+}
+.h-84px {
+  height: 84px !important;
+}
+.h-118px {
+  height: 118px !important;
+}
+.h-287px {
+  height: 287px !important;
+  min-height: 287px;
+}
+.h-322px {
+  height: 322px !important;
+  min-height: 322px;
+}
+
+.flex-1 {
+  flex-grow: 1;
+}

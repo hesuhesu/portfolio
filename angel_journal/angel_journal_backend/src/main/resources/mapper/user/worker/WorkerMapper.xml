@@ -1,0 +1,314 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.healingsam.angeljournal.user.worker.mapper.WorkerMapper">
+
+    <select id="selectByOid">
+        SELECT oid,
+               school_oid,
+               category,
+               idfy_no,
+               CONVERT(
+				    AES_DECRYPT(
+				        UNHEX(name),
+				        '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+				    )
+			   USING utf8mb4) AS name,
+               gender,
+               tocare_yn,
+               health_memo,
+               regist_dt,
+               update_dt,
+               regist_memoid,
+               update_memoid,
+               department, year, transfered_yn, transfered_dt, caution, type
+        FROM worker
+        WHERE oid =#{oid}
+    </select>
+
+    <select id="selectByOidList">
+        SELECT oid,
+               school_oid,
+               category,
+               idfy_no,
+               CONVERT(
+				    AES_DECRYPT(
+				        UNHEX(name),
+				        '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+				    )
+			   USING utf8mb4) AS name,
+               gender,
+               tocare_yn,
+               health_memo,
+               regist_dt,
+               update_dt,
+               regist_memoid,
+               update_memoid,
+               department, year, transfered_yn, transfered_dt, caution, type
+        FROM worker
+        WHERE oid IN
+        <foreach collection="oid" item="i" open="(" close=")" separator=",">
+            #{i}
+        </foreach>
+    </select>
+
+    <select id="selectByOidAndSchoolOid">
+        SELECT oid,
+               school_oid,
+               category,
+               idfy_no,
+               CONVERT(
+				    AES_DECRYPT(
+				        UNHEX(name),
+				        '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+				    )
+			   USING utf8mb4) AS name,
+               gender,
+               tocare_yn,
+               health_memo,
+               regist_dt,
+               update_dt,
+               regist_memoid,
+               update_memoid,
+               department, year, transfered_yn, transfered_dt, caution, type
+        FROM worker
+        WHERE oid =#{oid}
+            AND school_oid = #{schoolOid}
+    </select>
+
+    <select id="selectWorkerListCount">
+        SELECT COUNT(*) FROM (SELECT oid,
+        school_oid,
+        category,
+        idfy_no,
+        CONVERT(
+        AES_DECRYPT(
+        UNHEX(name),
+        '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+        )
+        USING utf8mb4) AS name,
+        gender,
+        tocare_yn,
+        health_memo,
+        IFNULL(department,'') AS department,
+        transfered_yn,
+        type,
+        caution,
+        grade,
+        class AS class_name,
+        regist_dt,update_dt
+        FROM ilg1004.worker w
+        WHERE school_oid = #{schoolOid}
+        <if test='year != null and year != ""'>
+            AND w.year = #{year}
+        </if>
+
+        <if test='target != null'>
+            <choose>
+                <when test='target.name() == "CARE"'>
+                    AND w.tocare_yn = 'Y'
+                </when>
+                <when test='target.name() == "CAUTION"'>
+                    AND w.caution IS NOT NULL AND w.caution != ''
+                </when>
+                <otherwise>
+                    AND w.health_memo IS NOT NULL AND w.health_memo != ''
+                </otherwise>
+            </choose>
+        </if>
+
+        <if test='name != null and name != ""'>
+            AND CONVERT(
+            AES_DECRYPT(
+            UNHEX(w.name),
+            '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+            )
+            USING utf8mb4),
+            '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}') AS CHAR(10000) CHARACTER
+            SET utf8) LIKE
+            CONCAT('%', #{name}, '%')
+        </if>
+        <if test='state != null and state != ""'>
+            AND (
+            w.caution LIKE CONCAT('%', #{state}, '%')
+            OR w.health_memo LIKE CONCAT('%', #{state}, '%')
+            )
+        </if>
+        ) t
+    </select>
+
+    <select id="selectWorkerList">
+        SELECT * FROM (SELECT oid,
+        school_oid,
+        category,
+        idfy_no,
+        CONVERT(
+		    AES_DECRYPT(
+		        UNHEX(name),
+		        '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+		    )
+		USING utf8mb4) AS name,
+        gender,
+        tocare_yn,
+        health_memo,
+        IFNULL(department,'') AS department,
+        transfered_yn,
+        type,
+        caution,
+        grade,
+        class AS class_name,
+        regist_dt,update_dt
+        FROM ilg1004.worker w
+        WHERE school_oid = #{schoolOid}
+        <if test='year != null and year != ""'>
+            AND w.year = #{year}
+        </if>
+
+        <if test='target != null'>
+            <choose>
+                <when test='target.name() == "CARE"'>
+                    AND w.tocare_yn = 'Y'
+                </when>
+                <when test='target.name() == "CAUTION"'>
+                    AND w.caution IS NOT NULL AND w.caution != ''
+                </when>
+                <otherwise>
+                    AND w.health_memo IS NOT NULL AND w.health_memo != ''
+                </otherwise>
+            </choose>
+        </if>
+
+        <if test='name != null and name != ""'>
+            AND CONVERT(
+				    AES_DECRYPT(
+				        UNHEX(w.name),
+				        '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+				    )
+				USING utf8mb4) LIKE CONCAT('%', #{name}, '%')
+        </if>
+        <if test='state != null and state != ""'>
+            AND (
+            w.caution LIKE CONCAT('%', #{state}, '%')
+            OR w.health_memo LIKE CONCAT('%', #{state}, '%')
+            )
+        </if>
+        ) t
+        ORDER BY name ASC
+        <if test='limit != null'>
+            LIMIT #{limit}
+        </if>
+        <if test='offset != null'>
+            OFFSET #{offset}
+        </if>
+    </select>
+
+    <!--  추가  -->
+    <insert id="insertWorker" useGeneratedKeys="true"
+        keyProperty="oid">
+        INSERT INTO worker (school_oid,
+                            category,
+                            idfy_no,
+                            name,
+                            gender,
+                            tocare_yn,
+                            health_memo,
+                            regist_dt,
+                            update_dt,
+                            regist_memoid,
+                            update_memoid,
+                            department,
+                            year,
+                            transfered_yn,
+                            transfered_dt,
+                            caution,
+                            type)
+        VALUES (#{schoolOid},
+                #{category},
+                #{idfyNo},
+                HEX(AES_ENCRYPT(#{name},
+                                '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}')),
+                #{gender},
+                #{tocareYn},
+                #{healthMemo},
+                NOW(),
+                NOW(),
+                #{registMemoid},
+                #{updateMemoid},
+                #{department},
+                #{year},
+                #{transferedYn},
+                #{transferedDt},
+                #{caution},
+                #{type})
+    </insert>
+
+    <update id="updateWorkerHealth">
+        UPDATE ilg1004.worker
+        SET caution      = #{caution},
+            health_memo = #{healthMemo}
+        WHERE oid = #{workerOid}
+    </update>
+
+    <update id="updateByOid">
+        UPDATE ilg1004.worker
+        SET update_dt    = NOW(),
+            category     = #{category},
+            name         = HEX(AES_ENCRYPT(#{name},
+                                           '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}')),
+            tocare_yn    = #{tocareYn},
+            caution      = #{caution},
+            health_memo = #{healthMemo},
+            department   = #{department},
+            gender =     #{gender}
+        WHERE oid = #{oid}
+    </update>
+
+    <delete id="deleteByOid">
+        DELETE
+        FROM worker
+        WHERE oid = #{oid}
+    </delete>
+
+    <!-- ⚡ 일지 기록이 있는 교직원 OID 목록 조회 (빠른 체크용) -->
+    <select id="selectWorkersWithRecords">
+        SELECT DISTINCT dl.patient_oid, w.school_oid
+        FROM diary_log dl
+        JOIN diary d ON d.oid = dl.diary_oid
+        JOIN worker w ON w.oid = dl.patient_oid
+        WHERE dl.flag = 'W'
+          AND dl.dbsts = 'A'
+          AND d.school_oid = w.school_oid
+          AND dl.patient_oid IN
+            <foreach collection="oid" item="i" open="(" close=")" separator=",">
+                #{i}
+            </foreach>
+          AND (
+              EXISTS (SELECT 1 FROM symptom_log sl WHERE sl.diarylog_oid = dl.oid AND sl.dbsts = 'A' LIMIT 1)
+              OR EXISTS (SELECT 1 FROM treatment_log tl WHERE tl.diarylog_oid = dl.oid AND tl.dbsts = 'A' LIMIT 1)
+          )
+    </select>
+
+    <!-- ⚡ 빠른 교직원 기본 정보 조회 (삭제 체크용, 암호화 필드만 복호화) -->
+    <select id="selectBasicByOidList">
+        SELECT s.oid,
+               s.category,
+               s.school_oid,
+               s.department,
+               CONVERT(AES_DECRYPT(UNHEX(s.name), '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}') USING utf8mb4) AS name
+        FROM worker s
+        WHERE s.oid IN
+            <foreach collection="oid" item="i" open="(" close=")" separator=",">
+                #{i}
+            </foreach>
+    </select>
+
+    <delete id="deleteByOidList">
+        DELETE FROM worker
+        WHERE oid IN
+        <foreach collection="oid" item="i" open="(" close=")" separator=",">
+            #{i}
+        </foreach>
+    </delete>
+</mapper>

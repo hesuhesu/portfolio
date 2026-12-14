@@ -1,0 +1,47 @@
+---
+description: 검색·목록 페이지 — URL 쿼리·기간 기본값·페이지네이션·빈 목록 UI 재사용
+globs: ctl_frontend/src/pages/**/*
+alwaysApply: false
+---
+
+# 검색 목록 페이지
+
+필터 + 테이블 + 페이지네이션 화면은 아래 규칙을 따른다.
+
+## 1. URL 쿼리스트링
+
+- 필터·페이지·정렬 조건은 **`useDynamicSearchParams`** + **`searchParamsNavigation`** 으로 URL에 반영한다.
+- 뒤로/앞으로 가기·새로고침 시 검색 조건이 유지되어야 한다.
+- 참고: `common/hooks/useDynamicSearchParams.ts`, `pages/daily-report/main/Main.tsx`
+
+## 2. 기간 기본값
+
+- **과거 조회형**(검증일·작성일 등): **오늘 ~ 과거 2년** (`dayjs().subtract(2, 'year')` ~ `dayjs()`)
+- **미래 일정형**(예약·마감 등): 페이지 성격에 따라 **오늘 ~ 미래 2년**
+- 기본값은 `interfaces/{Tag}.ts`의 `defaultGetXxxApiForm`에 둔다.
+
+## 3. 페이지네이션
+
+- URL 기반 메인 목록: **`PaginationMain`** (`common/components/pagination/PaginationMain.tsx`)
+- 탭·모달 등 로컬 state: `PaginationSub`
+- 기본 페이지 크기는 API·`defaultGetXxxApiForm.size`와 맞춘다 (업무 진행 현황: **10**).
+
+## 4. 데이터 없음 UI
+
+- 테이블 빈 목록: **`EmptyTr`** (`common/components/empty/EmptyTr.tsx`)
+- 전체 페이지 빈 상태: `EmptyComponent` (해당 UX일 때만)
+
+## 5. 건수 표시
+
+- 검색 결과·통계 카드 건수는 로딩 전에도 **`0`** 으로 표기 (`formatNumberComma(value ?? 0)`).
+- `formatDisplayCount`의 `-` placeholder는 검색 목록 건수에는 쓰지 않는다.
+
+## 6. 구현 체크리스트
+
+| 항목         | 위치                                     |
+| ------------ | ---------------------------------------- |
+| API hook     | `src/hooks/{Tag}/useGetXxx.ts`           |
+| default form | `src/interfaces/{Tag}.ts`                |
+| URL·폼·조회  | `pages/.../main/Main.tsx`                |
+| 헤더 정렬    | `pages/.../main/hooks/*ListSort.ts`      |
+| 필터 옵션    | `pages/.../main/hooks/*FilterOptions.ts` |

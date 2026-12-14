@@ -1,0 +1,315 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.healingsam.angeljournal.user.survey.mapper.SurveyMapper">
+
+    <select id="selectByOidAndSchool">
+        SELECT *
+        FROM survey
+        WHERE oid = #{oid}
+          AND school_oid = #{schoolOid}
+    </select>
+
+    <resultMap id="surveyMap" type="com.healingsam.angeljournal.user.survey.dto.res.SurveyRes">
+        <id property="oid" column="oid"/>
+        <result property="schoolOid" column="school_oid"/>
+        <result property="schoolSub" column="school_sub"/>
+        <result property="title" column="title"/>
+        <result property="link" column="link"/>
+        <result property="content" column="content"/>
+        <result property="registDt" column="regist_dt"/>
+        <result property="updateDt" column="update_dt"/>
+
+        <collection property="questionList"
+            ofType="com.healingsam.angeljournal.user.survey.dto.res.SurveyQuestionRes">
+            <id property="oid" column="question_oid"/>
+            <result property="surveyOid" column="question_survey_oid"/>
+            <result property="content" column="question_content"/>
+            <result property="type" column="question_type"/>
+            <result property="order" column="question_order"/>
+            <result property="requireYn" column="question_require_yn"/>
+            <result property="registDt" column="question_regist_dt"/>
+            <result property="updateDt" column="question_update_dt"/>
+
+            <collection property="optionList"
+                ofType="com.healingsam.angeljournal.user.survey.dto.res.SurveyQuestionOptionRes">
+                <id property="oid" column="option_oid"/>
+                <result property="surveyQuestionOid" column="option_survey_question_oid"/>
+                <result property="content" column="option_content"/>
+                <result property="order" column="option_order"/>
+                <result property="registDt" column="option_regist_dt"/>
+                <result property="updateDt" column="option_update_dt"/>
+            </collection>
+        </collection>
+    </resultMap>
+
+    <!--  설문 서식 & 옵션 조회  -->
+    <select id="selectSurveyByOid" resultMap="surveyMap">
+        SELECT s.oid,
+               s.school_oid,
+               s.school_sub,
+               s.title,
+               s.link,
+               s.regist_dt,
+               s.update_dt,
+               s.content,
+
+               sq.oid                  AS question_oid,
+               sq.survey_oid           AS question_survey_oid,
+               sq.content              AS question_content,
+               sq.type                 AS question_type,
+               sq.order                AS question_order,
+               sq.require_yn           AS question_require_yn,
+               sq.regist_dt            AS question_regist_dt,
+               sq.update_dt            AS question_update_dt,
+
+               sqo.oid                 AS option_oid,
+               sqo.survey_question_oid AS option_survey_question_oid,
+               sqo.content             AS option_content,
+               sqo.order               AS option_order,
+               sqo.regist_dt           AS option_regist_dt,
+               sqo.update_dt           AS option_update_dt
+        FROM survey s
+                 LEFT JOIN survey_question sq ON s.oid = sq.survey_oid
+                 LEFT JOIN survey_question_option sqo ON sqo.survey_question_oid = sq.oid
+        WHERE s.oid = #{oid}
+    </select>
+
+    <!--  설문 서식 & 옵션 목록 조회  -->
+    <select id="selectSurveyList" resultMap="surveyMap">
+        SELECT s.oid,
+        s.school_oid,
+        s.school_sub,
+        s.title,
+        s.link,
+        s.regist_dt,
+        s.update_dt,
+        s.content,
+
+        sq.oid AS question_oid,
+        sq.survey_oid AS question_survey_oid,
+        sq.content AS question_content,
+        sq.type AS question_type,
+        sq.order AS question_order,
+        sq.require_yn AS question_require_yn,
+        sq.regist_dt AS question_regist_dt,
+        sq.update_dt AS question_update_dt,
+
+        sqo.oid AS option_oid,
+        sqo.survey_question_oid AS option_survey_question_oid,
+        sqo.content AS option_content,
+        sqo.order AS option_order,
+        sqo.regist_dt AS option_regist_dt,
+        sqo.update_dt AS option_update_dt
+        FROM (
+        SELECT oid
+        FROM survey
+        WHERE school_oid = #{schoolOid}
+        <if test='schoolSub != null'>
+            AND school_sub = #{schoolSub}
+        </if>
+        ORDER BY regist_dt DESC
+        <if test='size != null'>
+            LIMIT #{size}
+        </if>
+        ) AS limited_s
+        JOIN survey s ON s.oid = limited_s.oid
+        LEFT JOIN survey_question sq ON s.oid = sq.survey_oid
+        LEFT JOIN survey_question_option sqo ON sqo.survey_question_oid = sq.oid
+        ORDER BY s.regist_dt DESC, sq.order ASC, sqo.order ASC;
+    </select>
+
+    <select id="selectByOid">
+        SELECT *
+        FROM survey
+        WHERE oid = #{oid}
+    </select>
+
+    <select id="selectSurveySummaryList">
+        SELECT title, regist_dt FROM survey
+        WHERE school_oid = #{schoolOid}
+        <if test='schoolSub != null'>
+            AND school_sub = #{schoolSub}
+        </if>
+        ORDER BY regist_dt DESC
+        LIMIT #{limit}
+    </select>
+
+    <resultMap id="statisticMap"
+        type="com.healingsam.angeljournal.user.survey.dto.res.SurveyStatisticRes">
+        <id column="survey_oid" property="surveyOid"/>
+        <result column="survey_title" property="surveyTitle"/>
+        <result column="total_answer_count" property="totalAnswerCount"/>
+        <collection property="surveyQuestionList"
+            ofType="com.healingsam.angeljournal.user.survey.dto.res.SurveyStatisticRes$SurveyQuestionInfo">
+            <id column="survey_question_oid" property="surveyQuestionOid"/>
+            <result column="survey_question_content" property="surveyQuestionContent"/>
+            <result column="survey_question_type" property="surveyQuestionType"/>
+            <collection property="surveyAnswerList"
+                ofType="com.healingsam.angeljournal.user.survey.dto.res.SurveyStatisticRes$SurveyAnswerInfo">
+                <id column="survey_question_option_oid" property="surveyQuestionOptionOid"/>
+                <result column="survey_question_option_content"
+                    property="surveyQuestionOptionContent"/>
+                <result column="survey_question_option_order"
+                    property="surveyQuestionOptionOrder"/>
+                <result column="survey_subjective_answer_content"
+                    property="surveySubjectiveAnswerContent"/>
+                <result column="answer_count" property="answerCount"/>
+            </collection>
+        </collection>
+    </resultMap>
+
+    <select id="selectStatistic" resultMap="statisticMap">
+        SELECT s.oid                                                      AS survey_oid,
+               s.title                                                    AS survey_title,
+               sq.oid                                                     AS survey_question_oid,
+               sq.content                                                 AS survey_question_content,
+               sq.type                                                    AS survey_question_type,
+               COALESCE(sqo.oid, NULL)                                    AS survey_question_option_oid,
+               CASE WHEN sq.type = 0 THEN sqo.content ELSE NULL END       AS survey_question_option_content,
+               sqo.order                                                  AS survey_question_option_order,
+               CASE WHEN sq.type = 1 THEN sa.answer_content ELSE NULL END AS survey_subjective_answer_content,
+               COUNT(CASE
+                         WHEN sq.type = 0 AND sa.oid IS NOT NULL THEN 1
+                         WHEN sq.type = 1 AND sa.oid IS NOT NULL THEN 1
+                         ELSE NULL END)                                   AS answer_count,
+               SUM(COUNT(CASE
+                             WHEN sq.type = 0 AND sa.oid IS NOT NULL THEN 1
+                             WHEN sq.type = 1 AND sa.oid IS NOT NULL THEN 1
+                             ELSE NULL END))                                 OVER()                             AS total_answer_count
+        FROM survey s
+                 JOIN survey_question sq ON sq.survey_oid = s.oid
+                 LEFT JOIN survey_question_option sqo ON sqo.survey_question_oid = sq.oid
+                 LEFT JOIN survey_answer sa ON sa.survey_question_oid = sq.oid AND
+                                               (sq.type = 1 OR sa.survey_question_option_oid = sqo.oid)
+        WHERE s.oid = #{oid}
+        GROUP BY s.oid, s.title, sq.oid, sq.content, sq.type, sqo.oid, sqo.content,
+                 sa.answer_content
+        ORDER BY sq.order, sqo.order, sa.regist_dt
+    </select>
+
+    <select id="selectByLink" resultMap="surveyMap">
+        SELECT s.oid,
+               s.school_oid,
+               s.school_sub,
+               s.title,
+               s.link,
+               s.regist_dt,
+               s.update_dt,
+               s.content,
+
+               sq.oid                  AS question_oid,
+               sq.survey_oid           AS question_survey_oid,
+               sq.content              AS question_content,
+               sq.type                 AS question_type,
+               sq.order                AS question_order,
+               sq.require_yn           AS question_require_yn,
+               sq.regist_dt            AS question_regist_dt,
+               sq.update_dt            AS question_update_dt,
+
+               sqo.oid                 AS option_oid,
+               sqo.survey_question_oid AS option_survey_question_oid,
+               sqo.content             AS option_content,
+               sqo.order               AS option_order,
+               sqo.regist_dt           AS option_regist_dt,
+               sqo.update_dt           AS option_update_dt
+        FROM survey s
+                 LEFT JOIN survey_question sq ON s.oid = sq.survey_oid
+                 LEFT JOIN survey_question_option sqo ON sqo.survey_question_oid = sq.oid
+        WHERE link = #{link}
+    </select>
+
+    <select id="hasAnswer" resultType="boolean">
+        SELECT COUNT(*) > 0
+        FROM survey_answer sa
+                 JOIN survey_question sqo ON sa.survey_question_oid = sqo.oid
+        WHERE sqo.survey_oid = #{surveyOid}
+    </select>
+
+    <!--  설문서식 생성  -->
+    <insert id="insertSurvey" useGeneratedKeys="true" keyProperty="oid">
+        INSERT INTO survey (title,
+                            link,
+                            regist_dt,
+                            update_dt, school_oid, school_sub, content)
+        VALUES (#{title},
+                #{link},
+                NOW(),
+                NOW(),
+                #{schoolOid},
+                #{schoolSub}, #{content})
+    </insert>
+
+    <!--  설문서식 질문 목록 저장  -->
+    <insert id="insertSurveyQuestion" useGeneratedKeys="true" keyProperty="oid">
+        INSERT INTO survey_question (survey_oid,
+                                     content,
+                                     type,
+                                     require_yn,
+                                     `order`,
+                                     regist_dt,
+                                     update_dt)
+        VALUES (#{surveyOid},
+                #{content},
+                #{type},
+                #{requireYn},
+                #{order},
+                NOW(),
+                NOW())
+    </insert>
+
+    <!--  설문서식 객관식 옵션 저장  -->
+    <insert id="insertSurveyQuestionOption" useGeneratedKeys="true" keyProperty="oid">
+        INSERT INTO survey_question_option (survey_question_oid,
+        content,
+        `order`,
+        regist_dt,
+        update_dt)
+        VALUES
+        <foreach collection="list" item="list" separator=",">
+            (#{list.surveyQuestionOid},
+            #{list.content},
+            #{list.order},
+            NOW(),
+            NOW())
+        </foreach>
+    </insert>
+
+    <!--  답변 저장  -->
+    <insert id="insertSurveyAnswer" useGeneratedKeys="true" keyProperty="oid">
+        INSERT INTO ilg1004.survey_answer
+        (survey_question_option_oid, answer_content, regist_dt, update_dt, survey_question_oid)
+        VALUES (#{surveyQuestionOptionOid}, #{answerContent}, NOW(), NOW(), #{surveyQuestionOid})
+    </insert>
+
+    <update id="updateLink">
+        UPDATE survey
+        SET update_dt = NOW(),
+            link      = #{link}
+        WHERE oid = #{oid}
+          AND school_oid = #{schoolOid}
+    </update>
+
+    <update id="updateSurvey">
+        UPDATE survey
+        SET update_dt = NOW(),
+            title     = #{title},
+            content   = #{content}
+        WHERE oid = #{oid}
+    </update>
+
+    <delete id="deleteByOid">
+        DELETE
+        FROM survey
+        WHERE oid = #{oid}
+          AND school_oid = #{schoolOid}
+    </delete>
+
+    <delete id="deleteQuestionBySurveyOid">
+        DELETE
+        FROM survey_question
+        WHERE survey_oid = #{surveyOid}
+    </delete>
+</mapper>

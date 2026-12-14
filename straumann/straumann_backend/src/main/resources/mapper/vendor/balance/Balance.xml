@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.straumann.vendor.balance.mapper.BalanceMapper">
+    <insert id="insertBalanceList">
+        INSERT INTO transaction_balance (
+                                         code,
+                                         total_balance,
+                                         within_90_days,
+                                         days_91_120_balance,
+                                         days_121_150_balance,
+                                         days_151_180_balance,
+                                         days_181_210_balance,
+                                         over_211_days_balance,
+                                         base_date,
+                                         identify_key,
+                                         address,
+                                         country,
+                                         currency
+
+        )
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.code},
+                #{item.totalBalance},
+                #{item.withIn90Days},
+                #{item.days91_120Balance},
+                #{item.days121_150Balance},
+                #{item.days151_180Balance},
+                #{item.days181_210Balance},
+                #{item.over211DaysBalance},
+                #{item.baseDate},
+                #{item.identifyKey},
+                #{item.address},
+                #{item.country},
+                #{item.currency}
+            )
+        </foreach>
+
+    </insert>
+    
+    <resultMap id="getBalanceResMap" type="com.straumann.vendor.balance.dto.res.GetBalanceRes">
+        <result property="totalBalance" column="total_balance"/>
+        <result property="withIn90Days" column="within_90_days"/>
+        <result property="days91_120Balance" column="days_91_120_balance"/>
+        <result property="days121_150Balance" column="days_121_150_balance"/>
+        <result property="days151_180Balance" column="days_151_180_balance"/>
+        <result property="days181_210Balance" column="days_181_210_balance"/>
+        <result property="over211DaysBalance" column="over_211_days_balance"/>
+        <result property="baseDate" column="base_date"/>
+    </resultMap>
+
+    <select id="selectBalanceWithCode" resultMap="getBalanceResMap">
+        SELECT
+            tb.id AS id,
+            tb.total_balance,
+            tb.within_90_days,
+            tb.days_91_120_balance,
+            tb.days_121_150_balance,
+            tb.days_151_180_balance,
+            tb.days_181_210_balance,
+            tb.over_211_days_balance,
+            tb.base_date,
+            tb.created_at,
+            tb.updated_at,
+            tb.identify_key
+        FROM transaction_balance tb
+        <if test="user.role == 2">
+            JOIN vendor v ON v.code = tb.code AND v.manager_id = #{user.uid}
+        </if>
+        <if test="user.role == 4">
+            JOIN vendor v ON v.code = tb.code
+                AND (
+                    v.manager_id = #{user.uid}
+                    OR v.manager_id IN (
+                        SELECT m.member_sgrp
+                        FROM sales_team_member m
+                        INNER JOIN sales_team t ON t.team_code = m.team_code
+                        WHERE t.leader_sgrp = #{user.uid}
+                    )
+                )
+        </if>
+        <if test="req.code != null and req.code != ''">
+            WHERE tb.code = #{req.code}
+        </if>
+        ORDER BY tb.base_date DESC
+        LIMIT #{req.size} OFFSET #{req.offset}
+    </select>
+
+    <select id="selectBalanceWithCodeCount">
+        SELECT
+            COUNT(*)
+        FROM transaction_balance tb
+        <if test="user.role == 2">
+            JOIN vendor v ON v.code = tb.code AND v.manager_id = #{user.uid}
+        </if>
+        <if test="user.role == 4">
+            JOIN vendor v ON v.code = tb.code
+                AND (
+                    v.manager_id = #{user.uid}
+                    OR v.manager_id IN (
+                        SELECT m.member_sgrp
+                        FROM sales_team_member m
+                        INNER JOIN sales_team t ON t.team_code = m.team_code
+                        WHERE t.leader_sgrp = #{user.uid}
+                    )
+                )
+        </if>
+        <if test="req.code != null and req.code != ''">
+            WHERE tb.code = #{req.code}
+        </if>
+    </select>
+
+    <delete id="deleteBalance">
+        DELETE FROM transaction_balance
+        WHERE id = #{req.id}
+    </delete>
+
+    <delete id="deleteBalancePerKey">
+        DELETE FROM transaction_balance
+        WHERE identify_key = #{req.identifyKey}
+    </delete>
+</mapper>

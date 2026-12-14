@@ -1,0 +1,42 @@
+---
+description: "판매 모듈에서 참조하는 DB 테이블 목록"
+globs: "hanahearing_backend/**/sale/**/*.java","hanahearing_backend/**/resources/mapper/sale/**/*.xml"
+alwaysApply: false
+---
+
+# 판매 — 테이블 참조
+
+본 모듈의 Mapper XML에서 참조하는 DB 테이블 목록입니다. (모듈 내 영향 범위 파악용)
+
+## 테이블 목록
+
+| 테이블명 | 참조 위치 | 용도(한 줄) |
+|----------|-----------|-------------|
+| sale | SaleMapper.xml (getSaleList, insertSaleDetail, updateSaleDetail 등) | 판매 마스터·상태·인도·서명 |
+| sale_detail | SaleMapper.xml (insertSaleDetailItem, updateSaleDetailItem, getPresaleList 등) | 판매 품목·재고·선결제 |
+| product | SaleMapper.xml (getSaleList, getSaleDetailBySaleId, getPresaleList 등) | 상품명·가격·카테고리 |
+| customer | SaleMapper.xml (getSaleList, getSaleDetailBySaleId, getPresaleList 등) | 고객명·연락처 |
+| user | SaleMapper.xml (getSaleDetailBySaleId, getSaleForCustomerMiddleCard 등) | 담당자명 (SQL에서 `"user"`) |
+| customer_phone_number | SaleMapper.xml (getSaleDetailBySaleId, getPresaleList 등) | 고객 대표 연락처 |
+| inventory | SaleMapper.xml (getSaleDetailBySaleId, updateSaleDetailInventoryId 등) | 판매 재고·시리얼·상태 |
+| manufacturer | SaleMapper.xml (getSaleDetailBySaleId, getPresaleList 등) | 제조사명 |
+| product_category | SaleMapper.xml (getSaleDetailBySaleId, getPresaleList 등) | 상품 카테고리명 |
+| franchise | SaleMapper.xml (getSaleDetailBySaleId, getSaleForCustomerMiddleCard 등) | 가맹점명 |
+| sales_purchase_history | SaleMapper.xml (getSalePaySumBySaleId, getSalePayItemBySaleId, getPresaleList 등) | 판매 결제 내역 |
+| sale_file | SaleMapper.xml (updateSaleDeliverSignature, getSaleDeliverBySaleId 등) | 인도 서명 파일 |
+| product_hearing_aid_detail | SaleMapper.xml (getPresaleList) | 선결제 상품 타입·가격 |
+| orders_item | SaleMapper.xml (getPresaleList, getPresaleCount) | 선결제-주문 품목 연결 |
+| platform | SaleMapper.xml (getPresaleList) | 플랫폼명 |
+
+### Mapper XML 검증 근거 (`SaleMapper.xml`)
+
+- **`getSaleList` / `getSaleListCount`**: `getSaleListFragment` — `FROM sale s` → `LEFT JOIN sale_detail`, `product`, `customer`; 보청기 필터는 서브쿼리로 `sale_detail`+`product`(category_id=1).
+- **`getSaleDetailBySaleId`**: `sale` → `"user"`, `customer`, `customer_phone_number`(default), `sale_detail`, `product`, **`inventory`(sd.inventory_id)**, `manufacturer`, `product_category`, `franchise`.
+- **`getSaleDetailItemBySaleId`**: *(Java 미사용)* `sale` → `sale_detail`, `product`, **`inventory`(i.product_id = sd.product_id)** — 상세 헤더 쿼리와 재고 조인 방식이 다름.
+- **`getSalePaySumBySaleId` / `getSalePayItemBySaleId`**: `sale_detail` 합계·`sales_purchase_history`(ref_table_name=`sale`, is_deleted).
+- **`insertSaleDetail` / `insertSaleDetailItem`**: `INSERT INTO sale` / `sale_detail`.
+- **`updateSaleDeliverSignature`**: `sale_file` UPSERT (`DELIVERY_SIGNATURE`).
+- **`getSaleDeliverBySaleId` / `deleteSaleDeliver`**: `sale_file`.
+- **`getPresaleList` / `getPresaleCount`**: `sale`, `sale_detail`, `customer`, `customer_phone_number`, `product`, `platform`, `manufacturer`, `product_category`, `product_hearing_aid_detail`, `orders_item`, 집계 서브쿼리 `sales_purchase_history`(type=2).
+- **`requestMobilePaymentCheck`**: `sales_purchase_history`(approval_no, unique_no).
+- **`deleteSaleDetailItem`**: `DELETE FROM sale_detail WHERE sale_id`.

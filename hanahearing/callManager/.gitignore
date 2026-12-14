@@ -1,0 +1,22 @@
+# callManager 로컬 산출·KT 런타임 상태 (벤더 DLL/API 바이너리는 추적 유지)
+
+# 로컬 빌드 덤프
+_build_check/
+_build_check*/
+
+# KT COM 런타임 DB/로그 (실행 중 변경·shm/wal/롤링 백업)
+*.dat-shm
+*.dat-wal
+*.bip
+BytoFcLog.dat
+**/BytoFcLog.dat
+KPA_API.dat
+**/KPA_API.dat
+KPD_API.dat
+**/KPD_API.dat
+KPS.dat
+**/KPS.dat
+KPA_API.dat.*.dat
+**/KPA_API.dat.*.dat
+KPD_API.dat.*.dat
+**/KPD_API.dat.*.dat

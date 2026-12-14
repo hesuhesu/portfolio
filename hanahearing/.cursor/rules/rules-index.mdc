@@ -1,0 +1,361 @@
+---
+description: 규칙 폴더 인덱스 - 백엔드/프론트엔드별 mdc 규칙 목록
+alwaysApply: false
+tags: [pinned]
+---
+
+# 📑 .cursor/rules 규칙 인덱스
+
+규칙은 **레포 루트**의 `.cursor/rules/` 아래에만 두며, 그 안에서는 **`backend/`**, **`frontend/`**, **`mobile/`**, **`callmanager/`**, **`memory/`**, **`ai-chatbot/`** 등으로 나뉩니다.  
+(하위 프로젝트 폴더에 규칙을 흩어 두지 않고 **한곳에서** 관리합니다.)
+
+---
+
+## 🔍 빠른 탐색 섹션
+
+### Core 규칙 (공통)
+
+<details>
+<summary>클릭하여 펼치기 — 백엔드/프론트엔드 공통 패턴</summary>
+
+#### 백엔드 공통
+
+- [`guide.mdc`](backend/core/guide.mdc) — **core 폴더 안내**(규격 인덱스·도메인 guide와 구분; 비즈니스 Mapper 없음)
+- [`guide.mdc`](backend/exception/guide.mdc) — **전역 예외** — `ExceptionAdvice`·`CommonException`·`ExceptionCode`·`*ExceptionHandler`
+- [`guide.mdc`](backend/scheduler/guide.mdc) — **`@Scheduled` 횡단** — `CommonScheduler`·모듈별 `*Scheduler`·캘린더 도메인 [`schedule/guide`](backend/schedule/guide.mdc) 와 구분
+- [`tables.mdc`](backend/core/tables.mdc) — core는 DB/Mapper 대응 없음(L0 명시)
+- [`checklist.mdc`](backend/core/checklist.mdc) — PR 체크리스트 (계층 분리, 네이밍, API, 트랜잭션)
+- [`lombok.mdc`](backend/core/lombok.mdc) — Lombok 어노테이션 규칙
+- [`enum-label.mdc`](backend/core/enum-label.mdc) — enum 표시명은 DTO 한 줄 getter 없이 `labelOf`·`getDescriptionSafe`를 직접 호출
+- [`dto-structure.mdc`](backend/core/dto-structure.mdc) — DTO 폴더 구조 (Request/Response)
+- [`dto-validation.mdc`](backend/core/dto-validation.mdc) — Jakarta Bean Validation
+- [`integration-test-auth.mdc`](backend/core/integration-test-auth.mdc) — 통합 테스트 JWT
+- [`context-survey.mdc`](backend/core/context-survey.mdc) — 백엔드 컨텍스트 조사 절차(DDL·Mapper·API·데이터플로우)
+- [`module-tables-spec.mdc`](backend/core/module-tables-spec.mdc) — tables.mdc 작성 규격
+
+#### 프론트엔드 공통
+
+- [`modal.mdc`](frontend/core/modal.mdc) — 모달 컴포넌트 패턴
+- [`tooltip.mdc`](frontend/core/tooltip.mdc) — 호버 툴팁·팝업 — react-tooltip `Tooltip` 공용 패턴 재사용
+- [`file-preview.mdc`](frontend/core/file-preview.mdc) — 파일 서버 미리보기·`FileServerPreviewModalInner`·`fileExtensionUtils`·공지 첨부
+- [`notice-modal-root-flow.mdc`](frontend/core/notice-modal-root-flow.mdc) — `PostLoginModalGate`(공지 `NoticeChecker` → 설문 `SurveyPromptChecker`)·쿠키·unread·`GET /api/survey` 안내 플로우
+- [`global-spinner-mutation.mdc`](frontend/core/global-spinner-mutation.mdc) — 쓰기 API·`useMutation`·전역 스피너·warning callback
+- [`franchise-id-filter.mdc`](frontend/core/franchise-id-filter.mdc) — 가맹점 필터 컴포넌트
+- [`franchise-id-flow.mdc`](frontend/core/franchise-id-flow.mdc) — 가맹점 ID 흐름
+- [`route-access-layout-guard.mdc`](frontend/core/route-access-layout-guard.mdc) — `routeAccess`·PrivateLayout·Role/Mobile 가드·menuList 정합
+- [`context-survey.mdc`](frontend/core/context-survey.mdc) — 프론트엔드 컨텍스트 조사 절차(라우트·데이터플로우·API 호출 순서)
+- [`checklist.mdc`](frontend/core/checklist.mdc) — PR 체크리스트
+
+</details>
+
+### 🔥 핵심 비즈니스 가이드 (자주 참조)
+
+- [`guide.mdc`](backend/sale-experience/guide.mdc) — ⭐ **판매·체험 심층 가이드** (신규 온보딩 필수)
+- [`guide.mdc`](backend/customer/guide.mdc) — 고객 도메인 API·타모듈 연동 요약 (L1)
+- [`guide.mdc`](frontend/customer/guide.mdc) — 고객 화면 라우트·`api/customer` 모듈·상세 3열·타 API 연동 요약
+- [`service-journey.mdc`](backend/customer/service-journey.mdc) — 서비스 여정 정본
+- [`guide.mdc`](backend/reserve-sms/guide.mdc) — 예약 문자 백엔드(L1)
+- [`reserve-sms-workflow.mdc`](backend/reserve-sms/reserve-sms-workflow.mdc) — SMS FE/BE 공통 플로우
+
+### 🏷️ 태그 설명
+
+| 태그          | 의미               | 예시                     |
+| ------------- | ------------------ | ------------------------ |
+| 🔥 hot        | 자주 수정되는 규칙 | sale-experience 가이드   |
+| 📌 pinned     | 신규 온보딩 필수   | guide.mdc, ONBOARDING.md |
+| ⚠️ deprecated | 비활성화 예정      | 없음                     |
+
+---
+
+## 도메인 규칙 갱신 우선순위 (대형 레포 · 세션 분할)
+
+한 세션에서 **도메인 규칙 하나**만 다듬을 때 권장 순서. 앞쪽을 먼저 맞추고 뒤로 진행한다.
+
+| 순위 | 영역               | 시작 파일                                                                                                    |
+| ---- | ------------------ | ------------------------------------------------------------------------------------------------------------ |
+| 1    | 판매·체험 (백엔드) | `backend/sale-experience/guide.mdc`                                                                          |
+| 2    | 판매·체험 (프론트) | `frontend/sale-experience/customer-detail-cards.mdc`                                                         |
+| 3    | 예약 문자          | `backend/reserve-sms/guide.mdc` → `reserve-sms-workflow.mdc` → 프론트 `frontend/reserve-sms/reserve-sms.mdc` |
+| 4    | 고객 서비스 여정   | `backend/customer/service-journey.mdc` → 세부 문서들                                                         |
+| 5    | 고객 통화 AI 분류  | `backend/customer/call-ai-classification.mdc` / `frontend/customer/call-ai-classification.mdc`               |
+
+레포 척추·명령어는 루트 [`CLAUDE.md`](../../CLAUDE.md) 에 유지한다.
+
+---
+
+## 루트 (항상 적용)
+
+| 파일                            | 설명                                                                                                          |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `project-overview.mdc`          | 프로젝트 개요, 전역 규칙, 백엔드/프론트 공통 요약 (alwaysApply)                                               |
+| `korean-comments-llm-hints.mdc` | 한글 주석(LLM·리뷰 힌트) 원칙 + 과밀 방지·클린코드 요지; globs `**/*.java`, `**/*.tsx`, `**/*.ts` (선택 적용) |
+
+---
+
+## memory/ (장기 메모 · workflow-memory-sync)
+
+경로: `.cursor/rules/memory/`
+
+| 파일                                            | 설명                                                                                                                                                                      |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `session-memory-flyway-migrations.mdc`          | Flyway `V202604*` 서비스여정 블록 **파일 인덱스**·삭제·통합된 버전 안내 (SQL 경로 정본)                                                                                   |
+| `session-memory-frontend-jest.mdc`              | Frontend Jest — `serviceJourney` invalidateQueries 단위 테스트, `react-router-dom` `moduleNameMapper`, `npm test --watchAll=false`                                        |
+| `session-memory-service-journey-files.mdc`      | 서비스여정 첨부 — API `fileUrl` 의미, `hanahearingFile/service_journey/{fileKey}`, `service_journey_file`·CommonFile 공통 경로, 삭제 시 file_key 공유, FE `mw-620px` 함정 |
+| `session-memory-service-journey-exceptions.mdc` | 예외 처리 교훈 — `CommonException` 계층, `ExceptionCode.E1X00XX`, 글로벌 핸들러 매핑                                                                                      |
+| `session-memory-board-survey.mdc`               | 게시판 설문 — 로그인 후 `SurveyPromptChecker`(가맹 전용)·쿠키·`option-respondents` API·결과 모달 경로 인덱스 (`feature/설문조사` 2026-05-13)                              |
+| `session-memory-product-charging-type.mdc`      | 보청기 구분 `chargingType` — `CH`/`BA`·상품·재고·주문 필터 API·화면 경로·함정 (2026-05-21)                                                                                |
+| `session-memory-callai-simplify-deferred.mdc`   | 통화 AI callai — Phase 1–2 simplify 완료 후 보류 백로그(비동기 분류·CaseReport hot path·Sheets H열·DraftAssembler 분할 등)                                                |
+| `session-memory-mobile-backend-exceptions.mdc`  | `hanahearing_mobile/backend` — 정본 `mobile/core/exception-guide.mdc` 링크·`ExceptionCode`/`CommonExceptionCode` 요약                                                     |
+| `session-memory-misc-sale-inventory.mdc`        | 기타판매(과세/배터리) — `sale_detail.inventory_id` 연결·취소 시 반품완료(5)·고아 정리 Flyway `V202607291200`                                                              |
+| `session-memory-van-payment-fail-log.mdc`       | VAN 결제 실패 DB 로그 — `van_payment_fail_log`, `POST /api/van/payment-fail-log`, FE util·6 payment hooks, BE_PERSIST catch                                               |
+
+---
+
+## 백엔드 (backend/)
+
+### backend/config/ — Spring 빈(`com.hanahearing.config`)
+
+횡단 설정: Mapper·DB 테이블 없음. 이름이 `config` 인 **다른 패키지**(예: 통화 AI `customer/.../callai/config`)와 혼동하지 않음.
+
+| 파일            | 설명                                                                                       | 적용 대상                                                 |
+| --------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------- |
+| **`guide.mdc`** | Swagger 그룹(local/dev)·mTLS WebClient(`mtls.*`)·바로빌 `BarobillApiService` 타모듈 주입처 | `hanahearing_backend/**/com/hanahearing/config/**/*.java` |
+| `tables.mdc`    | Mapper 없음(L0)·`callai/config` 범위 안내                                                  | 동일                                                      |
+
+---
+
+### backend/core/ — 공통
+
+| 파일                        | 설명                                                                                                           | 적용 대상                                          |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| **`guide.mdc`**             | 규격 폴더 L1 안내 — 파일 인덱스·도메인 `guide` 와 구분·`DOMAIN_RULES_ROADMAP` 연결                             | `.cursor/rules/backend/core/**/*.mdc`              |
+| `tables.mdc`                | core는 Java/Mapper 모듈 아님 — DB 테이블 목록 없음(L0)                                                         | 동일                                               |
+| `checklist.mdc`             | 백엔드 PR 체크리스트 (계층 분리, 네이밍, API, 트랜잭션, **CommonFile/`{domain}_file`/`hanahearingFile`** 요지) | `**/*.java`, `**/resources/**/*.xml`               |
+| `lombok.mdc`                | Lombok 어노테이션 규칙 (Entity, DTO, Model)                                                                    | `**/*.java`                                        |
+| `enum-label.mdc`            | enum 표시명은 DTO 한 줄 getter 없이 호출부에서 `labelOf`·`getDescriptionSafe`를 직접 사용                      | `**/dto/**/*.java`, experience·inventory 표시명    |
+| `dto-structure.mdc`         | DTO 폴더 구조 (요청/응답 기능별 계층화)                                                                        | `**/dto/**/*.java`                                 |
+| `dto-validation.mdc`        | Request DTO 유효성 검증 (Jakarta Bean Validation)                                                              | `**/dto/request/**/*.java`, `**/dto/req/**/*.java` |
+| `context-survey.mdc`        | 백엔드 컨텍스트 조사 절차 — DDL·Mapper·API·데이터플로우 최신화 체크리스트                                      | 백엔드 도메인 문서 조사·갱신 전                    |
+| `module-tables-spec.mdc`    | 모듈별 테이블 MDC 작성 시 에이전트 공통 규격 (출력 형식, 수집 범위, 모듈–Mapper 매핑)                          | tables 문서 생성 시 참조                           |
+| `integration-test-auth.mdc` | 통합 테스트 JWT — 로그인 API·`IntegrationTestAuthSupport`·context-path·JVM 캐시                                | `hanahearing_backend/src/test/**/*.java`           |
+
+### backend/domain/ — MyBatis 엔티티 패키지 (횡단)
+
+Java `com.hanahearing.domain` 만을 다룬다 (`*.dto` 나 `customer/.../servicejourney/domain` 과 혼동 금지).
+
+| 파일            | 설명                                                                                           | 적용 대상                                                                       |
+| --------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| **`guide.mdc`** | 엔티티·enum 역할·MyBatis `resultType`/중첩 매핑·타 패키지와 이름 구분·수정 시 체크 포인트 (L1) | `hanahearing_backend/**/com/hanahearing/domain/**/*.java`, `**/mapper/**/*.xml` |
+| `tables.mdc`    | 본 패키지에 Mapper XML 없음(L0)·DB 테이블 추적은 기능 모듈 `tables.mdc` 에 위임                | 동일 패키지 `*.java`                                                            |
+
+### backend/exception/ — 전역 예외 (횡단)
+
+| 파일            | 설명                                                                                                                          | 적용 대상                                                    |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| **`guide.mdc`** | `ExceptionAdvice` 응답 매핑·`CommonException`/`BarobillException`/`ExcelParsingException`·`ExceptionCode`·`*ExceptionHandler` | `hanahearing_backend/**/com/hanahearing/exception/**/*.java` |
+| `tables.mdc`    | Mapper·DB 테이블 없음(L0) — 예외 타입은 Java·enum 정본                                                                        | 동일 패키지 규칙 참조 시                                     |
+
+### backend/scheduler/ — `@Scheduled` 주기 작업 (횡단)
+
+패키지 `com.hanahearing.scheduler` 및 프로젝트 내 `*Scheduler.java`. **일정 캘린더 API**는 `com.hanahearing.schedule` → [`schedule/guide.mdc`](schedule/guide.mdc).
+
+| 파일            | 설명                                                                                                      | 적용 대상                                                                  |
+| --------------- | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| **`guide.mdc`** | L1 인덱스 — 크론·클래스·타모듈 위임(`CommonScheduler`, `OrdersScheduler`, 설문·팩스·세금·통화 AI 복구 등) | `hanahearing_backend/**/*Scheduler.java`, `**/scheduler/**/*.java`         |
+| `tables.mdc`    | 전용 Mapper 없음(L0)·DB는 위임 도메인 `tables.mdc` 로 추적                                                | 동일·[`module-tables-spec` 매핑](backend/core/module-tables-spec.mdc) 참조 |
+
+### backend/{module}/ — 도메인별 규칙
+
+각 백엔드 모듈별 폴더에 **`tables.mdc`**(해당 모듈 Mapper XML 에서 참조하는 DB 테이블 목록) 를 두며, 중요 도메인은 추가 가이드도 함께 배치됩니다.
+
+#### 🔵 tables.mdc 기반 도메인 (40+ 개)
+
+표준 템플릿: `[도메인]/tables.mdc` — 테이블명 | 참조 위치 | 용도 (한 줄)
+
+| 도메인                  | 경로                                                                                      | 주요 내용                                                                                                                                                           |
+| ----------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| account                 | `backend/account/tables.mdc`, `backend/account/guide.mdc`                                 | 예치금·후입금 — DB 표(`tables`)·로직 요약(`guide`: API, `spend`/환불, 청구 납부·타모듈 의존)                                                                        |
+| alert                   | `backend/alert/tables.mdc`, `backend/alert/guide.mdc`                                     | 로직 요약(`guide`)·테이블 참조(`tables`). API·`ref_type`·타 모듈 발신·설문 예외(SurveyService)                                                                      |
+| authentication          | `backend/authentication/tables.mdc`, `backend/authentication/guide.mdc`                   | JWT·Security·로그인 API·프론트 연동(`guide`)·테이블 참조(`tables`, 모듈 Mapper 없음 → user Mapper)                                                                  |
+| bank                    | `backend/bank/tables.mdc`, `backend/bank/guide.mdc`                                       | 신한 Open API·토큰 캐시·예치금 환불 연동(`DepositService`)·테이블 없음(`tables`)                                                                                    |
+| common                  | `backend/common/tables.mdc`, `backend/common/guide.mdc`                                   | SPA 진입(`IndexController`)·`AuthValidator`·`mapper/common`(권한 검증·동적 count)·횡단 유틸·util 재사용/승격 기준                                                   |
+| config                  | `backend/config/tables.mdc`, `backend/config/guide.mdc`                                   | **`com.hanahearing.config`** — Swagger(local/dev)·WebClient mTLS·바로빌 빈·타모듈 주입표(`guide`); Mapper 없음(`tables`)                                            |
+| core                    | `backend/core/tables.mdc`, `backend/core/guide.mdc`                                       | **규격 전용**(비즈니스 패키지 아님) — Mapper 없음(`tables`)·폴더 인덱스(`guide`; `module-tables-spec`·체크리스트 등)                                                |
+| board                   | `backend/board/guide.mdc`, `backend/board/tables.mdc`, `backend/board/notices-api.mdc`    | 게시판 — 공지·자료실·문의 로직(`guide`), 테이블(`tables`), 공지 차단·알림 심화(`notices-api`)                                                                       |
+| call                    | `backend/call/tables.mdc`, `backend/call/guide.mdc`                                       | 통화 이력 — API·고객 매핑·미들카드·일정 카드(`guide`)·테이블(`tables`)                                                                                              |
+| consultation            | `backend/consultation/tables.mdc`, `backend/consultation/guide.mdc`                       | 상담 — CRUD·예약문자(D)·고객중간카드·AI 확정·서비스여정 reconcile (`guide`)                                                                                         |
+| experience              | `backend/experience/tables.mdc`, `backend/experience/guide.mdc`                           | 체험 — API·선수금/2차결제·재고·동의서·중간카드 (`guide`; 심층·통합 테이블은 `sale-experience/guide`, `sale-experience/tables`)                                      |
+| filemanagement          | `backend/filemanagement/tables.mdc`, `backend/filemanagement/guide.mdc`                   | `/hanahearingFile` 서빙·동적 `*_file` Mapper·`CommonFileManager` 저장 규약                                                                                          |
+| franchise               | `backend/franchise/tables.mdc`, `backend/franchise/guide.mdc`                             | 가맹점 — API·유저·알리고·바로빌·명세서·타모듈 연동                                                                                                                  |
+| franchiseprintauthority | `backend/franchiseprintauthority/tables.mdc`, `backend/franchiseprintauthority/guide.mdc` | 가맹점 인쇄(PDF/EXCEL) 권한 — API·JWT `printAuthorityList`·`AuthValidator`·가맹점 등록/수정 연동 (`guide`)                                                          |
+| hqinvoice               | `backend/hqinvoice/tables.mdc`, `backend/hqinvoice/guide.mdc`                             | 본사 청구서(`hq_invoice`) — API·거래명세서 INVOICE 라인·재발행·타모듈(주문·수리·후입금·반품·Deposit·TradeStatement 일괄발행) (`guide`)                              |
+| hqprocesshistory        | `backend/hqprocesshistory/tables.mdc`, `backend/hqprocesshistory/guide.mdc`               | 본부 이력 — API·유형코드·타모듈 `toHqProcessHistory`                                                                                                                |
+| hqinvoicestatement      | `backend/hqinvoicestatement/tables.mdc`, `backend/hqinvoicestatement/guide.mdc`           | 본사 청구서 명세 — 목록·발행(`hq_invoice` 미납 스냅샷)·전가맹 발행 (`guide`)                                                                                        |
+| incoming                | `backend/incoming/tables.mdc`, `backend/incoming/guide.mdc`                               | 입고 — 주문·재고 연동·고객 보청기 동기화·상품 입고 이력 API (`guide`)                                                                                               |
+| incentive               | `backend/incentive/tables.mdc`, `backend/incentive/guide.mdc`                             | 인센티브 — 주문·상품 기반 인센티브 조회(`guide`)·테이블(`tables`)                                                                                                   |
+| insurance               | `backend/insurance/tables.mdc`, `backend/insurance/guide.mdc`                             | 보험서류·보조기기/기기 청구·팩스·적합차수·타 모듈(`guide`); 테이블(`tables`)                                                                                        |
+| inventory               | `backend/inventory/tables.mdc`, `backend/inventory/guide.mdc`                             | 재고 — API·목록 필터·판매상태·엑셀 권한·타모듈(`guide`); 테이블(`tables`)                                                                                           |
+| mainpage                | `backend/mainpage/tables.mdc`, `backend/mainpage/guide.mdc`                               | 대시보드 캘린더·메모 API·예약/타모듈 enrich (`guide`)                                                                                                               |
+| orders                  | `backend/orders/tables.mdc`, `backend/orders/guide.mdc`                                   | 주문 — Mapper·PG·예치금·제조사 포털·타모듈 연동 (`guide`), 테이블 (`tables`)                                                                                        |
+| product                 | `backend/product/tables.mdc`, `backend/product/guide.mdc`                                 | 상품 — 목록·분류 트리·엑셀·파일·보험/입고 연동 (`guide`)                                                                                                            |
+| purchase                | `backend/purchase/tables.mdc`, `backend/purchase/guide.mdc`                               | 매입 — CRUD·필터·`sales_purchase_history`·주문·반품·스케줄러 연동 (`guide`)                                                                                         |
+| repair                  | `backend/repair/tables.mdc`, `backend/repair/guide.mdc`                                   | 수리 — API·VAN·HQ 청구·접수/인도 서명·Jasper·미들카드 (`guide`)                                                                                                     |
+| reserve                 | `backend/reserve/tables.mdc`, `backend/reserve/guide.mdc`                                 | 예약 — API·30분 슬롯·알리고·`SmsScheduled`·중간카드·통화 AI `insertReserve` (`guide`); 테이블(`tables`)                                                             |
+| returns                 | `backend/returns/tables.mdc`, `backend/returns/guide.mdc`                                 | 반품 — API·상태·재고·거래명세·매입·제조사 취소·판매 연계 (`guide`); 테이블 (`tables`)                                                                               |
+| sale                    | `backend/sale/tables.mdc`, `backend/sale/guide.mdc`                                       | 판매 — `/api/sale`·VAN·`sales_purchase_history`·선결제·인도·Jasper·주문/입고/반품 Mapper (`guide`)                                                                  |
+| schedule                | `backend/schedule/tables.mdc`, `backend/schedule/guide.mdc`                               | 일정 캘린더 집계·우측 카드(`CustomerMiddle`) (`guide`)                                                                                                              |
+| scheduler               | `backend/scheduler/tables.mdc`, `backend/scheduler/guide.mdc`                             | **`@Scheduled` 인덱스** — 미납 알림·생일 문자·미결제 주문·설문 만료·팩스 로그·통화 AI 복구 등 (`guide`); Mapper 없음(`tables`) — **`schedule`(캘린더)과 혼동 금지** |
+| sms                     | `backend/sms/tables.mdc`, `backend/sms/guide.mdc`                                         | 알리고·예약발송·템플릿·타모듈 트리거 (`guide`); 테이블 (`tables`)                                                                                                   |
+| statement               | `backend/statement/tables.mdc`, `backend/statement/guide.mdc`                             | 월별 거래명세(`transaction_statement*`·Jasper)·목록은 `trade_statement` 조회·ID 필드 주의 (`guide`)                                                                 |
+| statistics              | `backend/statistics/tables.mdc`, `backend/statistics/guide.mdc`                           | 통계 — 매출입·마진·손익·고객 집계 (`guide`)                                                                                                                         |
+| survey                  | `backend/survey/tables.mdc`, `backend/survey/guide.mdc`                                   | 설문 — API·상태·조회 알림(`ref_type S`)·만료 스케줄·HQ 집계 (`guide`)                                                                                               |
+| systemsetting           | `backend/systemsetting/tables.mdc`, `backend/systemsetting/guide.mdc`                     | 시스템 설정 — 전역 설정 CRUD(`system_setting` 이력)·`tax_invoice_issue_day` 는 `taxinvoice` Mapper 조회 (`guide`)                                                   |
+| taxinvoice              | `backend/taxinvoice/tables.mdc`, `backend/taxinvoice/guide.mdc`                           | 바로빌·목록 캐시(`barobill_tax_invoice_list`)·발행·`hqinvoice`/`tradestatement` 연동 (`guide`)                                                                      |
+| tradestatement          | `backend/tradestatement/tables.mdc`, `backend/tradestatement/guide.mdc`                   | 월별 청구(`trade_statement`/`_line`)·바로빌·HQ 인보이스 동기화·타모듈 라인 조정 (`guide`)                                                                           |
+| user                    | `backend/user/tables.mdc`, `backend/user/guide.mdc`                                       | 사용자 — 가입·승인·약관·서명파일·`UserMapper` 타모듈(`guide`); 테이블·쿼리 id(`tables`)                                                                             |
+| van                     | `backend/van/tables.mdc`, `backend/van/guide.mdc`                                         | NICE 단말·`sales_purchase_history`; Reject `B` 요약 `docs/vendor/nice-van/`; API는 sale·experience·repair 경유                                                      |
+
+---
+
+### backend/customer/ — 고객 도메인 (중요)
+
+| 파일                         | 설명                                                                                                  | 적용 대상                                                                        |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| **`guide.mdc`**              | 고객 도메인 L1 요약 — 컨트롤러·API·`CustomerService`/중간탭·병합·업로드·K-Aphab·통화 AI·여정 진입점   | `com.hanahearing.customer` 패키지, `mapper/customer/**/*.xml`                    |
+| `tables.mdc`                 | 고객 Mapper XML 테이블 참조 (통화 AI·K-Aphab·여정 보조 테이블 포함)                                   | `mapper/customer/*.xml`                                                          |
+| `service-journey.mdc`        | 서비스 여정 백엔드 구현 (API·DB·Flyway·트랜잭션·규칙 엔진)                                            | CustomerServiceJourneyController, ServiceJourneyService, ServiceJourneyMapper.\* |
+| `service-journey-steps.mdc`  | 스텝 1~12 로직 요약 (상태 전환·검증·자동 평가·context_type 정책)                                      | ServiceJourneyService, ProgressDomainService, AutoRuleEvaluator                  |
+| `service-journey-rules.mdc`  | rule_type 정의·평가 조건·rule_param_int 매트릭스·시드 동기화 체크리스트                               | ServiceJourneyAutoRuleEvaluator, AudiogramRuleSupport, 시드 SQL                  |
+| `service-journey-flyway.mdc` | Flyway 마이그레이션 파일별 체크리스트 (DDL 제약·시드·신규 마이그레이션 가이드)                        | V202604100001, V202604100002, db/migration/_journey_.sql                         |
+| `call-ai-classification.mdc` | 통화 AI 분류 aggregate/pending/confirm 저장, CommonFile `_file` 규칙, GPT 초안과 최종 insert DTO 분리 | customer call-ai 분류 API, service, mapper, migration                            |
+
+> **참고**: service-journey 문서는 `docs/patient-journey/implementation-plan-detailed.md` 와 동기화 필요
+
+---
+
+### backend/sale-experience/ — 판매·체험 도메인 (핵심 ⭐)
+
+| 파일             | 설명                                                            | 적용 대상                          |
+| ---------------- | --------------------------------------------------------------- | ---------------------------------- |
+| **`guide.mdc`**  | ⭐ **통합 심층 가이드** (API·플로우·컨텍스트·경계)              | sale, experience, CustomerMiddle\* |
+| **`tables.mdc`** | `SaleMapper.xml`·`ExperienceMapper.xml` 테이블 합집합·근거 블록 | 통합 규칙 참조 시 DB 영향 범위     |
+
+> 과거 분할 문서(`api.mdc`, `sale-business-flow.mdc` 등)는 **내용 통합 후 제거됨**. 정본은 `guide.mdc` 만 따른다.
+
+---
+
+### backend/reserve-sms/ — 예약 문자 (SMS 예약 발송)
+
+| 파일                       | 설명                                                                                | 적용 대상                                                                  |
+| -------------------------- | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| **`guide.mdc`**            | ⭐ 예약 문자 **L1** — REST·`SmsScheduledService`·`SmsUtil`·타 모듈 트리거·타입 코드 | `sms.scheduled`, reserve, consultation, sale, experience, scheduler        |
+| `tables.mdc`               | Mapper XML 기준 DB 테이블 (`SmsScheduledMapper`, `SmsMapper`, 발신번호)             | `mapper/sms/`                                                              |
+| `reserve-sms-workflow.mdc` | 예약 문자 **FE·BE 공통** 작업 플로우 (트리거별 단계, 연락처/isSkipSend, 취소 요약)  | sms, reserve, consultation, sale, scheduler, 프론트 SMS·고객 카드·대시보드 |
+| `reserve-sms.mdc`          | 문서 인덱스(정본은 `guide.mdc`)                                                     | 위와 동일 globs 요약                                                       |
+
+---
+
+## 프론트엔드 (frontend/)
+
+### frontend/core/ — 공통 컴포넌트
+
+| 파일                            | 설명                                                                                                                               | 적용 대상                                                                                                                                                                   |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `modal.mdc`                     | 모달 컴포넌트 패턴                                                                                                                 | `hanahearing_frontend/**/*.tsx`, `**/*.ts`                                                                                                                                  |
+| `tooltip.mdc`                   | 호버 툴팁·짧은 안내 팝업 — react-tooltip `Tooltip`(`data-tooltip-id`) 공용 패턴 재사용, `OverlayTrigger` 신규 금지 | `hanahearing_frontend/**/*.tsx`, `**/*.ts` |
+| `file-preview.mdc`              | 파일 서버 미리보기·`FileServerPreviewModalInner`·`fileExtensionUtils`·공지 첨부                                                    | `common/component/file/**`, `common/component/notice/**`, `fileExtensionUtils.ts`, `usePdfNavigation.ts`                                                                    |
+| `global-spinner-mutation.mdc`   | 쓰기 API·`useMutation`·전역 스피너·warning callback                                                                                | `hanahearing_frontend/**/*.ts`, `**/*.tsx`                                                                                                                                  |
+| `notice-modal-root-flow.mdc`    | PrivateLayout `PostLoginModalGate` — 공지(`NoticeChecker`) 후 설문 안내(`SurveyPromptChecker`)·쿠키·`GET unread`·`GET /api/survey` | `common/component/notice/**`, `common/component/survey/**`, `common/hooks/notice/**`, `common/hooks/survey/**`, `PrivateLayout.jsx`, `api/notice/**`, `api/board/survey/**` |
+| `franchise-id-filter.mdc`       | 가맹점 ID 필터 컴포넌트                                                                                                            | `components/FranchiseIdFilter.tsx`                                                                                                                                          |
+| `franchise-id-flow.mdc`         | 가맹점 ID 흐름 (권한·세팅·쿼리 연동)                                                                                               | `context/FranchiseIdProvider.tsx`                                                                                                                                           |
+| `route-access-layout-guard.mdc` | URL 직접 진입 UX 가드·`routeAccess/`·레이아웃 가드                                                                                 | `common/utils/routeAccess/**`, `RoleBasedRouteGuard.tsx`, `MobileRouteGuard.tsx`, `PrivateLayout.jsx`, `Menu.tsx`                                                           |
+| `checklist.mdc`                 | 프론트엔드 PR 체크리스트 (훅 네이밍, API 패턴, 상태 관리)                                                                          | `hanahearing_frontend/**/*.tsx`, `**/*.ts` 등                                                                                                                               |
+
+### frontend/{domain}/ — 도메인별 규칙
+
+| 도메인               | 파일                                                                                                                                          | 설명                                                                                                                                                                                                   |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **account**          | **`guide.mdc`**                                                                                                                               | 계정수락 HQ/가맹 라우트·`/api/user` 대기목록·`putUserStatus`·공통 훅(sign/myInfo)                                                                                                                      |
+| **bill**             | **`guide.mdc`**                                                                                                                               | 청구서·명세서 조회(`hqInvoiceStatement`·`tradestatment`)·의료보험 급여관리(`fitting-order-management`)·`api/bill`                                                                                      |
+| **mobile-bill**      | **`guide.mdc`**                                                                                                                               | 모바일 `mobile/bill/*`·`MobileBill`·`api/bill` 재사용·`mobile/Header`·`frontend/bill`·백엔드 `hqinvoicestatement`/`tradestatement`/`insurance` 교차                                                    |
+| **mobile-dashboard** | **`guide.mdc`**                                                                                                                               | 모바일 `mobile/dashboard/*`·`MobileDashboard`·`api/dashboard`(mainpage)·예약(`middleReserve`)·`frontend/dashboard`·백엔드 `mainpage`/`reserve` 교차                                                    |
+| **mobile-customer**  | **`guide.mdc`**                                                                                                                               | 모바일 `mobile/customer/*`·`MobileCustomer`·`api/customer` 재사용·`mobile/payment/result` PG 콜백·단일컬럼 상세(`DetailMiddle` 내장)·`frontend/customer`·백엔드 `customer/guide` 교차                  |
+| **mobile-order**     | **`guide.mdc`**                                                                                                                               | 모바일 `mobile/order/*`·`MobileOrder`·`api/order/orderManagementController`·가맹(`franchiseIdAtom`) vs 조회(`useFranchiseIdForFilter`)·`routeAccess`·`frontend/order/guide` 교차·백엔드 `orders/guide` |
+| **board**            | **`guide.mdc`**                                                                                                                               | 게시판 `board/*` — 공지·자료실·문의(`api/board/*`)·설문(`api/survey`)·`api/notice` 미읽음 훅                                                                                                           |
+| **customer**         | **`guide.mdc`**, `service-journey.mdc`, `service-journey-hooks.mdc`, `service-journey-survey-checklist-pdf.mdc`, `call-ai-classification.mdc` | 라우트·중간탭 API·여정·설문 PDF 버튼 정책·통화 AI 세부                                                                                                                                                 |
+| **dashboard**        | **`guide.mdc`**                                                                                                                               | 데스크톱 대시보드 캘린더·`/api/mainpage`·메모·예약(`api/reserve`)·`mobile-dashboard` 교차 안내                                                                                                         |
+| **deposit**          | **`guide.mdc`**                                                                                                                               | 예치금·후입금 조회(HQ/가맹)·`api/deposit`·`api/postpaid`·납부 `Success`·엑셀 훅·`backend/account` 교차                                                                                                 |
+| **experience**       | **`guide.mdc`**                                                                                                                               | `trial/*` T착용 캘린더·`api/experience`·고객 상세 `CardExperience`/`useExperience`·`experienceFormData` 공유                                                                                           |
+| **franchise**        | **`guide.mdc`**                                                                                                                               | 가맹점 관리 `franchise/*`·3탭·`api/franchise`·훅 타 페이지 공용·백엔드 `franchise`/`franchiseprintauthority`·`franchise-id-flow` 교차                                                                  |
+| **hq_invoice**       | **`guide.mdc`**                                                                                                                               | 청구서관리 `hq_invoice`·`api/hqInvoice`·납부허용·세금재발행·헤더는 `bill` 훅으로 월별 명세 발행·`backend/hqinvoice` 교차                                                                               |
+| **hq_processing**    | **`guide.mdc`**                                                                                                                               | 본부처리내역 `hq_processing/*`·`api/hq_processing`·GET/POST `api/hqProcessHistory`·유형별 상세 링크·백엔드 `hqprocesshistory/guide`                                                                    |
+| **incentive**        | **`guide.mdc`**                                                                                                                               | 인센티브 `incentive/*`·`api/incentive`·가맹/기간·주문 상세 딥링크·백엔드 `incentive/guide` 교차                                                                                                        |
+| **incoming**         | **`guide.mdc`**                                                                                                                               | 입고 `incoming/*`·`api/incoming`·가맹 관리 vs 본부 조회/HQ등록·`enabled: !!franchiseId`·백엔드 `incoming/guide` 교차                                                                                   |
+| **insurance**        | **`guide.mdc`**                                                                                                                               | 급여 청구 `insurance/*`·`api/insurance`(accessory/device)·팩스·`bill/insurance` 적합차수와 경계·백엔드 `insurance/guide` 교차                                                                          |
+| **product**          | **`guide.mdc`**                                                                                                                               | 상품 `product/*`·`api/product`·`api/product-tree`·재고 모달 `api/inventory`·백엔드 `product`/`inventory` 교차                                                                                          |
+| **repair**           | **`guide.mdc`**                                                                                                                               | 데스크톱 `repair/*` 수리조회·`repairManagementController`·`api/repair` 인쇄·엑셀(EXCEL)·등록·결제·서명은 고객 중간탭·백엔드 `repair/guide` 교차                                                        |
+| **tax**              | **`guide.mdc`**                                                                                                                               | `tax/*` 세금계산서 발급조회·`api/taxInvoice`(매출 목록·상세·품목)·본부 `menuItems`만·`bill`/`hq_invoice` 발행 경계·백엔드 `taxinvoice/guide` 교차                                                      |
+| **schedule**         | **`guide.mdc`**                                                                                                                               | 일정관리 `schedule/*`·캘린더 POST·카드 POST·통화는 `api/dashboard/call_history`·백엔드 `schedule`/`customer` 교차                                                                                      |
+| **returns**          | **`guide.mdc`**                                                                                                                               | 반품 `returns/*`·`api/returns`·목록 본부 일괄/가맹 등록·상세 역할별 상태·예치금 REFUND 시 `useGetReturnsDetail` 재사용·백엔드 `returns/guide` 교차                                                     |
+| **revenues**         | **`guide.mdc`**                                                                                                                               | 매출입관리 `revenues/*`·`sales_revenue`(`api/stat` 훅·`statistics/interface`)·`management`(`api/purchase`)·백엔드 `statistics`/`purchase` 교차                                                         |
+| **statistics**       | **`guide.mdc`**                                                                                                                               | 통계 메뉴 `statistics/*`(`sales_revenue`·`customer`)·`api/statistics`(`api/stat`)·`revenues/sales_revenue/*` 동일 컴포넌트 재사용·가맹 셀렉트 경로·백엔드 `statistics/guide` 교차                      |
+| **sales**            | **`guide.mdc`**                                                                                                                               | 데스크톱 `sales/management`·목록·상세·`api/sale`·엑셀(EXCEL)·인도 후 PDF(계약·완료)·`useEffectiveFranchiseId`·등록/결제는 `customer`/sale-experience 교차                                              |
+| **login**            | **`guide.mdc`**                                                                                                                               | 공개 로그인 `login/*`·`api/login`(`auth`/`user`)·`usePostAuthLogin`·JWT·`axiosConfig` 리이슈·백엔드 `authentication`/`user` 교차                                                                       |
+| **order**            | **`guide.mdc`**                                                                                                                               | 주문 `order/*`·등록·가맹 목록·본부 조회·PG·예치금·`api/orders`·`api/manufacturer/orders`·백엔드 `orders/guide`·`mobile-order` API 공유                                                                 |
+| **policy**           | **`guide.mdc`**                                                                                                                               | `policy/*` 정적 약관·개인정보(`service`/`privacy`)·`Footer`·`routeAccess`·가입 약관(`login`/`user`)과 구분                                                                                             |
+| **sale-experience**  | `customer-detail-cards.mdc`                                                                                                                   | 고객 상세 페이지 판매/체험 카드 구조                                                                                                                                                                   |
+| **setup**            | **`guide.mdc`**                                                                                                                               | 본부 설정 `setup/*`·`api/systemSetting`·GET/POST·읽기/편집 모드·`routeAccess` 전역 허용·메뉴 주석·백엔드 `systemsetting/guide` 교차                                                                    |
+| **sms**              | **`guide.mdc`**                                                                                                                               | `sms/management`·`sms/detail`·`api/sms/sms.ts`·가맹 `menuItems2`만·`franchiseIdAtom`·예약 타입 탭(R/D/C/W/N/B/S/E)·백엔드 `sms`/`reserve-sms`·`frontend/reserve-sms/reserve-sms` 교차                  |
+| **reserve-sms**      | `reserve-sms.mdc`                                                                                                                             | 예약 문자 워크플로·훅 인덱스 — 화면 L1은 **`frontend/sms/guide`**                                                                                                                                      |
+
+---
+
+## 모바일 앱 (mobile/)
+
+`hanahearing_mobile/` — RN WebView 셸 + `hanahearing_mobile/backend` Spring Boot. 척추: [`hanahearing_mobile/CLAUDE.md`](../../hanahearing_mobile/CLAUDE.md).
+
+| 파일                          | 설명                                                                         |
+| ----------------------------- | ---------------------------------------------------------------------------- |
+| `core/guide.mdc`              | 모바일 백엔드 패키지·계층·DB·메인 백엔드 경계                                |
+| `core/auth.mdc`               | JWT·Spring Security·컨트롤러 인증 위임 (principal null if 금지)              |
+| `core/exception-guide.mdc`    | `ExceptionCode` interface, `CommonExceptionCode`, `CommonException`, Handler |
+| `core/security-jwt-guide.mdc` | `TokenProvider`, `JwtAuthenticationFilter`, claims·EntryPoint                |
+| `point/guide.mdc`             | 포인트·기프트 도메인 모델·비즈니스 규칙·구현 상태                            |
+| `point/tables.mdc`            | `mo_point_*`, `mo_gift` 테이블 참조                                          |
+
+도메인 설계 문서: `hanahearing_mobile/backend/docs/` (`mo-ema-erd.md`, `point-domain.md`).
+
+---
+
+## CallManager (callmanager/)
+
+| 파일                           | 설명                           |
+| ------------------------------ | ------------------------------ |
+| `boot-lifecycle.mdc`           | 애플리케이션 부트 라이프사이클 |
+| `ktcombridge.mdc`              | KT COM Interop 래퍼            |
+| `event-manager.mdc`            | 이벤트 관리 (SignalR Hub 연동) |
+| `web-api-hub.mdc`              | Web API Hub 패턴               |
+| `signature-pad.mdc`            | 서명 패드 컴포넌트             |
+| `local-recording-boundary.mdc` | 로컬 녹음 경계 (파일 정책)     |
+| `callmanager.mdc`              | 모듈 구조·금지 사항 요약       |
+
+---
+
+## ai-chatbot (ai-chatbot/)
+
+| 파일                      | 설명           |
+| ------------------------- | -------------- |
+| `call-classification.mdc` | 통화 분류 관련 |
+
+---
+
+## 📞 관련 링크
+
+- **규칙 입문서**: [`ONBOARDING.md`](ONBOARDING.md) — 신규 온보딩 1 주일 학습 가이드
+- **백엔드 빠른 참조**: [.claude/rules/backend/QUICK_REFERENCE.md](../../.claude/rules/backend/QUICK_REFERENCE.md)
+- **프론트엔드 빠른 참조**: [.claude/rules/frontend/QUICK_REFERENCE.md](../../.claude/rules/frontend/QUICK_REFERENCE.md)
+- **Claude Code 허브**: [.claude/rules/backend/BACKEND_RULES.md](../../.claude/rules/backend/BACKEND_RULES.md), [.claude/rules/frontend/FRONTEND_RULES.md](../../.claude/rules/frontend/FRONTEND_RULES.md)
+
+---
+
+**마지막 업데이트**: 2026-10-30 — frontend **`core/tooltip.mdc`** 추가(호버 툴팁을 react-tooltip 공용 패턴으로 재사용)

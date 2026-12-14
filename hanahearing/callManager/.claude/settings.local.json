@@ -1,0 +1,52 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__serena__read_memory",
+      "mcp__sequential-thinking__sequentialthinking",
+      "mcp__serena__think_about_collected_information",
+      "mcp__serena__think_about_whether_you_are_done",
+      "mcp__serena__write_memory",
+      "mcp__serena__check_onboarding_performed",
+      "mcp__serena__execute_shell_command",
+      "mcp__serena__replace_regex",
+      "mcp__serena__search_for_pattern",
+      "mcp__serena__read_file",
+      "mcp__serena__activate_project",
+      "mcp__serena__find_file",
+      "mcp__serena__find_referencing_symbols",
+      "mcp__serena__replace_symbol_body",
+      "mcp__serena__insert_after_symbol",
+      "mcp__serena__activate_project",
+      "mcp__serena__find_file",
+      "Bash(dotnet build:*)",
+      "mcp__serena__get_symbols_overview",
+      "mcp__serena__find_symbol",
+      "mcp__serena__list_dir",
+      "mcp__memory-bank__memory_bank_write",
+      "mcp__memory-bank__list_projects",
+      "mcp__memory-bank__list_project_files",
+      "mcp__serena__create_text_file",
+      "mcp__memory-bank__memory_bank_update",
+      "mcp__memory-bank__memory_bank_read",
+      "mcp__context7__resolve-library-id",
+      "mcp__context7__get-library-docs",
+      "Bash(/mnt/c/Program Files/dotnet/dotnet.exe build callManager.csproj)",
+      "Bash(/mnt/c/Program\\ Files/dotnet/dotnet.exe build callManager.csproj)",
+      "Bash(\"/mnt/c/Program Files/dotnet/dotnet.exe\" build callManager.csproj)",
+      "Bash(\"C:\\Program Files (x86)\\Microsoft Visual Studio\\2019\\Enterprise\\MSBuild\\Current\\Bin\\MSBuild.exe\" callManager.csproj /p:Configuration=Debug)",
+      "Read(//mnt/c/**)",
+      "Bash(grep:*)",
+      "Bash(find:*)",
+      "Bash(sed:*)",
+      "Bash(csc:*)",
+      "Bash(git checkout:*)",
+      "mcp__serena__list_memories"
+    ],
+    "deny": [],
+    "ask": []
+  },
+  "enableAllProjectMcpServers": true,
+  "enabledMcpjsonServers": [
+    "memory-bank"
+  ]
+}

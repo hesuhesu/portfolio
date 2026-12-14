@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.systemsetting.mapper.SystemSettingMapper">
+
+<!--	시스템 설정 조회-->
+
+	<select id="readSystemSetting">
+		select * from system_setting
+		where is_deleted = false
+
+	</select>
+
+<!--시스템 설정 등록-->
+	<insert id="insertSystemSetting" useGeneratedKeys="true" keyProperty="settingId">
+		INSERT INTO system_setting (
+			tax_invoice_issue_day,
+			health_insurance_fax,
+			card_fee_rate,
+			bill_issue_day,
+			monthly_transaction_issue_day,
+			is_deleted,
+			created_at
+		) VALUES (
+							 #{taxInvoiceIssueDay},
+							 #{healthInsuranceFax},
+							 #{cardFeeRate},
+							 #{billIssueDay},
+							 #{monthlyTransactionIssueDay},
+							 false,
+							 now()
+						 )
+	</insert>
+
+
+<!--	이전 설정 비활성-->
+	<update id="markOtherSettingsAsDeleted">
+		UPDATE system_setting
+		SET is_deleted = true
+		WHERE setting_id != #{settingId}
+	</update>
+
+
+</mapper>

@@ -1,0 +1,257 @@
+@use '../common/variables';
+@use '../common/mixins';
+
+:root {
+  --vh: 1vh;
+  --app-height: 100vh;
+}
+
+/* login 로그인 페이지 모바일 */
+@media (max-width: 768px) {
+  .login_wrap {
+    .login_contents {
+      width: 100%;
+      margin: 0px 15px;
+      padding: 40px 15px;
+      > h2 {
+        font-size: 20px;
+      }
+      .step_sec {
+        margin-bottom: 23px;
+        padding-left: 25px;
+      }
+    }
+  }
+}
+
+@media (max-height: 710px) {
+  .modal_wrap {
+    .my_list_wrap {
+      &.ulb,
+      &.ulc {
+        max-height: 350px;
+        overflow-y: auto;
+      }
+    }
+  }
+}
+
+/*랜딩페이지 */
+@media (max-width: 1024px) {
+  .landing_header {
+    height: 56px;
+    .header_contents_wrap {
+      h1.landing_logo {
+        img {
+          width: 133px;
+          object-fit: contain;
+          transform: translateY(-4px);
+        }
+      }
+    }
+    .landing_menu {
+      &.web {
+        display: none;
+      }
+    }
+    button.start {
+      display: none;
+    }
+    button.hamburger-btn {
+      display: unset !important;
+      // opacity: 1;
+      // visibility: visible !important;
+    }
+  }
+  .landing_main {
+    .sec_top {
+      padding: 55px 16px 60px 16px;
+      .sec1 {
+        h2 {
+          font-size: 28px;
+        }
+        .sec1_img_wrap {
+          width: 100%;
+          height: 530px;
+          background: url('/assets/images/mo-landing.png') no-repeat center !important;
+          background-size: cover !important;
+          margin-top: 40px;
+          > p {
+            font-size: 15px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            padding: 0px 16px;
+            > span {
+              font-size: 15px !important;
+            }
+          }
+        }
+      }
+      .sec2 {
+        h3 {
+          padding-top: 60px;
+          padding-bottom: 30px;
+        }
+        .detail_article_wrap {
+          flex-direction: column;
+          gap: 20px;
+          align-items: center;
+          .left,
+          .right {
+            gap: 20px;
+          }
+          .right {
+            padding-top: 0px;
+          }
+          article.landing_detail {
+            padding: 16px;
+            h5 {
+              font-size: 20px;
+              margin-bottom: 16px;
+            }
+            > p {
+              font-size: 15px;
+              margin-bottom: 16px;
+            }
+          }
+        }
+      }
+    }
+    .sec3 {
+      padding: 0px 16px;
+      padding-bottom: 60px;
+      h3 {
+        margin-bottom: 26px;
+      }
+      .sec3_card_wrap {
+        flex-direction: column;
+        gap: 16px;
+        margin-bottom: 16px;
+        > article {
+          height: fit-content;
+          padding: 20px;
+          > b {
+            font-size: 18px;
+            gap: 12px;
+            &::before {
+              width: 35px;
+              height: 35px;
+            }
+          }
+          > p {
+            font-size: 15px;
+          }
+          &.card1 {
+            > b {
+              &::before {
+                background-size: contain;
+              }
+            }
+          }
+          &.card2 {
+            > b {
+              &::before {
+                background-size: contain;
+              }
+            }
+          }
+        }
+      }
+      .bg_card {
+        padding: 20px 18px;
+        margin-bottom: 16px;
+        > b {
+          font-size: 18px;
+          margin-bottom: 12px;
+        }
+        > p {
+          font-size: 15px;
+          word-break: keep-all;
+        }
+      }
+      .main_btns_wrap {
+        padding-top: 14px;
+      }
+    }
+    h3 {
+      font-size: 24px;
+    }
+  }
+  .main_btns_wrap {
+    // justify-content: space-between;
+    gap: 7px;
+    margin: 0px;
+    width: 100%;
+    button {
+      padding: 13px 14px;
+      width: 100%;
+      max-width: 160px;
+    }
+  }
+  footer.landing_footer {
+    height: 156px;
+    padding: 20px;
+    .landing_footer_wrap {
+      > span {
+        margin-top: 22px;
+      }
+    }
+  }
+}
+
+/* ToLeeModal 모바일 <> pc 반응형 */
+.mobile_modal {
+  display: none;
+}
+
+@media (max-width: 1024px) {
+  .pc_modal {
+    display: none;
+  }
+  .mobile_modal {
+    display: unset;
+  }
+}
+
+/* 페이지네이션 */
+
+@media (max-width: 1024px) {
+  .pagination-container ul {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+
+/* 모바일 모달 */
+@media (max-width: 1024px) {
+  :root {
+    --vh: calc(var(--vh, 1vh) * 100);
+    --app-height: 100%;
+  }
+  .modal_wrap {
+    .modal_contents {
+      width: 100% !important;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      &.alert_modal {
+        width: 328px !important;
+      }
+    }
+  }
+}
+
+@media (max-width: 1440px) {
+  .private_wrap {
+    .right_wrap {
+      overflow: visible;
+    }
+  }
+  .main_contents {
+    overflow-x: visible;
+  }
+  .table_wrap {
+    overflow-x: hidden;
+  }
+}

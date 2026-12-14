@@ -1,0 +1,192 @@
+@use './variables';
+@use './mixins';
+
+/* 유틸리티 */
+
+@for $i from 1 through 300 {
+  .f-#{$i} {
+    font-size: #{$i}px !important;
+  }
+}
+@for $i from 1 through 300 {
+  .f-#{$i}px {
+    font-size: #{$i}px !important;
+  }
+}
+
+@for $i from 1 through 2000 {
+  .w-#{$i}px {
+    width: #{$i}px !important;
+  }
+}
+
+@for $i from 1 through 1000 {
+  .h-#{$i}px {
+    height: #{$i}px !important;
+  }
+}
+
+@for $i from 1 through 1000 {
+  .mt-#{$i}px {
+    margin-top: #{$i}px !important;
+  }
+}
+
+@for $i from 0 through 1000 {
+  .mb-#{$i}px {
+    margin-bottom: #{$i}px !important;
+  }
+}
+
+@for $i from 0 through 1000 {
+  .mtb-#{$i}px {
+    margin-top: #{$i}px !important;
+    margin-bottom: #{$i}px !important;
+  }
+}
+
+@for $i from 0 through 1000 {
+  .ml-#{$i}px {
+    margin-left: #{$i}px !important;
+  }
+}
+
+@for $i from 0 through 1000 {
+  .mr-#{$i}px {
+    margin-right: #{$i}px !important;
+  }
+}
+
+@for $i from 0 through 1000 {
+  .mlr-#{$i}px {
+    margin-left: #{$i}px !important;
+    margin-right: #{$i}px !important;
+  }
+}
+
+@for $i from 0 through 1000 {
+  .pt-#{$i}px {
+    padding-top: #{$i}px !important;
+  }
+}
+@for $i from 0 through 1000 {
+  .pb-#{$i}px {
+    padding-bottom: #{$i}px !important;
+  }
+}
+@for $i from 0 through 1000 {
+  .ptb-#{$i}px {
+    padding-top: #{$i}px !important;
+    padding-bottom: #{$i}px !important;
+  }
+}
+@for $i from 0 through 1000 {
+  .pl-#{$i}px {
+    padding-left: #{$i}px !important;
+  }
+}
+@for $i from 0 through 1000 {
+  .pr-#{$i}px {
+    padding-right: #{$i}px !important;
+  }
+}
+@for $i from 0 through 1000 {
+  .plr-#{$i}px {
+    padding-left: #{$i}px !important;
+    padding-right: #{$i}px !important;
+  }
+}
+@for $i from 0 through 1000 {
+  .pd-#{$i}px {
+    padding: #{$i}px !important;
+  }
+}
+
+@for $i from 1 through 9999 {
+  .z-index-#{$i} {
+    z-index: #{$i} !important;
+  }
+}
+
+@for $i from 1 through 1000 {
+  .ft-#{$i}px {
+    font-size: #{$i}px !important;
+  }
+}
+
+@for $i from 0 through 1000 {
+  .g-#{$i}px {
+    gap: #{$i}px !important;
+  }
+}
+
+@for $i from 0 through 1000 {
+  .gtb-#{$i}px {
+    row-gap: #{$i}px !important;
+  }
+}
+
+@for $i from 1 through 9999 {
+  .maxw-#{$i}px {
+    max-width: #{$i}px !important;
+  }
+}
+
+@for $i from 1 through 9999 {
+  .minw-#{$i}px {
+    min-width: #{$i}px !important;
+  }
+}
+
+@for $i from 1 through 9999 {
+  .maxh-#{$i}px {
+    max-height: #{$i}px !important;
+  }
+}
+
+@for $i from 1 through 9999 {
+  .minh-#{$i}px {
+    min-height: #{$i}px !important;
+  }
+}
+
+@for $i from 1 through 9999 {
+  .bg-#{$i}px {
+    background-size: #{$i}px !important;
+  }
+}
+
+@for $i from 0 through 9999 {
+  .br-#{$i}px {
+    border-radius: #{$i}px !important;
+  }
+}
+
+@for $i from 1 through 30 {
+  .grid_#{$i}_wrap {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(#{$i}, 1fr) !important;
+  }
+}
+
+@for $i from 1 through 30 {
+  .col_span_#{$i} {
+    grid-column: span #{$i};
+  }
+}
+
+@media (max-width: 1400px) {
+  @for $i from 1 through 30 {
+    .grid_lg_#{$i} {
+      grid-template-columns: repeat(#{$i}, 1fr) !important;
+    }
+  }
+}
+@media (max-width: 1200px) {
+  @for $i from 1 through 30 {
+    .grid_md_#{$i} {
+      grid-template-columns: repeat(#{$i}, 1fr) !important;
+    }
+  }
+}

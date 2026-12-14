@@ -1,0 +1,109 @@
+---
+description: "공지사항(notices) CRUD/조회/읽음·알림 연동 API, 특정 franchiseId 차단 정책, 수정 파일 요약"
+globs: "hanahearing_backend/**/board/**/*.java,hanahearing_backend/**/resources/mapper/board/**/*.xml,hanahearing_backend/**/alert/**/*.java,hanahearing_backend/**/resources/mapper/alert/**/*.xml,hanahearing_backend/src/main/resources/application*.yml,hanahearing_frontend/src/api/notice/**,hanahearing_frontend/src/api/board/announcement/**,hanahearing_frontend/src/api/dashboard/announcement.ts,hanahearing_frontend/src/common/utils/routeAccess/**,hanahearing_frontend/src/common/layout/Menu.tsx,hanahearing_frontend/.env.*"
+alwaysApply: false
+---
+
+모듈 전체(자료실·문의 포함) 요약은 [`guide.mdc`](guide.mdc) 가 정본이다. 이 파일은 **공지(notices) 차단 정책·알림·프론트 연동** 심화 참고용이다.
+
+# 공지사항(notices) — API·파일 참조
+
+## HTTP 엔드포인트(백엔드)
+
+- 베이스: `/api/board/notice/`
+- 구현: `NoticesController` (`hanahearing_backend/src/main/java/com/hanahearing/board/controller/NoticesController.java`)
+
+| Method | Path                       | 용도                  |
+| ------ | -------------------------- | --------------------- |
+| POST   | `/list`                    | 목록(페이징)          |
+| GET    | `/{noticesId}`             | 상세 + 조회수 증가    |
+| POST   | `/` (multipart)            | 등록                  |
+| PUT    | `/{noticesId}` (multipart) | 수정                  |
+| DELETE | `/{noticesId}`             | 논리 삭제             |
+| GET    | `/unread`                  | 미읽음 목록           |
+| POST   | `/{noticesId}/read`        | 읽음 처리(alert 연동) |
+
+## DB·Mapper(공지 본문·첨부)
+
+- `BoardMapper.xml` — `notices` / `notices_file`
+- 주요 SQL id: `createNotices`, `getNotices`, `findNoticesList`, `findNoticesListCount`, `getNoticesDetail`, `updateNoticesViewCount`, `updateNotices`, `deleteNotices`, `findNoticesByIds`, 첨부용 `createNoticesFile`, `findNoticesFileList`, `deleteNoticesFilesByKey` 등
+- 테이블 목록 요약은 `backend/board/tables.mdc` 참고
+
+## 공지사항 알림(`alert.ref_type = 'N'`)
+
+- `GET /api/alert/list`, `GET /api/alert/popper` — `AlertController`, `AlertMapper.xml`
+- 공지 작성 시 알림 생성: `NoticesService.createNotices` → `AlertService.createAlert(..., "N", ...)`
+
+---
+
+## 대상 가맹구분(`targetBrand`)
+
+| 작성자          | UI                                                                    | 저장값                                   |
+| --------------- | --------------------------------------------------------------------- | ---------------------------------------- |
+| 본부 (`role=1`) | 하나히어링 / 케어히어링 / 전체 선택                                   | `HANA` / `CARE` / `ALL`                  |
+| 직영 (`H`/`HH`) | 하나히어링 / 케어히어링 선택                                          | `HANA` 또는 `CARE` (**`ALL` 불가**)      |
+| 일반 가맹·직원  | 헤더 선택 가맹점의 `franchise_brand`만 표시(disabled)                 | `HANA` 또는 `CARE` (**`ALL` 고정 금지**) |
+
+- 가맹 작성 권한: `NoticesService.createNotices` / `getAuthForCreateNotice` — `FranchiseCodeUtils.isDirectOwnedCenter` (`H`/`HH`)
+- 등록: `NoticeTargetBrandPolicy.resolveForCreate` — 직영은 요청 HANA/CARE 허용, 일반 가맹은 `franchiseId` 의 `franchise_brand`
+- 수정: 직영은 HANA/CARE 유지, 일반 가맹은 요청 브랜드가 소속이면 유지·아니면 소속 첫 브랜드(`resolveForFranchiseUpdate`)
+- 목록 가시성: `ALL` 은 전 브랜드, `HANA`/`CARE` 는 해당 브랜드만 (`BoardMapper.findNoticesList`)
+- 상세 가시성: `NoticeTargetBrandPolicy.canView` — 가맹 사용자 소속 `franchise_brand` 와 `targetBrand` 매칭
+- 변환 VO: `NoticeTargetBrand.fromFranchiseBrand` / `NoticeTargetBrand.toCode`
+
+---
+
+## 특정 franchiseId 계정의 공지·공지알림 차단(구현 요약)
+
+JWT `claims.franchiseIds`에 **차단 목록에 포함된 ID가 하나라도 있으면** 공지사항 페이지 조회·미읽음·상단/토스트 알림에서 공지(`N`)를 보이지 않게 한다. 숫자 변경은 **설정/환경변수만** 바꾸면 되도록 공통화했다.
+
+### 백엔드 설정
+
+| 파일                                                     | 수정 내용                                                                                           |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `hanahearing_backend/src/main/resources/application.yml` | `app.notice.blocked-franchise-ids` 추가. CSV 문자열(예: `"20008972,20008973"`). 비우면 차단 비활성. |
+
+### 백엔드 공통 정책·서비스
+
+| 파일                                                                                          | 수정 내용                                                                                                                                                                                                                                                                                                                                                                                             |
+| --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `hanahearing_backend/src/main/java/com/hanahearing/board/policy/NoticeAccessPolicy.java`      | `@Value("${app.notice.blocked-franchise-ids:}")`를 파싱해 `Set<Integer>`로 보관. `isBlocked(User user)`는 `user.getFranchiseIds()`와 차단 집합 교집합 여부로 판단.                                                                                                                                                                                                                                    |
+| `hanahearing_backend/src/main/java/com/hanahearing/board/policy/NoticeTargetBrandPolicy.java` | 공지 `targetBrand` 해석·가맹 가시성. `resolveForCreate` / `resolveForFranchiseUpdate` / `resolveWriterBrand` / `canView`. 변환은 `NoticeTargetBrand.fromFranchiseBrand`·`toCode`.                                                                                                                                                                                                                     |
+| `hanahearing_backend/src/main/java/com/hanahearing/board/service/NoticesService.java`         | `NoticeAccessPolicy`·`NoticeTargetBrandPolicy` 주입. **차단 시:** `findNotices` → 빈 목록·totalCount 0(Mapper 미호출); `getNoticesDetail` → `GetBoardDetailRes.fromData(null, emptyList)`만 반환(**상세/조회수 Mapper 호출 없음**); `getUnreadNotices` → 빈 리스트; `markNoticeAsRead` → no-op(`updateAlertReadByNoticesAndUser` 미호출). **작성/수정/삭제(CRUD)** 는 별도 요구에 따라 차단하지 않음. |
+
+### 백엔드 알림 조회(SQL 필터)
+
+| 파일                                                                                      | 수정 내용                                                                                                                                                                                                      |
+| ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `hanahearing_backend/src/main/java/com/hanahearing/alert/dto/req/GetAlertReq.java`        | `@JsonIgnore Boolean excludeNoticeAlerts` 추가.                                                                                                                                                                |
+| `hanahearing_backend/src/main/java/com/hanahearing/alert/dto/req/GetAlertPopperReq.java`  | 동일 필드 추가.                                                                                                                                                                                                |
+| `hanahearing_backend/src/main/java/com/hanahearing/alert/controller/AlertController.java` | `getAlertList` / `getAlertPopper`에서 `user` 기준 `noticeAccessPolicy.isBlocked(user)`이면 요청 DTO에 `excludeNoticeAlerts=true` 설정.                                                                         |
+| `hanahearing_backend/src/main/resources/mapper/alert/AlertMapper.xml`                     | `getAlertFragment`(list/count/unread 공통) 및 `getAlertPopper`에 `<if test="excludeNoticeAlerts == true">AND a.ref_type != 'N'</if>` 추가. **목록·건수·미읽음 카운트가 동일 기준**으로 맞도록 SQL 단에서 제외. |
+
+### 프론트엔드(UX·메뉴)
+
+| 파일                                                                                                                          | 수정 내용                                                                                                                                                                                                                                                                                      |
+| ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `hanahearing_frontend/.env.local`, `.env.dev`, `.env.prod`                                                                    | `REACT_APP_NOTICE_BLOCKED_FRANCHISE_IDS` 추가(CSV). 빌드 시 번들에 반영.                                                                                                                                                                                                                       |
+| `hanahearing_frontend/src/common/utils/routeAccess/` (`franchiseAccount.ts`, `franchiseRouteBlocks.ts`, `mobileAccess.ts` 등) | `isNoticeBlockedAccount(franchiseIds)` — env CSV와 JWT `franchiseIds` 교차 포함. **공지 차단은 `${URL}/board/announcement` prefix만 거부**하고, `isOrderOnlyFranchiseAccount`(주문 전용) 등 **다른 특수 정책과 독립적으로 AND** 적용(조기 return 없음). 모바일 가드에도 동일 공지 prefix 거부. |
+| `hanahearing_frontend/src/common/layout/Menu.tsx`                                                                             | 차단 계정이면 사이드바에서 **게시판 > 공지사항** 자식 항목만 제거(부모 “게시판”은 유지).                                                                                                                                                                                                       |
+| `hanahearing_frontend/src/common/utils/routeAccess/routeAccess.test.ts`                                                       | `loadRouteAccess` 시 `REACT_APP_NOTICE_BLOCKED_FRANCHISE_IDS` 설정 후, `/board/announcement` 차단·다른 경로 허용 테스트 보강.                                                                                                                                                                  |
+
+**보안:** 최종 권한은 **백엔드**(`NoticesService` + `AlertMapper`)에서 보장. 프론트는 메뉴·라우트 가시성용.
+
+---
+
+## 프론트엔드(공지 화면·API 래퍼)
+
+- 페이지: `hanahearing_frontend/src/page/board/announcement/**` (목록 `main/features/List.tsx`, 상세 `detail/Detail.tsx` 등)
+- API: `src/api/board/announcement/index.ts`, `src/api/notice/index.ts`(unread/read), `src/api/dashboard/announcement.ts`(드로어 목록)
+- 알림 UI: `src/common/mod/Alert.tsx` — `refType === 'N'` 시 공지 상세로 이동
+
+---
+
+## 변경 시 체크리스트
+
+- 차단 ID 추가/변경: **BE** `application.yml`의 `app.notice.blocked-franchise-ids` + **FE** 각 `.env`의 `REACT_APP_NOTICE_BLOCKED_FRANCHISE_IDS` 동기화
+- 공지 SQL·목록 집계: `BoardMapper.xml`
+- 알림 노출·카운트: `AlertMapper.xml`의 `excludeNoticeAlerts` 분기
+- 라우트/메뉴 UX: `common/utils/routeAccess/`, `Menu.tsx`

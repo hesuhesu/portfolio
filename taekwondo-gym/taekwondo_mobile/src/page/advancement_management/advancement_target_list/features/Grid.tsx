@@ -1,0 +1,143 @@
+import { useMemo, useState } from "react";
+import classNames from "classnames";
+import { PostV1PromTargetStudentListForm } from "../../../../interface/stamp_advancement_management";
+import dayjs from "dayjs";
+
+interface GridProps {
+    copyData: PostV1PromTargetStudentListForm | null;
+    photoQueries: any;
+}
+
+interface GymUserInfo {
+    GYM_USER_NAME: string;
+    GYM_USER_BRTH_YMD: string;
+    GYM_USER_DAN: number;
+    GYM_USER_POOM: number;
+    STUDENT_ID: string;
+    GYM_USER_GEUB: number;
+    GYM_USER_IMG: string | null;
+}
+
+const Grid = ({ copyData, photoQueries }: GridProps) => {
+    const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+
+    const groupedData = useMemo(() => {
+        const result: Record<string, GymUserInfo[]> = {};
+
+        copyData?.info?.forEach((user) => {
+            const { GYM_USER_DAN, GYM_USER_POOM } = user;
+            let groupKey = "";
+
+            if (GYM_USER_DAN === 0 && GYM_USER_POOM === 0) {
+                groupKey = "무품무단";
+            } else if (GYM_USER_DAN > 0) {
+                groupKey = `${GYM_USER_DAN}단`;
+            } else if (GYM_USER_POOM > 0) {
+                groupKey = `${GYM_USER_POOM}품`;
+            }
+
+            if (!result[groupKey]) result[groupKey] = [];
+            result[groupKey].push(user);
+        });
+
+        return result;
+    }, [copyData]);
+
+    const isGroupAllSelected = (groupKey: string) => {
+        return groupedData[groupKey]?.every((user) =>
+            selectedIds.has(user.STUDENT_ID)
+        );
+    };
+
+    const toggleGroup = (groupKey: string) => {
+        const group = groupedData[groupKey];
+        const allSelected = isGroupAllSelected(groupKey);
+        const updated = new Set(selectedIds);
+
+        group.forEach((user) => {
+            if (allSelected) {
+                updated.delete(user.STUDENT_ID);
+            } else {
+                updated.add(user.STUDENT_ID);
+            }
+        });
+
+        setSelectedIds(updated);
+    };
+
+    const toggleSingle = (id: string) => {
+        const updated = new Set(selectedIds);
+        if (updated.has(id)) {
+            updated.delete(id);
+        } else {
+            updated.add(id);
+        }
+        setSelectedIds(updated);
+    };
+
+    return (
+        <div className="list_section">
+            {Object.entries(groupedData).map(([groupName, students], idx) => (
+                <div key={groupName + idx}>
+                    {/* 그룹 체크박스 */}
+                    <div className="form-check list_chkbox mt-34px">
+                        <input
+                            className="form-check-input"
+                            type="checkbox"
+                            id={`grid-check-${groupName}`}
+                            checked={isGroupAllSelected(groupName)}
+                            onChange={() => toggleGroup(groupName)}
+                        />
+                        <label className="form-check-label" htmlFor={`grid-check-${groupName}`}>
+                            품계<span>{groupName}</span>
+                        </label>
+                    </div>
+
+                    {/* 유저 카드 목록 */}
+                    <div className="cand_grid_outer">
+                        {students.map((user) => {
+                            const isSelected = selectedIds.has(user.STUDENT_ID);
+
+                            const query = photoQueries.find(
+                                (q: any) => q.data?.studentId === user.STUDENT_ID
+                            );
+                            const blobUrl = query?.data?.blob ? URL.createObjectURL(query.data.blob) : undefined;
+
+                            return (
+                                <div
+                                    key={user.STUDENT_ID}
+                                    className={classNames("cand_item", "sm", {
+                                        active: isSelected,
+                                    })}
+                                    onClick={() => toggleSingle(user.STUDENT_ID)}
+                                    style={{
+                                        border: isSelected ? 'solid 4px #2B73FB' : 'solid 4px transparent',
+                                        borderRadius: "8px",
+                                        cursor: "pointer",
+                                        boxSizing: 'border-box', // ← 테두리 포함해서 크기 유지
+                                    }}
+                                >
+                                    <div className="cand_top">
+                                        {user.GYM_USER_IMG ?
+                                            <img width="60" height="60" src={blobUrl} className="rounded-circle mx-auto d-block" alt="Nan image" style={{ objectFit: 'cover', width: '60px', height: '60px', mixBlendMode: 'multiply' }} />
+                                            :
+                                            <img width="60" height="60" src={blobUrl} className="rounded-circle mx-auto d-block" alt="Nan image" style={{ objectFit: 'cover', width: '60px', height: '60px', mixBlendMode: 'multiply' }} />
+                                        }
+                                        <div className="cand_info">
+                                            <div>{user.GYM_USER_NAME}</div>
+                                            <div>{dayjs(user.GYM_USER_BRTH_YMD).format('YYYY.MM.DD')}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </div>
+            ))}
+        </div>
+    );
+};
+
+// <div className="cand_img" style={{ background: `url(${import.meta.env.VITE_URL_PATH}/assets/icons/cand_thumb.png) no-repeat center`, backgroundSize: "cover" }}></div>
+
+export default Grid;

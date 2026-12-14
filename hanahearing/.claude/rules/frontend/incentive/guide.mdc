@@ -1,0 +1,64 @@
+---
+description: "인센티브 화면 — incentive/* 라우트·api/incentive·가맹/기간·주문 상세 딥링크"
+globs: "hanahearing_frontend/src/page/incentive/**/*.tsx","hanahearing_frontend/src/page/incentive/**/*.ts","hanahearing_frontend/src/api/incentive/**/*.ts"
+alwaysApply: false
+---
+
+# incentive — 프론트엔드 가이드
+
+**라우트**: `RouterConfig.tsx` — `PrivateLayout` 하위 `incentive/*` → `page/incentive/Incentive.tsx` (`/` → `main/Main.tsx`, `*` → `not_found`).  
+**백엔드**: [`backend/incentive/guide.mdc`](../../backend/incentive/guide.mdc) — `GET /api/incentive`, `GET /api/incentive/total`, 인센티브 산식·Mapper.
+
+**퍼블용** `incentive_inquiry` / `incentive_view` 경로는 `publish` 메뉴 쪽 별도 엔트리이며, 본 문서는 **앱 `page/incentive/`** 기준이다.
+
+---
+
+## 1. 구성
+
+| 파일 | 역할 |
+|------|------|
+| `Incentive.tsx` | `<Routes>` — `/` → `Main`, `*` → `Navigate` `not_found` |
+| `main/Main.tsx` | `franchiseIdAtom` + `useDynamicSearchParams`(`defaultGetIncentiveApiForm`)·`useGetIncentive`·`useGetIncentiveTotal`·`FormProvider`·`Filter`·`List` |
+| `main/features/Filter.tsx` | `franchiseNameAtom`·기간 `RangeDatepicker`·**총 인센티브**·검색( `pageNo` 1로 리셋) |
+| `main/features/List.tsx` | 테이블·`PaginationMain`·행 클릭 → 주문 상세 새 탭 |
+| `main/interface/index.ts` | `GetIncentiveApiForm` / `GetIncentiveForm` / `GetIncentiveFormItem` / `GetIncentiveTotalApiForm`·기본값 |
+| `main/hooks/useGetIncentive.ts` | React Query `getIncentiveApi` — `enabled: !!data?.franchiseId` |
+| `main/hooks/useGetIncentiveTotal.ts` | React Query `getIncentiveTotalApi` — 동일 `enabled` |
+
+---
+
+## 2. API — `src/api/incentive/index.ts`
+
+`baseApi` — `url` = `api/incentive` (page `interface`에서 `GetIncentive*Form` 타입 import).
+
+| 함수 | HTTP | 경로 | 비고 |
+|------|------|------|------|
+| `getIncentiveApi` | GET | `api/incentive` | `params`: 목록+페이징 |
+| `getIncentiveTotalApi` | GET | `api/incentive/total` | 합계 Long |
+
+훅 `select`는 `DefaultResType` → `data.data.result`를 꺼냄(목록 훅은 `result`를 `IncentiveRes` 형으로 가정, `?? []` 폴백).
+
+---
+
+## 3. URL·가맹·검색
+
+- `useDynamicSearchParams` 키는 `searchParamsNavigation('incentive', …)` — 쿼리와 `incentive` 경로를 동기화.
+- `franchiseId`가 바뀌면 `useEffect`에서 `franchiseId`·`pageNo: 1`로 URL을 갱신하고 폼 `setValue('franchiseId', …)`.
+- `PaginationMain`은 **URL** `pageNo` / `page`를 읽어 페이지 이동(`useSearchParams`).
+
+`franchiseId`가 없으면 두 쿼리 모두 `enabled: false` — [`franchise-id-flow.mdc`](../core/franchise-id-flow.mdc) 맥락.
+
+---
+
+## 4. 목록 UI·딥링크
+
+- 행 클릭: `useBase64().encode`로 `order/management/detail/{franchiseId}/{ordersId}` 새 탭 (상대 경로 — 앱 베이스와 동일 오리진 가정).
+- No. 컬럼: `(pageNo - 1) * 10 + index + 1` — `limit` 고정 10과 맞춤.
+
+**표시 데이터**: `GetIncentiveFormItem`에 `newFranchisePrice`·`purchaseUnitPrice`가 모두 있으나, 현재 `List.tsx`는 「상품단가」「구입단가」열 모두 `purchaseUnitPrice`만 렌더한다(백엔드 산식의 신규가맹가는 `newFranchisePrice`).
+
+---
+
+## 5. 정본 교차
+
+- 인센티브 산식·SQL·테이블: **`backend/incentive/guide.mdc`**, **`backend/incentive/tables.mdc`**

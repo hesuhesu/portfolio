@@ -1,0 +1,972 @@
+{
+  "deleted": [
+    {
+      "path": "material_frontend/src/common/experience/useExperienceRocketSearchCategoryCascade.ts",
+      "status": "ok",
+      "events": 1,
+      "applied": 1,
+      "failed": 0
+    },
+    {
+      "path": "material_frontend/src/common/hooks/useRocketSearchItemChangeCascade.ts",
+      "status": "partial",
+      "events": 23,
+      "applied": 21,
+      "failed": 2
+    },
+    {
+      "path": "material_frontend/src/common/hooks/useRocketSearchRawVariantModalFlow.tsx",
+      "status": "ok",
+      "events": 9,
+      "applied": 9,
+      "failed": 0
+    },
+    {
+      "path": "material_frontend/src/common/hooks/useRocketSearchRegisterCategoryCascade.ts",
+      "status": "partial",
+      "events": 7,
+      "applied": 4,
+      "failed": 3
+    },
+    {
+      "path": "material_frontend/src/common/hooks/useRocketSearchRegisterEditRestore.ts",
+      "status": "ok",
+      "events": 9,
+      "applied": 9,
+      "failed": 0
+    },
+    {
+      "path": "material_frontend/src/common/hooks/useRocketSearchRegisterMaterialSelect.ts",
+      "status": "ok",
+      "events": 2,
+      "applied": 2,
+      "failed": 0
+    },
+    {
+      "path": "material_frontend/src/common/hooks/useSitePermissions.ts",
+      "status": "ok",
+      "events": 2,
+      "applied": 2,
+      "failed": 0
+    },
+    {
+      "path": "material_frontend/src/common/utils/categoryNormUtil.ts",
+      "status": "ok",
+      "events": 1,
+      "applied": 1,
+      "failed": 0
+    },
+    {
+      "path": "material_frontend/src/common/utils/formatExposureValue.ts",
+      "status": "ok",
+      "events": 1,
+      "applied": 1,
+      "failed": 0
+    },
+    {
+      "path": "material_frontend/src/common/utils/formatRequestCategoryDisplay.tsx",
+      "status": "ok",
+      "events": 7,
+      "applied": 7,
+      "failed": 0
+    },
+    {
+      "path": "material_frontend/src/common/components/material/RocketSearchCategoryRawHint.tsx",
+      "status": "ok",
+      "events": 1,
+      "applied": 1,
+      "failed": 0
+    },
+    {
+      "path": "material_frontend/src/common/components/material/RocketSearchRawVariantPickModal.tsx",
+      "status": "ok",
+      "events": 3,
+      "applied": 3,
+      "failed": 0
+    },
+    {
+      "path": "material_frontend/src/common/components/material/rocket-search-raw-variant-pick-modal.scss",
+      "status": "partial",
+      "events": 6,
+      "applied": 4,
+      "failed": 2
+    },
+    {
+      "path": "material_frontend/src/common/components/member/MemberExposurePermissionFields.tsx",
+      "status": "ok",
+      "events": 3,
+      "applied": 3,
+      "failed": 0
+    },
+    {
+      "path": "material_backend/sql/V20260901_site_exposure_permissions.sql",
+      "status": "ok",
+      "events": 2,
+      "applied": 2,
+      "failed": 0
+    },
+    {
+      "path": "material_backend/sql/V20260902_merge_price_permission.sql",
+      "status": "ok",
+      "events": 2,
+      "applied": 2,
+      "failed": 0
+    },
+    {
+      "path": "material_backend/sql/V20260903_request_category_snapshot.sql",
+      "status": "ok",
+      "events": 1,
+      "applied": 1,
+      "failed": 0
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/common/permission/SitePermissionService.java",
+      "status": "ok",
+      "events": 4,
+      "applied": 4,
+      "failed": 0
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/common/permission/SitePermissionsRes.java",
+      "status": "ok",
+      "events": 2,
+      "applied": 2,
+      "failed": 0
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/common/permission/SitePermissionUtil.java",
+      "status": "ok",
+      "events": 2,
+      "applied": 2,
+      "failed": 0
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/member/dto/MemberExposurePermissionsDto.java",
+      "status": "ok",
+      "events": 2,
+      "applied": 2,
+      "failed": 0
+    }
+  ],
+  "tracked": [
+    {
+      "path": "material_backend/src/main/java/com/material/material/dto/UploadMaterialDataDto.java",
+      "status": "partial",
+      "total": 3,
+      "applied": 0,
+      "failed": 3,
+      "failLines": [
+        28,
+        56,
+        99
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/material/mapper/MaterialMapper.java",
+      "status": "partial",
+      "total": 5,
+      "applied": 2,
+      "failed": 3,
+      "failLines": [
+        100,
+        100,
+        103
+      ]
+    },
+    {
+      "path": "material_backend/src/main/resources/mapper/material/Material.xml",
+      "status": "partial",
+      "total": 12,
+      "applied": 2,
+      "failed": 10,
+      "failLines": [
+        28,
+        101,
+        101,
+        102,
+        103
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/material/service/MaterialFileUploadService.java",
+      "status": "partial",
+      "total": 18,
+      "applied": 1,
+      "failed": 17,
+      "failLines": [
+        28,
+        28,
+        28,
+        28,
+        57
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/material/service/MaterialFileDownloadService.java",
+      "status": "partial",
+      "total": 3,
+      "applied": 0,
+      "failed": 3,
+      "failLines": [
+        28,
+        56,
+        56
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/desktop/experience-material-register/_local/parseExperienceMaterialRegisterExcel.ts",
+      "status": "partial",
+      "total": 9,
+      "applied": 0,
+      "failed": 9,
+      "failLines": [
+        29,
+        29,
+        29,
+        29,
+        152
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/desktop/experience-material-register/_local/materialRegisterExperienceStore.ts",
+      "status": "partial",
+      "total": 4,
+      "applied": 0,
+      "failed": 4,
+      "failLines": [
+        29,
+        30,
+        152,
+        152
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/desktop/experience-material-register/tab1/mod/ExcelUploadModal.tsx",
+      "status": "partial",
+      "total": 6,
+      "applied": 0,
+      "failed": 6,
+      "failLines": [
+        29,
+        29,
+        29,
+        29,
+        58
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/material/dto/MaterialCategoryMeta.java",
+      "status": "noop",
+      "total": 0,
+      "applied": 0,
+      "failed": 0,
+      "failLines": []
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/material/dto/SourceRaw.java",
+      "status": "partial",
+      "total": 1,
+      "applied": 0,
+      "failed": 1,
+      "failLines": [
+        99
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/material/dto/res/SearchCategoryRes.java",
+      "status": "partial",
+      "total": 1,
+      "applied": 0,
+      "failed": 1,
+      "failLines": [
+        99
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/material/service/MaterialCategoryBackfillService.java",
+      "status": "noop",
+      "total": 0,
+      "applied": 0,
+      "failed": 0,
+      "failLines": []
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/material/dto/req/UpdateMaterialDataReq.java",
+      "status": "partial",
+      "total": 1,
+      "applied": 0,
+      "failed": 1,
+      "failLines": [
+        105
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/material/service/MaterialDataService.java",
+      "status": "partial",
+      "total": 7,
+      "applied": 3,
+      "failed": 4,
+      "failLines": [
+        109,
+        109,
+        246,
+        246
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/material/dto/InsertNewMaterialData.java",
+      "status": "partial",
+      "total": 1,
+      "applied": 0,
+      "failed": 1,
+      "failLines": [
+        112
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/material/service/MaterialRequestService.java",
+      "status": "partial",
+      "total": 13,
+      "applied": 1,
+      "failed": 12,
+      "failLines": [
+        113,
+        113,
+        115,
+        236,
+        236
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/purchase/service/PurchaseService.java",
+      "status": "partial",
+      "total": 11,
+      "applied": 1,
+      "failed": 10,
+      "failLines": [
+        113,
+        113,
+        115,
+        243,
+        243
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/material/controller/MaterialDataController.java",
+      "status": "ok",
+      "total": 5,
+      "applied": 5,
+      "failed": 0,
+      "failLines": []
+    },
+    {
+      "path": "material_frontend/src/common/experience/materialSearchExperienceHooks.ts",
+      "status": "partial",
+      "total": 5,
+      "applied": 1,
+      "failed": 4,
+      "failLines": [
+        153,
+        153,
+        154,
+        978
+      ]
+    },
+    {
+      "path": "material_frontend/src/common/experience/experienceCategorySelect.ts",
+      "status": "partial",
+      "total": 3,
+      "applied": 1,
+      "failed": 2,
+      "failLines": [
+        153,
+        153
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/mypage/dto/MySiteDto.java",
+      "status": "partial",
+      "total": 2,
+      "applied": 0,
+      "failed": 2,
+      "failLines": [
+        190,
+        308
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/mypage/dto/MyTeamDto.java",
+      "status": "partial",
+      "total": 3,
+      "applied": 0,
+      "failed": 3,
+      "failLines": [
+        190,
+        308,
+        310
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/mypage/dto/res/MyWorkSiteRes.java",
+      "status": "partial",
+      "total": 2,
+      "applied": 1,
+      "failed": 1,
+      "failLines": [
+        190
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/member/dto/req/UpdMemberRoleReq.java",
+      "status": "partial",
+      "total": 2,
+      "applied": 0,
+      "failed": 2,
+      "failLines": [
+        190,
+        308
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/member/dto/res/GetMemberRes.java",
+      "status": "partial",
+      "total": 2,
+      "applied": 0,
+      "failed": 2,
+      "failLines": [
+        190,
+        308
+      ]
+    },
+    {
+      "path": "material_backend/src/main/resources/mapper/site/Site.xml",
+      "status": "partial",
+      "total": 6,
+      "applied": 0,
+      "failed": 6,
+      "failLines": [
+        191,
+        191,
+        191,
+        311,
+        311
+      ]
+    },
+    {
+      "path": "material_backend/src/main/resources/mapper/team/Team.xml",
+      "status": "partial",
+      "total": 6,
+      "applied": 0,
+      "failed": 6,
+      "failLines": [
+        191,
+        191,
+        191,
+        313,
+        313
+      ]
+    },
+    {
+      "path": "material_backend/src/main/resources/mapper/member/Member.xml",
+      "status": "partial",
+      "total": 7,
+      "applied": 3,
+      "failed": 4,
+      "failLines": [
+        192,
+        192,
+        311,
+        311
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/site/mapper/SiteMapper.java",
+      "status": "partial",
+      "total": 2,
+      "applied": 0,
+      "failed": 2,
+      "failLines": [
+        194,
+        309
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/team/mapper/TeamMapper.java",
+      "status": "partial",
+      "total": 3,
+      "applied": 0,
+      "failed": 3,
+      "failLines": [
+        194,
+        309,
+        309
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/member/service/MemberService.java",
+      "status": "partial",
+      "total": 4,
+      "applied": 1,
+      "failed": 3,
+      "failLines": [
+        194,
+        310,
+        310
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/mypage/service/MypageService.java",
+      "status": "partial",
+      "total": 5,
+      "applied": 1,
+      "failed": 4,
+      "failLines": [
+        194,
+        194,
+        310,
+        310
+      ]
+    },
+    {
+      "path": "material_frontend/src/interface/mypage.ts",
+      "status": "partial",
+      "total": 2,
+      "applied": 0,
+      "failed": 2,
+      "failLines": [
+        196,
+        315
+      ]
+    },
+    {
+      "path": "material_frontend/src/interface/member.ts",
+      "status": "partial",
+      "total": 3,
+      "applied": 0,
+      "failed": 3,
+      "failLines": [
+        196,
+        196,
+        315
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/desktop/worksite-management/member/mod/MemberModifyModal.tsx",
+      "status": "partial",
+      "total": 7,
+      "applied": 0,
+      "failed": 7,
+      "failLines": [
+        197,
+        197,
+        197,
+        318,
+        318
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/mobile/worksite-management/member/mod/MemberModifyModal.tsx",
+      "status": "partial",
+      "total": 7,
+      "applied": 0,
+      "failed": 7,
+      "failLines": [
+        199,
+        199,
+        199,
+        318,
+        318
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/desktop/experience-worksite-management/member/mod/MemberModifyModal.tsx",
+      "status": "partial",
+      "total": 7,
+      "applied": 0,
+      "failed": 7,
+      "failLines": [
+        199,
+        199,
+        199,
+        318,
+        318
+      ]
+    },
+    {
+      "path": "material_frontend/src/common/experience/prepareExperienceDemoSession.ts",
+      "status": "partial",
+      "total": 2,
+      "applied": 0,
+      "failed": 2,
+      "failLines": [
+        200,
+        316
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/mobile/experience-worksite-management/member/mod/MemberModifyModal.tsx",
+      "status": "partial",
+      "total": 7,
+      "applied": 0,
+      "failed": 7,
+      "failLines": [
+        201,
+        201,
+        202,
+        318,
+        318
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/member/mapper/MemberMapper.java",
+      "status": "partial",
+      "total": 2,
+      "applied": 1,
+      "failed": 1,
+      "failLines": [
+        235
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/material/controller/MaterialRequestController.java",
+      "status": "partial",
+      "total": 7,
+      "applied": 1,
+      "failed": 6,
+      "failLines": [
+        241,
+        241,
+        241,
+        241,
+        241
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/purchase/controller/PurchaseController.java",
+      "status": "partial",
+      "total": 8,
+      "applied": 1,
+      "failed": 7,
+      "failLines": [
+        245,
+        245,
+        245,
+        245,
+        245
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/material/dto/req/RequestMaterialListReq.java",
+      "status": "partial",
+      "total": 1,
+      "applied": 0,
+      "failed": 1,
+      "failLines": [
+        887
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/material/dto/res/GetMaterialRequestDetailRes.java",
+      "status": "partial",
+      "total": 1,
+      "applied": 0,
+      "failed": 1,
+      "failLines": [
+        887
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/purchase/dto/req/PurchaseRequestListReq.java",
+      "status": "partial",
+      "total": 1,
+      "applied": 0,
+      "failed": 1,
+      "failLines": [
+        887
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/purchase/dto/res/GetPurchaseRequestDetailRes.java",
+      "status": "partial",
+      "total": 1,
+      "applied": 0,
+      "failed": 1,
+      "failLines": [
+        887
+      ]
+    },
+    {
+      "path": "material_backend/src/main/resources/mapper/material/MaterialRequest.xml",
+      "status": "partial",
+      "total": 5,
+      "applied": 0,
+      "failed": 5,
+      "failLines": [
+        888,
+        888,
+        888,
+        888,
+        890
+      ]
+    },
+    {
+      "path": "material_backend/src/main/resources/mapper/purchase/Purchase.xml",
+      "status": "partial",
+      "total": 4,
+      "applied": 0,
+      "failed": 4,
+      "failLines": [
+        888,
+        888,
+        888,
+        888
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/desktop/experience-material-request/main/mod/ItemChangeModal.tsx",
+      "status": "partial",
+      "total": 1,
+      "applied": 0,
+      "failed": 1,
+      "failLines": [
+        983
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/desktop/experience-purchase-request/main/mod/ItemChangeModal.tsx",
+      "status": "partial",
+      "total": 1,
+      "applied": 0,
+      "failed": 1,
+      "failLines": [
+        983
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/mobile/experience-material-request/main/mod/ItemChangeModal.tsx",
+      "status": "partial",
+      "total": 2,
+      "applied": 0,
+      "failed": 2,
+      "failLines": [
+        984,
+        1008
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/mobile/experience-purchase-request/main/mod/ItemChangeModal.tsx",
+      "status": "partial",
+      "total": 2,
+      "applied": 0,
+      "failed": 2,
+      "failLines": [
+        984,
+        1008
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/desktop/experience-material-request/main/mod/MaterialRequestModal.tsx",
+      "status": "partial",
+      "total": 2,
+      "applied": 0,
+      "failed": 2,
+      "failLines": [
+        987,
+        992
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/desktop/experience-material-request/_local/materialRequestExperienceStore.ts",
+      "status": "partial",
+      "total": 6,
+      "applied": 0,
+      "failed": 6,
+      "failLines": [
+        991,
+        991,
+        994,
+        1114,
+        1114
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/mobile/experience-purchase-request/main/mod/MaterialRequestModal.tsx",
+      "status": "partial",
+      "total": 3,
+      "applied": 0,
+      "failed": 3,
+      "failLines": [
+        993,
+        994,
+        1004
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/desktop/experience-purchase-request/_local/purchaseExperienceStore.ts",
+      "status": "partial",
+      "total": 5,
+      "applied": 0,
+      "failed": 5,
+      "failLines": [
+        994,
+        1115,
+        1115,
+        1116,
+        1116
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/mobile/experience-material-request/main/mod/MaterialRequestModal.tsx",
+      "status": "partial",
+      "total": 2,
+      "applied": 0,
+      "failed": 2,
+      "failLines": [
+        1004,
+        1016
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/desktop/experience-purchase-request/main/mod/MaterialRequestModal.tsx",
+      "status": "partial",
+      "total": 2,
+      "applied": 0,
+      "failed": 2,
+      "failLines": [
+        1004,
+        1017
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/desktop/experience-material-register/tab1/features/List.tsx",
+      "status": "partial",
+      "total": 3,
+      "applied": 1,
+      "failed": 2,
+      "failLines": [
+        1063,
+        1063
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/desktop/experience-material-request/main/features/List.tsx",
+      "status": "partial",
+      "total": 6,
+      "applied": 0,
+      "failed": 6,
+      "failLines": [
+        1069,
+        1069,
+        1069,
+        1069,
+        1069
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/desktop/experience-purchase-request/main/features/List.tsx",
+      "status": "partial",
+      "total": 7,
+      "applied": 0,
+      "failed": 7,
+      "failLines": [
+        1071,
+        1071,
+        1072,
+        1072,
+        1072
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/mobile/experience-material-request/main/features/List.tsx",
+      "status": "partial",
+      "total": 6,
+      "applied": 3,
+      "failed": 3,
+      "failLines": [
+        1080,
+        1080,
+        1080
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/mobile/experience-purchase-request/main/features/List.tsx",
+      "status": "partial",
+      "total": 6,
+      "applied": 3,
+      "failed": 3,
+      "failLines": [
+        1084,
+        1084,
+        1084
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/desktop/experience-material-request/main/mod/RequestDetailModal.tsx",
+      "status": "partial",
+      "total": 3,
+      "applied": 0,
+      "failed": 3,
+      "failLines": [
+        1109,
+        1109,
+        1109
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/mobile/experience-material-request/main/mod/RequestDetailModal.tsx",
+      "status": "partial",
+      "total": 3,
+      "applied": 0,
+      "failed": 3,
+      "failLines": [
+        1109,
+        1109,
+        1109
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/desktop/experience-purchase-request/main/mod/RequestDetailModal.tsx",
+      "status": "partial",
+      "total": 3,
+      "applied": 0,
+      "failed": 3,
+      "failLines": [
+        1111,
+        1111,
+        1112
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/mobile/experience-purchase-request/main/mod/RequestDetailModal.tsx",
+      "status": "partial",
+      "total": 3,
+      "applied": 0,
+      "failed": 3,
+      "failLines": [
+        1112,
+        1114,
+        1114
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/desktop/experience-material-request/main/mod/CompleteModal.tsx",
+      "status": "partial",
+      "total": 1,
+      "applied": 0,
+      "failed": 1,
+      "failLines": [
+        1115
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/mobile/experience-material-request/main/mod/CompleteModal.tsx",
+      "status": "partial",
+      "total": 1,
+      "applied": 0,
+      "failed": 1,
+      "failLines": [
+        1117
+      ]
+    }
+  ]
+}

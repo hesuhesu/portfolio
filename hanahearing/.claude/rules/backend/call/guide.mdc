@@ -1,0 +1,92 @@
+---
+description: "통화(call) 이력 API·서비스 로직·타 모듈 연동 요약"
+globs: "hanahearing_backend/**/call/**/*.java","hanahearing_backend/**/customer/service/CustomerMiddleService.java","hanahearing_backend/**/customer/service/CustomerMergeService.java","hanahearing_backend/**/franchise/mapper/FranchiseMapper.java","hanahearing_backend/**/customer/mapper/CustomerMapper.java"
+alwaysApply: false
+---
+
+# 통화 이력(call/history) — 로직 요약 (L1)
+
+근거 코드: `com.hanahearing.call.history`, 및 아래에서 인용한 **클래스·메서드**.
+
+---
+
+## 1. REST API (`CallHistoryController`)
+
+기본 경로: `/api/call-history`.
+
+| 메서드 | 경로 | 역할 |
+|--------|------|------|
+| GET | `/number-list` | `phoneNumber`, `franchiseId`로 해당 번호에 매칭되는 고객 연락처 목록 → `CallHistoryService.getPhoneNumberList` (`CustomerMapper`로 고객·번호 조회). |
+| POST | `/` | `{ list: CallHistoryAddReq[] }` 배치 처리. 항목별로 `setCallHistory`; `CommonException` 시 해당 항목만 `status=0` 응답. |
+| PATCH | `/{callHistoryId}/phone-number` | 통화–고객 전화 연결 → `connectCallHistory`. |
+| PATCH | `/` | 통화 상태·메모 등 일괄 수정 → `modifyCallHistory`. |
+| DELETE | `/{callHistoryId}?eventId=` | 매핑 행 삭제 후 통화 행 삭제 → `removeCallHistory`. |
+| GET | `/card` | 일정관리 우측 카드용 → `getCallHistoryForCardRight` (`GetCallHistoryCalendarReq`: `franchiseId`, `date`). |
+| PATCH | `/{id}/memo` | 메모만 수정 → `patchMemo` (`PatchMemo`: path의 `id`를 DTO에 설정). |
+
+---
+
+## 2. `CallHistoryService` 요약
+
+### 조회·목록
+
+- **`getPhoneNumberList`**: `customerMapper.selectCustomerPhoneNumberListByPhoneNumber` → 각 건만 `selectCustomerById`로 이름 채움. **통화 Mapper 미사용**.
+- **`getCallHistoryForCardRight`**: `callHistoryMapper.selectCallHistoryForMiddleCard(franchiseId, null, null, null, date)` — 가맹점·특정 일자 필터.
+
+### 신규/갱신 `setCallHistory`
+
+1. **`selectByPhoneNumberAndEventId`**로 기존 행 조회 (FOR UPDATE).
+2. **`franchisePhoneNumber`**가 있으면 숫자만 추출 후 **`franchiseMapper.selectFranchiseByTel`** 로 가맹점 ID·센터명 결정 (`normalizeTelDigitsOnly`).
+3. **없으면 INSERT**: `SecurityContext`의 `User`에서 `userId` 시도 후 `insertCallHistory`.
+   - Mapper의 `insertCallHistory`는 **`ON CONFLICT (event_id, phone_number) DO UPDATE`** 로 동시성·중복 이벤트 시 **상태 우선순위**(WAITING \< ING \< MISS/ON_CALL \< END)에 따라 갱신 여부 결정.
+   - INSERT 결과 1이 아니면 `DASHBOARD_CALL_HISTORY_FAILED_INSERT`.
+4. 신규 후 **`callHistoryCustomerPhoneNumberMapper.selectCallHistoryMappingList`** 로 이미 매핑 가능한 고객 번호가 있는지 확인.
+   - 없으면 **`getPhoneNumberList`** 로 후보 목록을 응답에 실어 줌.
+   - 있으면 단일 매핑 + `insertCallHistoryCustomerPhoneNumber`(필요 시 `customer_phone_number_id` 설정). 삽입 실패 시 `DASHBOARD_CALL_HISTORY_CUSTOMER_PHONE_NUMBER_FAILED_INSERT`.
+5. **기존 행이면** `updateCallHistory`(동일한 상태 우선순위 조건)·`selectByEventId`로 매핑 ID 등 응답.
+
+### 연결 `connectCallHistory`
+
+- `selectByIdAndEventIdAndPhoneNumber`로 통화 존재 확인 → `customerMapper.selectCustomerPhoneNumberById` 검증.
+- **`updateCustomerPhoneNumberId`** 후 **`updateUnlinkedByPhoneNumberAndFranchise`** 로 동일 번호·동일 가맹점에서 **`customer_phone_number_id IS NULL`** 인 다른 통화 매핑까지 일괄 연결 (`franchise_id` 조건으로 타 가맹점 오염 방지, 서비스 주석과 동일).
+
+### 수정·삭제
+
+- **`modifyCallHistory`**: ID별 조회 후 `updateCallHistory`; 실패 시 해당 항목 `status=0`(예외 던지지 않음 — 주석 처리된 예외 코드 참고).
+- **`removeCallHistory`**: `deleteCallHistoryCustomerPhoneNumber(callHistoryId)` 후 `deleteByIdAndEventId`; 각 단계 행 수 부족 시 `DASHBOARD_CALL_HISTORY_CUSTOMER_FAILED_DELETE`.
+
+### 고객 미들 카드용 그룹핑 `getCallHistoryForCustomerMiddleCard`
+
+- `selectCallHistoryForMiddleCard(null, customerId, startDate, endDate, null)` 결과를 전화번호·일자·수신번호 등으로 묶어 `CallCardData` 트리(`children`) 구성.
+
+---
+
+## 3. 타 모듈 진입점
+
+| 호출 모듈 | 파일 | 내용 |
+|-----------|------|------|
+| 고객 미들 카드 | `customer/service/CustomerMiddleService.java` | `tab` 이 전화(6)·전체(0) 등일 때 `getCallHistoryForCustomerMiddleCard`; 일정 탭(7)은 `GetCallHistoryCalendarReq` 로 `getCallHistoryForCardRight` 호출. |
+| 고객 병합 | `customer/service/CustomerMergeService.java` | `CallHistoryCustomerPhoneNumberMapper` 주입됨. **`selectByCustomerId` 기반 통화 매핑 갱신은 현재 주석 처리** — 병합 시 통화 쪽 FK 정책은 미연결 상태로 둠. |
+
+직접 의존 Mapper(통화 패키지 외): **`CustomerMapper`**, **`FranchiseMapper`**.
+
+---
+
+## 4. Mapper XML 정본·미사용 쿼리
+
+- 테이블·쿼리 id 목록: 동일 폴더 [`tables.mdc`](tables.mdc).
+- **`CallHistoryMapper.deleteCallHistory`**, **`CallHistoryCustomerPhoneNumberMapper.hasCustomerPhoneNumber`**, **`selectByCustomerId`** 등은 인터페이스·XML에만 있고 **현 서비스 경로에서 호출되지 않음**(병합 관련 호출 주석 처리 포함). 변경 시 사용처 grep 권장.
+
+---
+
+## 5. 프론트 연동(참고 경로)
+
+- API 래퍼: `hanahearing_frontend/src/api/dashboard/call_history.ts` (`post`/`patch`/`card`/삭제 등).
+- 고객 상세 통화 카드: `page/customer/detail/middle/features/cards/CardCall.tsx`(모바일 동류).
+- 대시보드 통화 드로어: `page/dashboard/drawer/call/`, 공통 드로어 `common/component/Drawer/call/`.
+
+백엔드 `GET /api/call-history/number-list` 와 프론트 호출 경로가 일치하는지 배포·프록시 설정과 함께 확인할 것.
+
+---
+
+**검증일**: 2026-04-18 — `CallHistoryController`, `CallHistoryService`, `CustomerMiddleService`, Mapper XML, `CustomerMergeService` 기준.

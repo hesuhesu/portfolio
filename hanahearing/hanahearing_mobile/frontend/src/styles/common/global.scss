@@ -1,0 +1,1097 @@
+@use './variables';
+@use './mixins';
+
+* {
+  margin: 0;
+  padding: 0;
+  font-family:
+    'Pretendard',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Apple SD Gothic Neo',
+    sans-serif;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
+  color: #222;
+  box-sizing: border-box;
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+}
+
+button {
+  outline: none;
+  border: none;
+  cursor: pointer;
+  background-color: transparent;
+  box-sizing: border-box;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  @include mixins.flex_center_center;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0.2);
+  &:disabled {
+    pointer-events: none;
+    opacity: 0.5;
+  }
+}
+
+[role='button'] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0.2);
+}
+
+button:active,
+button:focus {
+  outline: none;
+  // border: none;
+}
+
+li {
+  list-style: none;
+  display: inline-block;
+}
+
+a,
+a:hover,
+a:focus {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  display: inline-block;
+  outline: none;
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0.2);
+}
+
+input[type='checkbox'] {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  font-family:
+    'Pretendard',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Apple SD Gothic Neo',
+    sans-serif;
+  font-weight: 400;
+  color: #222222;
+  font-size: 16px;
+  // max-width: 360px;
+  overscroll-behavior-y: none;
+  touch-action: manipulation;
+  -ms-touch-action: manipulation;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+span,
+label,
+b,
+strong {
+  display: inline-block;
+}
+
+b,
+strong {
+  font-size: inherit;
+  color: inherit;
+  font-weight: 700;
+  line-height: inherit;
+}
+
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0; /* 중요 */
+}
+
+legend {
+  display: block; /* 또는 contents */
+  padding: 0;
+  margin: 0;
+}
+
+/*input, select 커스텀*/
+
+input.my_input,
+select.my_select {
+  width: 100%;
+  height: 50px;
+  background-color: #fff;
+  border-radius: 12px;
+  border: 1px solid #d9d9d9;
+  padding: 13px 20px;
+  font-size: 16px;
+  color: #222;
+  line-height: 100%;
+  outline: none;
+  box-shadow: none;
+  box-sizing: border-box;
+  font-family:
+    'Pretendard',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Apple SD Gothic Neo',
+    sans-serif;
+  &:disabled {
+    background-color: #ebebeb;
+    border-color: #ebebeb;
+    color: #222222;
+  }
+}
+
+.input.my_input {
+  &::placeholder {
+    color: #ababab;
+  }
+}
+
+.search_wrap {
+  width: 100%;
+  height: fit-content;
+  position: relative;
+  .search_icon {
+    width: 16px;
+    min-width: 16px;
+    height: 16px;
+    background: variables.asset-url('assets/icons/ico_search.svg') no-repeat
+      center;
+    position: absolute;
+    top: 50%;
+    left: 20px;
+    transform: translateY(-50%);
+  }
+  input.my_input.search {
+    width: 100%;
+    border-radius: 50px;
+    padding-left: 50px;
+    &::placeholder {
+      color: #ababab;
+    }
+  }
+}
+
+select.my_select {
+  -o-appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background: variables.asset-url('assets/icons/selectbox_icon.svg') #fff
+    no-repeat calc(100% - 20px) 50%/20px auto;
+  background-size: 24px;
+  padding-right: 57px;
+  option {
+    padding: 14px;
+  }
+  &::placeholder {
+    color: #222222;
+  }
+}
+
+/* 비밀번호 input */
+.input-group {
+  position: relative;
+
+  input.my_input.pw_input {
+    padding-right: 40px;
+  }
+
+  span.pw_icon {
+    width: 20px;
+    height: 20px;
+    position: absolute;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+    margin-right: 14px;
+    @include mixins.flex_center_center;
+  }
+}
+
+/* label 있는 input */
+.input_wrap {
+  width: 100%;
+  margin-bottom: 15px;
+
+  p.input_label {
+    font-weight: 700;
+    line-height: 140%;
+    font-size: 16px;
+    margin-bottom: 10px;
+  }
+
+  .input-error {
+    font-size: 12px;
+    line-height: 140%;
+    color: #fe6b6b;
+    margin-top: 5px;
+    display: inline-block;
+  }
+}
+
+.input-error {
+  font-size: 12px;
+  line-height: 140%;
+  color: #fe6b6b;
+  margin-top: 5px;
+  display: inline-block;
+}
+
+/* 내부에 텍스트 있는 input */
+.text-input-group {
+  position: relative;
+
+  > span:not(.pw_icon) {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 16px;
+  }
+
+  input.my_input.text_input {
+    padding-left: 80px;
+  }
+
+  span.pw_icon {
+    width: 20px;
+    height: 20px;
+    position: absolute;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+    margin-right: 14px;
+  }
+}
+
+/* modal 모달 커스텀 */
+.modal_wrap {
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  // min-height: 100vh;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.4);
+  @include mixins.flex_center_center;
+  z-index: 9999;
+  animation: 0.25s linear 0s 1 normal none running opacity;
+  .modal_contents {
+    // width: 300px;
+    width: 100%;
+    height: fit-content !important;
+    // height: 100%;
+    // min-height: 189px;
+    max-height: 95vh;
+    background-color: #fff;
+    border-radius: 16px;
+    box-shadow: 4px 4px 4px 0px rgba(0, 0, 0, 0.15);
+    padding: 16px;
+    position: relative;
+    @include mixins.flex_col_between_center;
+    animation: 0.25s linear 0s 1 normal none running modal_animation;
+    overflow: hidden;
+    box-sizing: border-box;
+    margin: 0px 16px;
+    &.border_none {
+      border: none;
+      padding: 25px;
+    }
+    .modal_header {
+      width: 100%;
+      height: fit-content;
+      > h3 {
+        font-weight: 700;
+        font-size: 16px;
+        color: #222222;
+        line-height: 1.4;
+        text-align: left;
+      }
+      button.modal_closed {
+        width: 16px;
+        height: 16px;
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        img {
+          object-fit: contain;
+        }
+      }
+    }
+    p.modal_text {
+      width: 100%;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 600;
+      color: #ee5454;
+      white-space: pre-line;
+      line-height: 1.4;
+      word-break: keep-all;
+    }
+    .modal_body_preline {
+      width: 100%;
+      white-space: pre-line;
+      line-height: 1.4;
+      word-break: keep-all;
+    }
+    span.modal_sub_text {
+      width: 100%;
+      text-align: center;
+      font-size: 15px;
+      letter-spacing: -0.5px;
+      color: #282828;
+      margin: 24px 0;
+      margin-top: 12px;
+      white-space: pre-line;
+      line-height: 1.4;
+      word-break: keep-all;
+    }
+    .modal_body {
+      flex-grow: 1;
+      width: 100%;
+      height: fit-content;
+      overflow-y: auto;
+      margin-top: 16px;
+      // max-height: 90vh;
+      padding: 1px 0;
+      &::-webkit-scrollbar {
+        width: 5px;
+        height: 5px;
+      }
+      &::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      &::-webkit-scrollbar-thumb {
+        background: #d8d8d8;
+        border-radius: 50px;
+      }
+      &::-webkit-scrollbar-thumb:hover {
+        background: #a7a7a7;
+      }
+    }
+    .modal_bottom_btns_wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: row;
+      gap: 10px;
+    }
+    .modal_footer {
+      width: 100%;
+      height: fit-content;
+      max-height: 56px;
+      margin-top: 20px;
+    }
+    &.m_sm {
+      width: 360px;
+      min-height: 246px;
+      .modal_header {
+        h3 {
+          font-size: 16px;
+        }
+      }
+    }
+    &.pd16 {
+      padding: 16px !important;
+    }
+    &.title_pr15 {
+      h3 {
+        padding-right: 15px;
+      }
+    }
+    &.title_16px {
+      h3 {
+        font-size: 16px !important;
+        font-weight: 600;
+      }
+    }
+    &.p_mg {
+      p.modal_text {
+        margin: 20px 0px 16px 0px;
+      }
+    }
+    &.p_mb_20 {
+      p.modal_text {
+        margin-top: 40px;
+        margin-bottom: 20px;
+      }
+    }
+    &.alert_modal {
+      border-radius: 8px;
+      padding: 30px 15px 15px;
+      min-height: 246px;
+    }
+    &.user_modal {
+      border-radius: 8px;
+      width: 510px;
+      padding-top: 15px;
+      .modal_header {
+        width: 100%;
+        h3 {
+          font-weight: 600;
+          font-size: 16px;
+          line-height: 1.4;
+        }
+        button.modal_closed {
+          top: 15px;
+          right: 15px;
+        }
+      }
+      .modal_body {
+        margin-top: 15px;
+      }
+      .modal_footer {
+        margin-top: 15px;
+      }
+    }
+  }
+  &.reusable {
+    .modal_contents {
+      align-items: baseline;
+      .modal_header {
+        padding-bottom: 25px;
+      }
+    }
+  }
+  &.pos_top {
+    align-items: flex-start;
+    padding-top: 60px;
+    .modal_contents {
+      max-height: calc(95vh - 60px);
+    }
+  }
+  .alert_modal_icon {
+    width: 60px;
+    height: 60px;
+    background: variables.asset-url('assets/icons/modal_alert_icon.svg')
+      no-repeat center;
+  }
+  .modal_icon {
+    width: 60px;
+    min-width: 60px;
+    height: 60px;
+    background: variables.asset-url('assets/icons/ico_confirm.svg') no-repeat
+      center;
+  }
+}
+
+button.modal_btn {
+  width: 100%;
+  height: 46px;
+  border-radius: 50px;
+  font-size: 20px;
+  font-weight: 400;
+}
+
+.modal_icon.error ~ p {
+  span.point {
+    color: variables.$red-color;
+  }
+}
+
+p.wifi_modal_title {
+  margin-top: 33px !important;
+}
+
+p.wifi_modal_title ~ p.mt-30px {
+  margin-bottom: 0 !important;
+}
+
+.modal_input_wrap {
+  width: 100%;
+  margin-top: 20px;
+  margin-bottom: 30px;
+}
+
+.bottom_btn_wrap {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+
+  > button {
+    &:first-of-type {
+      min-width: 85px;
+      max-width: 85px;
+    }
+  }
+}
+
+.vertical_divider {
+  width: 1px;
+  height: 16px;
+  background-color: #d2d2d2;
+}
+
+.total_text {
+  font-size: 16px;
+  line-height: 150%;
+}
+
+/* input 버튼 */
+.input_btn_group {
+  width: 100%;
+  position: relative;
+
+  > input {
+    padding-right: 91px;
+  }
+
+  button {
+    width: 70px;
+    height: 34px;
+    border-radius: 8px;
+    background-color: variables.$sub-color;
+    color: variables.$primary-color;
+    font-size: 14px;
+    font-weight: 500;
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+}
+
+/* 로딩 spinner 기본 */
+.spinner_wrap {
+  width: 100%;
+  height: 100vh;
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 19000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pw_icon {
+  cursor: pointer;
+}
+
+/* checkbox 체크박스 */
+input[type='checkbox'].my_checkbox {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  border: 1px solid #9aa3af;
+  cursor: pointer;
+  background-color: #fff;
+  &:checked {
+    background-color: variables.$primary-color;
+    border-color: variables.$primary-color;
+    background: variables.asset-url('assets/icons/checkbox_checked.svg')
+      variables.$primary-color no-repeat center;
+  }
+  &:disabled {
+    cursor: default;
+    background-color: #ddd !important;
+    border-color: #ddd !important;
+  }
+  &.circle {
+    width: 20px;
+    min-width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    &.ver2 {
+      border: 2px solid #d6d6d6;
+      &:checked {
+        border-color: variables.$primary-color;
+      }
+    }
+  }
+}
+
+.checkbox_group {
+  width: fit-content;
+  @include mixins.flex_row_center;
+  gap: 8px;
+
+  label {
+    font-weight: 400;
+    font-size: 16px;
+    user-select: none;
+    cursor: pointer;
+    white-space: nowrap;
+    color: #666;
+  }
+}
+
+/* pagination 페이지네이션 */
+.pagination-container {
+  width: fit-content;
+  display: block;
+  margin: 0 auto 0 auto;
+  clear: both;
+}
+
+.pagination-container ul {
+  display: flex;
+  align-items: center;
+  list-style-type: none;
+}
+
+.pagination-container ul li {
+  border: 1px solid #eee;
+  color: #666;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 18px;
+  padding: 12px;
+  min-width: 38px;
+  height: 38px;
+  @include mixins.flex_center_center;
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+.pagination-container ul li.disabled {
+  cursor: default;
+}
+
+.pagination-container ul li:not(:first-child) {
+  /* border-width: 1px 1px 1px 0px; */
+  margin-left: 8px;
+}
+
+.pagination-container ul {
+  margin: 0;
+  padding: 0;
+}
+
+.pagination-container ul li.active {
+  border-color: variables.$primary-color;
+  background-color: variables.$primary-color;
+  color: #fff;
+}
+
+/* 테이블 table */
+.my_table_wrap {
+  width: 100%;
+
+  table.my_table {
+    width: 100%;
+    border-collapse: collapse;
+    border-spacing: 0;
+    border-top: 1px solid #b5b5b5;
+
+    thead {
+      width: 100%;
+      // border-top: 1px solid #b5b5b5;
+      border-bottom: 1px solid #eee;
+
+      tr {
+        width: 100%;
+        height: 40px;
+        background-color: #f2f2f2;
+
+        th {
+          font-weight: 700;
+          font-size: 15px;
+          color: #222;
+          border-right: 1px solid #eeeeee;
+
+          &:last-child {
+            border-right: none;
+          }
+        }
+      }
+    }
+
+    tbody {
+      tr {
+        height: 40px;
+        border-bottom: 1px solid #eee;
+
+        td {
+          height: 40px;
+          padding: 0px 12px;
+          text-align: center;
+          border-right: 1px solid #eee;
+          font-size: 14px;
+          font-weight: 500;
+          color: #222;
+          line-height: 140%;
+
+          &:last-of-type {
+            border-right: none;
+          }
+        }
+
+        &.active {
+          background-color: #eef6ff;
+        }
+
+        &.pointer {
+          &:hover {
+            background-color: #eef6ff;
+          }
+        }
+      }
+    }
+
+    &.col_table {
+      tbody {
+        tr {
+          height: 40px;
+
+          th {
+            text-align: left;
+            background-color: #f2f2f2;
+            font-weight: 700;
+            font-size: 15px;
+            color: #222;
+            padding: 11px 12px;
+          }
+
+          td {
+            text-align: left;
+            padding: 0px 14px;
+            font-weight: 400;
+            font-size: 15px;
+            color: #222;
+            box-sizing: border-box;
+
+            input:not([type='radio']):not([type='checkbox']) {
+              height: 32px;
+              border-radius: 5px;
+              padding: 8.5px 9px;
+              font-size: 15px;
+            }
+
+            select.my_select {
+              height: 32px;
+              font-size: 15px;
+              border-radius: 5px;
+              // padding: 8.5px 9px;
+              padding: 0px 9px;
+            }
+          }
+        }
+      }
+
+      &.pd-4px {
+        tbody {
+          td {
+            padding: 4px 5px;
+          }
+        }
+      }
+    }
+
+    &.line {
+      border-bottom: 1px solid #b5b5b5;
+
+      tbody {
+        tr {
+          border-bottom: none;
+        }
+      }
+    }
+  }
+}
+
+/* input date */
+.input_date_group {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+  /* 아이콘 */
+  span.date_icon {
+    width: 18px;
+    height: 18px;
+    background: variables.asset-url('assets/icons/calender-icon.svg') no-repeat
+      center;
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none; /* 클릭 방지 */
+    z-index: 5;
+  }
+
+  .my_input {
+    width: 150px !important;
+    height: 40px !important;
+  }
+
+  /* react-datepicker 구조 대응 */
+  .react-datepicker-wrapper,
+  .react-datepicker__input-container {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* 실제 input */
+  input.my_input {
+    width: 100%;
+    padding-left: 40px;
+    color: #444;
+  }
+}
+
+textarea.my_textarea {
+  // appearance: none;
+  resize: none;
+  width: 100%;
+  // border: 1px solid #f4f4f4;
+  border: 1px solid #d9d9d9;
+  border-radius: 12px;
+  padding: 20px;
+  outline: none;
+  box-shadow: none;
+  font-size: 16px;
+  color: #222;
+  line-height: 140%;
+  &::placeholder {
+    color: #ababab;
+  }
+}
+
+/* 라디오 버튼 */
+input[type='radio'],
+.circle_check {
+  width: 18px;
+  height: 18px;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  border-radius: 50%;
+  box-sizing: border-box;
+  border: 1px solid #9aa3af;
+  background-color: #fff;
+  outline: none;
+  cursor: pointer;
+  &:checked {
+    border: 4px solid variables.$primary-color;
+  }
+}
+
+.radio_wrap {
+  @include mixins.flex_row_center;
+  gap: 15px;
+}
+
+.radio_group {
+  @include mixins.flex_row_center;
+  gap: 8px;
+
+  cursor: pointer;
+
+  span.radio_span {
+    font-weight: 400 !important;
+    font-size: 16px !important;
+    color: #222;
+    white-space: nowrap;
+    line-height: 100% !important;
+    margin: 0px !important;
+  }
+}
+
+.radio_group.disabled {
+  cursor: default;
+
+  input[type='radio'] {
+    cursor: default;
+  }
+}
+
+td button {
+  margin: 0 auto;
+}
+
+@keyframes modal_animation {
+  0% {
+    transform: translate(0px, -20px);
+  }
+  100% {
+    transform: translate(0px, 0px);
+  }
+}
+
+@keyframes opacity {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.f-12 {
+  font-size: 12px !important;
+}
+
+.f-14 {
+  font-size: 14px !important;
+}
+
+.txt_red {
+  color: red !important;
+}
+
+.bg-disabled {
+  background-color: #f8f8f8;
+}
+
+input.date-input {
+  background: variables.asset-url('assets/icons/calender-icon.svg') #fff
+    no-repeat right 12px center / 18px auto;
+  position: relative;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  max-width: 100%;
+  // 모든 Shadow DOM 요소 제거
+  &::-webkit-calendar-picker-indicator,
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button,
+  &::-webkit-clear-button {
+    display: none;
+    -webkit-appearance: none;
+    appearance: none;
+    opacity: 0;
+    width: 0;
+    height: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  // 안드로이드 특정 아이콘 완전 제거
+  &::-webkit-calendar-picker-indicator {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0 !important;
+    height: 0 !important;
+    background: none !important;
+    color: transparent !important;
+    cursor: pointer;
+    clip: rect(0, 0, 0, 0);
+    overflow: hidden;
+  }
+
+  /* placeholder 스타일 */
+  &::placeholder {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* iOS 특정 스타일 */
+  @supports (-webkit-touch-callout: none) {
+    /* iOS only */
+    line-height: 1.2;
+    padding: 12px 16px;
+    // border-radius: 8px;
+    background-color: white;
+  }
+}
+
+.date-input::-webkit-calendar-picker-indicator,
+.date-input::-webkit-inner-spin-button {
+  opacity: 0;
+  appearance: none;
+}
+
+.date-input::-webkit-calendar-picker-indicator {
+  opacity: 0;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  left: 0;
+  top: 0;
+  cursor: pointer;
+  background: transparent;
+  color: transparent;
+}
+
+.date-input[value='']:before {
+  content: attr(data-placeholder);
+  color: #ababab;
+}
+
+// .date-input:valid::before {
+//   display: none;
+// }
+
+/* iOS date input 스타일 재정의 */
+@supports (-webkit-touch-callout: none) {
+  input[type='date'].date-input {
+    -webkit-appearance: none !important;
+    appearance: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+
+    /* placeholder 숨기기 */
+    &::placeholder {
+      color: transparent !important;
+    }
+
+    /* 값이 없을 때 커스텀 placeholder 표시 */
+    &:empty:before {
+      content: attr(data-placeholder);
+      color: #ababab;
+    }
+
+    /* 값이 있을 때 */
+    &:not(:empty):before {
+      content: '';
+    }
+  }
+}
+
+.back_button {
+  position: relative;
+
+  &::before {
+    content: '';
+    width: 44px;
+    height: 44px;
+    display: inline-block;
+    position: absolute;
+  }
+}
+
+.login_btn {
+  width: 100%;
+  height: 46px;
+  border-radius: 250px;
+  font-weight: 700;
+  font-size: 20px;
+}

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.mainpage.mapper.MainpageMapper">
+
+	<resultMap id="getMainCalendarMap" type="com.hanahearing.mainpage.dto.model.MainpageReserveData">
+		<id property="reserveId" column="reserve_id"/>
+		<result property="customerId" column="customer_id"/>
+		<result property="customerName" column="customer_name"/>
+		<result property="customerAlias" column="customer_alias"/>
+		<result property="managerId" column="manager_id"/>
+		<result property="managerName" column="manager_name"/>
+		<result property="franchiseId" column="franchise_id"/>
+		<result property="franchiseName" column="franchise_name"/>
+		<result property="reserveAt" column="reserve_at" javaType="java.time.LocalDateTime"/>
+		<result property="reserveEndAt" column="reserve_end_at" javaType="java.time.LocalDateTime"/>
+		<result property="purpose" column="purpose" javaType="java.lang.Long"/>
+		<result property="status" column="status" javaType="java.lang.Long"/>
+		<result property="content" column="content"/>
+		<result property="createdAt" column="created_at" javaType="java.time.LocalDateTime"/>
+		<result property="updatedAt" column="updated_at" javaType="java.time.LocalDateTime"/>
+		<collection property="hearingAidInfoList" resultMap="hearingAidInfoListMap"/>
+	</resultMap>
+	<resultMap id="hearingAidInfoListMap"
+		type="com.hanahearing.customer.dto.middle.CustomerMiddleCardOwnedHearingAidItemData">
+		<result property="customerHearingAidId" column="customer_hearing_aid_id"/>
+		<result property="productId" column="product_id"/>
+		<result property="serialNumber" column="serial_number"/>
+		<result property="side" column="side"/>
+		<result property="remarks" column="remarks"/>
+		<result property="useFlag" column="use_flag"/>
+		<result property="canSubsidy" column="can_subsidy"/>
+	</resultMap>
+	<select id="getMainCalendar" resultMap="getMainCalendarMap">
+		SELECT r.reserve_id,
+		r.customer_id,
+		c.name AS customer_name,
+		c.alias AS customer_alias,
+		r.manager_id,
+		u.name AS manager_name,
+		r.franchise_id,
+		f.center_name AS franchise_name,
+		r.reserve_at,
+		r.reserve_end_at,
+		r.purpose,
+		r.status,
+		r.content,
+		r.created_at,
+		r.updated_at,
+
+		cha.customer_hearing_aid_id,
+		cha.product_id,
+		cha.serial_number,
+		cha.side,
+		cha.remarks,
+		cha.use_flag,
+		cha.can_subsidy
+		FROM reserve r
+		LEFT JOIN customer c ON c.customer_id = r.customer_id
+		LEFT JOIN "user" u ON r.manager_id = u.user_id
+		LEFT JOIN franchise f ON r.franchise_id = f.franchise_id
+		LEFT JOIN reserve_hearing_aid rha ON rha.reserve_id = r.reserve_id
+		LEFT JOIN customer_hearing_aid cha ON cha.customer_hearing_aid_id = rha.hearing_aid_id
+		<where>
+			<if test="franchiseId != null and franchiseId != 0">
+				AND r.franchise_id = #{franchiseId}
+			</if>
+			AND r.reserve_at <![CDATA[>=]]> #{startDate}::date
+			AND r.reserve_at <![CDATA[<=]]> #{endDate}::date
+		</where>
+		ORDER BY r.reserve_at, r.reserve_id
+	</select>
+</mapper>

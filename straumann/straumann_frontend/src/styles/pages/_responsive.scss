@@ -1,0 +1,151 @@
+@use '../common/variables';
+@use '../common/mixins';
+
+.mo,
+.mo_table,
+.mo_flex {
+  display: none !important;
+}
+
+@media (max-width: 1400px) {
+  .dashoboard_sec {
+    &.responsive {
+      grid-template-columns: repeat(1, 1fr);
+      .charts_sec_wrap {
+        width: 100%;
+        > .main_contents {
+          max-width: none !important;
+        }
+      }
+    }
+  }
+  .amount_text {
+    font-size: 17px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .web {
+    display: none !important;
+  }
+  .mo {
+    display: inherit !important;
+  }
+  .mo_table {
+    display: table !important;
+  }
+  .mo_flex {
+    display: flex !important;
+  }
+
+  /* public 페이지 */
+  .login_wrap {
+    .login_contents {
+      width: calc(100% - 32px);
+      padding: 40px 16px;
+    }
+  }
+
+  /* private */
+  .private_wrap {
+    .right_wrap {
+      header {
+        &.header {
+          padding: 16px;
+        }
+      }
+      > main {
+        .main_contents_sec {
+          padding: 16px;
+        }
+      }
+    }
+  }
+  footer {
+    &.private_footer {
+      height: fit-content;
+      padding: 16px;
+      @include mixins.flex_center_center;
+      min-height: fit-content;
+      position: relative;
+      .footer_contents_wrap {
+        display: flex;
+        gap: 10px;
+        .left {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 9px;
+        }
+        span {
+          border-right: 0px;
+          padding: 0px;
+        }
+      }
+      select.footer-select {
+        position: absolute;
+        top: 14px;
+        right: 16px;
+      }
+    }
+  }
+
+  /* popup */
+  .popup_contents {
+    width: 90%;
+    right: 50%;
+    transform: translateX(50%);
+  }
+
+  .main_contents {
+    padding: 14px;
+  }
+  .main_filter {
+    margin-bottom: 16px;
+  }
+  h5.sub_title {
+    font-size: 16px;
+    &::before {
+      margin-right: 6px;
+    }
+  }
+  .sub_title_sec {
+    @include mixins.flex_row_between_center;
+    align-items: flex-end;
+    margin-bottom: 12px;
+    h5.sub_title {
+      margin-bottom: 0px !important;
+    }
+    p.total {
+      margin-bottom: 0px !important;
+    }
+  }
+
+  .simple-select {
+    width: 100% !important;
+  }
+
+  /* modal */
+  .modal_wrap {
+    .modal_contents {
+      &.cm_mod {
+        width: 90% !important;
+        padding: 16px !important;
+        .modal_body {
+          margin-top: 16px;
+        }
+      }
+    }
+  }
+
+  .viewer_wrap {
+    width: 100%;
+    min-width: 100%;
+    max-width: 100%;
+  }
+}
+
+@media (min-width: 1920px) {
+  .grid_lg_c {
+    grid-template-columns: 1fr min(50%, 900px);
+  }
+}

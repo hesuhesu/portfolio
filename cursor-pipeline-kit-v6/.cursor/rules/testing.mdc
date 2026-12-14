@@ -1,0 +1,6 @@
+---
+description: testing 구현 지침
+globs: "**/*.{test,spec}.{ts,tsx,js}"
+alwaysApply: false
+---
+개별 업무 규칙/경계/권한/예외에 대한 의미 있는 테스트. 기존 JUnit/Mockito/API/component 체계를 사용. 실제 명령, exit code, 실행 결과 기록. 실패 수정 후 관련 테스트 재실행.

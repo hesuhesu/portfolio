@@ -1,0 +1,441 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.survey.mapper.SurveyMapper">
+
+	<resultMap id="SurveyResultMap" type="com.hanahearing.domain.Survey">
+		<id property="surveyId" column="survey_id"/>
+		<result property="title" column="title"/>
+		<result property="description" column="description"/>
+		<result property="startDate" column="start_date"/>
+		<result property="endDate" column="end_date"/>
+		<result property="status" column="status"/>
+		<collection property="questionList" ofType="com.hanahearing.domain.SurveyQuestion">
+			<id property="surveyQuestionId" column="survey_question_id"/>
+			<result property="questionText" column="question_text"/>
+			<result property="questionType" column="question_type"/>
+			<result property="questionOrder" column="question_order"/>
+		</collection>
+	</resultMap>
+
+	<select id="getSurveyList" >
+		SELECT
+		s.survey_id,
+		s.title,
+		s.status,
+		CASE
+		WHEN s.status = 0 THEN '대기'
+		WHEN s.status = 1 THEN '진행중'
+		WHEN s.status = 2 THEN '마감'
+		ELSE ''
+		END AS status_name,
+		TO_CHAR(s.start_date, 'YYYY-MM-DD') || ' ~ ' || TO_CHAR(s.end_date, 'YYYY-MM-DD') AS survey_period,
+		TO_CHAR(s.created_at, 'YYYY-MM-DD') AS created_date,
+		CASE
+		WHEN EXISTS (
+		SELECT 1
+		FROM survey_answer sa
+		WHERE sa.survey_id = s.survey_id
+		AND sa.user_id = #{userId}
+		)
+		THEN '참여'
+		ELSE '미참여'
+		END AS answered_yn,
+		(
+			SELECT COUNT(DISTINCT uf.franchise_id)
+			FROM alert a
+			JOIN "user" u2 ON a.user_id = u2.user_id
+			JOIN user_franchise uf ON u2.user_id = uf.user_id
+			WHERE a.ref_type = 'S'
+			  AND a.ref_id = s.survey_id
+			  AND u2.role IN ('2', '3')
+			  AND u2.status = 'A'
+			  AND COALESCE(u2.is_board_excluded, false) = false
+			  AND uf.franchise_id != 9999
+		) AS viewed_count,
+		(
+			(SELECT COUNT(*) FROM franchise WHERE is_deleted = false AND franchise_id != 9999)
+			-
+			(
+				SELECT COUNT(DISTINCT uf.franchise_id)
+				FROM alert a
+				INNER JOIN "user" u2 ON a.user_id = u2.user_id
+				INNER JOIN user_franchise uf ON u2.user_id = uf.user_id
+				WHERE a.ref_type = 'S'
+				  AND a.ref_id = s.survey_id
+				  AND u2.role IN ('2', '3')
+				  AND u2.status = 'A'
+				  AND COALESCE(u2.is_board_excluded, false) = false
+				  AND uf.franchise_id != 9999
+			)
+		) AS not_viewed_count
+		FROM survey s
+		<where>
+			<if test='fromDate != null and toDate != null and fromDate != "" and toDate != ""'>
+				<![CDATA[
+    AND s.end_date >= #{fromDate}::date
+    AND s.start_date <= #{toDate}::date
+  ]]>
+			</if>
+			<if test='keyword != null and keyword != ""'>
+				AND s.title LIKE CONCAT('%', #{keyword}, '%')
+			</if>
+			<if test='inProgressFlag != null and inProgressFlag == true'>
+				AND s.status = 1
+			</if>
+		</where>
+		ORDER BY
+		<choose>
+			<when test="orderBy != null and orderBy != ''">
+				${orderBy}, s.survey_id DESC
+			</when>
+			<otherwise>
+				s.created_at DESC, s.survey_id DESC
+			</otherwise>
+		</choose>
+		limit #{limit} offset #{offset}
+	</select>
+
+	<select id="getSurveyListCount" >
+		SELECT
+		count(*)
+		FROM survey s
+		<where>
+			<if test='fromDate != null and toDate != null and fromDate != "" and toDate != ""'>
+				<![CDATA[
+    AND s.end_date >= #{fromDate}::date
+    AND s.start_date <= #{toDate}::date
+  ]]>
+			</if>
+			<if test='keyword != null and keyword != ""'>
+				AND s.title LIKE CONCAT('%', #{keyword}, '%')
+			</if>
+
+			<if test='inProgressFlag != null and inProgressFlag == true'>
+				AND s.status = 1
+			</if>
+
+		</where>
+	</select>
+
+
+	<!--	설문 상세 -->
+	<select id="selectSurveyWithQuestions" resultMap="SurveyResultMap">
+		SELECT
+			s.survey_id,
+			s.title,
+			s.description,
+			s.start_date,
+			s.end_date,
+			s.status,
+			q.survey_question_id,
+			q.question_text,
+			q.question_type,
+			q.question_order
+		FROM survey s
+					 LEFT JOIN survey_question q ON s.survey_id = q.survey_id
+		WHERE s.survey_id = #{surveyId}
+		ORDER BY q.question_order
+	</select>
+
+		<!--설문 질문 옵션 조회-->
+	<select id="selectOptionsBySurveyId">
+		SELECT o.*
+		FROM survey_option o
+					 JOIN survey_question q ON o.survey_question_id = q.survey_question_id
+		WHERE q.survey_id = #{surveyId}
+		ORDER BY o.option_order
+	</select>
+
+
+
+	<insert id="insertSurvey" useGeneratedKeys="true" keyProperty="surveyId">
+		INSERT INTO survey (
+			title, start_date, end_date,description, status,created_at
+		) VALUES (
+							 #{title}, #{startDate}, #{endDate}, #{description}, 0, now()
+						 )
+	</insert>
+
+	<insert id="insertSurveyQuestion" useGeneratedKeys="true" keyProperty="surveyQuestionId">
+		INSERT INTO survey_question (
+			survey_id, question_text, question_type, question_order
+		) VALUES (
+							 #{surveyId}, #{questionText}, #{questionType}, #{questionOrder}
+						 )
+	</insert>
+
+	<insert id="insertSurveyOption" useGeneratedKeys="true" keyProperty="surveyOptionId">
+		INSERT INTO survey_option (
+			survey_question_id, option_text, option_order
+		) VALUES (
+							 #{surveyQuestionId}, #{optionText}, #{optionOrder}
+						 )
+	</insert>
+
+	<insert id="insertSurveyAnswer" useGeneratedKeys="true" keyProperty="surveyAnswerId">
+		INSERT INTO survey_answer (
+			survey_id,
+			survey_question_id,
+			survey_option_id,
+			answer_text,
+			user_id,
+			created_at
+		) VALUES (
+							 #{surveyId},
+							 #{surveyQuestionId},
+							 #{surveyOptionId},
+							 #{answerText},
+							 #{userId},
+							 now()
+						 )
+	</insert>
+
+
+	<select id="selectSurveyById">
+		select * from survey
+		where survey_id = #{surveyId}
+
+	</select>
+
+	<!-- 종료일이 지났고 완료(2)가 아닌 설문 ID 목록 -->
+	<select id="selectSurveyIdsExpiredAndNotCompleted" resultType="int">
+		SELECT survey_id
+		FROM survey
+		WHERE end_date &lt; #{today}::date
+		  AND status != 2
+	</select>
+
+	<update id="updateSurvey">
+		UPDATE survey
+		SET title = #{title}, description = #{description}, start_date = #{startDate}, end_date = #{endDate}, status = #{status}
+		WHERE survey_id = #{surveyId}
+	</update>
+
+	<select id="selectQuestionsBySurveyId" >
+		SELECT * FROM survey_question WHERE survey_id = #{surveyId}
+	</select>
+
+	<delete id="deleteSurveyQuestion">
+		DELETE FROM survey_question WHERE survey_question_id = #{surveyQuestionId}
+	</delete>
+
+	<delete id="deleteOptionsByQuestionId">
+		DELETE FROM survey_option WHERE survey_question_id = #{surveyQuestionId}
+	</delete>
+
+	<update id="updateSurveyQuestion">
+		UPDATE survey_question
+		SET question_text = #{questionText}, question_type = #{questionType}, question_order = #{questionOrder}
+		WHERE survey_question_id = #{surveyQuestionId}
+	</update>
+
+
+<!--	유저의 설문 답변 조회 -->
+	<select id="selectAnswersBySurveyAndUser" >
+		SELECT
+			survey_answer_id,
+			survey_id,
+			survey_question_id,
+			survey_option_id,
+			answer_text,
+			user_id,
+			created_at
+		FROM survey_answer
+		WHERE survey_id = #{surveyId}
+			AND user_id = #{userId}
+	</select>
+
+
+<!--	해당 유저의 설문 답변 초기화-->
+	<delete id="deleteAnswersBySurveyAndUser">
+		DELETE FROM survey_answer
+		WHERE survey_id = #{surveyId} AND user_id = #{userId}
+	</delete>
+
+
+<!--	설문 상태 변경-->
+	<update id="updateSurveyStatus">
+		UPDATE survey
+		SET status = #{status}
+		WHERE survey_id = #{surveyId}
+	</update>
+
+	<select id="getAnswersBySurveyId">
+		SELECT
+			q.survey_question_id,
+			q.question_text,
+			q.question_type,
+			a.survey_option_id,
+			a.answer_text,
+			a.user_id,
+			TO_CHAR(a.created_at, 'YYYY-MM-DD HH24:MI') AS created_at,
+			u.name AS user_name,
+			(
+				SELECT f.center_name
+				FROM user_franchise uf
+				INNER JOIN franchise f ON f.franchise_id = uf.franchise_id
+				WHERE uf.user_id = a.user_id
+				  AND f.is_deleted = false
+				  AND uf.franchise_id != 9999
+				ORDER BY uf.franchise_id
+				LIMIT 1
+			) AS center_name
+		FROM survey_question q
+		LEFT JOIN survey_answer a
+			ON a.survey_question_id = q.survey_question_id
+			AND a.survey_id = q.survey_id
+		LEFT JOIN "user" u ON u.user_id = a.user_id
+		WHERE q.survey_id = #{surveyId}
+		ORDER BY q.question_order, a.created_at
+	</select>
+
+	<select id="getSurveyStatus">
+			select
+			    status
+			    from survey
+				where survey_id = #{surveyId}
+	</select>
+
+	<!-- 설문 조회한 가맹점 목록 조회 (첫 조회자 정보 포함) -->
+	<select id="findParticipatedFranchiseListBySurveyId"
+	        resultType="com.hanahearing.survey.dto.SurveyFranchiseParticipationData">
+		WITH first_participants AS (
+			SELECT DISTINCT ON (uf.franchise_id)
+				uf.franchise_id,
+				f.center_name,
+				u.name AS first_participant_name,
+				TO_CHAR(a.created_at, 'YYYY-MM-DD HH24:MI') AS first_participated_at
+			FROM alert a
+			INNER JOIN "user" u ON a.user_id = u.user_id
+			INNER JOIN user_franchise uf ON u.user_id = uf.user_id
+			INNER JOIN franchise f ON uf.franchise_id = f.franchise_id
+			WHERE a.ref_type = 'S'
+			  AND a.ref_id = #{surveyId}
+			  AND u.role IN ('2', '3')
+			  AND u.status = 'A'
+			  AND COALESCE(u.is_board_excluded, false) = false
+			  AND f.is_deleted = false
+			  AND uf.franchise_id != 9999
+			ORDER BY uf.franchise_id, a.created_at ASC
+		)
+		SELECT
+			fp.franchise_id,
+			fp.center_name,
+			fp.first_participant_name,
+			fp.first_participated_at,
+			EXISTS(
+				SELECT 1
+				FROM alert a2
+				INNER JOIN "user" u2 ON a2.user_id = u2.user_id
+				INNER JOIN user_franchise uf2 ON u2.user_id = uf2.user_id
+				WHERE a2.ref_type = 'S'
+				  AND a2.ref_id = #{surveyId}
+				  AND uf2.franchise_id = fp.franchise_id
+				  AND u2.role = '2'
+				  AND u2.status = 'A'
+				  AND COALESCE(u2.is_board_excluded, false) = false
+			) AS is_owner_participated
+		FROM first_participants fp
+		ORDER BY fp.franchise_id
+	</select>
+
+	<!-- 설문 미조회 가맹점 목록 조회 -->
+	<select id="findUnparticipatedFranchiseListBySurveyId"
+	        resultType="com.hanahearing.survey.dto.SurveyFranchiseParticipationData">
+		SELECT
+			f.franchise_id,
+			f.center_name,
+			NULL AS first_participant_name,
+			NULL AS first_participated_at,
+			false AS is_owner_participated
+		FROM franchise f
+		WHERE f.is_deleted = false
+		  AND f.franchise_id != 9999
+		  AND NOT EXISTS (
+			  SELECT 1
+			  FROM alert a
+			  INNER JOIN "user" u ON a.user_id = u.user_id
+			  INNER JOIN user_franchise uf ON u.user_id = uf.user_id
+			  WHERE a.ref_type = 'S'
+				AND a.ref_id = #{surveyId}
+				AND uf.franchise_id = f.franchise_id
+				AND u.role IN ('2', '3')
+				AND u.status = 'A'
+				AND COALESCE(u.is_board_excluded, false) = false
+		  )
+		ORDER BY f.center_name ASC
+	</select>
+
+	<!-- 설문 조회자 목록 조회 (모달용) -->
+	<select id="findAllParticipantsBySurveyId"
+	        resultType="com.hanahearing.survey.dto.SurveyParticipantData">
+		SELECT DISTINCT
+			uf.franchise_id,
+			u.user_id,
+			u.name AS user_name,
+			u.role,
+			CASE u.role
+				WHEN '2' THEN '점주'
+				WHEN '3' THEN '직원'
+			END AS role_label,
+			TO_CHAR(MIN(a.created_at), 'YYYY-MM-DD HH24:MI') AS participated_at,
+			CASE u.role WHEN '2' THEN 1 WHEN '3' THEN 2 END AS role_order,
+			MIN(a.created_at) AS min_created_at
+		FROM alert a
+		INNER JOIN "user" u ON a.user_id = u.user_id
+		INNER JOIN user_franchise uf ON u.user_id = uf.user_id
+		WHERE a.ref_type = 'S'
+		  AND a.ref_id = #{surveyId}
+		  AND u.role IN ('2', '3')
+		  AND u.status = 'A'
+		  AND COALESCE(u.is_board_excluded, false) = false
+		GROUP BY uf.franchise_id, u.user_id, u.name, u.role
+		ORDER BY uf.franchise_id, role_order, min_created_at ASC
+	</select>
+
+	<!-- 특정 설문 선택지를 고른 응답자 (센터·사용자; 본사 전용 API에서 호출) -->
+	<select id="findSurveyOptionRespondents"
+	        resultType="com.hanahearing.survey.dto.SurveyOptionRespondentData">
+		SELECT
+			uf.franchise_id,
+			f.center_name,
+			u.user_id,
+			u.name AS user_name,
+			u.role,
+			CASE u.role
+				WHEN '2' THEN '점주'
+				WHEN '3' THEN '직원'
+				ELSE ''
+			END AS role_label,
+			TO_CHAR(MAX(sa.created_at), 'YYYY-MM-DD HH24:MI') AS participated_at
+		FROM survey_answer sa
+		INNER JOIN survey_question q
+			ON q.survey_question_id = sa.survey_question_id AND q.survey_id = sa.survey_id
+		INNER JOIN survey_option o
+			ON o.survey_option_id = sa.survey_option_id AND o.survey_question_id = sa.survey_question_id
+		INNER JOIN "user" u ON u.user_id = sa.user_id
+		INNER JOIN user_franchise uf ON uf.user_id = u.user_id
+		INNER JOIN franchise f ON f.franchise_id = uf.franchise_id
+		WHERE sa.survey_id = #{surveyId}
+		  AND sa.survey_question_id = #{surveyQuestionId}
+		  AND sa.survey_option_id = #{surveyOptionId}
+		  AND u.status = 'A'
+		  AND COALESCE(u.is_board_excluded, false) = false
+		  AND f.is_deleted = false
+		  AND uf.franchise_id != 9999
+		GROUP BY uf.franchise_id, f.center_name, u.user_id, u.name, u.role
+		ORDER BY f.center_name, u.name
+		LIMIT 500
+	</select>
+
+	<select id="existsSurveyAnswer" resultType="boolean">
+		SELECT EXISTS (
+			SELECT *
+			FROM survey_answer
+			WHERE survey_id = #{surveyId})
+	</select>
+
+</mapper>

@@ -1,0 +1,92 @@
+/* 청취기록 요약 카드 */
+.listening-record-summary {
+  border-color: #d6e8ff;
+  background: #fff;
+}
+
+.listening-record-summary .line1 span.blue {
+  color: #2563eb;
+}
+
+.listening-record-summary__stats {
+  margin-top: 12px;
+}
+
+.listening-record-summary-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  padding: 14px 16px;
+  border: 1px solid #e8eef5;
+  border-radius: 12px;
+  background: #f8fbff;
+}
+
+.listening-record-summary-stat--practice {
+  border-color: #dbeafe;
+  background: linear-gradient(180deg, #f7fbff 0%, #eef6ff 100%);
+}
+
+.listening-record-summary-stat__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.listening-record-summary-stat__label {
+  color: #64748b;
+  font-size: 12px;
+  font-family: 'Pretendard-SemiBold', sans-serif;
+  font-weight: 600;
+}
+
+.listening-record-summary-stat__value {
+  color: #1e293b;
+  font-size: 22px;
+  font-family: 'Pretendard-SemiBold', sans-serif;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.listening-record-summary-stat__head .pill_status {
+  min-width: 52px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.listening-record-summary-stat__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: auto;
+}
+
+.listening-record-summary-stat__meta-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.listening-record-summary-stat__meta-row span:first-child {
+  flex-shrink: 0;
+  color: #94a3b8;
+}
+
+.listening-record-summary-stat__meta-row span:last-child {
+  color: #475569;
+  font-family: 'Pretendard-SemiBold', sans-serif;
+  font-weight: 600;
+  text-align: right;
+}
+
+.listening-record-summary-stat__hint {
+  color: #94a3b8;
+  font-size: 12px;
+  line-height: 1.4;
+}

@@ -1,0 +1,45 @@
+---
+description: "상품 모듈에서 참조하는 DB 테이블 목록"
+globs: "hanahearing_backend/**/product/**/*.java","hanahearing_backend/**/resources/mapper/product/**/*.xml"
+alwaysApply: false
+---
+
+# 상품 — 테이블 참조
+
+본 모듈의 Mapper XML에서 참조하는 DB 테이블 목록입니다. (모듈 내 영향 범위 파악용)
+
+## 테이블 목록
+
+| 테이블명 | 참조 위치 | 용도(한 줄) |
+|----------|-----------|-------------|
+| product | ProductMapper.xml, ProductExcelUploaderMapper.xml, ProductExcelUploaderTestMapper.xml | 상품 마스터·CRUD·엑셀 업로드 |
+| product_hearing_aid_detail | ProductMapper.xml, ProductCategoryMapper.xml, ProductExcelUploaderMapper.xml, ProductExcelUploaderTestMapper.xml | 보청기 상세·타입·배터리·보증 |
+| product_category | ProductMapper.xml, ProductCategoryMapper.xml, ProductExcelUploaderMapper.xml, ProductExcelUploaderTestMapper.xml | 카테고리·트리·엑셀 매핑 |
+| manufacturer | ProductMapper.xml, ProductCategoryMapper.xml, ProductExcelUploaderMapper.xml | 제조사·로고·엑셀 매핑 |
+| platform | ProductMapper.xml, ProductCategoryMapper.xml, ProductExcelUploaderMapper.xml | 플랫폼·트리 |
+| hearing_aid_type | ProductMapper.xml, ProductCategoryMapper.xml, ProductExcelUploaderMapper.xml, ProductExcelUploaderTestMapper.xml | 타입 마스터·트리·엑셀 매핑 |
+| hearing_aid_output | ProductMapper.xml, ProductCategoryMapper.xml, ProductExcelUploaderMapper.xml, ProductExcelUploaderTestMapper.xml | 출력 마스터·트리·엑셀 매핑 |
+| hearing_aid_battery | ProductMapper.xml, ProductCategoryMapper.xml, ProductExcelUploaderMapper.xml, ProductExcelUploaderTestMapper.xml | 배터리 마스터·트리·엑셀 매핑 |
+| product_file | ProductMapper.xml (findProductFilesByProductId 등) | 상품 첨부·썸네일 |
+| inventory | ProductMapper.xml (productJoinFragment, getSaleHistoryByProduct 등) | 재고 수·시리얼·판매 이력 |
+| sale | ProductMapper.xml (getSaleHistoryByProduct) | 상품별 판매 이력 |
+| sale_detail | ProductMapper.xml (getSaleHistoryByProduct) | 판매 품목 연결 |
+| customer | ProductMapper.xml (getSaleHistoryByProduct) | 판매 고객명 |
+| manufacturer_file | ProductCategoryMapper.xml (findManufacturerById) | 제조사 로고 파일 |
+| product_category_test | ProductExcelUploaderTestMapper.xml | 엑셀 업로드 테스트용 카테고리 |
+| manufacturer_test | ProductExcelUploaderTestMapper.xml | 엑셀 업로드 테스트용 제조사 |
+| platform_test | ProductExcelUploaderTestMapper.xml | 엑셀 업로드 테스트용 플랫폼 |
+| product_test | ProductExcelUploaderTestMapper.xml | 엑셀 업로드 테스트용 상품 |
+| product_hearing_aid_detail_test | ProductExcelUploaderTestMapper.xml | 엑셀 업로드 테스트용 보청기 상세 |
+| hearing_aid_battery_test | ProductExcelUploaderTestMapper.xml | 엑셀 업로드 테스트용 배터리 |
+| hearing_aid_type_test | ProductExcelUploaderTestMapper.xml | 엑셀 업로드 테스트용 타입 |
+| hearing_aid_output_test | ProductExcelUploaderTestMapper.xml | 엑셀 업로드 테스트용 출력 |
+
+### Mapper XML 검증 근거
+
+- **`ProductMapper.xml`**: 목록·상세·엑셀 데이터 — `FROM product` + `product_hearing_aid_detail`, `product_category`, `manufacturer`, `platform`, `hearing_aid_type`, `inventory`, `hearing_aid_battery` 등; 시리얼·출력 라벨·`product_file` CRUD; 판매 이력 — `sale` · `sale_detail` · `customer` · `product` · `inventory`.
+- **`ProductCategoryMapper.xml`**: 네임스페이스 `com.hanahearing.product.mapper.ProductTreeMapper` — 분류 셀렉트·트리(`findPlatformTreeInfo` 등)·제조사/플랫폼/출력/타입/배터리 CRUD 및 soft delete; `manufacturer_file` 로고.
+- **`ProductExcelUploaderMapper.xml`**: 마스터·보청기 상세·타입/출력/배터리 조회·insert/update; 카테고리·제조사·플랫폼 신규 insert.
+- **`ProductExcelUploaderTestMapper.xml`**: `*_test` 접미 테이블만 사용(통합 테스트·업로더 검증용).
+
+로직 요약은 [`guide.mdc`](guide.mdc).

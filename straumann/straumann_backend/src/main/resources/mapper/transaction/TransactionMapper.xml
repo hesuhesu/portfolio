@@ -1,0 +1,301 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.straumann.vendor.transaction.mapper.TransactionMapper">
+    <insert id="insertBalanceList">
+        INSERT INTO balance(
+                            account,
+                            xAmount_in_local_currency,
+                            base_date,
+                            identify_key,
+                            within_90_days,
+                            days_91_120_balance,
+                            days_121_150_balance,
+                            days_151_180_balance,
+                            days_181_210_balance,
+                            over_211_days_balance,
+                            address,
+                            country,
+                            currency
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.account},
+                #{item.xAmountInLocalCurrency},
+                #{item.baseDate},
+                #{item.identifyKey},
+                #{item.withIn90Days},
+                #{item.days91_120Balance},
+                #{item.days121_150Balance},
+                #{item.days151_180Balance},
+                #{item.days181_210Balance},
+                #{item.over211DaysBalance},
+                #{item.address},
+                #{item.country},
+                #{item.currency}
+            )
+        </foreach>
+    </insert>
+
+    <insert id="insertPaymentHistoryList">
+        INSERT INTO payment_history(
+                                    account,
+                                    amount_in_local_currency,
+                                    document_date,
+                                    identify_key
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.account},
+                #{item.amountInLocalCurrency},
+                #{item.documentDate},
+                #{item.identifyKey}
+            )
+        </foreach>
+    </insert>
+
+    <insert id="insertSaleHistoryList">
+        INSERT INTO sale_history(
+                                 created_on,
+                                 sold_to_party,
+                                 material,
+                                 description,
+                                 identify_key,
+                                 vendor_name,
+                                 sd_invoice_no,
+                                 net_sales_lc,
+                                 invoiced_quantity,
+                                 tax_amount_lc,
+                                 avg_net_price_lc,
+                                 price_per_unit,
+                                 invoiced_amount
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.createdOn},
+                #{item.soldToParty},
+                #{item.material},
+                #{item.description},
+                #{item.identifyKey},
+                #{item.vendorName},
+                #{item.sdInvoiceNo},
+                #{item.netSalesLc},
+                #{item.invoicedQuantity},
+                #{item.taxAmountLc},
+                #{item.avgNetPriceLc},
+                #{item.pricePerUnit},
+                #{item.invoicedAmount}
+            )
+        </foreach>
+    </insert>
+
+    <select id="getTransactionHistory">
+        SELECT
+            t.calendar_day AS calendarDay,
+            t.material AS material,
+            t.invoiced_amount AS invoicedAmount,
+            t.invoiced_quantity AS invoicedQuantity,
+            t.price_per_unit AS pricePerUnit,
+            t.initial_balance AS initialBalance,
+            t.payment AS payment,
+            t.sort_order AS sortOrder,
+            t.created_at AS createdAt,
+            t.updated_at AS updatedAt,
+            t.transaction_type AS transactionType,
+            t.id AS id,
+            t.identify_key AS identifyKey
+        FROM (
+        -- 시작 잔액
+            SELECT
+                DATE(b.base_date) AS calendar_day,
+                NULL AS material,
+                NULL AS invoiced_amount,
+                NULL AS invoiced_quantity,
+                NULL AS price_per_unit,
+                b.xAmount_in_local_currency AS initial_balance,
+                NULL AS payment,
+                0 AS sort_order,
+                b.created_at AS created_at,
+                b.updated_at AS updated_at,
+                'BALANCE' AS transaction_type,
+                b.id AS id,
+                b.identify_key AS identify_key
+            FROM balance b
+            <if test="user.role == 2">
+                JOIN vendor v ON v.code = b.account AND v.manager_id = #{user.uid}
+            </if>
+            <if test="user.role == 4">
+                JOIN vendor v ON v.code = b.account
+                AND (
+                    v.manager_id = #{user.uid}
+                    OR v.manager_id IN (
+                        SELECT m.member_sgrp
+                        FROM sales_team_member m
+                        INNER JOIN sales_team t ON t.team_code = m.team_code
+                        WHERE t.leader_sgrp = #{user.uid}
+                    )
+                )
+            </if>
+            WHERE 1=1
+            <if test="code != null and code != ''">
+                AND b.account = #{code}
+            </if>
+            AND b.base_date >= #{balanceStart}
+            AND b.base_date &lt; #{balanceEnd}
+
+            UNION ALL
+
+            -- 매출
+            SELECT
+                DATE(s.created_on) AS calendar_day,
+                s.description AS material,
+                s.invoiced_amount AS invoiced_amount,
+                s.invoiced_quantity AS invoiced_quantity,
+                s.price_per_unit AS price_per_unit,
+                NULL AS initial_balance,
+                NULL AS payment,
+                1 AS sort_order,
+                s.created_at AS created_at,
+                s.updated_at AS updated_at,
+                'SALES' AS transaction_type,
+                s.id AS id,
+                s.identify_key AS identify_key
+            FROM sale_history s
+            <if test="user.role == 2">
+                JOIN vendor v ON v.code = s.sold_to_party AND v.manager_id = #{user.uid}
+            </if>
+            <if test="user.role == 4">
+                JOIN vendor v ON v.code = s.sold_to_party
+                AND (
+                    v.manager_id = #{user.uid}
+                    OR v.manager_id IN (
+                        SELECT m.member_sgrp
+                        FROM sales_team_member m
+                        INNER JOIN sales_team t ON t.team_code = m.team_code
+                        WHERE t.leader_sgrp = #{user.uid}
+                    )
+                )
+            </if>
+            WHERE 1=1
+            <if test="code != null and code != ''">
+                AND s.sold_to_party = #{code}
+            </if>
+            AND s.created_on >= #{startDate}
+            AND s.created_on &lt; #{endDate}
+
+            UNION ALL
+
+            -- 입금
+            SELECT
+                DATE(p.document_date) AS calendar_day,
+                NULL AS material,
+                NULL AS invoiced_amount,
+                NULL AS invoiced_quantity,
+                NULL AS price_per_unit,
+                NULL AS initial_balance,
+                p.amount_in_local_currency AS payment,
+                2 AS sort_order,
+                p.created_at AS created_at,
+                p.updated_at AS updated_at,
+                'PAYMENT' AS transaction_type,
+                p.id AS id,
+                p.identify_key AS identify_key
+            FROM payment_history p
+            <if test="user.role == 2">
+                JOIN vendor v ON v.code = p.account AND v.manager_id = #{user.uid}
+            </if>
+            <if test="user.role == 4">
+                JOIN vendor v ON v.code = p.account
+                AND (
+                    v.manager_id = #{user.uid}
+                    OR v.manager_id IN (
+                        SELECT m.member_sgrp
+                        FROM sales_team_member m
+                        INNER JOIN sales_team t ON t.team_code = m.team_code
+                        WHERE t.leader_sgrp = #{user.uid}
+                    )
+                )
+            </if>
+            WHERE 1=1
+            <if test="code != null and code != ''">
+                AND p.account = #{code}
+            </if>
+            AND p.document_date >= #{startDate}
+            AND p.document_date &lt; #{endDate}
+        ) t
+        ORDER BY t.calendar_day ASC, t.sort_order ASC
+    </select>
+
+    <select id="countTransactionHistory" resultType="long">
+        SELECT COUNT(*)
+        FROM (
+            SELECT 1
+            FROM balance b
+            WHERE 1=1
+            <if test="code != null and code != ''">
+                AND b.account = #{code}
+            </if>
+            AND b.base_date >= #{balanceStart}
+            AND b.base_date &lt; #{balanceEnd}
+
+            UNION ALL
+
+            SELECT 1
+            FROM sale_history s
+            WHERE 1=1
+            <if test="code != null and code != ''">
+                AND s.sold_to_party = #{code}
+            </if>
+            AND s.created_on >= #{startDate}
+            AND s.created_on &lt; #{endDate}
+
+            UNION ALL
+
+            SELECT 1
+            FROM payment_history p
+            WHERE 1=1
+            <if test="code != null and code != ''">
+                AND p.account = #{code}
+            </if>
+            AND p.document_date >= #{startDate}
+            AND p.document_date &lt; #{endDate}
+        ) t
+    </select>
+
+    <delete id="deleteTransactionHistory">
+        <choose>
+            <when test="req.transactionType.name() == 'BALANCE'">
+                DELETE FROM balance WHERE id = #{req.id}
+            </when>
+            <when test="req.transactionType.name() == 'SALES'">
+                DELETE FROM sale_history WHERE id = #{req.id}
+            </when>
+            <when test="req.transactionType.name() == 'PAYMENT'">
+                DELETE FROM payment_history WHERE id = #{req.id}
+            </when>
+            <otherwise>
+                <!-- 잘못된 TransactionType인 경우 아무것도 삭제하지 않음 -->
+                SELECT 1 WHERE 0 = 1
+            </otherwise>
+        </choose>
+    </delete>
+
+    <delete id="deleteTransactionHistoryPerIdentifyKey">
+        <choose>
+            <when test="req.transactionType.name() == 'BALANCE'">
+                DELETE FROM balance WHERE identify_key = #{req.identifyKey}
+            </when>
+            <when test="req.transactionType.name() == 'SALES'">
+                DELETE FROM sale_history WHERE identify_key = #{req.identifyKey}
+            </when>
+            <when test="req.transactionType.name() == 'PAYMENT'">
+                DELETE FROM payment_history WHERE identify_key = #{req.identifyKey}
+            </when>
+            <otherwise>
+                <!-- 잘못된 TransactionType인 경우 아무것도 삭제하지 않음 -->
+                SELECT 1 WHERE 0 = 1
+            </otherwise>
+        </choose>
+    </delete>
+</mapper>

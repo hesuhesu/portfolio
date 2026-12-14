@@ -1,0 +1,48 @@
+---
+description: "주문 모듈에서 참조하는 DB 테이블 목록"
+globs: "hanahearing_backend/**/orders/**/*.java","hanahearing_backend/**/resources/mapper/orders/**/*.xml"
+alwaysApply: false
+---
+
+# 주문 — 테이블 참조
+
+본 모듈의 Mapper XML에서 참조하는 DB 테이블 목록입니다. (모듈 내 영향 범위 파악용)
+
+## 테이블 목록
+
+| 테이블명 | 참조 위치 | 용도(한 줄) |
+|----------|-----------|-------------|
+| product_category | OrdersMapper.xml (findAllProductCategory, findCategoryTreeByProductId 등) | 주문용 상품 카테고리 |
+| manufacturer | OrdersMapper.xml (findAllManufacturer, findManufacturerByIdSet 등) | 제조사 목록·주문품목 제조사 |
+| category_tree | OrdersMapper.xml (findCategoryTreeByProductCategoryId 등) | 카테고리-제조사-타입 트리 |
+| platform | OrdersMapper.xml (findPlatformByCategoryTreeList, product_detail_view2 등) | 플랫폼명 |
+| hearing_aid_type | OrdersMapper.xml (findHearingAidTypeByCategoryTreeList, product_detail_view2 등) | 타입명 |
+| hearing_aid_output | OrdersMapper.xml (findHearingAidOutputByCategoryTreeList, product_detail_view2 등) | 출력값 |
+| product | OrdersMapper.xml (findProductViewForOrders, findOrdersItemDataByOrdersId 등) | 주문 상품 정보·검색 |
+| orders | OrdersMapper.xml, ManufacturerOrderMapper.xml | 주문 마스터·생성·상태·확인 |
+| orders_item | OrdersMapper.xml, ManufacturerOrderMapper.xml | 주문 품목·수량·가격·제조사 상태 |
+| orders_item_document | OrdersMapper.xml (createOrdersItemDocument, getOrdersItemDocumentByOrdersItemId 등) | 주문서 상세 |
+| orders_item_document_file | OrdersMapper.xml (createOrdersItemDocumentFile, getOrdersItemDocumentFileByOrdersItemId 등) | 주문서 파일 |
+| orders_payment | OrdersMapper.xml (createOrdersPayment, getOrdersPaymentByOrdersId 등) | 결제 정보 |
+| manufacturer_order_item_status | OrdersMapper.xml, ManufacturerOrderMapper.xml | 제조사별 처리/보류/취소 상태 |
+| user | OrdersMapper.xml, ManufacturerOrderMapper.xml | 담당자·확인자·제조사 계정 |
+| franchise | OrdersMapper.xml, ManufacturerOrderMapper.xml | 가맹점 정보 |
+| user_manufacturer | OrdersMapper.xml (findOrdersRes) | 제조사 확인 계정명 |
+| inventory | OrdersMapper.xml (createInventoryList, getOrdersItemById 등) | 주문품목별 재고 생성·잔량 |
+| orders_payment_inicis | OrdersMapper.xml (createOrdersPaymentInicis, getOrdersPaymentInicisByOrdersId) | 이니시스 결제 데이터 |
+| payment_cancel_fail_log | OrdersMapper.xml (createPaymentCancelFailLog) | 결제 취소 실패 로그 |
+| pg_cancel_log | OrdersMapper.xml (createPgCancelLogOfWType 등) | PG 취소 로그 |
+| sale_detail | OrdersMapper.xml (`getOrdersItemBySaleId`, 서브쿼리·조인), `clearSaleDetailIdFromOrdersItem` 등 | 선결제–재고–주문품목 연결 |
+| product_hearing_aid_detail | OrdersMapper.xml (`product_detail_view2` 프래그먼트) | 보청기 상세 스펙 조인 |
+| hearing_aid_battery | OrdersMapper.xml (`product_detail_view2`) | 배터리 코드 표시명 |
+
+---
+
+## 코드 동기화 (근거)
+
+| 항목 | 내용 |
+|------|------|
+| 검증일 | 2026-04-18 |
+| Mapper 정본 | `hanahearing_backend/src/main/resources/mapper/orders/OrdersMapper.xml`, `ManufacturerOrderMapper.xml` |
+| 추출 기준 | 각 XML의 `FROM` / `JOIN` / `INSERT INTO` / `UPDATE` 및 `<sql id="product_detail_view2">` 등 include 본문·서브쿼리 내 테이블. |
+| 비고 | 상품 목록 조회는 인라인 뷰 `product_detail_view2`(다수 테이블 조인)로 `product`·`inventory` 등과 함께 사용됨. |

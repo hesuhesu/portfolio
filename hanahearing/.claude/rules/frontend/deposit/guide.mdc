@@ -1,0 +1,105 @@
+---
+description: 예치금·후입금 — 가맹/본부 조회·엑셀·예치금 차감 납부 플로우·api/deposit·api/postpaid·백엔드 account 교차
+globs: "hanahearing_frontend/src/page/deposit/**/*.tsx","hanahearing_frontend/src/page/deposit/**/*.ts","hanahearing_frontend/src/api/deposit/**/*.ts","hanahearing_frontend/src/common/hooks/excel/useGetDepositExcelDownload.ts","hanahearing_frontend/src/common/hooks/excel/useGetPostpaidFranchiseIdExcelDownload.ts"
+alwaysApply: false
+---
+
+# deposit — 프론트엔드 가이드
+
+**라우트**: `RouterConfig.tsx` → `PrivateLayout` 하위 **`deposit/*`** → `page/deposit/Deposit.tsx` (`<Routes>`). 메뉴·경로 문자열은 `common/utils/menuList.ts`, `pageInfoList.ts` 와 일치한다.
+
+**백엔드 정본**: 예치금·후입금 REST·서비스 분기는 [`backend/account/guide.mdc`](../../backend/account/guide.mdc) (`DepositController` `/api/deposit/*`, `PostpaidController` `/api/postpaid/*`). 예치금 환불(신한)은 [`backend/bank/guide.mdc`](../../backend/bank/guide.mdc) 와 연동.
+
+---
+
+## 1. 하위 라우트 (`Deposit.tsx`)
+
+| path ( `…/deposit/` 이후 ) | 화면 | 비고 |
+|---------------------------|------|------|
+| `deposit_search` | 가맹 — 예치금 조회 | `franchiseIdAtom` 등 Jotai |
+| `post_deposit_search` | 가맹 — 후입금 조회 | 탭 `isActive` 로 `AllList` / `List1` / `List2` 분기 |
+| `cancel` | 후입금 PG·플로우 취소 안내 | `localStorage` 검증 실패 시 로그인·에러 모달 |
+| `success` | 후입금 납부 완료 | 마운트 시 **`postPostpaidPayOffPostpaid`** 호출 (아래 §4) |
+| `deposit_search_hq` | 본부 — 예치금 조회 | `react-hook-form` + `useGetFranchise` + `useFranchiseIdForFilter` |
+| `post_deposit_search_hq` | 본부 — 후입금 조회 | 동일 패턴 |
+
+`*` → `not_found`.
+
+---
+
+## 2. API — `src/api/deposit/`
+
+### 2.1 `deposit_management.ts` (`basePath`: **`api/deposit`**)
+
+| 함수 | HTTP | 경로·요약 |
+|------|------|-----------|
+| `getDepositApi` | GET | `/` — 목록·필터·페이징 (`GetDepositApiForm`) |
+| `getDepositDepositIdApi` | GET | `/{depositId}` — 거래 상세 (`SPEND` 행 선택 시) |
+| `postDepositBalanceApi` | POST | `/balance?franchiseId=` — 잔액 |
+| `postDepositSpendApi` | POST | `/spend` — 예치금 차감(후입금 납부 등) |
+| `postDepositRemarksApi` | POST | `/remarks` — 비고 배열 |
+| `postDepositRefundApi` | POST | `/refund` — 관리자 환불 요청 |
+| `getDepositExcelDownloadApi` | GET | `/excel-download` · `blob` |
+
+### 2.2 `post_deposit_management.ts` (`basePath`: **`api/postpaid`**)
+
+| 함수 | HTTP | 경로·요약 |
+|------|------|-----------|
+| `getPostpaidAmountFranchiseIdApi` | GET | `/amount/{franchiseId}` — 미수금 합계 |
+| `getPostpaidFranchiseIdApi` | GET | `/{franchiseId}` — 후입금(청구) 목록 검색 파라미터 |
+| `getPostpaidPostpaidHqInvoiceIdApi` | GET | `/postpaid/{hqInvoiceId}` — 청구 단건 상세 |
+| `postPostpaidPayOffPostpaidApi` | POST | `/payOffPostPaid` — **예치금으로 청구 납부** |
+| `getPostpaidFranchiseIdExcelDownloadApi` | GET | `/{franchiseId}/excel-download` · `blob` |
+
+---
+
+## 3. React Query 훅 — `page/deposit/hooks/`
+
+| 훅 | queryKey / 조건 | 비고 |
+|----|-----------------|------|
+| `useGetDeposit` | `['getDeposit', data]` | `enabled` 암시 — form이 항상 전달 |
+| `useGetDepositDepositId` | `['getDepositDepositId', id]` | `type === 'SPEND'` 일 때만 상세 |
+| `usePostDepositBalance` | `['postDepositBalance', franchiseId]` | 잔액; **주문** `usePaymentModalHandlers` 에서 재사용 |
+| `usePostDepositSpend` | mutation | `postDepositSpendApi` |
+| `usePostDepositRemarks` | mutation | 성공 시 `getDeposit` invalidate |
+| `usePostDepositRefund` | mutation | 성공 시 `getDeposit` prefix invalidate |
+| `useGetPostpaidFranchiseId` | `['getPostpaidFranchiseId', data]` | `enabled: franchiseId != null` (atom 반영 지연 방지) |
+| `useGetPostpaidAmountFranchiseId` | `['getPostpaidAmountFranchiseId', franchiseId]` | 헤더·카드 미수 표시 |
+| `useGetPostpaidPostpaidHqInvoiceId` | `['getPostpaidPostpaidHqInvoiceId', hqInvoiceId]` | 행 선택 시 상세 |
+| `usePostPostpaidPayOffPostpaid` | mutation | 성공 시 `getPostpaidFranchiseId` invalidate |
+
+**타 도메인 훅**: 예치금 행 `type === 'REFUND'` → `page/returns/detail/hooks/useGetReturnsDetail` 로 반품 상세.
+
+---
+
+## 4. 후입금 “예치금 납부” 플로우 (로컬 상태 + 성공 페이지)
+
+가맹 후입금 화면에서 **`PaymentModal` / `PaymentModal2`** 는 `localStorage` 에 다음을 저장할 수 있다: `deposit_postpaid_list` (hqInvoiceId JSON), `deposit_franchiseId`, `deposit_paymentPrice`, `deposit_paymentMethod`.
+
+- `PaymentModal2.handlePayment`: UI 상 “결제” 시 **`postDepositSpend` 호출은 주석 처리**되어 있고, **`goToNavigation('deposit/success')`** 만 수행된다.
+- **`Success.tsx`**: 마운트 시 `deposit_postpaid_list` 가 없으면 토큰 제거 후 로그인 에러 처리. 있으면 **`postPostpaidPayOffPostpaid`** 에 `hqInvoiceIds`·`franchiseId`·`amount`·`userId` 를 넣어 **한 번** 납부 API를 호출한다 (실제 예치금 차감은 백엔드 `payoffPostpaidByDeposit` → `DepositService.spendDeposit`).
+
+**INIStdPay** (`INIStdPayForm`, `stdpay.inicis.com`): 스크립트 로드·`closeUrl` 등 다수 **주석** — PG 직연동은 현재 비활성 패턴으로 남음. `cancel` 라우트는 PG 취소 리다이렉트 가정 잔존.
+
+---
+
+## 5. 엑셀 다운로드 (`common/hooks/excel/`)
+
+| 훅 | API | 저장 파일명 prefix |
+|----|-----|-------------------|
+| `useGetDepositExcelDownload` | `getDepositExcelDownloadApi` | `예치금목록_` |
+| `useGetPostpaidFranchiseIdExcelDownload` | `getPostpaidFranchiseIdExcelDownloadApi` | `후입금목록_` |
+
+---
+
+## 6. 타입 (`interface/`)
+
+- `deposit.ts` — `GetDepositApiForm`, `DepositTransaction` (`type`: `DEPOSIT` \| `SPEND` \| `CANCEL_DEPOSIT` \| `REFUND`), `PostDepositSpendApiForm`.
+- `post_deposit.ts` — `GetPostpaidFranchiseIdApiForm` (`isActive` 문자열로 탭·목록 분기), `GetPostpaidFranchiseIdFormItem`, 납부 요청 DTO.
+
+---
+
+## 7. 기타 연동
+
+- **모바일 퍼블리시** 라우트(`deposit_inquiry*`, `deposit_followup*`)는 `RouterConfig` 의 별 브랜치 — 본 **`page/deposit/`** SPA 모듈과 경로 체계가 다르다.
+- 본부 예치금 환불 UI는 `hq/deposit_search/features/RefundDepositModal.tsx` 등에서 `postDepositRefundApi` 사용.

@@ -1,0 +1,138 @@
+---
+description: "user 패키지 — 회원·약관·서명 파일 비즈니스 로직 요약 (코드 근거)"
+globs: "hanahearing_backend/**/user/**/*.java","hanahearing_backend/**/resources/mapper/user/**/*.xml"
+alwaysApply: false
+---
+
+# user — 비즈니스 로직 가이드
+
+**근거 코드**: `com.hanahearing.user.controller.*`, `com.hanahearing.user.service.*`  
+**테이블·쿼리 id**: 동일 폴더 [`tables.mdc`](tables.mdc)  
+**로그인·JWT·`readUserByLoginId` / `getUserInfo`**: [`../authentication/guide.mdc`](../authentication/guide.mdc) (`AuthenticationService`가 `UserMapper` 사용)
+
+패키지는 **회원가입·승인 워크플로**, **이메일 인증·비밀번호 재설정**, **약관(전자서명)**, **`user_file` 서명 이미지(`file_type='1'`)** 가 핵심이다. 일부 **`UserMapper.xml` 쿼리는 인터페이스에 메서드가 없거나 Java 호출처가 없음** — 아래 «Mapper 유의» 참고.
+
+---
+
+## 1. API 표면 — `UserController` (`/api/user/`)
+
+| 메서드 | 경로 | 요약 |
+|--------|------|------|
+| POST | `/signup` | `signUp` — 검증·이메일 인증 UUID·중복 검사·`insertUser`·가맹 매핑·선택 약관 `insertUserTermsAgreementWithSignature` |
+| GET | `/find-terms` | 약관 목록 → `TermsService.findTerms` |
+| GET | `/check-id` | 로그인 ID 사용 가능 여부 |
+| GET | `/auth-code/send/join/{email}` | 회원가입용 인증메일 (`AuthCodeManager` 캐시 + `MailSendManager`) |
+| GET | `/auth-code/send/missing/{email}` | 아이디/비번 찾기용 인증메일 |
+| GET | `/auth-code/verify/{email}?code=` | 인증 성공 시 UUID를 캐시에 저장 후 반환 |
+| POST | `/auth-code/find/{email}` | 이메일로 로그인 ID 조회 |
+| POST | `/auth-code/update` | `UpdatePasswordReq` — UUID 검증 후 `updatePassword` |
+| GET | `/pending/hq` | 본점: 승인 대기 가맹점주 목록 (`req.role` 서비스에서 `"2"` 고정) |
+| GET | `/pending/franchise` | 가맹점주: 승인 대기 직원 목록 (`role` `"3"` 고정) |
+| PUT | `/status` | 승인/상태 변경 `updateUserStatus` |
+| GET | `/` | 전체 회원 (`getAllUsers`) |
+| GET | `/approved` | 승인된 회원만 (`UserStatus.A`) |
+| POST | `/signFile/{userId}` | 서명 파일 업로드 (`multipart`) — `CommonFileManager` + `user_file` |
+| POST | `/myInfo` | 본인 정보 수정 `@AuthenticationPrincipal` 로 `userId` 주입 |
+| GET | `/signFile/{userId}` | 서명 파일 조회 (`file_type='1'`) |
+| GET | `/validateUserInfo` | 로그인 ID·이메일·이름 일치 검증 |
+
+**보안**: `/pending/*` 의 `@PreAuthorize` 는 **주석 처리**되어 있으며, 실제 제한은 서비스의 `validateUserOfHQRole` / `validateUserOfStoreRole` 등으로 구현된다.
+
+---
+
+## 2. API 표면 — `TermsController` (`/api/user/terms`)
+
+| 메서드 | 경로 | 요약 |
+|--------|------|------|
+| GET | `/check` | 로그인 사용자 약관별 동의·버전 일치 여부 (`TermsAgreementCheckRes`) |
+| GET | `/client-info` | 서명용 클라이언트 IP (`RequestUtils.extractClientIp`) |
+| POST | `/agree/{termsId}` | 프론트 전자서명 검증(`NonRepudiationService.verifySimple`) 후 `termsMapper.insertUserTermsAgreementSimple` |
+
+---
+
+## 3. `UserService` 핵심 로직
+
+### 3.1 회원가입 `signUp`
+
+- `validateSignUpReq` (`UserExceptionHandler`) — 비밀번호 복잡도·역할 `"1"|"2"|"3"` 등.
+- 이메일 인증: `verifyAuthUUIDInCache(email, key)`.
+- 중복: `existsByLoginId`, `existsByEmail`.
+- **역할 `"2"`(가맹점주)**: 동일 가맹에 활성·대기 가맹점주 존재 시 `findByFranchiseSTORECount` 로 거절.
+- 사용자 `status = "P"` (대기), `insertUser` → `franchiseList` 마다 `FranchiseMapper.getFranchiseDetail` 검증 후 `insertUserFranchiseMapping`.
+- 약관: `termsMapper.findAllTerms` 후 `insertUserTermsAgreementWithSignature` (UPSERT).
+
+### 3.2 이메일 인증·비밀번호
+
+- 인증 성공 시 `saveAuthUUIDInCache` — 이후 비밀번호 변경에서 `verifyAuthUUIDInCache` 로 소모.
+- `updateNewPassword`: `findUserByUpdatePasswordReq` → `updatePassword` (BCrypt).
+
+### 3.3 승인 대기 목록·상태 변경
+
+- **본점** `getPendingFranchiseOwnerApplicants`: `validateUserStatus` + `validateUserOfHQRole` (`role` must be `"1"`), `FindAccountReq.role = "2"`, `readPendingUser` / `readPendingUserCount` — 대상 `status IN ('P','R')`.
+- **가맹점주** `getPendingEmployeeApplicants`: `validateUserOfStoreRole` (`role` `"2"`), `role` 요청값 `"3"`.
+- **`updateUserStatus`**: `validateUserStatusReq` — 호출자는 **승인됨(`A`)** 이고 **직원(`3`)이 아님**; 본점은 대상 역할 `"2"` 만, 가맹점주는 `"3"` 만 허용 (`UserExceptionHandler`). 이후 `updateUserStatus`, 대상별 `findFranchiseIdByUserId` → `HqProcessHistoryService.toHqProcessHistory(franchiseId, "3", ...)`.
+
+### 3.4 서명 파일 (`user_file`, `file_type = '1'`)
+
+- `updateUserFile`: 기존 동일 타입 삭제·`CommonFileManager.deleteFile` → `saveFile` with domain **`"user"`** / path `getFileUrl("user", userId)` → `createUserFile`.
+- `downloadUserSignFile`: `selectUserFilesByType`.
+
+### 3.5 타 모듈 연동 — `resolveSignUserIdForFranchise`
+
+- 가맹의 **대표계정** (`user_franchise.main_flag = true`, `status = 'A'`) 이 현재 사용자와 다르면 대표 `user_id` 로 서명 사용자를 바꿈 — `findStoreOwnerIdByFranchiseId`.
+- 호출: `ExperienceService`, `InsuranceAccessoryService`, `InsuranceDeviceService`, `InsuranceDevicePdfService` 등 (판매·보험 PDF 서명 경로).
+
+### 3.6 기타
+
+- `deleteUser`: 탈퇴 플래그 `markUserAsDeleted` — **현재 `UserController` 에서 노출되지 않음**.
+- `getAllUsers` / `getApprovedUsers`: 관리 목록용 DTO 매핑.
+
+---
+
+## 4. `TermsService` 핵심 로직
+
+- `checkTermsAgreement`: 전체 약관 vs `findUserTermsAgreements` — 버전 불일치 시 재동의 필요로 표시.
+- `agreeToTermsWithSignature`: 서버 추출 IP와 요청 IP 일치, 서명 검증 후 `insertUserTermsAgreementSimple`.
+- `findTerms`: 회원가입 화면 등에서 사용 (`UserController` `/find-terms`).
+
+---
+
+## 5. 타 모듈에서의 `UserMapper` / `UserService` (진입점)
+
+| 모듈 | 용도 |
+|------|------|
+| `AuthenticationService` | 로그인 시 `readUserByLoginId`, JWT용 `getUserInfo` 등 |
+| `FranchiseService` | HQ 경로 사용자 생성 시 `insertUser`, `insertUserFranchiseMapping`, `UserManufacturerMapper` 제조사 매핑 |
+| `OrdersService` | `findFranchiseByUser` (가맹 목록) |
+| `board` (`NoticesService`, `ResourcesService`, `InquiryService`) | `getUserInfo`, `findFranchiseByUser` |
+| `SaleService`, `RepairService` | Jasper/문서용 `downloadUserSignFile`, `findById` |
+| `ExperienceService`, 보험 `*Service` | `resolveSignUserIdForFranchise` |
+
+---
+
+## 6. Mapper 유의 (코드와 XML 불일치·미사용)
+
+| 항목 | 설명 |
+|------|------|
+| `UserMapper.xml` `updateUserProfile` | **`UserMapper` 인터페이스에 선언 없음** → 호출 불가 |
+| `findByRoleAndStatus`, `findPendingEmployeesByFranchiseIds` | **Java 호출처 없음** (XML만 존재; 후자는 role 리터럴 `EMPLOYEE`/`PENDING` 등 현재 서비스 경로와 불일치 가능) |
+| `TermsMapper.insertUserTermsAgreementFull` | 인터페이스는 있으나 **서비스에서 호출하는 코드 없음** (`Simple` 경로만 사용) |
+
+---
+
+## 7. 프론트 연동 (실제 경로)
+
+| 영역 | 경로 |
+|------|------|
+| 약관 모달·동의 | `src/api/user/terms.ts` → `/api/user/terms/check`, `client-info`, `agree/{termsId}`; 훅 `common/hooks/terms/*` |
+| 회원가입·로그인 보조 | `src/api/login/SignUp.ts` 등 (`signup`), [`authentication/guide`](../authentication/guide.mdc) |
+| 계정 관리(승인·서명) | `src/api/account/main.ts` → `/api/user/pending/*`, `/status`, `/signFile/*`, `/approved`, `/` |
+
+---
+
+## 8. 코드 동기화
+
+| 항목 | 내용 |
+|------|------|
+| 검증일 | 2026-04-18 |
+| 근거 | `UserController.java`, `TermsController.java`, `UserService.java`, `TermsService.java`, `UserMapper.xml`, `TermsMapper.xml`, `UserManufacturerMapper.xml` |

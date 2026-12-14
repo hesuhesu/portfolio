@@ -1,0 +1,58 @@
+.view-price-permission-radio-group {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #dfe5ec;
+  border-radius: 8px;
+  background: #fff;
+
+  &__title {
+    margin: 0 0 4px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1f2937;
+    line-height: 1.35;
+  }
+
+  &__desc {
+    margin: 0 0 12px;
+    font-size: 12px;
+    color: #7a8494;
+    line-height: 1.4;
+    word-break: keep-all;
+  }
+
+  &__options {
+    display: flex;
+    gap: 20px;
+  }
+
+  &__option {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    color: #374151;
+
+    input[type='radio'] {
+      appearance: none;
+      width: 18px;
+      min-width: 18px;
+      height: 18px;
+      margin: 0;
+      border: 1px solid #d9d9d9;
+      border-radius: 50%;
+      cursor: pointer;
+      background-color: #fff;
+
+      &:checked {
+        border: 5px solid #4b7bec;
+      }
+
+      &:disabled {
+        cursor: not-allowed;
+        opacity: 0.6;
+      }
+    }
+  }
+}

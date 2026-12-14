@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper
+    namespace="com.healingsam.angeljournal.user.admin.medical.survey.option.mapper.AdminMedicalSurveyOptionMapper">
+
+    <!--  문진표 질문 옵션 일괄 생성  -->
+    <insert id="insertAll">
+        INSERT INTO admin_medical_survey_option (admin_medical_survey_oid, content,
+        `order`, regist_dt, update_dt,
+        survey_number)
+        VALUES
+        <foreach collection="options" item="opt" separator=",">
+            (#{opt.adminMedicalSurveyOid}, #{opt.content}, #{opt.order}, NOW(), NOW(),
+            #{opt.surveyNumber})
+        </foreach>
+    </insert>
+
+    <!--  문진표 질문 oid로 옵션 일괄 삭제  -->
+    <delete id="deleteAllByAdminMedicalSurveyOid">
+        DELETE
+        FROM admin_medical_survey_option
+        WHERE admin_medical_survey_oid = #{adminMedicalSurveyOid}
+    </delete>
+</mapper>

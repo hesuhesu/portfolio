@@ -1,0 +1,99 @@
+---
+description: "예약 문자(SMS 예약 발송) API·SmsScheduledService·타 모듈 트리거·Aligo 연동 요약"
+globs: "hanahearing_backend/**/sms/scheduled/**/*.java","hanahearing_backend/**/sms/SmsUtil.java","hanahearing_backend/**/reserve/service/ReserveService.java","hanahearing_backend/**/consultation/service/ConsultationService.java","hanahearing_backend/**/sale/service/SaleService.java","hanahearing_backend/**/experience/service/ExperienceService.java","hanahearing_backend/**/scheduler/CommonScheduler.java","hanahearing_backend/**/customer/service/servicejourney/reconcile/ServiceJourneyReconcileContextLoader.java","hanahearing_frontend/**/sms/**/*","hanahearing_frontend/**/page/customer/**/*Reserve*","hanahearing_frontend/**/page/dashboard/**/*Reserve*"
+alwaysApply: false
+---
+
+# 예약 문자(SMS 예약 발송) — 로직 요약 (L1)
+
+**근거**: `sms.scheduled` 패키지, `SmsUtil`, 예약·상담·판매·체험·스케줄러·서비스 여정 로더의 **실제 호출**.
+
+즉시 발송·`SmsController`·템플릿·발신번호·알리고 공통은 [`../sms/guide.mdc`](../sms/guide.mdc) 정본.
+
+보조 문서: FE·BE 공통 단계는 [`reserve-sms-workflow.mdc`](reserve-sms-workflow.mdc). 프론트 상세는 [`frontend/reserve-sms/reserve-sms.mdc`](../../frontend/reserve-sms/reserve-sms.mdc).
+
+---
+
+## 1. REST API (`SmsScheduledController`)
+
+Base path: `/api/sms/scheduled`.
+
+| 메서드 | 경로 | 역할 |
+|--------|------|------|
+| GET | `/` | 예약 발송 목록 (`GetSmsScheduledReq`). 응답에 타입별 **isEnable**(문구 없으면 null → UI에서 토글 비활성 안내). |
+| GET | `/{msgId}` | Aligo 예약 발송 상세 (`franchiseId` 쿼리). |
+| DELETE | `/` | 예약 취소 (`CancelScheduleReq`: msgIdList, franchiseId). Aligo 성공 시 DB `deleted_at`. |
+| GET | `/form` | 예약문구 조회. **type `D2` 요청 시 서비스에서 `D`로 치환** 후 조회 (`SmsScheduledService.getSmsScheduledForm`). |
+| POST | `/form` | 예약문구 없으면 insert, 있으면 update (`editSmsScheduledForm`). |
+| POST | `/autosend` | 타입별 자동발송 토글 (`toggleSmsScheduledActive`). 행 수 1 아니면 `SMS_FAILED_TOGGLE_AUTO_SEND`. |
+
+---
+
+## 2. `SmsScheduledService`
+
+### 2.1 관리 화면용
+
+- **목록** `getSmsScheduled`: `getSms` → 행별 `getSmsCustomerNameList`; `getSmsCount`; `getSmsIsEnable(franchiseId, type)`.
+- **상세** `getSmsScheduledDetail`: `SmsUtil.getSmsMessageDetail`.
+- **취소** `cancelSmsScheduled`: 각 `msgId`에 대해 `SmsUtil.cancelSmsReserveMessage` 후 `SmsScheduledMapper.cancelSmsScheduled`.
+- **문구** `getSmsScheduledForm`: 문구 없으면 `SMS_NO_SCHEDULED_FORM`. `editSmsScheduledForm`: 없으면 `insertSmsScheduledForm`, 있으면 `updateSmsScheduledForm` (행 수 1 검증).
+
+### 2.2 예약 발송 등록 (`sendSms*` → `defaultSendSmsByMenus`)
+
+공통: `CustomerService.getCustomerDetail` → 가맹점 예약문구(`getSmsScheduledForm`, 템플릿 타입은 `resolveFranchiseTemplateSmsType`: **C2→C, W2→W**) → **is_enable** 이면 메시지 조립 후 `SmsUtil.sendSmsReserveMessage`. 연락처 없음 → `SMS_NO_PHONE_NUMBER`. 문구/내용 없음 → `SMS_REQUIRED_SCHEDULED_FORM`.
+
+| 메서드 | 발송 규칙(요약) |
+|--------|------------------|
+| `sendSmsByReserve` | purpose **1·2**(신규상담) → type **N**, 아니면 **R**. 방문 **24시간 전** 예약; 예약 시각이 **현재~24시간 이내**면 `rdate`/`rtime` null(즉시). `isSkipSend` 이면 스킵. |
+| `sendSmsByConsultation` | 상담 시각 기준 **+24시간**에 **D** 또는 호출부에서 준 **D2** 등. |
+| `sendSmsBySale` | 판매일 기준 **6~30개월**, 6개월 간격, 기본 type **C** (오버로드로 type 지정 가능 — 체험 등 **C2**). |
+| `sendSmsBySaleWarranty` | 판매일 + **(보증개월 − 2)** 시점, **보증개월 ≥ 3** 일 때만, type **W** (또는 **W2**). 시리얼 치환용 추가 텍스트 전달. |
+| `sendSmsByBirthday` | 당일 **11:00**(Asia/Seoul), type **B**, refId로 `customerId` 사용. |
+
+---
+
+## 3. `SmsUtil`(예약 관련)
+
+- `sendSmsReserveMessage(SmsSendReq, smsType, refId)`: Aligo 예약 후 조건 충족 시 `SmsMapper.insertSms`.
+- `getSmsReserveMessageMsgIdOne(type, refId)` / `getSmsReserveMessage`: 미삭제 예약 건의 `msg_id` 조회.
+- `cancelSmsReserveMessage(msgId, franchiseId)`: DB 반영 후 Aligo 예약 취소 API.
+- `getSmsMessageDetail`: 목록 상세용 Aligo 조회.
+
+---
+
+## 4. 타 모듈 트리거·취소
+
+| 모듈 | 파일 | 내용 |
+|------|------|------|
+| 예약 | `reserve/service/ReserveService.java` | `FranchiseAligoInfo != null` 일 때 **등록** 시 `sendSmsByReserve`, purpose **3** 이면 추가 `sendSmsByConsultation`(…, **D2**, …). **수정** 시 `reserveAt`·`reserveEndAt` 변경된 경우에만 `cancelReserveSms`(**N/R**)·`cancelReserve2Sms`(**D2**) 후 상태 3·4 아니면 재등록. 상태 **4**·삭제 시 취소 메서드. 취소는 `SmsUtil.getSmsReserveMessageMsgIdOne` + `cancelSmsReserveMessage`. |
+| 상담 | `consultation/service/ConsultationService.java` | Aligo 있고 **type1=방문상담, type2=착용** 이면 **D** 예약. 수정 시 `cancelConsultationSms`(type **D**) 후 조건 충족 시 재설정. 삭제 시 취소. |
+| 판매 | `sale/service/SaleService.java` | 결제 완료 경로에서 `sendSmsBySale` / 조건 충족 시 `sendSmsBySaleWarranty`. |
+| 체험 | `experience/service/ExperienceService.java` | 동일 패턴으로 **C2/W2** 등 오버로드 호출. |
+| 스케줄러 | `scheduler/CommonScheduler.java` | `schedulingBirthdaySms` → `sendSmsByBirthday(customerId, franchiseId, false)`. |
+| 서비스 여정 | `customer/.../ServiceJourneyReconcileContextLoader.java` | `SmsMapper.existsNewConsultReserveSmsRecorded(customerId)` 로 **NEW_CONSULT_RESERVE_SMS_RECORDED** 규칙 입력. |
+
+판매 **결제 취소·환불** 시 점검/보증 예약 문자 취소 여부는 기존 `reserve-sms-workflow.mdc` 및 `SaleService` 구현과 함께 검토.
+
+---
+
+## 5. Mapper XML 정본
+
+- 테이블·쿼리 id: 동일 폴더 [`tables.mdc`](tables.mdc).
+
+---
+
+## 6. SMS 타입 코드
+
+| type | 용도(코드 주석·호출부 기준) |
+|------|------------------------------|
+| R / N | 일반 예약 / 신규 상담 예약(방문 24h 전) |
+| D / D2 | 상담 후 24h(D) · 예약 기반 D2(착용 예약 등) |
+| C / C2 | 판매·체험 후 점검 주기 |
+| W / W2 | 보증 만료 N개월 전 알림 |
+| B | 생일 |
+
+목록 조회에서 type **D** 필터 시 Mapper가 **D와 D2** 모두 포함 (`SmsScheduledMapper.xml` `getSmsFragment`).
+
+---
+
+**검증일**: 2026-04-18 — `SmsScheduledController`, `SmsScheduledService`, `SmsUtil`, `ReserveService`, `ConsultationService`, `CommonScheduler`, Mapper XML, 위 타 모듈 grep·열람 기준.

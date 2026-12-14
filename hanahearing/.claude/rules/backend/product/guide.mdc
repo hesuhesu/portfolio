@@ -1,0 +1,136 @@
+---
+description: "상품(product) 도메인 — API·분류 트리·엑셀·파일·타모듈 진입점 요약 (L1)"
+globs: "hanahearing_backend/**/product/**/*.java","hanahearing_backend/**/resources/mapper/product/**/*.xml"
+alwaysApply: false
+---
+
+# 상품(product) — 로직 요약 (L1)
+
+근거 코드: `com.hanahearing.product`, `mapper/product/ProductMapper.xml`, `ProductCategoryMapper.xml`(네임스페이스는 `ProductTreeMapper`), `ProductExcelUploaderMapper.xml`, `ProductExcelUploaderTestMapper.xml`.  
+DB 테이블 목록은 [`tables.mdc`](tables.mdc).
+
+---
+
+## 1. 컨트롤러·베이스 경로
+
+| Controller              | `@RequestMapping`   | 주입 Service                                                                                      |
+| ----------------------- | ------------------- | ------------------------------------------------------------------------------------------------- |
+| `ProductController`     | `/api/product`      | `ProductService`, `IncomingService`, `ProductExcelUploaderService`, `ProductExcelDownloadService` |
+| `ProductTreeController` | `/api/product-tree` | `ProductTreeService`                                                                              |
+
+---
+
+## 2. `ProductController` — REST 요약
+
+| 메서드 | 경로                       | 요약                                                                                                                                                   |
+| ------ | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| GET    | `/manufacturer`            | 제조사 셀렉트 `getManufacturerList` → `ProductTreeMapper.findManufacturerSelectOption`                                                                 |
+| GET    | `/category`                | 상품 종류 셀렉트 `manufacturerId` 옵션                                                                                                                 |
+| GET    | `/platform`                | 플랫폼 셀렉트 (`manufacturerId`, `categoryId`)                                                                                                         |
+| GET    | `/output`                  | 출력 셀렉트                                                                                                                                            |
+| GET    | `/type`                    | 타입 셀렉트                                                                                                                                            |
+| GET    | `/battery`                 | 배터리 셀렉트                                                                                                                                          |
+| GET    | ``                         | 상품 목록 — 필터·검색·페이징 (`page` 기본 1, `size` 기본 10); 쿼리 **`chargingType`** optional (`CH`/`BA`, `product_hearing_aid_detail.charging_type`) |
+| GET    | `/{productId}`             | 상품 상세                                                                                                                                              |
+| POST   | `` (multipart)             | 상품 등록 — `@RequestPart ProductRequest`, 파일, `@RequestParam userId`                                                                                |
+| PUT    | `/{productId}` (multipart) | 상품 수정                                                                                                                                              |
+| PUT    | `/{productId}/disable`     | 단건 삭제(비활성)                                                                                                                                      |
+| PUT    | `/disable`                 | 다건 삭제 — body `List<Long> productIds`                                                                                                               |
+| GET    | `/incomingHistory`         | **입고 내역** — `IncomingService.getIncomingHistoryByProduct` (`IncomingHistoryReq`)                                                                   |
+| GET    | `/saleHistory`             | 판매 내역 — `ProductService.getSaleHistoryByProduct`                                                                                                   |
+| GET    | `/excel/download/hq`       | 본사용 상품 엑셀 — `getProductExcel` (`franchiseId` 필수, 아니면 `INVALID_FRANCHISE_DATA`)                                                             |
+| POST   | `/excel/upload`            | 상품 엑셀 일괄 업로드 — `ProductExcelUploaderService.uploadExcel`                                                                                      |
+| GET    | `/excel/download`          | 현재 DB 상품을 업로드 양식과 동일 포맷으로 다운로드 — `ProductExcelDownloadService`                                                                    |
+| GET    | `/excel/template`          | 빈 양식(`sample/상품데이터양식.xlsx`)                                                                                                                  |
+
+---
+
+## 3. `ProductTreeController` — 분류 트리·CRUD
+
+| 메서드          | 경로                                                        | 요약                                                                                   |
+| --------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| GET             | `/all`                                                      | `platformTree`, `outputTree`, `typeTree`, `batteryTree` (각 `CategoryTreeNode` 리스트) |
+| GET             | `/excel`                                                    | 분류 트리 4시트 엑셀 다운로드(POI)                                                     |
+| GET             | `/manufacturer/{id}` 등                                     | 제조사·플랫폼·출력·타입·배터리 상세                                                    |
+| POST/PUT/DELETE | `.../manufacturer`, `platform`, `output`, `type`, `battery` | 분류 마스터 CRUD; 삭제는 **소프트** (`update*DeletedInfo`)                             |
+
+`insertProductCategory` / `deleteProductCategory` 등은 `ProductTreeService`에 있으나 **현재 컨트롤러에 대응 API 없음**(서비스만 존재).
+
+---
+
+## 4. `ProductService` 핵심
+
+### 4.1 목록·상세
+
+- **`getProductList`**: `ProductMapper.countProductFiltered` / `findProductFiltered` 후 행마다 `findOutput`(출력 라벨), `findSerialNumber`, `applyMarginRates`(본사가 대비 마진 %). 썸네일은 `findProductThumbnailFileByProductId`. 필터 **`chargingType`** 은 `findProductFilteredWhereFragment`에서 `phad.charging_type` 일치(`LEFT JOIN` 상세 없으면 CH/BA 검색 시 제외).
+- **역할 필터**: `User.getRole()`이 `"1"`이면 관리자용 조회 분기(XML에 boolean 전달).
+- **`getProductDetailInfo`**: `findProductInfoByProductId`, 없으면 `PRODUCT_DETAIL_FAILED`. 파일은 `findProductFilesByProductId` 후 `fileType` 대문자 기준 그룹.
+
+### 4.2 등록·수정 (`categoryId == 1` = 보청기)
+
+- **`addProduct`**: `insertProduct` → 선택적 `product_file` + `CommonFileManager.saveFile` (`getFileUrl("product", productId)`). 보청기면 `insertProductHearingAidDetail`. DB 제약 위반 시 PSQL 코드 매핑(`DuplicateDataException`, `INVALID_FOREIGN_KEY` 등).
+- **`updateProduct`**: 기존 파일 UUID 집합과 비교해 미포함 키 `deleteProductFilesByKeys`, 신규( fileKey 빈 메타 )는 저장 후 `insertProductFile`. 보청기 상세는 존재 시 `update` / 없으면 `insert`. **카테고리가 보청기에서 다른 값으로 바뀌면** THUMBNAIL 외 파일·스토리지 삭제 및 `deleteProductHearingAidDetailByProductId`.
+
+### 4.3 삭제
+
+- **`removeProduct` / `removeProducts`**: `updateProductDeletedInfo`(물리 삭제 아님).
+
+### 4.4 엑셀·판매 이력
+
+- **`getProductExcel`**: `franchiseMapper.getFranchiseDetail`로 `franchiseCode` 확보 → `getProductExcelDataNew` + 출력/시리얼 보강 → **`ProductExcelCreator.exportProductExcel`**.
+- **`getSaleHistoryByProduct`**: `ProductMapper.getSaleHistoryByProduct` / `getSaleHistoryByProductCount` → `sale`·`sale_detail`·`customer`·`inventory` 조인(Mapper XML).
+
+### 4.5 타 모듈 Mapper
+
+- **`FranchiseMapper`**: HQ 엑셀용 가맹 정보.
+
+---
+
+## 5. `ProductTreeService` 핵심
+
+- 트리: `findPlatformTreeInfo` 등 → `toPlatformTree` 로 제조사( depth 1 ) · 하위 노드 조립.
+- 제조사 로고: `CommonFileManager` — `getFileUrl("manufacturer_logo", manufacturerId)`, `insertManufacturerLogo` / `deleteManufacturerLogo` / 기존 파일 `deleteFile`.
+- 삭제 계열은 모두 soft delete Mapper 호출 후 예외(`INVALID_MANUFACTURER_ID` 등).
+
+---
+
+## 6. 엑셀 업/다운로드 보조 서비스
+
+| 클래스                           | 역할                                                                                                           |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `ProductExcelUploaderService`    | xls/xlsx 파싱 후 `ProductExcelUploaderMapper`로 카테고리·제조사·마스터·보청기 상세 upsert (행 단위 에러 수집). |
+| `ProductExcelDownloadService`    | `getAllProducts`, `getHearingAidDetailsByProductIds`로 전체 상품 스냅샷을 템플릿 시트에 기입.                  |
+| `ProductExcelUploaderTestMapper` | 테스트/스테이징용 `*_test` 테이블 (본 운영 테이블과 분리).                                                     |
+
+---
+
+## 7. 타 모듈에서 `ProductService` 호출
+
+| 호출처                      | 메서드                 | 용도                 |
+| --------------------------- | ---------------------- | -------------------- |
+| `InsuranceAccessoryService` | `getProductDetailInfo` | 서류·PDF용 상품 스펙 |
+| `InsuranceDeviceService`    | `getProductDetailInfo` | 기기 청구 상세       |
+
+입고 내역은 **`IncomingService`** (`ProductController`만 경로 제공) — 상세는 [`backend/incoming/guide.mdc`](../incoming/guide.mdc).
+
+---
+
+## 7.1 비HTTP 진입점 (스케줄)
+
+| 진입                                              | cron                       | 흐름                                                                                                                                                                                                                                                                  |
+| ------------------------------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ProductPromotionScheduler.expireEndedPromotions` | `0 1 0 * * *` (매일 00:01) | `ProductService.expireEndedPromotions` → `ProductMapper.expirePromotionsPastEndDate` — `is_promotion=true` 이고 `promotion_end_date < today` 인 행만 `is_promotion=false` (기간·프로모션가 유지). 기간 판정 정본은 `PromotionPriceApplicator.isPromotionPeriodEnded`. |
+
+---
+
+## 8. 파일·저장 경로
+
+- 상품 첨부: `CommonFileManager` — 도메인 `"product"`, 상품 ID 기준 URL; DB는 `product_file`.
+- 제조사 로고: `"manufacturer_logo"` + `manufacturer_file` (분류 Mapper).
+
+---
+
+## 9. 프론트 연동 (참고)
+
+- 페이지: `hanahearing_frontend/src/page/product/` — `ProductCategory.tsx`, `ProductManagementList.tsx` 등.
+- API 래퍼: `api/product/management`, `api/product/category` (axios 훅 `useGetProductList`, `useGetProductCategoryAll` 등).

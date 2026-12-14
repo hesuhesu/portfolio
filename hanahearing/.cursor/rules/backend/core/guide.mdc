@@ -1,0 +1,32 @@
+---
+description: "backend/core — 횡단 규격 폴더 안내(L1)·파일 인덱스·도메인 guide와의 구분"
+globs: ".cursor/rules/backend/core/**/*.mdc","DOMAIN_RULES_ROADMAP.md"
+alwaysApply: false
+---
+
+# backend/core — 규격 폴더 안내 (L1)
+
+**역할**: `hanahearing_backend` 의 특정 패키지가 아니라, **Cursor 규칙(`*.mdc`) 안에서만 쓰이는 공통 스펙 묶음**이다. 도메인별 `guide.mdc`(Controller→Service→타 모듈)와 달리, 여기서는 **코드 스타일·PR 체크·DTO·통합테스트·모듈 테이블 문서 규격**을 정의한다.
+
+| 파일                                                     | 용도                                                           | 주요 적용 시점                |
+| -------------------------------------------------------- | -------------------------------------------------------------- | ----------------------------- |
+| [`checklist.mdc`](checklist.mdc)                         | 백엔드 PR 필수 항목(계층·API·트랜잭션·CommonFile 등)           | Java/XML 수정 PR 전           |
+| [`lombok.mdc`](lombok.mdc)                               | Entity/DTO/Model Lombok 패턴                                   | `*.java` 엔티티·DTO 작성      |
+| [`enum-label.mdc`](enum-label.mdc)                       | enum 표시명은 DTO 한 줄 getter 없이 호출부에서 직접 사용       | 체험·재고 구분 이름           |
+| [`dto-structure.mdc`](dto-structure.mdc)                 | Request/Response 폴더·네이밍                                   | `dto/**` 추가·이동            |
+| [`dto-validation.mdc`](dto-validation.mdc)               | Jakarta Bean Validation                                        | 요청 DTO 검증 어노테이션      |
+| [`integration-test-auth.mdc`](integration-test-auth.mdc) | 통합 테스트 JWT·`IntegrationTestAuthSupport`                   | `src/test/**/*.java`          |
+| [`context-survey.mdc`](context-survey.mdc)               | 백엔드 컨텍스트 조사 절차(DDL·Mapper·API·데이터플로우)         | 도메인 문서 최신화 전         |
+| [`module-tables-spec.mdc`](module-tables-spec.mdc)       | **타 모듈** `tables.mdc` 작성 시 공통 형식·Mapper 경로 매핑 표 | 도메인 `tables.mdc` 생성·갱신 |
+| [`tables.mdc`](tables.mdc)                               | **이 폴더 자체**는 Mapper/DB 테이블 없음 명시(L0)              | core와 Java 모듈 혼동 방지    |
+
+---
+
+## 도메인 문서와의 관계
+
+- **`backend/{모듈}/guide.mdc`**: 해당 Java 패키지의 API·서비스·타 모듈 진입점 요약.
+- **`backend/core/*`**: 패키지 불문 **전역 규칙** 및 **도메인 `tables.mdc`를 어떻게 쓸지**에 대한 메타 규격.
+
+장기 플랜·완료 정의(DoD)는 레포 루트 [`DOMAIN_RULES_ROADMAP.md`](../../../../DOMAIN_RULES_ROADMAP.md) 를 따른다. **core** 행은 «비즈니스 Mapper 없음 + 본 `guide`·`tables`로 규격 폴더 완료»로 체크한다.
+
+전체 규칙 목록은 [`../../rules-index.mdc`](../../rules-index.mdc) 의 **backend/core/** 섹션을 본다.

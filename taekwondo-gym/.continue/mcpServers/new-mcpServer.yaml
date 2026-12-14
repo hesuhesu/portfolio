@@ -1,0 +1,14 @@
+name: New mcpServer
+version: 0.0.1
+schema: v1
+mcpServers:
+  - name: Framelink Figma MCP
+    command: cmd
+    args:
+      /c,
+      npx,
+      -y,
+      figma-developer-mcp,
+      --figma-figd_yCzcvqzl4b7FJfce0-9Cmg9Eh2O7gtQIRhRBCLYi,
+      --stdio
+    env: {}

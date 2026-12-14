@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.straumann.contract.mapper.ContractMapper">
+    <insert id="insertContract" useGeneratedKeys="true" keyProperty="contractId">
+        INSERT INTO contract(
+                             contract_date,
+                             kind_of_package,
+                             contract_amount,
+                             code
+        ) VALUES (
+                  #{req.contractDate},
+                  #{req.kindOfPackage},
+                  #{req.contractAmount},
+                  #{req.code}
+        )
+    </insert>
+
+    <update id="updateContract">
+        UPDATE contract c
+        SET
+            c.code = #{req.code},
+            c.contract_date = #{req.contractDate},
+            c.kind_of_package = #{req.kindOfPackage},
+            c.contract_amount = #{req.contractAmount},
+            c.url = #{req.url},
+            c.original_image_name = #{req.originalImageName}
+        WHERE c.id = #{req.contractId}
+    </update>
+
+    <select id="getContract">
+        SELECT
+            c.id AS contractId,
+            c.code AS code,
+            c.contract_date AS contractDate,
+            c.kind_of_package AS kindOfPackage,
+            c.contract_amount AS contractAmount,
+            c.url AS url,
+            c.original_image_name AS originalImageName,
+            c.created_at AS createdAt,
+            c.updated_at AS updatedAt
+        FROM contract c
+        WHERE c.id = #{contractId}
+    </select>
+
+    <delete id="deleteContract">
+        DELETE FROM contract
+        WHERE id = #{id}
+    </delete>
+
+    <select id="getContractList">
+        SELECT
+            c.id AS contractId,
+            c.code AS code,
+            c.contract_date AS contractDate,
+            c.kind_of_package AS kindOfPackage,
+            c.contract_amount AS contractAmount,
+            0 AS availableAmount,
+            0 AS usedAmount,
+            COALESCE(b.total_balance, 0) AS remainingAmount,
+            c.url AS url,
+            c.original_image_name AS originalImageName,
+            c.created_at AS createdAt,
+            c.updated_at AS updatedAt
+        FROM contract c
+        <if test="user.role == 2">
+            JOIN vendor v ON v.code = c.code AND v.manager_id = #{user.uid}
+        </if>
+        <if test="user.role == 4">
+            JOIN vendor v ON v.code = c.code
+                AND (
+                    v.manager_id = #{user.uid}
+                    OR v.manager_id IN (
+                        SELECT m.member_sgrp
+                        FROM sales_team_member m
+                        INNER JOIN sales_team t ON t.team_code = m.team_code
+                        WHERE t.leader_sgrp = #{user.uid}
+                    )
+                )
+        </if>
+        LEFT JOIN transaction_balance b
+        ON b.code = c.code AND b.base_date = c.contract_date
+        <where>
+            <if test="req.code != null and req.code != ''">
+                c.code = #{req.code}
+            </if>
+        </where>
+        ORDER BY c.id DESC
+        LIMIT #{req.offset}, #{req.limit}
+    </select>
+
+    <sql id="joinSaleAndBalance">
+        LEFT JOIN (
+            SELECT
+                sold_to_party,
+                DATE(created_on) AS used_date,
+                SUM(invoiced_amount) AS used_amount
+            FROM sale_history
+            GROUP BY sold_to_party, DATE(created_on)
+        ) sh ON sh.sold_to_party = c.code AND sh.used_date = c.contract_date
+        LEFT JOIN transaction_balance b ON b.code = c.code AND b.base_date = c.contract_date
+        <where>
+            <if test="req.code != null and req.code != ''">
+                c.code = #{req.code}
+            </if>
+        </where>
+    </sql>
+
+    <select id="getContractListCount">
+        SELECT COUNT(*)
+        FROM contract c
+        <if test="user.role == 2">
+            JOIN vendor v ON v.code = c.code AND v.manager_id = #{user.uid}
+        </if>
+        <if test="user.role == 4">
+            JOIN vendor v ON v.code = c.code
+                AND (
+                    v.manager_id = #{user.uid}
+                    OR v.manager_id IN (
+                        SELECT m.member_sgrp
+                        FROM sales_team_member m
+                        INNER JOIN sales_team t ON t.team_code = m.team_code
+                        WHERE t.leader_sgrp = #{user.uid}
+                    )
+                )
+        </if>
+        <where>
+            <if test="req.code != null and req.code != ''">
+                c.code = #{req.code}
+            </if>
+        </where>
+    </select>
+
+    <select id="getTotalContract">
+        SELECT
+            c.id AS contractId,
+            c.code AS code,
+            c.contract_date AS contractDate,
+            c.contract_amount AS contractAmount,
+            COALESCE(b.total_balance, 0) AS remainingAmount
+        FROM contract c
+        <if test="user.role == 2">
+            JOIN vendor v ON v.code = c.code AND v.manager_id = #{user.uid}
+        </if>
+        <if test="user.role == 4">
+            JOIN vendor v ON v.code = c.code
+                AND (
+                    v.manager_id = #{user.uid}
+                    OR v.manager_id IN (
+                        SELECT m.member_sgrp
+                        FROM sales_team_member m
+                        INNER JOIN sales_team t ON t.team_code = m.team_code
+                        WHERE t.leader_sgrp = #{user.uid}
+                    )
+                )
+        </if>
+        LEFT JOIN transaction_balance b
+        ON b.code = c.code AND b.base_date = c.contract_date
+        <where>
+            <if test="req.code != null and req.code != ''">
+                c.code = #{req.code}
+            </if>
+        </where>
+        ORDER BY c.code ASC, c.contract_date ASC, c.id ASC
+    </select>
+
+    <select id="getContractsForAllocation">
+        SELECT
+        c.id AS contractId,
+        c.code AS code,
+        c.contract_date AS contractDate,
+        c.contract_amount AS contractAmount
+        FROM contract c
+        <if test="user.role == 2">
+            JOIN vendor v ON v.code = c.code AND v.manager_id = #{user.uid}
+        </if>
+        <if test="user.role == 4">
+            JOIN vendor v ON v.code = c.code
+                AND (
+                    v.manager_id = #{user.uid}
+                    OR v.manager_id IN (
+                        SELECT m.member_sgrp
+                        FROM sales_team_member m
+                        INNER JOIN sales_team t ON t.team_code = m.team_code
+                        WHERE t.leader_sgrp = #{user.uid}
+                    )
+                )
+        </if>
+        WHERE c.code IN
+        <foreach collection="codes" item="code" open="(" separator="," close=")">
+            #{code}
+        </foreach>
+        ORDER BY c.code ASC, c.contract_date ASC, c.id ASC
+    </select>
+
+    <select id="getSalesForAllocation">
+        SELECT
+            s.id AS saleHistoryId,
+            s.sold_to_party AS code,
+            s.created_on AS createdOn,
+            s.invoiced_amount AS netValue
+        FROM sale_history s
+        WHERE s.sold_to_party IN
+        <foreach collection="codes" item="code" open="(" separator="," close=")">
+            #{code}
+        </foreach>
+        ORDER BY s.sold_to_party ASC, s.created_on ASC, s.id ASC
+    </select>
+
+    <select id="getTotalContractBaseList">
+        SELECT
+            c.id AS contractId,
+            c.code AS code,
+            c.contract_date AS contractDate,
+            c.contract_amount AS contractAmount,
+            COALESCE(b.total_balance, 0) AS remainingAmount
+        FROM contract c
+        <if test="user.role == 2">
+            JOIN vendor v ON v.code = c.code AND v.manager_id = #{user.uid}
+        </if>
+        <if test="user.role == 4">
+            JOIN vendor v ON v.code = c.code
+                AND (
+                    v.manager_id = #{user.uid}
+                    OR v.manager_id IN (
+                        SELECT m.member_sgrp
+                        FROM sales_team_member m
+                        INNER JOIN sales_team t ON t.team_code = m.team_code
+                        WHERE t.leader_sgrp = #{user.uid}
+                    )
+                )
+        </if>
+        LEFT JOIN transaction_balance b
+        ON b.code = c.code AND b.base_date = c.contract_date
+        <where>
+            <if test="req.code != null and req.code != ''">
+                c.code = #{req.code}
+            </if>
+        </where>
+        ORDER BY c.code ASC, c.contract_date ASC, c.id ASC
+    </select>
+
+    <select id="getDashboardContractBaseList">
+        SELECT
+            c.id AS contractId,
+            c.code AS code,
+            c.contract_date AS contractDate,
+            c.contract_amount AS contractAmount,
+            v.name AS vendorName,
+            s.name AS personInChargeName
+        FROM contract c
+        LEFT JOIN vendor v ON v.code = c.code
+        LEFT JOIN sales_user s ON v.manager_id = s.sgrp_code
+        WHERE 1=1
+        <include refid="roleCondition"/>
+        ORDER BY c.id DESC
+        LIMIT 5
+    </select>
+
+    <sql id="roleCondition">
+        <choose>
+            <when test="user.role == 2">
+                AND v.manager_id = #{user.uid}
+            </when>
+            <when test="user.role == 4">
+                AND (
+                    v.manager_id = #{user.uid}
+                    OR v.manager_id IN (
+                        SELECT m.member_sgrp
+                        FROM sales_team_member m
+                        INNER JOIN sales_team t ON t.team_code = m.team_code
+                        WHERE t.leader_sgrp = #{user.uid}
+                    )
+                )
+            </when>
+            <when test="user.role == 3">
+                AND v.code = #{user.uid}
+            </when>
+        </choose>
+    </sql>
+</mapper>

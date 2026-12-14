@@ -1,0 +1,121 @@
+---
+description: "모바일 백엔드 예외·응답 — ExceptionCode(interface), CommonExceptionCode, CommonException, GlobalExceptionHandler"
+globs: "hanahearing_mobile/backend/**/common/exception/**/*.java","hanahearing_mobile/backend/**/exception/*ExceptionCode.java"
+alwaysApply: false
+---
+
+# 모바일 백엔드 — 예외·응답 (L0)
+
+근거: `hanahearing_mobile/backend/src/main/java/com/hanahearing_mobile/common/exception/`
+
+공통: [`../core/guide.mdc`](../core/guide.mdc)
+
+---
+
+## 1. 응답 계약
+
+| 구분     | 형식                                                 |
+| -------- | ---------------------------------------------------- |
+| **성공** | DTO 직접 반환 (예: `GetMyPointResponse`) — 래퍼 없음 |
+| **에러** | `CommonResponse` JSON `{ code, message, result? }`   |
+
+- `CommonResponse`: [`common/CommonResponse.java`](../../../hanahearing_mobile/backend/src/main/java/com/hanahearing_mobile/common/CommonResponse.java)
+- `result`는 `@JsonInclude(NON_NULL)` — null이면 JSON에서 생략
+- 성공 기본값: `0000` / `Success` (Controller에서 `CommonResponse.success()` 사용 시)
+
+---
+
+## 2. ExceptionCode 계층 (정본)
+
+```mermaid
+flowchart TD
+    IF["ExceptionCode interface"]
+    CE["CommonExceptionCode enum E000xxx"]
+    PE["PointExceptionCode enum E050xxx"]
+    IF --> CE
+    IF --> PE
+    Svc["Service throw CommonException"]
+    Svc --> GEH["GlobalExceptionHandler"]
+    GEH --> CR["CommonResponse JSON"]
+```
+
+| 타입                        | 패키지                   | 역할                                                           |
+| --------------------------- | ------------------------ | -------------------------------------------------------------- |
+| **`ExceptionCode`**         | `common.exception.enums` | **interface** — `getCode()`, `getMessage()`, `getHttpStatus()` |
+| **`CommonExceptionCode`**   | `common.exception.enums` | 인프라·인증 공통 enum (E000001~E000015) — **common에만**       |
+| **`{Domain}ExceptionCode`** | `{domain}.exception`     | 도메인 enum — `implements ExceptionCode`                       |
+
+### 도메인 enum 추가
+
+- **`ExceptionCode`·`CommonExceptionCode`만** `common.exception.enums`에 둔다.
+- 신규 도메인: `com.hanahearing_mobile.{domain}.exception.{Domain}ExceptionCode` enum 추가, **`implements ExceptionCode`**
+- 예: `com.hanahearing_mobile.point.exception.PointExceptionCode`
+- 코드 번호: 공통 `E000xxx`, 포인트 `E050xxx`, 향후 `E0{모듈번호}xxx` 블록 예약
+
+### CommonExceptionCode (E000xxx)
+
+| 상수                    | code    | HTTP |
+| ----------------------- | ------- | ---- |
+| `INVALID_REQUEST`       | E000001 | 400  |
+| `INTERNAL_SERVER_ERROR` | E000002 | 500  |
+| `INVALID_APP_CODE`      | E000010 | 401  |
+| `INVALID_OTP`           | E000011 | 401  |
+| `INVALID_TOKEN`         | E000012 | 401  |
+| `EXPIRED_TOKEN`         | E000013 | 401  |
+| `MISSING_CLAIMS`        | E000014 | 401  |
+| `GENERATE_TOKEN_FAILED` | E000015 | 500  |
+
+도메인 상세는 [`PointExceptionCode`](../../../hanahearing_mobile/backend/src/main/java/com/hanahearing_mobile/point/exception/PointExceptionCode.java) 등 `{domain}.exception.{Domain}ExceptionCode` — 각 도메인 `guide.mdc` §4.
+
+---
+
+## 3. CommonException throw 규칙
+
+소스: [`CommonException.java`](../../../hanahearing_mobile/backend/src/main/java/com/hanahearing_mobile/common/exception/CommonException.java)
+
+- 생성자·`of()`는 **`ExceptionCode` interface** 수용 (공통·도메인 enum 모두)
+- **문자열 조립 금지** — `FieldViolation` / `ValidationFailure` 사용
+
+| 패턴                                          | 용도                                     |
+| --------------------------------------------- | ---------------------------------------- |
+| `new CommonException(CommonExceptionCode.X)`  | 단순 인프라·인증 실패                    |
+| `new CommonException(PointExceptionCode.X)`   | 도메인 단순 실패                         |
+| `CommonException.of(code, FieldViolation)`    | message=violation 문구, result=violation |
+| `CommonException.of(code, ValidationFailure)` | message=요약, result=violation 목록      |
+
+예:
+
+```java
+throw new CommonException(CommonExceptionCode.INVALID_OTP);
+throw CommonException.of(PointExceptionCode.INVALID_AMOUNT, FieldViolation.invalidFormat("amount", "0"));
+```
+
+---
+
+## 4. GlobalExceptionHandler
+
+소스: [`GlobalExceptionHandler.java`](../../../hanahearing_mobile/backend/src/main/java/com/hanahearing_mobile/common/exception/GlobalExceptionHandler.java)
+
+| 예외                              | HTTP                | code                          |
+| --------------------------------- | ------------------- | ----------------------------- |
+| `CommonException`                 | `e.getHttpStatus()` | `e.getCode()` + 선택 `result` |
+| `MethodArgumentNotValidException` | 400                 | `0001` (첫 필드 메시지)       |
+| `AuthorizationDeniedException`    | 403                 | `E403`                        |
+| 타입 불일치                       | 400                 | `9999`                        |
+| 그 외 `Exception`                 | 500                 | `9999`                        |
+
+로깅:
+
+- `GENERATE_TOKEN_FAILED` → warn
+- `httpStatus == 401` → debug
+- 그 외 CommonException → error
+
+테스트: `src/test/.../GlobalExceptionHandlerTest.java`, `ExceptionTestController` (`/test/exception/*`)
+
+---
+
+## 5. 금지·주의
+
+- 도메인 오류를 `CommonExceptionCode.INVALID_REQUEST`로 우회하지 않는다 → `{Domain}ExceptionCode` 사용
+- `httpStatus` 없는 enum 추가 금지
+- 도메인 `{Domain}ExceptionCode`를 **`common.exception.enums`에 두지 않는다** — `{domain}.exception` 패키지 정본

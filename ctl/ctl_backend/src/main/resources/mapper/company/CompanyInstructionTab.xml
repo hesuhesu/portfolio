@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ctl.company.mapper.CompanyInstructionTabMapper">
+
+    <resultMap id="companyMemberMap" type="com.ctl.company.dto.res.CompanyMemberRes">
+        <id property="id" column="member_id"/>
+        <result property="loginId" column="member_login_id"/>
+        <result property="name" column="member_name"/>
+    </resultMap>
+
+    <resultMap id="instructionCompanyMap" type="com.ctl.company.dto.res.TemplateCompanyRes">
+        <id property="id" column="company_id"/>
+        <result property="name" column="company_name"/>
+        <result property="code" column="company_code"/>
+    </resultMap>
+
+    <resultMap id="instructionListItemMap" type="com.ctl.company.dto.res.InstructionListItemRes">
+        <id property="id" column="instruction_pk"/>
+        <result property="instructionId" column="instruction_id"/>
+        <result property="title" column="title"/>
+        <result property="content" column="content"/>
+        <result property="author" column="author"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <resultMap id="instructionDetailMap" type="com.ctl.company.dto.res.InstructionDetailRes">
+        <id property="id" column="instruction_pk"/>
+        <result property="instructionId" column="instruction_id"/>
+        <result property="title" column="title"/>
+        <result property="content" column="content"/>
+        <result property="author" column="author"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+        <association property="company" resultMap="instructionCompanyMap"/>
+        <association property="createdBy" resultMap="companyMemberMap" columnPrefix="created_"/>
+        <association property="updatedBy" resultMap="companyMemberMap" columnPrefix="updated_"/>
+    </resultMap>
+
+    <sql id="instructionFromClause">
+        FROM instruction i
+        INNER JOIN company c ON i.company_id = c.id
+        LEFT JOIN member created_m ON i.created_by = created_m.id
+        LEFT JOIN member_info created_mi ON created_m.member_info_id = created_mi.id
+        LEFT JOIN member updated_m ON i.updated_by = updated_m.id
+        LEFT JOIN member_info updated_mi ON updated_m.member_info_id = updated_mi.id
+    </sql>
+
+    <sql id="instructionListWhereClause">
+        <where>
+            i.company_id = #{companyId}
+            <if test="startDate != null">
+                AND CAST(i.created_at AS DATE) &gt;= #{startDate}
+            </if>
+            <if test="endDate != null">
+                AND CAST(i.created_at AS DATE) &lt;= #{endDate}
+            </if>
+            <if test="searchKeyword != null and searchKeyword != ''">
+                AND (
+                    i.title LIKE CONCAT('%', #{searchKeyword}, '%')
+                    OR i.content LIKE CONCAT('%', #{searchKeyword}, '%')
+                    OR i.instruction_id LIKE CONCAT('%', #{searchKeyword}, '%')
+                    OR i.author LIKE CONCAT('%', #{searchKeyword}, '%')
+                )
+            </if>
+            <if test="searchFields != null and searchFields.size() &gt; 0">
+                <foreach collection="searchFields" item="field">
+                    AND ${field.column} LIKE CONCAT('%', #{field.value}, '%')
+                </foreach>
+            </if>
+        </where>
+    </sql>
+
+    <select id="existsCompanyById" resultType="boolean">
+        SELECT EXISTS(
+            SELECT 1
+            FROM company
+            WHERE id = #{companyId}
+        )
+    </select>
+
+    <select id="countInstructions" resultType="int">
+        SELECT COUNT(*)
+        FROM instruction i
+        <include refid="instructionListWhereClause"/>
+    </select>
+
+    <select id="findInstructions" resultMap="instructionListItemMap">
+        SELECT
+            i.id AS instruction_pk,
+            i.instruction_id,
+            i.title,
+            i.content,
+            i.author,
+            i.created_at
+        FROM instruction i
+        <include refid="instructionListWhereClause"/>
+        ORDER BY ${orderBy}, i.id DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="findInstructionDetailById" resultMap="instructionDetailMap">
+        SELECT
+            i.id AS instruction_pk,
+            i.instruction_id,
+            i.title,
+            i.content,
+            i.author,
+            i.created_at,
+            i.updated_at,
+            c.id AS company_id,
+            c.name AS company_name,
+            c.code AS company_code,
+            created_m.id AS created_member_id,
+            created_m.login_id AS created_member_login_id,
+            created_mi.name AS created_member_name,
+            updated_m.id AS updated_member_id,
+            updated_m.login_id AS updated_member_login_id,
+            updated_mi.name AS updated_member_name
+        <include refid="instructionFromClause"/>
+        WHERE i.id = #{instructionId}
+    </select>
+
+    <select id="findInstructionById" resultType="com.ctl.common.entity.Instruction">
+        SELECT
+            id,
+            instruction_id AS instructionId,
+            title,
+            content,
+            author,
+            company_id AS companyId,
+            created_at AS createdAt,
+            updated_at AS updatedAt,
+            created_by AS createdBy,
+            updated_by AS updatedBy
+        FROM instruction
+        WHERE id = #{instructionId}
+    </select>
+
+    <select id="existsByInstructionIdAndCompanyId" resultType="boolean">
+        SELECT EXISTS(
+            SELECT 1
+            FROM instruction
+            WHERE company_id = #{companyId}
+              AND instruction_id = #{instructionId}
+        )
+    </select>
+
+    <select id="existsByInstructionIdAndCompanyIdExcludingId" resultType="boolean">
+        SELECT EXISTS(
+            SELECT 1
+            FROM instruction
+            WHERE company_id = #{companyId}
+              AND instruction_id = #{instructionId}
+              AND id != #{excludeId}
+        )
+    </select>
+
+    <insert id="insertInstruction" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO instruction (
+            instruction_id,
+            title,
+            content,
+            author,
+            company_id,
+            created_at,
+            updated_at,
+            created_by,
+            updated_by
+        ) VALUES (
+            #{instructionId},
+            #{title},
+            #{content},
+            #{author},
+            #{companyId},
+            NOW(),
+            NOW(),
+            #{createdBy},
+            #{updatedBy}
+        )
+    </insert>
+
+    <update id="updateInstruction">
+        UPDATE instruction
+        SET
+            instruction_id = #{instructionId},
+            title = #{title},
+            content = #{content},
+            author = #{author},
+            updated_at = NOW(),
+            updated_by = #{updatedBy}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteInstructionById">
+        DELETE FROM instruction
+        WHERE id = #{instructionId}
+    </delete>
+
+</mapper>

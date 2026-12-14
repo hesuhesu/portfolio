@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>씨티엘 문서 포털</title>
+    <style>
+  :root {
+    color-scheme: light;
+    --bg: #f3f4f6;
+    --panel: #ffffff;
+    --text: #111827;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --accent: #2563eb;
+    --sidebar-width: 280px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Pretendard", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .layout { display: flex; min-height: 100vh; }
+  .sidebar {
+    width: var(--sidebar-width);
+    background: #111827;
+    color: #f9fafb;
+    padding: 20px 16px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: auto;
+  }
+  .sidebar h1 { margin: 0 0 8px; font-size: 20px; }
+  .sidebar .meta { color: #9ca3af; font-size: 13px; margin-bottom: 16px; }
+  .search {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #374151;
+    border-radius: 8px;
+    background: #1f2937;
+    color: #f9fafb;
+    margin-bottom: 12px;
+  }
+  .nav-item {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .nav-item:hover, .nav-item.active { background: #2563eb; }
+  .content { flex: 1; padding: 24px; overflow: auto; }
+  .hero, .section-card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .hero h2, .section-card h2 { margin: 0 0 8px; }
+  .hero p, .muted { color: var(--muted); font-size: 14px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  th, td {
+    border-bottom: 1px solid var(--line);
+    padding: 8px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: #f9fafb; }
+  code { font-size: 13px; }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    background: #e5e7eb;
+    color: #374151;
+  }
+  .badge.warn { background: #fef3c7; color: #92400e; }
+  .badge.ok { background: #dcfce7; color: #166534; }
+  .method {
+    display: inline-block;
+    min-width: 58px;
+    text-align: center;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .method-get { background: #16a34a; }
+  .method-post { background: #2563eb; }
+  .method-put { background: #d97706; }
+  .method-patch { background: #7c3aed; }
+  .method-delete { background: #dc2626; }
+  details {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    margin-bottom: 10px;
+    background: #fff;
+  }
+  details > summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 12px 14px;
+    font-weight: 600;
+  }
+  details > summary::-webkit-details-marker { display: none; }
+  details[open] > summary { border-bottom: 1px solid var(--line); background: #f9fafb; }
+  details .body { padding: 14px; }
+  .portal-back {
+    display: inline-flex;
+    align-items: center;
+    margin-bottom: 14px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #1f2937;
+    color: #f9fafb;
+    text-decoration: none;
+    font-size: 13px;
+    border: 1px solid #374151;
+  }
+  .portal-back:hover { background: #2563eb; border-color: #2563eb; color: #fff; }
+  .portal-back--light {
+    background: #fff;
+    color: var(--text);
+    border: 1px solid var(--line);
+  }
+  .portal-back--light:hover {
+    background: #eff6ff;
+    border-color: #2563eb;
+    color: #2563eb;
+  }
+  @media (max-width: 960px) {
+    .layout { display: block; }
+    .sidebar { width: auto; height: auto; position: static; }
+  }
+</style>
+  </head>
+  <body><main class="content portal" style="max-width: 1100px; margin: 0 auto; padding: 32px 24px;">
+    <section class="hero">
+      <h1>씨티엘 문서 포털</h1>
+      <p class="muted">생성일: 2026-07-01</p>
+      <p>프로젝트 기술 문서를 한곳에서 열람할 수 있습니다.</p>
+    </section>
+    <div class="portal-grid"><a class="portal-card" href="api-spec.html">
+      <div class="portal-card-head">
+        <h2>📡 API 명세서</h2>
+        <span class="badge ok">생성됨</span>
+      </div>
+      <p class="muted">Interactive HTML</p>
+    </a><a class="portal-card" href="erd.html">
+      <div class="portal-card-head">
+        <h2>🗂️ ERD</h2>
+        <span class="badge ok">생성됨</span>
+      </div>
+      <p class="muted">Interactive HTML</p>
+    </a><a class="portal-card" href="table-spec.html">
+      <div class="portal-card-head">
+        <h2>📋 테이블 정의서</h2>
+        <span class="badge ok">생성됨</span>
+      </div>
+      <p class="muted">Interactive HTML</p>
+    </a><a class="portal-card" href="stack-spec.html">
+      <div class="portal-card-head">
+        <h2>🧱 기술 스택 명세서</h2>
+        <span class="badge ok">생성됨</span>
+      </div>
+      <p class="muted">HTML</p>
+    </a><a class="portal-card" href="error-codes.html">
+      <div class="portal-card-head">
+        <h2>⚠️ 에러 코드 정의서</h2>
+        <span class="badge ok">생성됨</span>
+      </div>
+      <p class="muted">Interactive HTML</p>
+    </a></div>
+    <section id="portal-dev-section" class="portal-dev-section" hidden>
+      <h2 class="portal-dev-heading">개발자 문서</h2>
+      <p class="muted portal-dev-note">내부 개발·운영 참고용 문서입니다.</p>
+      <div class="portal-grid"><p class="muted">개발자용 문서가 없습니다.</p></div>
+    </section>
+    <p id="portal-dev-indicator" class="portal-dev-indicator" hidden aria-live="polite">개발자 문서 표시 중 · Ctrl+Shift+D 로 숨기기</p>
+  </main>
+  <style>
+    .portal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .portal-card {
+      display: block;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .portal-card:hover {
+      border-color: #2563eb;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.12);
+    }
+    .portal-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .portal-card h2 { margin: 0; font-size: 18px; }
+    .portal-card p { margin: 0; }
+    .portal-dev-section {
+      margin-top: 28px;
+      padding-top: 24px;
+      border-top: 1px dashed var(--line);
+    }
+    .portal-dev-heading {
+      margin: 0 0 4px;
+      font-size: 20px;
+    }
+    .portal-dev-note { margin: 0 0 16px; }
+    .portal-dev-indicator {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      margin: 0;
+      padding: 8px 12px;
+      font-size: 12px;
+      color: #374151;
+      background: #f3f4f6;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+  </style>
+  <script>
+    (function () {
+      var STORAGE_KEY = 'doc-gen-portal-dev-mode';
+      var section = document.getElementById('portal-dev-section');
+      var indicator = document.getElementById('portal-dev-indicator');
+      if (!section) return;
+
+      function setDevMode(enabled) {
+        section.hidden = !enabled;
+        if (indicator) indicator.hidden = !enabled;
+        try {
+          sessionStorage.setItem(STORAGE_KEY, enabled ? '1' : '0');
+        } catch (e) {}
+      }
+
+      function toggleDevMode() {
+        setDevMode(section.hidden);
+      }
+
+      try {
+        if (sessionStorage.getItem(STORAGE_KEY) === '1') {
+          setDevMode(true);
+        }
+      } catch (e) {}
+
+      document.addEventListener('keydown', function (event) {
+        if (!event.ctrlKey || !event.shiftKey) return;
+        if (event.key !== 'D' && event.key !== 'd') return;
+        event.preventDefault();
+        toggleDevMode();
+      });
+    })();
+  </script></body>
+</html>

@@ -1,0 +1,115 @@
+.modal_contents.cm_mod.rocket-search-raw-variant-modal {
+  .modal_header {
+    margin-bottom: 16px;
+  }
+}
+
+.rocket-search-raw-variant-pick-modal {
+  margin-top: 0;
+
+  .raw-variant-intro {
+    margin-bottom: 16px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: #f5f7fa;
+    border: 1px solid #e8ecf1;
+    line-height: 1.5;
+  }
+
+  .raw-variant-category {
+    display: inline-block;
+    margin-bottom: 6px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: #fff;
+    border: 1px solid #d6dde6;
+    font-weight: 600;
+    color: #2f3a4a;
+  }
+
+  .raw-variant-count {
+    margin-bottom: 10px;
+    font-size: 12px;
+    color: #7a8494;
+  }
+
+  .raw-variant-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 320px;
+    overflow-y: auto;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .raw-variant-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid #dfe5ec;
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer;
+    transition:
+      border-color 0.15s ease,
+      background-color 0.15s ease,
+      box-shadow 0.15s ease;
+
+    &:hover {
+      border-color: #4b7bec;
+      background: #f8fbff;
+      box-shadow: 0 2px 8px rgba(75, 123, 236, 0.08);
+    }
+
+    &.is-selected {
+      border-color: #4b7bec;
+      background: #eef4ff;
+    }
+  }
+
+  .raw-variant-text {
+    flex: 1;
+    word-break: break-all;
+    line-height: 1.45;
+    color: #2f3a4a;
+  }
+
+  .raw-variant-badge {
+    flex-shrink: 0;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #4b7bec;
+    background: #e8f0ff;
+  }
+}
+
+.rocket-search-raw-hint {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 11px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+
+  &--pending {
+    color: #c05621;
+  }
+
+  &--selected {
+    color: #888;
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+}

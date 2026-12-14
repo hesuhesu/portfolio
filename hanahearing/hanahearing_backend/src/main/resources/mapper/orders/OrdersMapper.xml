@@ -1,0 +1,1350 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.orders.mapper.OrdersMapper">
+	<!--    -->
+	<!--    상품 관련 조회 -->
+	<!--    -->
+
+	<!--    &lt;!&ndash;    모든 보청기 종류 조회 &ndash;&gt;-->
+	<!--    <select id="findAllAidCategoryListForOrders">-->
+	<!--        SELECT product_category_id, category_name-->
+	<!--        FROM product_category-->
+	<!--        WHERE is_deleted = false-->
+	<!--    </select>-->
+
+	<!--    &lt;!&ndash;    모든 제조사 종류 조회 &ndash;&gt;-->
+	<!--    <select id="findAllAidManufacturerListForOrders">-->
+	<!--        SELECT manufacturer_id, manufacturer_name-->
+	<!--        FROM manufacturer-->
+	<!--        WHERE is_deleted = false-->
+	<!--    </select>-->
+
+	<!--    &lt;!&ndash;    모든 브랜드 종류 조회 &ndash;&gt;-->
+	<!--    <select id="findAllAidPlatformListForOrders">-->
+	<!--        SELECT platform_id, platform_name-->
+	<!--        FROM platform-->
+	<!--        WHERE is_deleted = false-->
+	<!--    </select>-->
+
+	<!--    &lt;!&ndash;    모든 타입 종류 조회 &ndash;&gt;-->
+	<!--    <select id="findAllAidTypeListForOrders">-->
+	<!--        SELECT hearing_aid_type_id, type_value-->
+	<!--        FROM hearing_aid_type-->
+	<!--        WHERE is_deleted = false-->
+	<!--    </select>-->
+
+	<!--    &lt;!&ndash;    모든 상품 목록 조회 &ndash;&gt;-->
+	<!--    <select id="findAllAidOutputTypeListOrders">-->
+	<!--        SELECT hearing_aid_output_id, output_value-->
+	<!--        FROM hearing_aid_output-->
+	<!--        WHERE is_deleted = false-->
+	<!--    </select>-->
+
+	<!--    모든 제품 카테고리 조회 -->
+	<select id="findAllProductCategory">
+		SELECT product_category_id, category_name, is_deleted, created_at, updated_at, category_code
+		FROM product_category
+		WHERE is_deleted = false
+		order by product_category_id
+	</select>
+
+	<!--    모든 제조사 조회 -->
+	<select id="findAllManufacturer">
+		SELECT manufacturer_id, manufacturer_name, is_deleted, created_at, updated_at, category_code
+		FROM manufacturer
+		WHERE is_deleted = false
+	</select>
+
+	<!--    보청기 별 카테고리 트리 조회 -->
+	<select id="findCategoryTreeByProductCategoryId">
+		SELECT category_tree_id,
+					 product_category_id,
+					 manufacturer_id,
+					 platform_id,
+					 hearing_aid_type_id,
+					 hearing_aid_output_id,
+					 created_at,
+					 updated_at,
+					 is_deleted,
+					 deleted_at
+		FROM category_tree
+		WHERE is_deleted = false
+			AND product_category_id = #{productCategoryId}
+	</select>
+
+	<!--    ID로 제조사 조회 -->
+	<select id="findManufacturerByIdSet">
+		SELECT manufacturer_id, manufacturer_name, is_deleted, created_at, updated_at, category_code
+		FROM manufacturer
+		WHERE is_deleted = false AND manufacturer_id
+		IN
+		<foreach collection="IdSet" item="item" open="(" separator="," close=")">
+			#{item}
+		</foreach>
+	</select>
+
+	<!--    제조사와 상품 카테고리로 ID 조회 -->
+	<select id="findCategoryTreeByProductCategoryIdAndManufacturerId">
+		SELECT category_tree_id,
+					 product_category_id,
+					 manufacturer_id,
+					 platform_id,
+					 hearing_aid_type_id,
+					 hearing_aid_output_id,
+					 created_at,
+					 updated_at,
+					 is_deleted,
+					 deleted_at
+		FROM category_tree
+		WHERE is_deleted = false
+			AND product_category_id = #{productCategoryId}
+			AND manufacturer_id = #{manufacturerId}
+	</select>
+
+	<!--    카테고리 트리로 platform 조회 -->
+	<select id="findPlatformByCategoryTreeList">
+		SELECT platform_id, platform_name, manufacturer_id, created_at, updated_at, category_code,
+		is_deleted, can_subsidy, parent_node_id
+		FROM platform
+		WHERE is_deleted = false AND platform_id IN
+		<foreach collection="categoryTreeList" item="item" open="(" separator="," close=")">
+			#{item.platformId}
+		</foreach>
+	</select>
+
+	<!--    카테고리 트리로 hearing_aid_type 조회 -->
+	<select id="findHearingAidTypeByCategoryTreeList">
+		SELECT hearing_aid_type_id, manufacturer_id, type_value, created_at, updated_at, category_code,
+		is_deleted
+		FROM hearing_aid_type
+		WHERE is_deleted = false AND hearing_aid_type_id IN
+		<foreach collection="categoryTreeList" item="item" open="(" separator="," close=")">
+			#{item.hearingAidTypeId}
+		</foreach>
+	</select>
+
+	<!--    카테고리 트리로 hearing_aid_output 조회 -->
+	<select id="findHearingAidOutputByCategoryTreeList">
+		SELECT hearing_aid_output_id, manufacturer_id, output_value, created_at, updated_at,
+		category_code, is_deleted
+		FROM hearing_aid_output
+		WHERE is_deleted = false AND hearing_aid_output_id IN
+		<foreach collection="categoryTreeList" item="item" open="(" separator="," close=")">
+			#{item.hearingAidOutputId}
+		</foreach>
+	</select>
+
+	<!--    주문을 위한 상품 조회 -->
+	<select id="findProductViewForOrders">
+		SELECT DISTINCT product_id, product_code, product_category_id, category_name, manufacturer_id,
+		manufacturer_name, platform_id, platform_name, product_name, margin_rate, margin_amount,
+		is_own_brand, remarks, tax_type, registration_date, hq_price, franchise_price,
+		new_franchise_price, special_price1, special_price2, ph_price, promotion_price, is_promotion,
+		promotion_start_date, promotion_end_date,
+		is_manufacturer_promotion, manufacturer_promotion_price,
+		manufacturer_promotion_start_date, manufacturer_promotion_end_date,
+		is_available, is_deleted, can_subsidy, stock_quantity, serial_number_list, updated_at,
+		standard_name, hearing_aid_output, hearing_aid_type, hearing_aid_type_name, charging_type,
+		battery, battery_name, warranty_period, product_unit, description, spec, "manual",
+		hearing_aid_type_kor,
+		channel, alias, product_name_kor
+		FROM (<include refid="product_detail_view2"/>) a
+		WHERE is_deleted = false and is_available = true
+		<!-- 주문등록 상품추가만. 주문 불필요 제외, NULL은 필요. 청구서·판매 상품선택은 플래그를 안 켠다. -->
+		<if test="onlyOrderRequired == true">
+			AND COALESCE(order_required, TRUE) = TRUE
+		</if>
+
+		<if test="keyword != null and keyword != ''">
+			AND (
+			REPLACE(product_name, ' ', '') ILIKE CONCAT('%', REPLACE(#{keyword}, ' ', ''), '%')
+			OR EXISTS (
+			SELECT 1
+			FROM unnest(string_to_array(alias, CHR(28))) AS kw
+			WHERE REPLACE(kw, ' ', '') ILIKE CONCAT('%', REPLACE(#{keyword}, ' ', ''), '%')
+			)
+			OR REPLACE(product_name_kor, ' ', '') ILIKE CONCAT('%', REPLACE(#{keyword}, ' ', ''),
+			'%')
+			)
+		</if>
+		<if test="productCategoryId != 0">
+			AND product_category_id = #{productCategoryId}
+		</if>
+		<if test="isSubsidy == true">
+			AND can_subsidy = #{isSubsidy}
+		</if>
+		<if test="manufacturerId != 0">
+			AND manufacturer_id = #{manufacturerId}
+		</if>
+		<if test="!platformName.isEmpty()">
+			AND platform_name = #{platformName}
+		</if>
+		<if test="!hearingAidType.isEmpty()">
+			AND hearing_aid_type ILIKE #{hearingAidType}
+		</if>
+		<if test="!hearingAidOutput.isEmpty()">
+			AND hearing_aid_output ILIKE #{hearingAidOutput}
+		</if>
+		<if test="isPromotion == true">
+			<!-- HH(직영)는 제조사 프로모션, 그 외는 가맹 프로모션 기준 -->
+			AND (
+				(
+					EXISTS (
+						SELECT 1
+						FROM franchise f
+						WHERE f.franchise_id = #{franchiseId}
+							AND UPPER(f.franchise_code) = 'HH'
+					)
+					AND is_manufacturer_promotion = true
+					AND (manufacturer_promotion_start_date IS NULL OR manufacturer_promotion_start_date &lt;= CURRENT_DATE)
+					AND (manufacturer_promotion_end_date IS NULL OR manufacturer_promotion_end_date &gt;= CURRENT_DATE)
+				)
+				OR
+				(
+					NOT EXISTS (
+						SELECT 1
+						FROM franchise f
+						WHERE f.franchise_id = #{franchiseId}
+							AND UPPER(f.franchise_code) = 'HH'
+					)
+					AND is_promotion = true
+					AND (promotion_start_date IS NULL OR promotion_start_date &lt;= CURRENT_DATE)
+					AND (promotion_end_date IS NULL OR promotion_end_date &gt;= CURRENT_DATE)
+				)
+			)
+		</if>
+		<if test='chargingType != null and chargingType != ""'>
+			AND charging_type = #{chargingType}
+		</if>
+		ORDER BY updated_at DESC
+		LIMIT #{limit} OFFSET #{offset}
+	</select>
+
+	<!--    주문을 위한 상품 조회 시 totalCount 조회-->
+	<select id="findProductViewForOrdersCount">
+		SELECT COUNT(DISTINCT p.product_id)
+		FROM (<include refid="product_detail_view2"/>) p
+		WHERE is_deleted = false and is_available = true
+		<!-- 주문등록 상품추가만. 주문 불필요 제외, NULL은 필요. 청구서·판매 상품선택은 플래그를 안 켠다. -->
+		<if test="onlyOrderRequired == true">
+			AND COALESCE(order_required, TRUE) = TRUE
+		</if>
+		<if test="keyword != null and keyword != ''">
+		AND (
+		REPLACE(product_name, ' ', '') ILIKE CONCAT('%', REPLACE(#{keyword}, ' ', ''), '%')
+		OR EXISTS (
+		SELECT 1
+		FROM unnest(string_to_array(alias, CHR(28))) AS kw
+		WHERE REPLACE(kw, ' ', '') ILIKE CONCAT('%', REPLACE(#{keyword}, ' ', ''), '%')
+		)
+		OR REPLACE(product_name_kor, ' ', '') ILIKE CONCAT('%', REPLACE(#{keyword}, ' ', ''), '%')
+		)
+		</if>
+		<if test="productCategoryId != 0">
+			AND product_category_id = #{productCategoryId}
+		</if>
+		<if test="isSubsidy == true">
+			AND can_subsidy = #{isSubsidy}
+		</if>
+		<if test="manufacturerId != 0">
+			AND manufacturer_id = #{manufacturerId}
+		</if>
+		<if test="!platformName.isEmpty()">
+			AND platform_name = #{platformName}
+		</if>
+		<if test="!hearingAidType.isEmpty()">
+			AND hearing_aid_type ILIKE #{hearingAidType}
+		</if>
+		<if test="!hearingAidOutput.isEmpty()">
+			AND hearing_aid_output ILIKE #{hearingAidOutput}
+		</if>
+		<if test="isPromotion == true">
+			<!-- HH(직영)는 제조사 프로모션, 그 외는 가맹 프로모션 기준 -->
+			AND (
+				(
+					EXISTS (
+						SELECT 1
+						FROM franchise f
+						WHERE f.franchise_id = #{franchiseId}
+							AND UPPER(f.franchise_code) = 'HH'
+					)
+					AND is_manufacturer_promotion = true
+					AND (manufacturer_promotion_start_date IS NULL OR manufacturer_promotion_start_date &lt;= CURRENT_DATE)
+					AND (manufacturer_promotion_end_date IS NULL OR manufacturer_promotion_end_date &gt;= CURRENT_DATE)
+				)
+				OR
+				(
+					NOT EXISTS (
+						SELECT 1
+						FROM franchise f
+						WHERE f.franchise_id = #{franchiseId}
+							AND UPPER(f.franchise_code) = 'HH'
+					)
+					AND is_promotion = true
+					AND (promotion_start_date IS NULL OR promotion_start_date &lt;= CURRENT_DATE)
+					AND (promotion_end_date IS NULL OR promotion_end_date &gt;= CURRENT_DATE)
+				)
+			)
+		</if>
+		<if test='chargingType != null and chargingType != ""'>
+			AND charging_type = #{chargingType}
+		</if>
+	</select>
+
+
+	<!--    -->
+	<!--    상품 관련 조회 -->
+	<!--    -->
+
+
+	<!--    -->
+	<!--    주문 CRUD -->
+	<!--    -->
+
+	<!-- 미진행 주문 조회 -->
+	<select id="findUnfinishedOrders" resultType="com.hanahearing.domain.Orders">
+		select *
+		from orders
+		where status = '0'
+	</select>
+
+	<!--    오늘짜 주문 번호 순번 조회 -->
+	<select id="getOrdersTodayIndex">
+		SELECT GREATEST(
+						 COUNT(*),
+						 COALESCE(
+							 MAX(
+								 CASE
+									 WHEN order_code ~ '\d{3}$'
+					THEN CAST(RIGHT (order_code, 3) AS INTEGER)
+									 ELSE 0
+									 END
+								 ), 0
+							 )
+						 ) AS max_value
+		FROM orders
+		WHERE orders_at = CURRENT_DATE
+			AND franchise_id = #{franchiseId}
+	</select>
+
+	<!--    주문 생성하기 -->
+	<insert id="createOrders" useGeneratedKeys="true" keyProperty="ordersId">
+		INSERT INTO orders(order_code, franchise_id, manager_id, status,
+											 orders_at)
+		VALUES (#{orderCode}, #{franchiseId}, #{managerId}, #{status},
+						#{ordersAt}) RETURNING orders_id
+	</insert>
+
+	<!--    주문 상품 생성하기 -->
+	<insert id="createOrdersItem" useGeneratedKeys="true" keyProperty="ordersItemId">
+		INSERT INTO orders_item(orders_id, product_id, ear_side, quantity, purchase_unit_price,
+														purchase_total_price, product_name, manufacturer_id, category_id,
+														hearing_aid_type_kor, orders_state, sorting_number, sale_detail_id,
+														experience_detail_id, hearing_aid_royalty)
+		VALUES (#{ordersId}, #{productId}, #{earSide}, #{quantity}, #{purchaseUnitPrice},
+						#{purchaseTotalPrice}, #{productName}, #{manufacturerId}, #{categoryId},
+						#{hearingAidTypeKor}, #{ordersState}, #{sortingNumber},
+						#{saleDetailId}, #{experienceDetailId}, #{hearingAidRoyalty}) RETURNING orders_item_id
+	</insert>
+
+	<!--    주문 상품 주문서 파일 생성하기 -->
+	<insert id="createOrdersItemDocumentFile" useGeneratedKeys="true"
+		keyProperty="ordersItemDocumentFileId">
+		INSERT INTO orders_item_document_file(file_key, file_url, file_orgname, orders_item_document_id,
+																					ear_side)
+		VALUES (#{fileKey}, #{fileUrl}, #{fileOrgname},
+						#{ordersItemDocumentId}, #{earSide}) RETURNING orders_item_document_file_id
+	</insert>
+
+	<!--    주문 결제 정보 생성하기 -->
+	<insert id="createOrdersPayment" useGeneratedKeys="true" keyProperty="ordersPaymentId">
+		INSERT INTO orders_payment(payment_price, payment_method, payment_status, payment_at,
+															 remaining_deposit, tax_invoice_issued, orders_id)
+		VALUES (#{paymentPrice}, #{paymentMethod}, #{paymentStatus}, #{paymentAt}, #{remainingDeposit},
+						#{taxInvoiceIssued}, #{ordersId}) RETURNING orders_payment_id
+	</insert>
+
+	<!--    주문 상품 주문서 생성하기 -->
+	<insert id="createOrdersItemDocument" useGeneratedKeys="true" keyProperty="ordersItemDocumentId">
+		INSERT INTO orders_item_document (orders_item_id, order_type, order_date, is_assistance_applied,
+																			delivery_request_date,
+																			order_company_name, order_company_contact, customer_name,
+																			customer_birthdate,
+																			has_hearing_aid_experience, htr_125, htl_125, htr_250,
+																			htl_250, htr_500, htl_500,
+																			htr_1000, htl_1000, htr_1500, htl_1500, htr_2000, htl_2000,
+																			htr_3000, htl_3000,
+																			htr_4000, htl_4000, htr_6000, htl_6000, htr_8000, htl_8000,
+																			product_name_right,
+																			product_name_left, shell_type, battery_right, battery_left,
+																			battery_output, vent_right,
+																			vent_left, is_vent_manufacturer_recommended, vent_length,
+																			shell_color, faceplate_color,
+																			handle_type, option_choice, wax_guard, accessories,
+																			delivery_method, additional_requests,
+																			order_attachment_file_id, ric_shell_type_1, ric_shell_type_2,
+																			ric_kernel_length,
+																			ric_coating_type, ric_shell_color,
+																			ric_receiver, ric_receiver_2,
+																			ric_wax_guard, bte_shell_type_1,
+																			bte_shell_type_2, bte_kernel_length, bte_tube_type, vent_type,
+																			vent_size, vent_l, vent_r,
+																			handle_length, direct_handle_length,
+																			open_color, open_receiver_output, open_receiver_length,
+																			open_receiver_direction, open_shell_type, open_shell_size,
+																			open_battery_type, open_bte_type)
+		VALUES (#{ordersItemId}, #{orderType}, #{orderDate}, #{isAssistanceApplied},
+						#{deliveryRequestDate},
+						#{orderCompanyName}, #{orderCompanyContact}, #{customerName}, #{customerBirthdate},
+						#{hasHearingAidExperience}, #{htr125}, #{htl125}, #{htr250}, #{htl250}, #{htr500},
+						#{htl500},
+						#{htr1000}, #{htl1000}, #{htr1500}, #{htl1500}, #{htr2000}, #{htl2000}, #{htr3000},
+						#{htl3000},
+						#{htr4000}, #{htl4000}, #{htr6000}, #{htl6000}, #{htr8000}, #{htl8000},
+						#{productNameRight},
+						#{productNameLeft}, #{shellType}, #{batteryRight}, #{batteryLeft}, #{batteryOutput},
+						#{ventRight},
+						#{ventLeft}, #{isVentManufacturerRecommended}, #{ventLength}, #{shellColor},
+						#{faceplateColor},
+						#{handleType}, #{optionChoice}, #{waxGuard}, #{accessories}, #{deliveryMethod},
+						#{additionalRequests},
+						#{orderAttachmentFileId}, #{ricShellType1}, #{ricShellType2}, #{ricKernelLength},
+						#{ricCoatingType}, #{ricShellColor}, #{ricReceiver}, #{ricReceiver2},
+						#{ricWaxGuard}, #{bteShellType1},
+						#{bteShellType2}, #{bteKernelLength}, #{bteTubeType}, #{ventType}, #{ventSize},
+						#{ventL}, #{ventR},
+						#{handleLength}, #{directHandleLength},
+						#{openColor}, #{openReceiverOutput}, #{openReceiverLength},
+						#{openReceiverDirection}, #{openShellType}, #{openShellSize},
+						#{openBatteryType}, #{openBteType})
+	</insert>
+
+	<select id="findOrdersRes">
+		SELECT
+		o.orders_id,
+		COALESCE(f.center_name, '') AS centerName,
+		COALESCE(f.franchise_tel, '') AS franchiseTel,
+		COALESCE(u.name, '') AS managerName,
+		o.created_at,
+		o.orders_at,
+		o.status,
+		o.order_code,
+		o.checked_by,
+		o.checked_at,
+		COALESCE(u2.name) as checked_by_name, -- 주문처리 담당자 이름
+
+		-- 주문 상품 요약
+		COALESCE(
+		oi_summary.product_name ||
+		CASE
+		WHEN oi_summary.item_cnt > 1 THEN ' 외 ' || (oi_summary.item_cnt - 1) || '건'
+		ELSE ''
+		END,
+		'-'
+		) AS order_product_summary,
+
+		-- 고객명
+		COALESCE(customer_names.names, '') AS customerNames,
+
+		(
+		SELECT COALESCE(SUM(oi.purchase_total_price), 0)
+		FROM orders_item oi
+		WHERE oi.orders_id = o.orders_id
+		AND oi.is_deleted = false
+		) AS purchaseTotalAmount,
+
+		(
+		SELECT COALESCE(SUM(oi.quantity), 0)
+		FROM orders_item oi
+		WHERE oi.orders_id = o.orders_id
+		AND oi.is_deleted = false
+		) AS totalQuantity,
+
+		<!-- 처리된 상품 개수 (processed_at이 가장 최근인 상품) -->
+		(SELECT COALESCE(SUM(oi.quantity), 0) FROM orders_item oi
+		LEFT JOIN manufacturer_order_item_status mois
+		ON oi.orders_item_id = mois.orders_item_id AND mois.manufacturer_id = oi.manufacturer_id
+		WHERE oi.orders_id = o.orders_id
+		AND oi.is_deleted = false
+		AND mois.processed_at IS NOT NULL
+		AND mois.processed_at >= COALESCE(mois.hold_at, '1970-01-01'::timestamp)
+		AND mois.processed_at >= COALESCE(mois.canceled_at, '1970-01-01'::timestamp)) AS processedCount,
+
+		<!-- 보류된 상품 개수 (hold_at이 가장 최근인 상품) -->
+		(SELECT COALESCE(SUM(oi.quantity), 0) FROM orders_item oi
+		LEFT JOIN manufacturer_order_item_status mois
+		ON oi.orders_item_id = mois.orders_item_id AND mois.manufacturer_id = oi.manufacturer_id
+		WHERE oi.orders_id = o.orders_id
+		AND oi.is_deleted = false
+		AND mois.hold_at IS NOT NULL
+		AND mois.hold_at > COALESCE(mois.processed_at, '1970-01-01'::timestamp)
+		AND mois.hold_at >= COALESCE(mois.canceled_at, '1970-01-01'::timestamp)) AS holdCount,
+
+		<!-- 취소된 상품 개수 (canceled_at이 가장 최근인 상품) -->
+		(SELECT COALESCE(SUM(oi.quantity), 0) FROM orders_item oi
+		LEFT JOIN manufacturer_order_item_status mois
+		ON oi.orders_item_id = mois.orders_item_id AND mois.manufacturer_id = oi.manufacturer_id
+		WHERE oi.orders_id = o.orders_id
+		AND oi.is_deleted = false
+		AND mois.canceled_at IS NOT NULL
+		AND mois.canceled_at > COALESCE(mois.processed_at, '1970-01-01'::timestamp)
+		AND mois.canceled_at > COALESCE(mois.hold_at, '1970-01-01'::timestamp)) AS canceledCount,
+
+		<!-- 미확인 상품 개수 (아무 상태도 설정되지 않은 상품) -->
+		(SELECT COALESCE(SUM(oi.quantity), 0) FROM orders_item oi
+		LEFT JOIN manufacturer_order_item_status mois
+		ON oi.orders_item_id = mois.orders_item_id AND mois.manufacturer_id = oi.manufacturer_id
+		WHERE oi.orders_id = o.orders_id
+		AND oi.is_deleted = false
+		AND (mois.orders_item_id IS NULL
+		OR (mois.processed_at IS NULL AND mois.hold_at IS NULL AND mois.canceled_at IS NULL))) AS
+		unviewedCount,
+
+		<!-- 총 상품 개수 -->
+		(SELECT COALESCE(SUM(oi.quantity), 0) FROM orders_item oi
+		WHERE oi.orders_id = o.orders_id
+		AND oi.is_deleted = false) AS totalItemCount,
+
+		<!-- 제조사 처리 최종 일시 (주문 내 processed_at 최대값) -->
+		(SELECT MAX(mois.processed_at) FROM orders_item oi
+		LEFT JOIN manufacturer_order_item_status mois
+		ON oi.orders_item_id = mois.orders_item_id AND mois.manufacturer_id = oi.manufacturer_id
+		WHERE oi.orders_id = o.orders_id
+		AND oi.is_deleted = false) AS manufacturerCheckedAt,
+
+		<!-- 제조사 확인 계정명 (해당 주문에 processed_at 있는 제조사에 연결된 user name) -->
+		(SELECT STRING_AGG(nm, ', ') FROM (
+			SELECT DISTINCT COALESCE(u2.name, u.name) AS nm
+			FROM orders_item oi
+			JOIN manufacturer_order_item_status mois ON oi.orders_item_id = mois.orders_item_id AND oi.manufacturer_id = mois.manufacturer_id
+			LEFT JOIN "user" u2 ON u2.user_id = mois.user_id AND u2.is_deleted = false
+			LEFT JOIN user_manufacturer um ON um.manufacturer_id = oi.manufacturer_id
+			LEFT JOIN "user" u ON u.user_id = um.user_id AND u.is_deleted = false
+			WHERE oi.orders_id = o.orders_id AND oi.is_deleted = false
+				AND mois.processed_at IS NOT NULL
+		) sub) AS manufacturerCheckedByName
+
+		FROM orders o
+		LEFT JOIN franchise f ON o.franchise_id = f.franchise_id AND f.is_deleted = false
+		LEFT JOIN "user" u ON o.manager_id = u.user_id AND u.is_deleted = false
+		LEFT JOIN "user" u2 ON o.checked_by = u2.user_id AND u2.is_deleted = false
+
+		-- 주문 상품 요약 조인
+		LEFT JOIN (
+		SELECT
+		orders_id,
+		MIN(product_name) AS product_name,
+		COUNT(*) AS item_cnt
+		FROM orders_item
+		WHERE is_deleted = false
+		GROUP BY orders_id
+		) oi_summary ON oi_summary.orders_id = o.orders_id
+
+		-- 고객명 조인
+		LEFT JOIN (
+		SELECT oi.orders_id,
+		STRING_AGG(DISTINCT oid.customer_name, ', ' ORDER BY oid.customer_name) AS names
+		FROM orders_item oi
+		JOIN orders_item_document oid ON oi.orders_item_id = oid.orders_item_id
+		WHERE oid.customer_name IS NOT NULL
+		AND TRIM(oid.customer_name) != ''
+		AND oid.is_deleted = false
+		GROUP BY oi.orders_id
+		) customer_names ON o.orders_id = customer_names.orders_id
+
+
+		WHERE f.is_deleted = false
+		AND o.status != '0'
+		AND o.status != '3'
+
+		<!-- 보청기 포함만 체크 -->
+		<if test="hearingAidInclude == true and hearingAidExclude == false">
+			AND EXISTS (
+			SELECT 1
+			FROM orders_item oi
+			WHERE oi.orders_id = o.orders_id
+			AND oi.is_deleted = false
+			AND oi.category_id = 1
+			)
+		</if>
+
+		<!-- 보청기 제외만 체크 -->
+		<if test="hearingAidInclude == false and hearingAidExclude == true">
+			AND NOT EXISTS (
+			SELECT 1
+			FROM orders_item oi
+			WHERE oi.orders_id = o.orders_id
+			AND oi.is_deleted = false
+			AND oi.category_id = 1
+			)
+		</if>
+
+		<if test="fromDate != null and fromDate != ''">
+			AND o.orders_at <![CDATA[>=]]> #{fromDate}::date
+		</if>
+		<if test="toDate != null and toDate != ''">
+			AND o.orders_at <![CDATA[<=]]> #{toDate}::date
+		</if>
+		<if test="franchiseId != null and franchiseId != -1">
+			AND o.franchise_id = #{franchiseId}
+		</if>
+		<if test="keyword != null and keyword != ''">
+			AND EXISTS (
+			SELECT 1
+			FROM orders_item oi
+			LEFT JOIN manufacturer m ON oi.manufacturer_id = m.manufacturer_id
+			LEFT JOIN product p ON oi.product_id = p.product_id
+			WHERE oi.is_deleted = false
+			AND oi.orders_id = o.orders_id
+			AND (
+			m.manufacturer_name ILIKE CONCAT('%', #{keyword}, '%')
+			OR (
+				REPLACE(p.product_name, ' ', '') ILIKE CONCAT('%', REPLACE(#{keyword}, ' ', ''), '%')
+				OR EXISTS (
+					SELECT 1 FROM unnest(string_to_array(p.alias, CHR(28))) AS kw
+					WHERE REPLACE(kw, ' ', '') ILIKE CONCAT('%', REPLACE(#{keyword}, ' ', ''), '%')
+				)
+				OR REPLACE(p.product_name_kor, ' ', '') ILIKE CONCAT('%', REPLACE(#{keyword}, ' ', ''), '%')
+			)
+			)
+			)
+		</if>
+		<if test="orderCode != null and orderCode != ''">
+			AND o.order_code LIKE CONCAT('%', #{orderCode}, '%')
+		</if>
+
+		ORDER BY
+		<choose>
+			<when test="orderBy != null and orderBy != ''">
+				${orderBy}
+			</when>
+			<otherwise>
+				o.created_at DESC
+			</otherwise>
+		</choose>
+		<if test="excel != true">
+			LIMIT #{limit} OFFSET #{offset}
+		</if>
+	</select>
+
+	<!--    주문 목록 조회 시 페이지네이션 totalSize 조회 -->
+	<select id="findOrdersResSize">
+		SELECT COUNT(*)
+		FROM orders o
+		LEFT JOIN franchise f ON o.franchise_id = f.franchise_id AND f.is_deleted = false
+		LEFT JOIN "user" u ON o.manager_id = u.user_id AND u.is_deleted = false
+		WHERE f.is_deleted = false
+		AND o.status != '0'
+		AND o.status != '3'
+
+		<!-- 보청기 포함만 체크 -->
+		<if test="hearingAidInclude == true and hearingAidExclude == false">
+			AND EXISTS (
+			SELECT 1
+			FROM orders_item oi
+			WHERE oi.orders_id = o.orders_id
+			AND oi.is_deleted = false
+			AND oi.category_id = 1
+			)
+		</if>
+
+		<!-- 보청기 제외만 체크 -->
+		<if test="hearingAidInclude == false and hearingAidExclude == true">
+			AND NOT EXISTS (
+			SELECT 1
+			FROM orders_item oi
+			WHERE oi.orders_id = o.orders_id
+			AND oi.is_deleted = false
+			AND oi.category_id = 1
+			)
+		</if>
+
+		<if test="fromDate != null and fromDate != ''">
+			AND o.orders_at <![CDATA[>=]]> #{fromDate}::date
+		</if>
+		<if test="toDate != null and toDate != ''">
+			AND o.orders_at <![CDATA[<=]]> #{toDate}::date
+		</if>
+		<if test="franchiseId != null and franchiseId != -1">
+			AND o.franchise_id = #{franchiseId}
+		</if>
+		<if test="keyword != null and keyword != ''">
+			AND EXISTS (
+			SELECT 1
+			FROM orders_item oi
+			LEFT JOIN manufacturer m ON oi.manufacturer_id = m.manufacturer_id
+			LEFT JOIN product p ON oi.product_id = p.product_id
+			WHERE oi.is_deleted = false
+			AND oi.orders_id = o.orders_id
+			AND (
+			m.manufacturer_name ILIKE CONCAT('%', #{keyword}, '%')
+			OR (
+				REPLACE(p.product_name, ' ', '') ILIKE CONCAT('%', REPLACE(#{keyword}, ' ', ''), '%')
+				OR EXISTS (
+					SELECT 1 FROM unnest(string_to_array(p.alias, CHR(28))) AS kw
+					WHERE REPLACE(kw, ' ', '') ILIKE CONCAT('%', REPLACE(#{keyword}, ' ', ''), '%')
+				)
+				OR REPLACE(p.product_name_kor, ' ', '') ILIKE CONCAT('%', REPLACE(#{keyword}, ' ', ''), '%')
+			)
+			)
+			)
+		</if>
+		<if test="orderCode != null and orderCode != ''">
+			AND o.order_code LIKE CONCAT('%', #{orderCode}, '%')
+		</if>
+	</select>
+
+	<!--    주문 상세 정보 조회하기 -->
+	<select id="getOrdersData">
+		SELECT o.orders_id,
+		o.order_code,
+		o.orders_at,
+		o.created_at,
+		o.status,
+		o.franchise_id,
+		COALESCE(f.center_name, '') AS franchiseName,
+		COALESCE(f.franchise_tel, '') AS franchiseTel,
+		o.manager_id,
+		COALESCE(u.name, '') AS managerName,
+		COALESCE(customer_names.names, '') AS customerNames,
+		<if test="manufacturerId != null">
+			(SELECT MAX(mois.viewed_at)
+			FROM orders_item oi
+			JOIN manufacturer_order_item_status mois
+			ON oi.orders_item_id = mois.orders_item_id
+			WHERE oi.orders_id = o.orders_id
+			AND mois.manufacturer_id = #{manufacturerId}
+			AND oi.is_deleted = false) AS viewedAt
+		</if>
+		<if test="manufacturerId == null">
+			NULL AS viewedAt
+		</if>
+		FROM orders o
+		LEFT JOIN franchise f ON o.franchise_id = f.franchise_id
+		LEFT JOIN "user" u ON u.user_id = o.manager_id
+		LEFT JOIN (SELECT oi.orders_id,
+		STRING_AGG(DISTINCT oid.customer_name, ', ' ORDER BY oid.customer_name) AS names
+		FROM orders_item oi
+		JOIN orders_item_document oid
+		ON oi.orders_item_id = oid.orders_item_id
+		WHERE oid.customer_name IS NOT NULL
+		AND TRIM (oid.customer_name) != ''
+		AND oid.is_deleted = false
+		GROUP BY oi.orders_id) customer_names
+		ON o.orders_id = customer_names.orders_id
+		WHERE o.is_deleted = false
+		AND o.orders_id = #{ordersId}
+	</select>
+
+	<!--   주문 ID로 주문 상품 목록 조회하기 (복수 제조사 지원) -->
+	<select id="findOrdersItemDataByOrdersId">
+		SELECT oi.orders_item_id,
+		oi.orders_id,
+		oi.product_id,
+		COALESCE(p.product_code, '') AS productCode,
+		oi.manufacturer_id,
+		COALESCE(m.manufacturer_name, '') AS manufacturerName,
+		COALESCE(pc.category_name, '') AS categoryName,
+		-- COALESCE(phad.hearing_aid_type_kor, '-') AS hearingAidTypeKor,
+		COALESCE(oi.hearing_aid_type_kor, '-') AS hearingAidTypeKor,
+		oi.product_name,
+		oi.ear_side,
+		oi.purchase_unit_price,
+		oi.quantity,
+		oi.purchase_total_price,
+		oi.sorting_number,
+		EXISTS (SELECT 1
+		FROM orders_item_document oid
+		WHERE oid.orders_item_id = oi.orders_item_id) AS isPresentDocument,
+		-- 제조사 상태 필드 추가
+		TO_CHAR(mois.processed_at, 'YYYY-MM-DD HH24:MI:SS') AS processedAt,
+		TO_CHAR(mois.hold_at, 'YYYY-MM-DD HH24:MI:SS') AS holdAt,
+		TO_CHAR(mois.canceled_at, 'YYYY-MM-DD HH24:MI:SS') AS canceledAt,
+		mois.cancel_reason AS cancelReason,
+		mois.user_id AS userId,
+		oi.hearing_aid_royalty,
+		CASE
+			WHEN op.payment_at IS NULL OR p.returnable_months IS NULL THEN NULL
+			ELSE (op.payment_at::date + (p.returnable_months * INTERVAL '1 month'))::date - CURRENT_DATE
+		END AS return_dday
+		FROM orders_item oi
+		LEFT JOIN product p ON oi.product_id = p.product_id
+		LEFT JOIN orders_payment op ON op.orders_id = oi.orders_id AND op.is_deleted = false
+		LEFT JOIN manufacturer m ON oi.manufacturer_id = m.manufacturer_id
+		-- LEFT JOIN product_hearing_aid_detail phad ON p.product_id = phad.product_id
+		LEFT JOIN product_category pc ON pc.product_category_id = p.category_id
+		-- 제조사 상태 테이블 조인 추가 (복수 제조사 지원)
+		LEFT JOIN manufacturer_order_item_status mois ON oi.orders_item_id = mois.orders_item_id
+		<if test="manufacturerIds != null and manufacturerIds.size() > 0">
+			AND mois.manufacturer_id IN
+			<foreach collection="manufacturerIds" item="id" open="(" separator="," close=")">
+				#{id}
+			</foreach>
+		</if>
+		WHERE oi.orders_id = #{ordersId}
+	</select>
+
+	<!--    주문 ID로 결제 정보 조회하기 -->
+	<select id="getOrdersPaymentByOrdersId">
+		SELECT orders_payment_id,
+					 orders_id,
+					 payment_price,
+					 payment_method,
+					 payment_status,
+					 payment_at,
+					 remaining_deposit,
+					 tax_invoice_issued,
+					 tax_invoice_no,
+					 created_at,
+					 updated_at,
+					 is_deleted,
+					 deleted_at
+		FROM orders_payment
+		WHERE orders_id = #{ordersId}
+	</select>
+
+	<!--    주문 상품 ID로 주문서 조회하기 -->
+	<select id="getOrdersItemDocumentByOrdersItemId">
+		SELECT oid.orders_item_document_id,
+					 oid.orders_item_id,
+					 oid.order_type,
+					 oid.order_date,
+					 oid.is_assistance_applied,
+					 oid.delivery_request_date,
+					 oid.order_company_name,
+					 oid.order_company_contact,
+					 oid.customer_name,
+					 oid.customer_birthdate,
+					 oid.has_hearing_aid_experience,
+					 oid.htr_125,
+					 oid.htl_125,
+					 oid.htr_250,
+					 oid.htl_250,
+					 oid.htr_500,
+					 oid.htl_500,
+					 oid.htr_1000,
+					 oid.htl_1000,
+					 oid.htr_1500,
+					 oid.htl_1500,
+					 oid.htr_2000,
+					 oid.htl_2000,
+					 oid.htr_3000,
+					 oid.htl_3000,
+					 oid.htr_4000,
+					 oid.htl_4000,
+					 oid.htr_6000,
+					 oid.htl_6000,
+					 oid.htr_8000,
+					 oid.htl_8000,
+					 oid.product_name_right,
+					 oid.product_name_left,
+					 oid.shell_type,
+					 oid.battery_right,
+					 oid.battery_left,
+					 oid.battery_output,
+					 oid.vent_right,
+					 oid.vent_left,
+					 oid.is_vent_manufacturer_recommended,
+					 oid.vent_length,
+					 oid.shell_color,
+					 oid.faceplate_color,
+					 oid.handle_type,
+					 oid.option_choice,
+					 oid.wax_guard,
+					 oid.accessories,
+					 oid.delivery_method,
+					 oid.additional_requests,
+					 oid.order_attachment_file_id,
+					 oid.ric_shell_type_1,
+					 oid.ric_shell_type_2,
+					 oid.ric_kernel_length,
+					 oid.ric_coating_type,
+					 oid.ric_shell_color,
+					 oid.ric_receiver,
+					 oid.ric_receiver_2,
+					 oid.ric_wax_guard,
+					 oid.bte_shell_type_1,
+					 oid.bte_shell_type_2,
+					 oid.bte_kernel_length,
+					 oid.bte_tube_type,
+					 oid.vent_type,
+					 oid.vent_size,
+					 oid.vent_l,
+					 oid.vent_r,
+					 oid.handle_length,
+					 oid.direct_handle_length,
+					 oid.open_color,
+					 oid.open_receiver_output,
+					 oid.open_receiver_length,
+					 oid.open_receiver_direction,
+					 oid.open_shell_type,
+					 oid.open_shell_size,
+					 oid.open_battery_type,
+					 oid.open_bte_type,
+					 oid.created_at,
+					 oid.updated_at,
+					 oid.is_deleted,
+					 oid.deleted_at,
+					 oi.quantity
+		FROM orders_item_document oid
+					 JOIN orders_item oi ON oi.orders_item_id = oid.orders_item_id
+		WHERE oid.is_deleted = false
+			AND oid.orders_item_id = #{ordersItemId}
+	</select>
+
+	<!--    주문서 ID로 주문서 파일 조회하기 (과거 NULL 데이터 포함) -->
+	<select id="getOrdersItemDocumentFileByOrdersItemDocumentId">
+		SELECT orders_item_document_file_id,
+					 file_key,
+					 file_url,
+					 file_orgname,
+					 created_at,
+					 orders_item_document_id
+		FROM orders_item_document_file
+		WHERE orders_item_document_id = #{ordersItemDocumentId}
+			AND (ear_side = 'L' OR ear_side IS NULL)
+	</select>
+
+	<!--  R  주문서 파일 조회하기 -->
+	<select id="getOrdersItemDocumentRightFileByOrdersItemDocumentId">
+		SELECT orders_item_document_file_id,
+					 file_key,
+					 file_url,
+					 file_orgname,
+					 created_at,
+					 orders_item_document_id
+		FROM orders_item_document_file
+		WHERE orders_item_document_id = #{ordersItemDocumentId}
+			and ear_side = 'R'
+	</select>
+
+
+	<!--    이니시스 승인 데이터 삽입하기 -->
+	<insert id="createOrdersPaymentInicis" useGeneratedKeys="true"
+		keyProperty="ordersPaymentInicisId">
+		INSERT INTO orders_payment_inicis (orders_id, result_code, result_msg, tid, oid, tot_price,
+																			 good_name, pay_method, appl_date, appl_time, event_code,
+																			 buyer_name, buyer_tel, buyer_email, cust_email, paid_at,
+																			 amount, mid)
+		VALUES (#{ordersId}, #{resultCode}, #{resultMsg}, #{tid}, #{oid}, #{totPrice}, #{goodName},
+						#{payMethod}, #{applDate}, #{applTime}, #{eventCode}, #{buyerName}, #{buyerTel},
+						#{buyerEmail}, #{custEmail}, #{paidAt}, #{amount},
+						#{mid}) RETURNING orders_payment_inicis_id
+	</insert>
+
+
+	<insert id="createPaymentCancelFailLog" useGeneratedKeys="true"
+		keyProperty="paymentCancelFailLogId">
+		INSERT INTO payment_cancel_fail_log (orders_id, result_code, result_msg, timestamp, tid, mid,
+																				 oid, select_pay_method, amount)
+		VALUES (#{ordersId}, #{resultCode}, #{resultMsg}, #{timestamp}, #{tid}, #{mid}, #{oid},
+						#{selectPayMethod}, #{amount}) RETURNING payment_cancel_fail_log_id
+	</insert>
+
+
+	<select id="getOrdersById">
+		SELECT orders_id,
+					 order_code,
+					 franchise_id,
+					 manager_id,
+					 status,
+					 created_at,
+					 updated_at,
+					 is_deleted,
+					 deleted_at,
+					 orders_at,
+					 checked_at,
+					 checked_by
+		FROM orders
+		WHERE is_deleted = false
+			AND orders_id = #{ordersId}
+	</select>
+
+
+	<select id="getOrdersPaymentInicisByOrdersId">
+		SELECT orders_payment_inicis_id,
+					 orders_id,
+					 created_at,
+					 updated_at,
+					 is_deleted,
+					 deleted_at,
+					 result_code,
+					 result_msg,
+					 tid,
+					 oid,
+					 tot_price,
+					 good_name,
+					 pay_method,
+					 appl_date,
+					 appl_time,
+					 event_code,
+					 buyer_name,
+					 buyer_tel,
+					 buyer_email,
+					 cust_email,
+					 paid_at,
+					 amount,
+					 mid
+		FROM orders_payment_inicis
+		WHERE is_deleted = false
+			AND orders_id = #{ordersId}
+	</select>
+
+
+	<insert id="createPgCancelLogOfWType" useGeneratedKeys="true" keyProperty="pgCancelLogId">
+		INSERT INTO pg_cancel_log(orders_id, result_code, result_msg, cancel_date, cancel_time,
+															cshr_cancel_num, detail_result_code, receipt_info, tid, canceled_at,
+															cancel_type)
+		VALUES (#{ordersId}, #{resultCode}, #{resultMsg}, #{cancelDate}, #{cancelTime},
+						#{cshrCancelNum}, #{detailResultCode}, #{receiptInfo}, #{tid}, #{canceldAt},
+						#{cancelType}) RETURNING pg_cancel_log_id
+	</insert>
+
+
+	<insert id="createPgCancelLogOfPType" useGeneratedKeys="true" keyProperty="pgCancelLogId">
+		INSERT INTO pg_cancel_log(orders_id, result_code, result_msg, tid, canceled_at, cancel_type,
+															prtc_date, new_tid, prtc_tid, prtc_price, prtc_remains, prtc_cnt,
+															prtc_type, point_amount, discount_amount, credit_amount,
+															cash_receipt_amount)
+		VALUES (#{ordersId}, #{resultCode}, #{resultMsg}, #{tid}, #{canceldAt}, #{cancelType},
+						#{prtcDate}, #{newTid}, #{prtcTid}, #{prtcPrice}, #{prtcRemains}, #{prtcCnt},
+						#{prtcType}, #{pointAmount}, #{discountAmount}, #{creditAmount},
+						#{cashReceiptAmount}) RETURNING pg_cancel_log_id
+	</insert>
+
+
+	<select id="findOrdersItemByOrdersId">
+		SELECT oi.orders_item_id,
+					 oi.orders_id,
+					 oi.product_id,
+					 oi.ear_side,
+					 oi.quantity,
+					 oi.purchase_unit_price,
+					 oi.purchase_total_price,
+					 oi.product_name,
+					 oi.manufacturer_id,
+					 m.manufacturer_name,
+					 oi.category_id,
+					 oi.hearing_aid_type_kor,
+					 oi.orders_state,
+					 oi.created_at,
+					 oi.updated_at,
+					 oi.is_deleted,
+					 oi.deleted_at,
+					 oi.sale_detail_id,
+					 oi.experience_detail_id,
+					 p.tax_type,
+					 pf.platform_name,
+					 oi.hearing_aid_royalty
+		FROM orders_item oi
+					 join product p on p.product_id = oi.product_id
+					 left join platform pf on p.platform_id = pf.platform_id
+					 left join manufacturer m on p.manufacturer_id = m.manufacturer_id
+		WHERE oi.is_deleted = false
+			AND oi.orders_id = #{ordersId}
+	</select>
+
+	<select id="findEarMoldItemsByOrdersId">
+		SELECT oi.orders_item_id,
+					 oi.orders_id,
+					 oi.product_id,
+					 oi.ear_side,
+					 oi.quantity,
+					 oi.purchase_unit_price,
+					 oi.purchase_total_price,
+					 oi.product_name,
+					 oi.manufacturer_id,
+					 oi.category_id,
+					 oi.hearing_aid_type_kor,
+					 p.tax_type,
+					 pl.platform_name
+		FROM orders_item oi
+					 JOIN product p ON p.product_id = oi.product_id
+					 left join platform pl on p.platform_id = pl.platform_id
+		WHERE oi.is_deleted = false
+			AND oi.orders_id = #{ordersId}
+			AND oi.category_id = 5
+	</select>
+
+	<insert id="createInventoryList" useGeneratedKeys="true" keyProperty="inventoryId">
+		INSERT INTO inventory(
+		franchise_id, inventory_type, remarks, serial_number, ear_side,
+		product_id, orders_item_id
+		)
+		VALUES
+		<foreach collection="inventoryList" item="item" separator=",">
+			(#{item.franchiseId}, #{item.inventoryType},
+			#{item.remarks}, #{item.serialNumber}, #{item.earSide}, #{item.productId},
+			#{item.ordersItemId})
+		</foreach>
+	</insert>
+
+
+	<update id="updateOrdersStatus">
+		UPDATE orders
+		SET status = #{status}
+		WHERE orders_id = #{ordersId}
+	</update>
+
+	<!--    결제 기록에 세금계산서 번호 업데이트 -->
+	<update id="updateOrdersPaymentTaxInvoiceNo">
+		UPDATE orders_payment
+		SET tax_invoice_no = #{taxInvoiceNo},
+				updated_at     = CURRENT_TIMESTAMP
+		WHERE orders_payment_id = #{ordersPaymentId}
+	</update>
+
+	<!-- 주문 삭제 관련 쿼리들 -->
+	<resultMap id="OrdersKeyTreeMap" type="com.hanahearing.orders.dto.OrdersKeyTree">
+		<id property="ordersId" column="orders_id"/>
+		<collection property="ordersItemIds"
+			ofType="com.hanahearing.orders.dto.OrdersKeyTree$OrdersItemKeyNode">
+			<id property="ordersItemId" column="orders_item_id"/>
+			<collection property="ordersItemDocumentIds"
+				ofType="com.hanahearing.orders.dto.OrdersKeyTree$OrdersItemDocumentKeyNode">
+				<id property="ordersItemDocumentId" column="orders_item_document_id"/>
+				<collection property="ordersItemDocumentFileIds"
+					ofType="com.hanahearing.orders.dto.OrdersKeyTree$OrdersItemDocumentFileKeyNode">
+					<id property="ordersItemDocumentFileId" column="orders_item_document_file_id"/>
+					<result column="file_key" property="fileKey"/>
+					<result column="file_url" property="fileUrl"/>
+					<result column="file_orgname" property="fileOrgname"/>
+				</collection>
+			</collection>
+		</collection>
+	</resultMap>
+	<select id="selectOrdersKeyTree" resultMap="OrdersKeyTreeMap">
+		SELECT o.orders_id,
+					 oi.orders_item_id,
+					 oid.orders_item_document_id,
+					 oidf.orders_item_document_file_id,
+					 oidf.file_key,
+					 oidf.file_url,
+					 oidf.file_orgname
+		FROM orders o
+					 LEFT JOIN orders_item oi ON o.orders_id = oi.orders_id
+					 LEFT JOIN orders_item_document oid ON oi.orders_item_id = oid.orders_item_id
+					 LEFT JOIN orders_item_document_file oidf
+										 ON oid.orders_item_document_id = oidf.orders_item_document_id
+		WHERE o.orders_id = #{ordersId}
+	</select>
+
+	<update id="check">
+		update orders
+		set checked_by = #{userId},
+				checked_at=NOW()
+		where orders_id = #{ordersId}
+	</update>
+
+	<delete id="deleteOrdersItemDocumentFileByDocumentId">
+		delete
+		from orders_item_document_file
+		WHERE orders_item_document_id = #{documentId}
+	</delete>
+
+	<delete id="deleteOrdersItemDocumentByOrdersItemId">
+		delete
+		from orders_item_document
+		WHERE orders_item_id = #{ordersItemId}
+	</delete>
+
+	<delete id="deleteOrdersItemByOrdersId">
+		delete
+		from orders_item
+		WHERE orders_id = #{ordersId}
+	</delete>
+
+	<delete id="deleteOrdersById">
+		delete
+		from orders
+		WHERE orders_id = #{ordersId}
+	</delete>
+
+	<update id="updateOrdersItemTaxMgtNum">
+		update orders_item
+		set mgt_num = #{taxMgtNum}
+		where orders_item_id = #{id}
+	</update>
+
+	<sql id="product_detail_view2">
+		SELECT p.product_id,
+					 p.product_code,
+					 p.product_name_kor,
+					 c.product_category_id,
+					 c.category_name,
+					 m.manufacturer_id,
+					 m.manufacturer_name,
+					 pl.platform_id,
+					 pl.platform_name,
+					 p.can_subsidy,
+					 p.product_name,
+					 p.margin_rate,
+					 p.margin_amount,
+					 p.is_own_brand,
+					 p.remarks,
+					 p.tax_type,
+					 p.registration_date,
+					 p.hq_price,
+					 p.franchise_price,
+					 p.new_franchise_price,
+					 p.special_price1,
+					 p.special_price2,
+					 p.ph_price,
+					 p.promotion_price,
+					 p.is_promotion,
+					 p.promotion_start_date,
+					 p.promotion_end_date,
+					 p.is_manufacturer_promotion,
+					 p.manufacturer_promotion_price,
+					 p.manufacturer_promotion_start_date,
+					 p.manufacturer_promotion_end_date,
+					 p.is_available,
+					 p.is_deleted,
+					 p.updated_at,
+					 d.standard_name,
+					 d.hearing_aid_output,
+					 hao.output_value                        AS hearing_aid_output_name,
+					 d.hearing_aid_type,
+					 hat.type_value                          AS hearing_aid_type_name,
+					 d.charging_type,
+					 d.battery,
+					 hab.battery_value                       AS battery_name,
+					 d.warranty_period,
+					 d.product_unit,
+					 d.description,
+					 d.spec,
+					 d.manual,
+					 d.hearing_aid_type_kor,
+					 d.channel,
+					 (select count(*)
+						from inventory i
+						where p.product_id = i.product_id
+							and i.inventory_status_sale = '1'
+							and i.franchise_id = #{franchiseId}) AS stock_quantity,
+					 (select string_agg(i.serial_number::text, ','::text)
+						from inventory i
+						where p.product_id = i.product_id
+							and i.inventory_status_sale = '1'
+							and i.franchise_id = #{franchiseId}) AS serial_number_list,
+					 p.alias,
+					 p.order_required
+		FROM product p
+					 LEFT JOIN product_hearing_aid_detail d ON p.product_id = d.product_id
+					 LEFT JOIN platform pl ON p.platform_id = pl.platform_id
+					 LEFT JOIN manufacturer m ON m.manufacturer_id = p.manufacturer_id
+					 LEFT JOIN product_category c ON c.product_category_id = p.category_id
+					 LEFT JOIN hearing_aid_output hao
+										 ON hao.hearing_aid_output_id::text = ANY (string_to_array(d.hearing_aid_output::text, '|'::text))
+         LEFT JOIN hearing_aid_type hat
+		ON hat.hearing_aid_type_id:: character varying ::text = d.hearing_aid_type::text
+			LEFT JOIN hearing_aid_battery hab
+			ON hab.hearing_aid_battery_id = NULLIF (d.battery, '')::bigint
+		GROUP BY p.product_id, p.product_code, p.product_name, p.margin_rate, p.margin_amount, p.is_own_brand, p.remarks,
+			p.tax_type, p.registration_date, p.hq_price, p.franchise_price, p.new_franchise_price, p.special_price1,
+			p.special_price2, p.ph_price, p.promotion_price, p.is_promotion, p.promotion_start_date, p.promotion_end_date,
+			p.is_manufacturer_promotion, p.manufacturer_promotion_price, p.manufacturer_promotion_start_date,
+			p.manufacturer_promotion_end_date,
+			p.is_available, p.is_deleted, p.can_subsidy,
+			p.updated_at, m.manufacturer_id, m.manufacturer_name, pl.platform_id, pl.platform_name, c.product_category_id,
+			c.category_name, d.standard_name, d.hearing_aid_output, d.hearing_aid_type_kor, d.charging_type, d.battery,
+			d.warranty_period, d.product_unit, d.description, d.spec, d.manual, d.hearing_aid_type, d.channel,
+			hao.hearing_aid_output_id, hat.hearing_aid_type_id, hab.hearing_aid_battery_id
+	</sql>
+
+	<!-- Sale ID로 OrdersItem 조회 (보험 청구서용) -->
+	<select id="getOrdersItemBySaleId" resultType="com.hanahearing.domain.OrdersItem">
+		SELECT DISTINCT oi.*
+		FROM sale_detail sd
+					 JOIN inventory i ON sd.inventory_id = i.inventory_id
+					 JOIN orders_item oi ON i.orders_item_id = oi.orders_item_id
+		WHERE sd.sale_id = #{saleId}
+			AND i.orders_item_id IS NOT NULL LIMIT 1
+	</select>
+
+	<select id="getOrdersItemById">
+		SELECT oi.orders_item_id,
+					 oi.orders_id,
+					 oi.product_id,
+					 oi.ear_side,
+					 oi.quantity,
+					 oi.purchase_unit_price,
+					 oi.purchase_total_price,
+					 oi.product_name,
+					 oi.manufacturer_id,
+					 oi.category_id,
+					 oi.hearing_aid_type_kor,
+					 oi.orders_state,
+					 oi.created_at,
+					 oi.updated_at,
+					 oi.is_deleted,
+					 oi.deleted_at,
+					 p.tax_type,
+					 pf.platform_name,
+					 o.order_code,
+					 COALESCE(inv.remain_qty, 0) AS remain_qty,
+					 oi.hearing_aid_royalty
+		FROM orders_item oi
+					 join orders o on o.orders_id = oi.orders_id
+					 join product p on p.product_id = oi.product_id
+					 left join platform pf on p.platform_id = pf.platform_id
+					 LEFT JOIN (SELECT orders_item_id, COUNT(*) AS remain_qty
+											FROM inventory
+											WHERE inventory_status_sale = '1'
+											GROUP BY orders_item_id) inv ON inv.orders_item_id = oi.orders_item_id
+		WHERE oi.is_deleted = false
+			AND oi.orders_item_id = #{ordersItemId}
+
+	</select>
+
+	<!-- OrdersItemId로 SaleDetailId 조회 (입고 처리 시 sale_detail 업데이트용) -->
+	<select id="getSaleDetailIdByOrdersItemId" resultType="Long">
+		SELECT sale_detail_id
+		FROM orders_item
+		WHERE orders_item_id = #{ordersItemId}
+	</select>
+
+	<!-- sale_detail_id로 orders_item 조회 (제조사 취소 시 선결제 재연결용) -->
+	<select id="findOrdersItemBySaleDetailId"
+		resultType="com.hanahearing.domain.OrdersItem">
+		SELECT *
+		FROM orders_item
+		WHERE sale_detail_id = #{saleDetailId}
+			AND is_deleted = false
+	</select>
+
+	<!-- orders_item의 sale_detail_id 연결 끊기 (presale/list 조회 복원용) -->
+	<update id="clearSaleDetailIdFromOrdersItem">
+		UPDATE orders_item
+		SET sale_detail_id = NULL
+		WHERE orders_item_id = #{ordersItemId}
+	</update>
+
+	<select id="getExperienceDetailIdByOrdersItemId" resultType="Long">
+		SELECT experience_detail_id
+		FROM orders_item
+		WHERE orders_item_id = #{ordersItemId}
+	</select>
+
+	<select id="findOrdersItemByExperienceDetailId"
+		resultType="com.hanahearing.domain.OrdersItem">
+		SELECT *
+		FROM orders_item
+		WHERE experience_detail_id = #{experienceDetailId}
+			AND is_deleted = false
+	</select>
+
+	<update id="clearExperienceDetailIdFromOrdersItem">
+		UPDATE orders_item
+		SET experience_detail_id = NULL
+		WHERE orders_item_id = #{ordersItemId}
+	</update>
+
+	<update id="clearExperienceDetailIdByExperienceDetailId">
+		UPDATE orders_item
+		SET experience_detail_id = NULL
+		WHERE experience_detail_id = #{experienceDetailId}
+	</update>
+
+</mapper>

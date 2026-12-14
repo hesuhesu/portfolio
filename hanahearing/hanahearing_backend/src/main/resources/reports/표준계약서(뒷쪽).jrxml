@@ -1,0 +1,658 @@
+<!-- Created with Jaspersoft Studio version 7.0.1.final using JasperReports Library version 7.0.1-573496633c2b4074e32f433154b543003f7d2498  -->
+<jasperReport name="보청기적합관리급여청구서" language="java" columnCount="1" pageWidth="595" pageHeight="842" columnWidth="535" leftMargin="30" rightMargin="30" topMargin="30" bottomMargin="30" uuid="d1474397-0f36-495c-b5bd-49fb997c3a09" ignorePagination="true">
+	<parameter name="recipientSign" class="java.awt.image.BufferedImage"/>
+	<parameter name="sellerSign" class="java.awt.image.BufferedImage"/>
+	<parameter name="deputySign" class="java.awt.image.BufferedImage"/>
+	<parameter name="data" class="com.hanahearing.domain.InsuranceStandardContract"/>
+	<query language="sql"><![CDATA[]]></query>
+	<background splitType="Stretch"/>
+	<detail>
+		<band height="646" splitType="Stretch">
+			<element kind="textField" uuid="52beddda-fda7-449e-935b-a0f355960698" x="59" y="295" width="20" height="13" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle">
+				<expression><![CDATA["①"]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="4ec74d44-9a9c-4e79-8790-526af687435c" x="22" y="126" width="478" height="15" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" hTextAlign="Left">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA["1. 을이 보청기 적합관리 급여청구를 위한 구비서류 등을 발급해 주지 않는 경우"              ]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			</element>
+			<element kind="textField" uuid="a064a74d-c004-46f2-9d86-4e5f83656fcd" x="22" y="142" width="478" height="15" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" hTextAlign="Left">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA["2. 을이 「개인정보 보호법」을 위반하여 갑의 개인정보를 처리한 경우"]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			</element>
+			<element kind="textField" uuid="62df3d13-6be3-4fab-82e2-6bdcbde0b8be" x="22" y="158" width="478" height="15" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" hTextAlign="Left">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA["3. 갑이 이사 등 부득이한 사유로 적합관리를 받을 수 없게 된 경우"]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			</element>
+			<element kind="textField" uuid="7706e4df-ca5a-4188-ad35-cf67ebfa866e" x="2" y="296" width="535" height="70" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" hTextAlign="Left">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA["제8조(보칙)"  +  "        이 계약서에서 정하지 않은 사항에 대해서는 「국민건강보험법」,  「소비자기본법」,  「약관의 규제에 관한 \n      법률」,  「할부거래에 관한 법률」,  「방문판매 등에 관한 법률」,    「전자상거래 등에서의 소비자보호에 관한 법률」,  \n     「민법」 등 관련 법령에 따르며. '갑'과 '을'이 개별적으로 약정한 사항이 있는 경우에는 해당 관계 법령 내 강행규정에 반하지 \n      않는 한 그 약정한 바에 따른다."]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			</element>
+			<element kind="textField" uuid="f320f75c-a6ad-48ec-b9c8-87ee92af9955" x="19" y="362" width="508" height="44" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" hTextAlign="Left">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA["   위 계약 체결을 증명하고 제반 의무를 성실히 수행하기 위하여 본 계약서를 1부 작성하여 서명 날인 후 갑과 을이 각각 1부씩 보관한다."]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			</element>
+			<element kind="textField" uuid="19d58a97-7433-49a1-8146-381eab73db67" x="15" y="362" width="20" height="13" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle">
+				<expression><![CDATA["②"]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="25e0a4f0-6601-4632-9e21-64bdc4393ffe" x="0" y="91" width="524" height="15" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" hTextAlign="Left">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA["제6조(계약의 해지)       갑은 다음 각 호에 어느 하나의 사유가 있는 경우에는 제2조에 따른 적합관리 서비스 계약을 해지할 수"  ]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			</element>
+			<element kind="textField" uuid="6db0f519-17ca-4a3b-a41f-473d8758cac0" x="15" y="106" width="185" height="20" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" hTextAlign="Left">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA["있다"]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			</element>
+			<element kind="textField" uuid="a46c72ad-0d64-48a0-8729-1b097b0f2277" x="20" y="22" width="20" height="13" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle">
+				<expression><![CDATA["②"]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="eb65b485-a64d-4d68-af07-d18e7fcdec81" x="22" y="23" width="512" height="56" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" hTextAlign="Left">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA["     제1항에 따라 계약이 해제된 경우 갑은 즉시 보청기를 반환하고 을은 총 구매금액을 반환해야 한다. 다만, 을이 대금 중 일부를 공단에게서 지급받은 경우에는 갑이 지불한 금액은 갑에게, 공단이  지급한 금액은 공단에 각각 반환해야 하여, 을은 반환 후 그사실을 갑에게 통지해야 한다. "]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			</element>
+			<element kind="textField" uuid="c06bc579-f68b-4a92-b776-c2dedca687aa" x="15" y="177" width="20" height="13" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle">
+				<expression><![CDATA["②"]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="6ff5ca99-91fd-4fd3-a208-da598d6edb9b" x="25" y="177" width="474" height="20" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" hTextAlign="Left">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA["갑은 제1항에 따라 계약을 해지하려면 을에게 그 의사를 통지해야 한다."]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			</element>
+			<element kind="textField" uuid="ed82fc86-f829-4acc-9298-2ecbba235aeb" x="15" y="193" width="20" height="13" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle">
+				<expression><![CDATA["③"]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="ece7e9d4-3224-4005-906c-8b3a917ec8ac" x="18" y="193" width="506" height="28" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" hTextAlign="Left">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA["    갑은 을의 고의 또는 중대한 과실로 손해를 입은 경우에는 제2항에도 불구하고 사전 통지 없이 일방적인 의사표시로 계약을 해제할 수 있다."]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			</element>
+			<element kind="textField" uuid="7fb9bf45-ee86-4dde-bc5f-87e1db816f69" x="86" y="90" width="20" height="13" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle">
+				<expression><![CDATA["①"]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="86fd7e32-7cb1-4ca2-b31a-9cfce8b23754" x="0" y="242" width="524" height="15" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" hTextAlign="Left">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA["제7조(개인정보 보호)       을은 적합관리 과정에서 수집하는 개인정보는 필요 시 최소한으로 수집하여야 한다."  ]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			</element>
+			<element kind="textField" uuid="e4c5c7f0-13b9-48c1-b1a4-4d99428bd28e" x="15" y="257" width="20" height="13" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle">
+				<expression><![CDATA["②"]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="ff46c21c-97fa-46b9-9f06-b26ca3e81313" x="25" y="257" width="474" height="20" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" hTextAlign="Left">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA["제1항에 따라 수집된 정보는 개인정보보호법 분실 및 유출 방지 등을 위하여 관련 법률에 따라 관리되어야 한다."]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			</element>
+			<element kind="textField" uuid="7b2ac100-fe0b-4114-ae86-8c7dbc093303" x="86" y="241" width="20" height="13" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle">
+				<expression><![CDATA["①"]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="e0556834-5583-4946-a8f6-a924f78a58d4" mode="Opaque" x="0" y="444" width="56" height="66" backcolor="#CDCDCD" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA["갑\n(수급자)"]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="pixel"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="adfe2f24-dfe3-41ed-89db-5504849d87a3" mode="Opaque" x="56" y="444" width="90" height="20" backcolor="#CDCDCD" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA["성  명"]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="c2138b69-d6a6-4e02-ac73-d929119fc95f" x="54" y="408" width="478" height="15" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" hTextAlign="Right">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA[$P{data}.getContractDt() != null ? $P{data}.getContractDt().substring(0, 4) + "년          " + $P{data}.getContractDt().substring(5, 7)+ "월          " + $P{data}.getContractDt().substring(8, 10) + "일" : ""]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			</element>
+			<element kind="textField" uuid="2ed74f45-22b9-462c-96d9-44ebba786ba6" mode="Opaque" x="0" y="424" width="534" height="20" backcolor="#CDCDCD" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" bold="true" hTextAlign="Left" vTextAlign="Middle">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA["계약담당자"]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<box leftPadding="6">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="089dfb0f-ce13-4ef5-b8fb-84572ca6b1d6" x="146" y="444" width="388" height="20" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA[ $P{data}.getForm1Name() != null ? "  " + $P{data}.getForm1Name() : ""]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="765f2201-d5a2-4fe6-af23-5ce907c5bf61" mode="Opaque" x="56" y="464" width="90" height="20" backcolor="#CDCDCD" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA["생년월일"]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="19b68140-cb8c-4dc2-8672-d5413ac5968c" x="146" y="464" width="148" height="20" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA[ $P{data}.getForm1BirthDate() != null ? "  " + $P{data}.getForm1BirthDate() : ""]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="e665ce33-629b-447e-815e-5e17131ae889" mode="Opaque" x="294" y="464" width="90" height="20" backcolor="#CDCDCD" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA["연락처"]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="9536fae5-1c0d-47a0-9e38-7ceadcc6f52b" x="384" y="464" width="150" height="20" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA[ $P{data}.getForm1PhoneNumber() != null ? "  " + $P{data}.getForm1PhoneNumber() : ""]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="fccdfc68-7991-4a6c-84cf-56df15a002de" x="146" y="484" width="388" height="26" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA[ $P{data}.getForm1Address() != null ? "  " + $P{data}.getForm1Address() : ""]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="f31a0d48-bf66-4134-a254-88962b0047bf" mode="Opaque" x="56" y="484" width="90" height="26" backcolor="#CDCDCD" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA["주  소"]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="98abe357-3fc9-4cd6-bade-f52b79e09c36" mode="Opaque" x="0" y="510" width="56" height="66" backcolor="#CDCDCD" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA["을\n(판매자)"]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="pixel"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="5da53bf3-ceff-4b1b-a039-6a980bdf9100" mode="Opaque" x="56" y="510" width="90" height="20" backcolor="#CDCDCD" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA["등록업소명"]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="e77b2341-5e4d-4e51-b890-dbbadd6fb0a4" x="146" y="510" width="148" height="20" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA[ $P{data}.getForm2Name() != null ? "  " + $P{data}.getForm2Name() : ""]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="7b8c3138-1cbb-4de9-91a0-6064084e5034" mode="Opaque" x="56" y="530" width="90" height="20" backcolor="#CDCDCD" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA["사업주 성명"]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="96757210-7fd4-4c16-85f3-48b7703208ac" x="146" y="530" width="148" height="20" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA[ $P{data}.getForm2OwnerName() != null ? "  " + $P{data}.getForm2OwnerName() : ""]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="20d93ebb-f1c3-4053-a765-7067baedd9cd" mode="Opaque" x="294" y="530" width="90" height="20" backcolor="#CDCDCD" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA["연락처"]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="c256a762-769d-406e-afba-4c58d1f6d737" x="384" y="530" width="150" height="20" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA[ $P{data}.getForm2PhoneNumber() != null ? "  " + $P{data}.getForm2PhoneNumber() : ""]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="cbcb49ad-7a2b-46e0-8e70-7d95760b578b" x="146" y="550" width="388" height="26" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA[ $P{data}.getForm2Address() != null ? "  " + $P{data}.getForm2Address() : ""]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="237bdc76-da06-4d80-b98c-64dc66e552d5" mode="Opaque" x="56" y="550" width="90" height="26" backcolor="#CDCDCD" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA["주  소"]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="5280bc78-ed0c-485c-8545-66a7d5ad9bfa" mode="Opaque" x="0" y="576" width="56" height="66" backcolor="#CDCDCD" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA["병\n(수급자의\n대리인)"]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="pixel"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="9353afba-3b67-43e5-b7e6-73b8b1c2fb0f" mode="Opaque" x="56" y="576" width="90" height="20" backcolor="#CDCDCD" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA["성  명"]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="a5b35e19-423a-4e5d-b9eb-e8255312ca98" x="146" y="576" width="148" height="20" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA[ $P{data}.getForm3Name() != null ? "  " + $P{data}.getForm3Name() : ""]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="48eaf342-3735-4cce-8bea-3bc430e0bd88" mode="Opaque" x="56" y="596" width="90" height="20" backcolor="#CDCDCD" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA["생년월일"]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="227f04af-d008-4cff-84f3-7beaf09a9338" x="146" y="596" width="148" height="20" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA[ $P{data}.getForm3BirthDate() != null ? "  " + $P{data}.getForm3BirthDate() : ""]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="c5404a39-294d-4bd1-9608-6a6e337ebfee" mode="Opaque" x="294" y="596" width="90" height="20" backcolor="#CDCDCD" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA["연락처"]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="cb26069e-e2f9-48db-af7c-8a132ffd5348" x="384" y="596" width="150" height="20" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA[ $P{data}.getForm3PhoneNumber() != null ? "  " + $P{data}.getForm3PhoneNumber() : ""]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="8777a6e8-68d2-45e7-b045-0e2734474514" x="146" y="616" width="388" height="26" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA[ $P{data}.getForm3Address() != null ? "  " + $P{data}.getForm3Address() : ""]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="518e8b10-eae2-44d4-9634-14051fb89019" mode="Opaque" x="56" y="616" width="90" height="26" backcolor="#CDCDCD" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA["주  소"]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="6062b2ba-1b86-48e2-8294-5a597f6d1519" mode="Opaque" x="294" y="510" width="90" height="20" backcolor="#CDCDCD" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA["사업자등록번호"]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="cd09d410-4076-427d-85cf-0ca126291268" x="384" y="510" width="150" height="20" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA[ $P{data}.getForm2BusinessNumber() != null ? "  " + $P{data}.getForm2BusinessNumber() : ""]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="7686e7cc-a2b7-4f32-b57f-065fa3ba3180" x="184" y="535" width="108" height="14" backcolor="#595454" fontName="맑은 고딕" fontSize="7.0" blankWhenNull="true" hTextAlign="Right">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA["(서명 또는 인)"]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<property name="com.jaspersoft.studio.unit.y" value="pixel"/>
+			</element>
+			<element kind="textField" uuid="a9c9aada-ae65-4205-bdfa-43a2e597a1fc" x="424" y="449" width="108" height="14" backcolor="#595454" fontName="맑은 고딕" fontSize="7.0" blankWhenNull="true" hTextAlign="Right">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA["(서명 또는 인)"]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<property name="com.jaspersoft.studio.unit.y" value="pixel"/>
+			</element>
+			<element kind="textField" uuid="171eba41-ac00-448b-b461-2c30295a600c" x="184" y="582" width="108" height="14" backcolor="#595454" fontName="맑은 고딕" fontSize="7.0" blankWhenNull="true" hTextAlign="Right">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA["(서명 또는 인)"]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<property name="com.jaspersoft.studio.unit.y" value="pixel"/>
+			</element>
+			<element kind="textField" uuid="24a9dbf3-be13-4405-a1ef-cde438e2443b" mode="Opaque" x="294" y="576" width="90" height="20" backcolor="#CDCDCD" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA["관    계"]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="72767d36-bec8-4b93-85ec-e2a0c184505f" x="384" y="576" width="150" height="20" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<paragraph lineSpacing="1_1_2"/>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="879af8fa-1b4c-4c01-989d-7cb3553f8322" x="384" y="576" width="150" height="19" backcolor="#595454" fontName="맑은 고딕" fontSize="9.0" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle">
+				<paragraph lineSpacing="1_1_2"/>
+				<expression><![CDATA[ $P{data}.getForm3Relationship() != null ? "  '갑'(의) ( " +  $P{data}.getForm3Relationship() +  " )" : ""]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<property name="com.jaspersoft.studio.unit.y" value="pixel"/>
+			</element>
+			<element kind="image" uuid="b7ac2b31-e8b9-45dd-a714-63b039f50e3a" x="494" y="440" width="33" height="29">
+				<expression><![CDATA[$P{recipientSign} != null ? $P{recipientSign} : null]]></expression>
+			</element>
+			<element kind="image" uuid="058b0753-631a-4419-bc7c-1170c28173f1" x="255" y="526" width="33" height="29">
+				<expression><![CDATA[$P{sellerSign} != null ? $P{sellerSign} : null]]></expression>
+			</element>
+			<element kind="image" uuid="fbb209a5-3378-4364-b59f-d5abccfec27c" x="256" y="575" width="33" height="29">
+				<expression><![CDATA[$P{deputySign} != null ? $P{deputySign} : null]]></expression>
+			</element>
+		</band>
+	</detail>
+</jasperReport>

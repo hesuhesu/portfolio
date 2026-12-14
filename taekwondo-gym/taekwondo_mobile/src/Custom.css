@@ -1,0 +1,112 @@
+.modal.z-index-1050 {
+  --bs-modal-zindex: 1051 !important;
+}
+
+.modal-backdrop.backdrop-z-index-1050 {
+  --bs-backdrop-zindex: 1050 !important;
+}
+
+.modal.z-index-1060 {
+  --bs-modal-zindex: 1061 !important;
+}
+
+.modal-backdrop.backdrop-z-index-1060 {
+  --bs-backdrop-zindex: 1060 !important;
+}
+
+.modal.z-index-1070 {
+  --bs-modal-zindex: 1071 !important;
+}
+
+.modal-backdrop.backdrop-z-index-1070 {
+  --bs-backdrop-zindex: 1070 !important;
+}
+
+.modal.z-index-1080 {
+  --bs-modal-zindex: 1081 !important;
+}
+
+.modal-backdrop.backdrop-z-index-1080 {
+  --bs-backdrop-zindex: 1080 !important;
+}
+
+.modal.z-index-1090 {
+  --bs-modal-zindex: 1091 !important;
+}
+
+.modal-backdrop.backdrop-z-index-1090 {
+  --bs-backdrop-zindex: 1090 !important;
+}
+
+.modal.z-index-9999 {
+  --bs-modal-zindex: 10000 !important;
+}
+
+.modal-backdrop.backdrop-z-index-9999 {
+  --bs-backdrop-zindex: 9999 !important;
+}
+
+.custom-button {
+  color: #666666;
+}
+.custom-button:hover {
+  color: #ffffff !important;
+  background-color: #132144;
+  border: 1px solid #132144;
+}
+
+/* 기본 달력 커스터마이징 */
+.custom-calendar {
+  width: 70%;
+  border: none;
+  font-family: 'Pretendard', sans-serif;
+}
+
+/* 선택된 날짜는 무조건 우선 - 가장 강한 배경 지정 */
+.tile-selected {
+  background-color: #e0e0e0 !important;
+  color: #000 !important;
+
+  font-weight: bold;
+}
+
+/* 오늘 */
+.tile-today {
+  background-color: #e6f9ee !important;
+  color: #30c97a !important;
+  font-weight: bold;
+}
+
+/* 출석 */
+.tile-present {
+  border: 2px solid #267dff !important;
+  color: #267dff;
+}
+
+/* 결석 */
+.tile-absent {
+  background-color: #ffeaea !important;
+  color: #ff4d4f;
+}
+
+.level-image-custom {
+  object-fit: contain !important;
+}
+
+.overflow-custom {
+  overflow: auto !important;
+}
+
+.down-position {
+  top: 3px !important;
+}
+
+.delete-background::after {
+  content: none !important; /* 가상 요소의 내용을 비웁니다. */
+  background-image: none !important; /* 배경 이미지를 제거합니다. */
+}
+
+.select-custom-tr {
+  background-color: #eeeeee !important;
+  color: #2b73fb !important;
+}

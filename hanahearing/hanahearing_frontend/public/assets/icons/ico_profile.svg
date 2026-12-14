@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="45" height="45" viewBox="0 0 45 45">
+  <defs>
+    <clipPath id="clip-path">
+      <rect id="사각형_12248" data-name="사각형 12248" width="45" height="45" fill="none"/>
+    </clipPath>
+  </defs>
+  <g id="ico_profile" clip-path="url(#clip-path)">
+    <path id="패스_8610" data-name="패스 8610" d="M0,22.5A22.5,22.5,0,1,1,22.5,45,22.5,22.5,0,0,1,0,22.5" transform="translate(0 0)" fill="#ddd"/>
+    <path id="패스_8611" data-name="패스 8611" d="M21.318,19.932c-7.12,0-12.912,5.271-12.912,11.75a1.14,1.14,0,0,0,1.141,1.141H33.089a1.14,1.14,0,0,0,1.141-1.141c0-6.479-5.791-11.75-12.912-11.75" transform="translate(1.183 2.804)" fill="#fff"/>
+    <path id="패스_8612" data-name="패스 8612" d="M20.415,19.408a5.6,5.6,0,1,0-5.6-5.6,5.6,5.6,0,0,0,5.6,5.6" transform="translate(2.085 1.156)" fill="#fff"/>
+  </g>
+</svg>

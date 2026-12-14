@@ -1,0 +1,99 @@
+---
+description: 가맹점 관리 — `franchise/*` 라우트·3탭·`api/franchise`·훅(타 페이지 공용)·백엔드 `franchise`·`franchiseprintauthority`·`franchise-id-flow` 교차
+globs: "hanahearing_frontend/src/page/franchise/**/*.tsx","hanahearing_frontend/src/page/franchise/**/*.ts","hanahearing_frontend/src/api/franchise/**/*.ts"
+alwaysApply: false
+---
+
+# franchise — 프론트엔드 가이드
+
+**라우트**: `RouterConfig.tsx` `PrivateLayout` 하위 `franchise/*` → `page/franchise/Franchise.tsx` (`/` → `main/Main.tsx`, `*` → `not_found`).  
+**백엔드 정본**: [`backend/franchise/guide.mdc`](../../backend/franchise/guide.mdc) (`FranchiseController` `/api/franchise`). 인쇄 권한(`authorityList`) 백엔드 요약은 [`backend/franchiseprintauthority/guide.mdc`](../../backend/franchiseprintauthority/guide.mdc).  
+**가맹 ID·드롭다운**: 훅이 전역에서 쓰이므로 [`frontend/core/franchise-id-flow.mdc`](../core/franchise-id-flow.mdc)와 함께 본다.
+
+> `page/franchise/main/hooks/` 일부 훅(`useGetFranchise`, `useGetFranchiseUserIdFranchise`, `useGetFranchiseFranchiseId` 등)은 **다른 `src/page/...`·`Header`·`Layout`에서 import** — 본 문서는 **가맹점 관리 화면**을 기준으로 API·흐름을 정리한다.
+
+---
+
+## 1. 화면 구조 — `main/Main.tsx`
+
+| 요소 | 설명 |
+|------|------|
+| 좌측 `FranchiseList` | `useGetFranchise2({ showDisabled: true })` 트리; **추가** → `editTab1Mode=3`·탭 「가맹점 정보」·`Tab1Create` |
+| 우측 탭 | 「가맹점 정보」`editTab1Mode` 1=조회 `Tab1` / 2=수정 `Tab1Modify` / 3=신규 `Tab1Create`; 「직원 정보」`Tab2`; 「계약서 관리」`Tab3` |
+| `selectFranchise` | 목록에서 선택; `useGetFranchiseFranchiseId(selectFranchise)` 상세 |
+| 탭 가드 | `editTab1Mode` 2·3일 때 탭 전환 시도 → 모달 「수정 중 이동할 수 없습니다.」 |
+
+---
+
+## 2. API — `src/api/franchise/main.ts` (`url` = `api/franchise`)
+
+| 함수 | HTTP | 경로(상대) | 사용 훅 / 화면 요약 |
+|------|------|-------------|---------------------|
+| `getFranchiseApi` | GET | `` | `useGetFranchise` — **다수 타 페이지**에서 가맹 목록(필터 없음) |
+| `getFranchiseApi2` | GET | `` + `params` | `useGetFranchise2` — `showDisabled` (가맹 관리 좌측 트리) |
+| `getFranchiseFranchiseIdApi` | GET | `/{id}` | `useGetFranchiseFranchiseId` — 상세·타 화면(고객·모바일 등) |
+| `getFranchiseFranchiseIdBarobillApi` | GET | `/{id}/barobill` | `useGetFranchiseFranchiseIdBarobill` → `mod/BaroBill.tsx` |
+| `getFranchiseFranchiseIdAligoApi` | GET | `/{id}/aligo` | `useGetFranchiseFranchiseIdAligo` → `mod/AligoModal.tsx` |
+| `getFranchiseUserIdFranchiseApi` | GET | `/{userId}/franchise` | `useGetFranchiseUserIdFranchise` — **Header·주문·SMS·입금 등** |
+| `getFranchiseFranchiseIdUsersApi` | GET | `/{id}/users` | `useGetFranchiseFranchiseIdUsers` — `Tab2` 페이징·`isDeleted` 필터 |
+| `getFranchiseFranchiseIdAllUsersApi` | GET | `/{id}/allUsers` | `incoming/modify`·`hq_processing` 등 (가맹 관리 밖) |
+| `getFranchiseContractApi` | GET | `/contract` | `useGetFranchiseContract` — `Tab3` D-day·계약일 |
+| `getFranchiseBankCodeApi` | GET | `/bankCode` | `useGetFranchiseBankCode` — 은행 셀렉트 |
+| `getFranchiseStatement` | GET | `/statement` | `useGetFranchiseStatement` — **본사** 거래명세 기본; `mod/TaxModal.tsx` |
+| `postFranchiseStatement` | POST | `/statement` | `usePostFranchiseStatement` — `TaxModal` 저장 |
+| `postFranchiseApi` | POST | `` | `usePostFranchise` — `Tab1Create` (POST body `franchiseTel` 배열 → `join('\|')` in API) |
+| `putFranchiseFranchiseIdApi` | PUT | `/{id}` | `usePutFranchiseFranchiseId` — `Tab1Modify` |
+| `putFranchiseFranchiseIdStatusApi` | PUT | `/{id}/status` | `usePutFranchiseFranchiseIdStatus` — `Tab1` 활성/비활성 토글 |
+| `putFranchiseFranchiseIdBarobillApi` | PUT | `/{id}/barobill` | `usePutFranchiseFranchiseIdBarobill` — `BaroBill` |
+| `postFranchiseFranchiseIdAligoApi` | POST | `/{id}/aligo` | `usePostFranchiseFranchiseIdAligo` — `AligoModal` |
+| `postFranchiseUserApi` | POST | `/user` | `usePostFranchiseUser` — `UserAddModal` (본부 직원·`franchiseId` 기본 9999) |
+| `postFranchiseUserMainApi` | POST | `/user/main` | `usePostFranchiseUserMain` — `UserDetail` 대표 직원 |
+| `putFranchiseUsersUserIdApi` | PUT | `/users/{userId}` | `usePutFranchiseUsersUserId` — `UserDetail` |
+| `putFranchiseUsersUserIdStatusApi` | PUT | `/users/{userId}/status` | `usePutFranchiseUsersUserIdStatus` — `UserDetail` 활성/비활성 |
+
+---
+
+## 3. 탭·모달
+
+| 파일 | 역할 |
+|------|------|
+| `features/Tab1.tsx` | 조회; 수정/삭제(상태); `franchiseTel` 문자열 `\|` 분할 표시 |
+| `features/Tab1Modify.tsx` | 수정 폼; 「알리고」「거래명세」「바로빌」→ 모달 컨텐츠 `AligoModal` / `TaxModal` / `BaroBill` |
+| `features/Tab1Create.tsx` | 신규 등록 (`postFranchise`) |
+| `features/Tab2.tsx` | 직원 테이블·페이지네이션 `PaginationSub`; `UserDetail` 슬라이드·`UserAddModal` |
+| `features/Tab3.tsx` | `getFranchiseContract` 로컬 필터·정렬(D-day 파싱) |
+| `mod/TaxModal.tsx` | HQ `statement` GET/POST — 가맹별이 아님(백엔드 `get/updateTransactionStatementBasicInfo`) |
+| `mod/BaroBill.tsx` | 바로빌 조회·PUT |
+| `mod/AligoModal.tsx` | 알리고 조회·POST |
+| `mod/UserAddModal.tsx` | `POST /user` · 역할 4(제조사) 시 `ManufacturerSelector` |
+
+---
+
+## 4. React Query 키 (가맹 페이지 기준)
+
+| 훅 | queryKey 요약 |
+|------|----------------|
+| `useGetFranchise2` | `['getFranchise2', showDisabled]` |
+| `useGetFranchiseFranchiseId` | `['getFranchiseFranchiseId', franchiseId]` |
+| `useGetFranchiseBankCode` | `['getFranchiseBankCode']` |
+| `useGetFranchiseContract` | `['getFranchiseContract']` |
+| `useGetFranchiseStatement` | `['getFranchiseStatement']` |
+| `useGetFranchiseFranchiseIdUsers` | `['getFranchiseFranchiseIdUsers', franchiseId, limit, pageNo, isDeleted]` |
+| `useGetFranchise` *(레거시 이름)* | `['getFranchise']` — 타 화면 다수 |
+
+Mutation 성공 시 `getFranchiseFranchiseId`·`getFranchiseFranchiseIdUsers` 등 부분 무효화는 각 훅 구현 따름.
+
+---
+
+## 5. 타입 — `interface/main.ts`
+
+- `FranchiseForm`·`defaultFranchiseForm`: 가맹 상세/등록 필드 (`authorityList` 기본 `['PDF','EXCEL']`, `contractStatus` 등).
+- `FranchiseUserForm`·`PostFranchiseUserApiForm`: 직원·본부 등록.
+- `PutFranchiseFranchiseIdBarobill`·`PostFranchiseFranchiseIdAligoApiForm`·`PostFranchiseStatementApiForm`: 모달 페이로드.
+
+---
+
+## 6. 교차 참조
+
+- 세금·바로빌 발행 화면: `page/tax/` 는 별도 라우트이나 `useGetFranchise` 등 동일 훅 사용 가능.
+- 본 문서 globs는 **`page/franchise`·`api/franchise`** 한정; 가맹 훅만 수정할 때는 import 목록으로 영향 범위를 grep 하는 것이 안전하다.

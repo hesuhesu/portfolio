@@ -1,0 +1,37 @@
+---
+description: "예약 모듈에서 참조하는 DB 테이블 목록"
+globs: "hanahearing_backend/**/reserve/**/*.java","hanahearing_backend/**/resources/mapper/reserve/**/*.xml"
+alwaysApply: false
+---
+
+# 예약 — 테이블 참조
+
+본 모듈의 Mapper XML에서 참조하는 DB 테이블 목록입니다. (모듈 내 영향 범위 파악용)
+
+## 테이블 목록
+
+| 테이블명 | 참조 위치 | 용도(한 줄) |
+|----------|-----------|-------------|
+| reserve | ReserveMapper.xml (insertReserve, updateReserve, getReserveForCustomerMiddleCard 등) | 예약 마스터·일시·상태 |
+| reserve_hearing_aid | ReserveMapper.xml (insertReserveHearingAidForInsert, deleteReserveHearingAid 등) | 예약-착용 보청기 연결 |
+| customer | ReserveMapper.xml (getReserveForCustomerMiddleCard, getReserveDetail) | 예약 고객명·생년월일 |
+| user | ReserveMapper.xml (getReserveForCustomerMiddleCard, getReserveDetail) | 담당자명 |
+| franchise | ReserveMapper.xml (getReserveForCustomerMiddleCard, getReserveDetail 등) | 가맹점명·시간 중복 검증 |
+| customer_hearing_aid | ReserveMapper.xml (getReserveForCustomerMiddleCard, getReserveDetail) | 예약 시 착용 보청기 정보 |
+
+---
+
+## Mapper XML 검증 (`ReserveMapper.xml`)
+
+| 쿼리 id | 테이블 |
+|---------|--------|
+| `insertReserve` | reserve |
+| `insertReserveHearingAidForInsert` / `insertReserveHearingAidForUpdate` | reserve_hearing_aid |
+| `updateReserve` / `updateReserveStatus` | reserve |
+| `deleteReserveHearingAid` | reserve_hearing_aid |
+| `deleteReserve` | reserve |
+| `getReserveForCustomerMiddleCard` | reserve, customer, user, franchise, reserve_hearing_aid, customer_hearing_aid |
+| `getReserveTimesForValidAt` | reserve |
+| `generateValidReserveAtReqBeforeUpdateReserveStatus` | reserve |
+| `getReserveDetail` | reserve, customer, user, franchise, reserve_hearing_aid, customer_hearing_aid |
+| `getFranchiseIdByReserveId` | reserve |

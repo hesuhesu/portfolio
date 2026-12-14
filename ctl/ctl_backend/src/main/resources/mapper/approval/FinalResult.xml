@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ctl.approval.mapper.FinalResultMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO final_result (
+            progress_status,
+            url,
+            is_delete,
+            created_at,
+            updated_at
+        ) VALUES (
+            #{progressStatus},
+            #{url},
+            COALESCE(#{isDelete}, 0),
+            NOW(),
+            NOW()
+        )
+    </insert>
+
+    <update id="markDeletedByProgressStatusId">
+        UPDATE final_result
+        SET is_delete = 1,
+            updated_at = NOW()
+        WHERE progress_status = #{progressStatusId}
+          AND COALESCE(is_delete, 0) = 0
+    </update>
+
+    <select id="findDailyReportByDeliveryNo" resultType="com.ctl.common.entity.DailyReportData">
+        SELECT
+            id,
+            delivery_no AS deliveryNo,
+            line_no AS lineNo,
+            order_no AS orderNo,
+            material_no AS materialNo,
+            description,
+            qty,
+            uom,
+            unit_price AS unitPrice,
+            extended_price AS extendedPrice,
+            coo,
+            hts,
+            track_number AS trackNumber,
+            ship_cntry AS shipCntry,
+            inco_term AS incoTerm,
+            hts_2000 AS hts2000,
+            shipping_plnt_std_cost AS shippingPlntStdCost
+        FROM daily_report_data
+        WHERE delivery_no = #{deliveryNo}
+        ORDER BY id ASC
+    </select>
+
+    <select id="findPartMasterRowIdsByPartNumbers" resultType="long">
+        SELECT DISTINCT r.id
+        FROM part_master_row r
+        INNER JOIN part_master_value pv ON pv.part_master_row_id = r.id
+        INNER JOIN part_master_column_def cd ON cd.id = pv.column_def_id
+        WHERE r.part_master_id = #{partMasterId}
+          AND cd.label = #{partNumberLabel}
+          AND pv.value IN
+          <foreach collection="partNumbers" item="partNumber" open="(" separator="," close=")">
+              #{partNumber}
+          </foreach>
+    </select>
+
+    <select id="findRowValueResByRowIds" resultType="com.ctl.company.dto.res.PartMasterRowValueRes">
+        SELECT
+            pv.part_master_row_id AS partMasterRowId,
+            cd.id AS columnDefId,
+            cd.label,
+            cd.data_type AS dataType,
+            pv.value
+        FROM part_master_value pv
+        INNER JOIN part_master_column_def cd ON cd.id = pv.column_def_id
+        WHERE pv.part_master_row_id IN
+        <foreach collection="rowIds" item="rowId" open="(" separator="," close=")">
+            #{rowId}
+        </foreach>
+        ORDER BY pv.part_master_row_id ASC, cd.id ASC
+    </select>
+
+</mapper>

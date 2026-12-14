@@ -1,0 +1,80 @@
+---
+description: mobile-customer — MobileLayout 고객조회·상세·등록(mobile/customer/*)·api/customer 재사용·PG 콜백(mobile/payment/result)·데스크톱 customer 교차
+globs: "hanahearing_frontend/src/page/mobile-customer/**/*.tsx","hanahearing_frontend/src/page/mobile-customer/**/*.ts","hanahearing_frontend/src/api/customer/**/*.ts"
+alwaysApply: false
+---
+
+# mobile-customer — 프론트엔드 가이드
+
+**앱 라우트**: [`RouterConfig.tsx`](../../../../hanahearing_frontend/src/router/RouterConfig.tsx) — `MobileLayout` 하위 **`mobile/customer/*`** → [`page/mobile-customer/MobileCustomer.tsx`](../../../../hanahearing_frontend/src/page/mobile-customer/MobileCustomer.tsx).  
+**접근 제어**: [`routeAccess/index.ts`](../../../../hanahearing_frontend/src/common/utils/routeAccess/index.ts) — 모바일 루트·`pathMatchesPrefix(pathname, \`${URL}/mobile/customer\`)`; 주문전용 가맹 계정은 **`mobile/order`·`mobile/customer`** 만 허용 (`isOrderOnlyFranchiseAccount`).  
+**헤더 진입**: [`mobile/Header.tsx`](../../../../hanahearing_frontend/src/common/layout/mobile/Header.tsx) — 「고객조회」→ `goToNavigation('mobile/customer/management', …)`.
+
+**정본 교차**:
+
+- REST·모듈 표·중간탭 API 네임스페이스는 **[`frontend/customer/guide.mdc`](../customer/guide.mdc)** (`api/customer/*`, `middleReserve`→`api/reserve`, `middleConsultation`, 타 도메인 `sale`·`experience`·`repair` 등) — 모바일은 **동일 API**를 쓰고, 네비게이션 경로만 `mobile/customer/...` 로 통일한다.
+- 백엔드 근거: [`backend/customer/guide.mdc`](../../backend/customer/guide.mdc).
+
+---
+
+## 1. 라우팅 (`MobileCustomer.tsx`)
+
+| 절대 경로(앱 베이스 제외)        | 컴포넌트                    | 비고                                   |
+| -------------------------------- | --------------------------- | -------------------------------------- |
+| `mobile/customer/management`     | `management/Management.tsx` | 고객 목록·검색 (`고객조회`)            |
+| `mobile/customer/management/:id` | `detail/Detail.tsx`         | 고객 상세 — 단일 세로 플로우(아래 2절) |
+| `mobile/customer/register`       | `register/Register.tsx`     | 고객 등록 (`register/left/DetailLeft`) |
+| `*`                              | → `not_found`               |                                        |
+
+데스크톱 [`page/customer/Customer.tsx`](../../../../hanahearing_frontend/src/page/customer/Customer.tsx) 의 **`/merge`·`/upload` 는 모바일 라우트에 없음**.
+
+### 1.1 PG·앱 결제 콜백 (레이아웃 바깥)
+
+| path                            | 컴포넌트                                                                                                                                                                               |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mobile/payment/result/:saleId` | [`detail/middle/mobilePayment/MobileCustomerPaymentResult.tsx`](../../../../hanahearing_frontend/src/page/mobile-customer/detail/middle/mobilePayment/MobileCustomerPaymentResult.tsx) |
+
+`RouterConfig` 에서 **`MobileLayout` 자식이 아닌** 최상위 `children` 에 매핑된다. 쿼리 `resultCode`·`gubun`·`merchantReserved2`(userId_customerId 파싱) 등으로 VAN 결과 처리 후, PWA일 때 [`useMobilePaymentResponse`](../../../../hanahearing_frontend/src/page/mobile-customer/detail/middle/mobilePayment/useMobilePaymentResponse.ts)·판매 확정 API를 거쳐 `mobile/customer/management/${customerId}?s=${saleId}` 로 복귀.
+
+---
+
+## 2. 고객 상세 UI 구조 (`detail/`)
+
+- **`Detail.tsx`**: 주석 처리로 **`DetailMiddle`·`DetailRight` 를 동일 파일에서 직접 렌더하지 않음** — 대신 [`default/Default.tsx`](../../../../hanahearing_frontend/src/page/mobile-customer/detail/left/default/Default.tsx)·[`modify/Modify.tsx`](../../../../hanahearing_frontend/src/page/mobile-customer/detail/left/modify/Modify.tsx) 가 각각 **`DetailMiddle`**·`Audiogram`을 **같은 세로 플로우에 포함**한다. 데스크톱 3열과 달리 **한 컬럼 모바일 레이아웃**이다.
+- **`CustomerDetailCommonDataProvider`**: [`detail/features/CustomerDetailCommonDataProvider.tsx`](../../../../hanahearing_frontend/src/page/mobile-customer/detail/features/CustomerDetailCommonDataProvider.tsx) — `defaultNavigateUrl: 'mobile/customer/management'` · `paramExcludeKeys: ['customerId']` (`Detail.tsx`).
+- **데이터**: `useGetCustomerCustomerId` → `getCustomerCustomerIdApi` (`api/customer`).
+
+---
+
+## 3. 고객 관리 (`management/`)
+
+- **검색 제출**: `searchParamsNavigation('mobile/customer/management', { …, pageNo: 1 }, false)` — [`Management.tsx`](../../../../hanahearing_frontend/src/page/mobile-customer/management/Management.tsx).
+- **목록**: `useGetCustomer` → `getCustomerApi`; 데스크톱과 동일 모듈 [`hooks/useGetCustomer.ts`](../../../../hanahearing_frontend/src/page/mobile-customer/management/hooks/useGetCustomer.ts).
+- **가맹 동기**: `franchiseIdAtom` 변경 시 쿼리·폼 `franchiseId` 갱신; 첫 마운트 한 번은 스킵(`skipInitialFranchiseAtomSync`). (데스크톱 `customer/management` 의 `9999` 전체 매장 예외 로직은 모바일 파일에 **없음**.)
+
+---
+
+## 4. API·훅 (요약)
+
+| 영역                                         | 위치                                                                                                                                                       |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 고객 CRUD·프로필·파일·서명 등                | `src/api/customer/*` — 상세 표는 **`frontend/customer/guide.mdc`**                                                                                         |
+| 중간탭 카드·예약·상담·판매·체험·수리·결제 훅 | `page/mobile-customer/detail/middle/hooks/**` — import 대상은 데스크톱 고객 상세와 동일 모듈(`api/sale`, `api/experience`, `api/repair`, `api/inquiry`, …) |
+
+[`management/hooks/usePostSmsSend.ts`](../../../../hanahearing_frontend/src/page/mobile-customer/management/hooks/usePostSmsSend.ts) — `page/customer/management/hooks/usePostSmsSend` **re-export** (주석: hooks → management → mobile-customer → page).
+
+---
+
+## 5. 타 화면에서의 딥링크
+
+- [`mobile-dashboard/features/DashboardCalendar.tsx`](../../../../hanahearing_frontend/src/page/mobile-dashboard/features/DashboardCalendar.tsx): 예약 카드 → `mobile/customer/management/${customerId}?rs=${reserveId}`
+- [`DetailMiddle` 카드들](../../../../hanahearing_frontend/src/page/mobile-customer/detail/middle/features/cards)(예: `CardSale`, `CardReserve`): `PUBLIC_URL` 기반 문자열로 동일 베이스 경로 사용.
+
+---
+
+## 6. 관련 규칙
+
+- 데스크톱 동기·모듈 표: [`frontend/customer/guide.mdc`](../customer/guide.mdc)
+- 고객 상세 카드 심층: [`frontend/sale-experience/customer-detail-cards.mdc`](../sale-experience/customer-detail-cards.mdc)
+- 가맹 ID: [`frontend/core/franchise-id-flow.mdc`](../core/franchise-id-flow.mdc)
+- 백엔드: [`backend/customer/guide.mdc`](../../backend/customer/guide.mdc), VAN·결제: [`backend/van/guide.mdc`](../../backend/van/guide.mdc)

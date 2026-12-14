@@ -1,0 +1,726 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.statistics.mapper.StatisticsMapper">
+
+	<sql id="getTurnoverFragment">
+		FROM
+		(
+		SELECT
+		TO_CHAR(COALESCE(h.modified_occurred_at, h.occurred_at), 'YYYY-MM') AS "month",
+		SUM(CASE WHEN h.type != 1 AND h.cancelled_at IS NULL THEN h.total_amount ELSE 0 END) AS
+		total_sale,
+		SUM(CASE WHEN h.type = 1 AND h.cancelled_at IS NULL AND h.is_deleted IS FALSE THEN
+		h.total_amount ELSE 0 END) AS
+		total_purchase,
+
+		<!-- 전체 조회 시 franchise_id를 NULL로 고정, 아니면 실제 값 -->
+		<choose>
+			<when test="franchiseId == null or franchiseId == -1">
+				NULL::integer AS franchise_id
+			</when>
+			<otherwise>
+				h.franchise_id
+			</otherwise>
+		</choose>
+
+		FROM sales_purchase_history h
+		<where>
+			<if test="startAt != null">
+				AND COALESCE(h.modified_occurred_at, h.occurred_at) <![CDATA[>=]]> #{startAt}::date
+			</if>
+			<if test="endAt != null">
+				AND COALESCE(h.modified_occurred_at, h.occurred_at) <![CDATA[<=]]> #{endAt}::date
+			</if>
+			<if test="franchiseId != null and franchiseId != -1">
+				<choose>
+					<when test="franchiseId == 0 or franchiseId == 9999">
+						AND (h.franchise_id = 0 OR h.franchise_id = 9999)
+					</when>
+					<otherwise>
+						AND h.franchise_id = #{franchiseId}
+					</otherwise>
+				</choose>
+			</if>
+		</where>
+
+		<!-- 전체 조회 시 franchise_id 제외하고 GROUP BY -->
+		GROUP BY TO_CHAR(COALESCE(h.modified_occurred_at, h.occurred_at), 'YYYY-MM')
+		<if test="franchiseId != null and franchiseId != -1">
+			, h.franchise_id
+		</if>
+
+		) AS t
+
+		LEFT JOIN franchise f ON f.franchise_id = t.franchise_id
+	</sql>
+	<select id="getTurnover">
+		SELECT SUM(t2.total_sale) AS total_sale,
+		CASE
+		WHEN #{role} = '3' THEN NULL
+		ELSE SUM(t2.total_purchase)
+		END AS total_purchase,
+		CASE
+		WHEN #{role} = '3' THEN NULL
+		ELSE SUM(t2.total_profit)
+		END AS total_profit,
+		CASE
+		WHEN #{role} = '3' THEN NULL
+		ELSE ROUND(AVG(t2.profit_rate), 2)
+		END AS average_profit_rate,
+		COUNT(t2.franchise_id) AS total
+		FROM (
+		SELECT
+		t.franchise_id,
+		t.total_sale AS total_sale,
+		t.total_purchase AS total_purchase,
+		(t.total_sale - t.total_purchase) AS total_profit,
+		(CASE WHEN t.total_sale > 0
+		THEN ROUND(((t.total_sale - t.total_purchase) / t.total_sale) * 100, 2)
+		ELSE 0 END) AS profit_rate
+		<include refid="getTurnoverFragment"/>) AS t2
+	</select>
+	<select id="getTurnoverItem">
+		SELECT t.month,
+		f.franchise_id,
+		f.center_name AS franchise_name,
+		t.total_sale AS sale_amount,
+		CASE
+		WHEN #{role} = '3' THEN NULL
+		ELSE t.total_purchase
+		END AS purchase_amount,
+		CASE
+		WHEN #{role} = '3' THEN NULL
+		ELSE (t.total_sale - t.total_purchase)
+		END AS profit_amount,
+		CASE
+		WHEN #{role} = '3' THEN NULL
+		ELSE (CASE WHEN t.total_sale > 0
+		THEN ROUND(((t.total_sale - t.total_purchase) / t.total_sale) * 100, 2)
+		ELSE 0 END)
+		END AS profit_rate
+		<include refid="getTurnoverFragment"/>
+		ORDER BY
+		<choose>
+			<when test="orderBy != null and orderBy != ''">
+				${orderBy}, f.center_name ASC
+			</when>
+			<otherwise>
+				t.month DESC, f.center_name ASC
+			</otherwise>
+		</choose>
+		<if test="!chartFlag">
+			LIMIT #{limit} OFFSET #{offset}
+		</if>
+	</select>
+
+	<sql id="categoryWhereFragment">
+		<if test="hearingAidInclude == true and hearingAidExclude == false">
+			AND
+			(
+			NOT EXISTS (
+			SELECT 1
+			FROM purchase p
+			JOIN orders o ON o.orders_id = p.orders_id
+			JOIN orders_item oi ON oi.orders_id = o.orders_id
+			JOIN product pd ON pd.product_id = oi.product_id
+			WHERE h.ref_table_name = 'purchase'
+			AND h.ref_table_pk = p.purchase_id
+			AND (
+			pd.category_id IS NULL
+			OR pd.category_id != 1
+			)
+			)
+
+			OR
+
+			NOT EXISTS (
+			SELECT 1
+			FROM sale s
+			JOIN sale_detail sd ON sd.sale_id = s.sale_id
+			JOIN product pd ON pd.product_id = sd.product_id
+			WHERE h.ref_table_name = 'sale'
+			AND h.ref_table_pk = s.sale_id
+			AND (
+			pd.category_id IS NULL
+			OR pd.category_id != 1
+			)
+			)
+
+			OR
+
+			NOT EXISTS(
+			SELECT 1
+			FROM experience e
+			JOIN experience_detail ed ON e.experience_id = ed.experience_id
+			JOIN product pd ON pd.product_id = ed.product_id
+			WHERE h.ref_table_name = 'experience'
+			AND h.ref_table_pk = e.experience_id
+			AND (
+			pd.category_id IS NULL
+			OR pd.category_id != 1
+			)
+			)
+			)
+		</if>
+
+		<if test="hearingAidInclude == false and hearingAidExclude == true">
+			AND
+			(
+			EXISTS (
+			SELECT 1
+			FROM purchase p
+			JOIN orders o ON o.orders_id = p.orders_id
+			JOIN orders_item oi ON oi.orders_id = o.orders_id
+			JOIN product pd ON pd.product_id = oi.product_id
+			WHERE h.ref_table_name = 'purchase'
+			AND h.ref_table_pk = p.purchase_id
+			AND (
+			pd.category_id IS NULL
+			OR pd.category_id != 1
+			)
+			)
+
+			OR
+
+			EXISTS(
+			SELECT 1
+			FROM sale s
+			JOIN sale_detail sd ON sd.sale_id = s.sale_id
+			JOIN product pd ON pd.product_id = sd.product_id
+			WHERE h.ref_table_name = 'sale'
+			AND h.ref_table_pk = s.sale_id
+			AND (
+			pd.category_id IS NULL
+			OR pd.category_id != 1
+			)
+			)
+
+			OR
+
+			EXISTS(
+			SELECT 1
+			FROM experience e
+			JOIN experience_detail ed ON e.experience_id = ed.experience_id
+			JOIN product pd ON pd.product_id = ed.product_id
+			WHERE h.ref_table_name = 'experience'
+			AND h.ref_table_pk = e.experience_id
+			AND (
+			pd.category_id IS NULL
+			OR pd.category_id != 1
+			)
+			)
+			)
+		</if>
+	</sql>
+
+	<sql id="getTurnoverDetailFragment">
+		FROM sales_purchase_history h
+		LEFT JOIN purchase p ON h.type = 1 AND p.purchase_id = h.ref_table_pk
+		<where>
+			AND (
+			h.type != 1
+			OR h.is_deleted = false
+			)
+
+			<if test="type != null and type == 1">
+				AND h.type = 1
+			</if>
+			<if test="type != null and type == 2">
+				AND h.type != 1
+			</if>
+			AND COALESCE(h.modified_occurred_at, h.occurred_at)::date
+			BETWEEN #{startAt}::date AND #{endAt}::date
+			<!-- 전체(-1/null): 조건 없음 / 본부(0,9999): 둘 다 포함 / 그 외: 해당 가맹점만 -->
+			<if test="franchiseId != null and franchiseId != -1">
+				<choose>
+					<when test="franchiseId == 0 or franchiseId == 9999">
+						AND (h.franchise_id = 0 OR h.franchise_id = 9999)
+					</when>
+					<otherwise>
+						AND h.franchise_id = #{franchiseId}
+					</otherwise>
+				</choose>
+			</if>
+			<include refid="categoryWhereFragment"/>
+			<if test="repair == true">
+				AND h.type = 3
+			</if>
+		</where>
+	</sql>
+	<select id="getTurnoverDetail">
+		SELECT
+		COUNT(*) AS total,
+		COALESCE(SUM(CASE WHEN h.type = 1 AND h.cancelled_at IS NULL THEN h.total_amount ELSE 0 END), 0)
+		AS total_purchase_amount,
+		COALESCE(SUM(CASE WHEN h.type != 1 AND h.cancelled_at IS NULL THEN h.total_amount ELSE 0 END),
+		0) AS total_sale_amount
+		<include refid="getTurnoverDetailFragment"/>
+	</select>
+	<select id="getTurnoverDetailItem">
+		SELECT h.sales_purchase_history_id,
+		COALESCE(h.modified_occurred_at, h.occurred_at)::date AS occurred_at,
+		h.type,
+		h.details,
+		h.content,
+		h.total_amount,
+		h.payment_type,
+		h.unique_no,
+		h.approval_no,
+		h.is_cancel_skip_van,
+		h.cancelled_at,
+		(p.orders_id IS NULL AND p.returns_id IS NULL) AS is_not_ordered,
+		(p.returns_id IS NOT NULL) AS is_returned,
+		h.is_deleted
+		<include refid="getTurnoverDetailFragment"/>
+		ORDER BY
+		<choose>
+			<when test="orderBy != null and orderBy != ''">
+				${orderBy}, h.sales_purchase_history_id DESC
+			</when>
+			<otherwise>
+				COALESCE(h.modified_occurred_at, h.occurred_at) DESC, h.sales_purchase_history_id DESC
+			</otherwise>
+		</choose>
+		<if test="excel == false">
+			LIMIT #{limit} OFFSET #{offset}
+		</if>
+	</select>
+
+	<sql id="getMarginManufacturerFragment">
+		FROM product p
+		JOIN sale_detail sd ON sd.product_id = p.product_id
+		JOIN sale s ON s.sale_id = sd.sale_id
+		<where>
+			AND p.manufacturer_id = #{manufacturerId}
+			AND s.sale_status = 'PAID'
+			<if test="startDate != null">
+				AND s.sale_date <![CDATA[>=]]> #{startDate}::date
+			</if>
+			<if test="endDate != null">
+				AND s.sale_date <![CDATA[<=]]> #{endDate}::date
+			</if>
+		</where>
+		group by p.product_id
+	</sql>
+	<select id="getMarginManufacturerItem">
+		SELECT p.product_id,
+		p.product_name,
+		p.hq_price AS original_price,
+		COUNT(sd.sale_detail_id) AS sale_count,
+		SUM(sd.pay_amount) AS sale_amount,
+		SUM(sd.pay_amount) - (p.hq_price * COUNT(sd.sale_detail_id)) AS margin_amount,
+		(SUM(sd.pay_amount) - (p.hq_price * COUNT(sd.sale_detail_id)))
+		/ NULLIF((p.hq_price * COUNT(sd.sale_detail_id)), 0) * 100 AS margin_rate
+		<include refid="getMarginManufacturerFragment"/>
+		<choose>
+			<when test="orderBy != null and orderBy != ''">
+				ORDER BY ${orderBy}
+			</when>
+			<when test="sort == 1">
+				ORDER BY margin_amount ASC
+			</when>
+			<when test="sort == 2">
+				ORDER BY margin_amount DESC
+			</when>
+			<when test="sort == 3">
+				ORDER BY margin_rate ASC
+			</when>
+			<when test="sort == 4">
+				ORDER BY margin_rate DESC
+			</when>
+			<otherwise>
+				ORDER BY p.product_id ASC
+			</otherwise>
+		</choose>
+		<if test="!chartFlag">
+			LIMIT #{limit} OFFSET #{offset}
+		</if>
+	</select>
+	<select id="getMarginManufacturerCount">
+		SELECT COUNT(*)
+		FROM (SELECT COUNT(p.product_id)
+		<include refid="getMarginManufacturerFragment"/>) AS t
+	</select>
+	<select id="getMarginManufacturer">
+		SELECT SUM(sale_count) AS total_sale_count,
+		SUM(original_price * sale_count) AS total_original_price,
+		SUM(sale_amount) AS total_sale_amount,
+		SUM(sale_amount) - SUM(original_price * sale_count) AS total_margin_amount,
+		SUM(margin_rate) / SUM(sale_count) AS average_margin_rate
+		FROM (SELECT
+		p.hq_price AS original_price,
+		COUNT(sd.sale_detail_id) AS sale_count,
+		SUM(sd.pay_amount) AS sale_amount,
+		(SUM(sd.pay_amount) - (p.hq_price * COUNT(sd.sale_detail_id)))
+		/ NULLIF((p.hq_price * COUNT(sd.sale_detail_id)), 0) * 100 AS margin_rate
+		<include refid="getMarginManufacturerFragment"/>) AS t
+	</select>
+
+	<sql id="getMarginFranchiseFragment">
+		FROM product p
+		JOIN sale_detail sd ON sd.product_id = p.product_id
+		JOIN sale s ON s.sale_id = sd.sale_id
+		<where>
+			<!-- 전체(-1/null): 조건 없음 / 본부(0,9999): 둘 다 포함 / 그 외: 해당 가맹점만 -->
+			<if test="franchiseId != null and franchiseId != -1">
+				<choose>
+					<when test="franchiseId == 0 or franchiseId == 9999">
+						AND (s.franchise_id = 0 OR s.franchise_id = 9999)
+					</when>
+					<otherwise>
+						AND s.franchise_id = #{franchiseId}
+					</otherwise>
+				</choose>
+			</if>
+			AND s.sale_status = 'PAID'
+			<if test="startDate != null">
+				AND s.sale_date <![CDATA[>=]]> #{startDate}::date
+			</if>
+			<if test="endDate != null">
+				AND s.sale_date <![CDATA[<=]]> #{endDate}::date
+			</if>
+		</where>
+		group by p.product_id
+	</sql>
+	<select id="getMarginFranchiseItem">
+		SELECT p.product_id,
+		p.product_name,
+		p.hq_price AS original_price,
+		COUNT(sd.sale_detail_id) AS sale_count,
+		SUM(sd.pay_amount) AS sale_amount,
+		SUM(sd.pay_amount) - (p.hq_price * COUNT(sd.sale_detail_id)) AS margin_amount,
+		(SUM(sd.pay_amount) - (p.hq_price * COUNT(sd.sale_detail_id)))
+		/ NULLIF((p.hq_price * COUNT(sd.sale_detail_id)), 0) * 100 AS margin_rate
+		<include refid="getMarginFranchiseFragment"/>
+		<choose>
+			<when test="orderBy != null and orderBy != ''">
+				ORDER BY ${orderBy}
+			</when>
+			<when test="sort == 1">
+				ORDER BY margin_amount ASC
+			</when>
+			<when test="sort == 2">
+				ORDER BY margin_amount DESC
+			</when>
+			<when test="sort == 3">
+				ORDER BY margin_rate ASC
+			</when>
+			<when test="sort == 4">
+				ORDER BY margin_rate DESC
+			</when>
+			<otherwise>
+				ORDER BY p.product_id ASC
+			</otherwise>
+		</choose>
+		<if test="!chartFlag">
+			LIMIT #{limit} OFFSET #{offset}
+		</if>
+	</select>
+	<select id="getMarginFranchiseCount">
+		SELECT COUNT(*)
+		FROM (SELECT COUNT(p.product_id)
+		<include refid="getMarginFranchiseFragment"/>) AS t
+	</select>
+	<select id="getMarginFranchise">
+		SELECT SUM(sale_count) AS total_sale_count,
+		SUM(original_price * sale_count) AS total_original_price,
+		SUM(sale_amount) AS total_sale_amount,
+		SUM(sale_amount) - SUM(original_price * sale_count) AS total_margin_amount,
+		SUM(margin_rate) / SUM(sale_count) AS average_margin_rate
+		FROM (SELECT
+		p.hq_price AS original_price,
+		COUNT(sd.sale_detail_id) AS sale_count,
+		SUM(sd.pay_amount) AS sale_amount,
+		(SUM(sd.pay_amount) - (p.hq_price * COUNT(sd.sale_detail_id)))
+		/ NULLIF((p.hq_price * COUNT(sd.sale_detail_id)), 0) * 100 AS margin_rate
+		<include refid="getMarginFranchiseFragment"/>) AS t
+	</select>
+
+	<sql id="getProfitFragment">
+		FROM sales_purchase_history h
+		<where>
+			<if test="startDate != null">
+				AND COALESCE(h.modified_occurred_at, h.occurred_at) <![CDATA[>=]]> #{startDate}::date
+			</if>
+			<if test="endDate != null">
+				AND COALESCE(h.modified_occurred_at, h.occurred_at) <![CDATA[<=]]> #{endDate}::date
+			</if>
+		</where>
+	</sql>
+	<select id="getProfit">
+		SELECT t.total_sale,
+		t.total_purchase,
+		(t.total_sale - t.total_purchase) AS total_profit,
+		(CASE WHEN t.total_sale > 0
+		THEN ROUND(((t.total_sale - t.total_purchase) / t.total_sale) * 100, 2)
+		ELSE 0 END) AS average_profit_rate
+		FROM (
+		SELECT
+		SUM(CASE WHEN h.type != 1 AND h.cancelled_at IS NULL THEN h.total_amount ELSE 0 END) AS
+		total_sale,
+		SUM(CASE WHEN h.type = 1 AND h.cancelled_at IS NULL AND h.is_deleted IS FALSE THEN
+		h.total_amount ELSE 0 END) AS
+		total_purchase
+		<include refid="getProfitFragment"/>
+		) AS t
+	</select>
+	<select id="getProfitItem">
+		SELECT
+		t.franchise_id,
+		f.center_name AS franchise_name,
+		t.total_sale AS sale_amount,
+		t.total_purchase AS purchase_amount,
+		(t.total_sale - t.total_purchase) AS profit_amount,
+		(CASE WHEN t.total_sale > 0
+		THEN ROUND(((t.total_sale - t.total_purchase) / t.total_sale) * 100, 2)
+		ELSE 0 END) AS profit_rate
+		FROM (
+		SELECT
+		h.franchise_id,
+		SUM(CASE WHEN h.type != 1 THEN h.total_amount ELSE 0 END) AS total_sale,
+		SUM(CASE WHEN h.type = 1 THEN h.total_amount ELSE 0 END) AS total_purchase
+		<include refid="getProfitFragment"/>
+		GROUP BY h.franchise_id
+		) AS t
+		LEFT JOIN franchise f ON f.franchise_id = t.franchise_id
+		<choose>
+			<when test="orderBy != null and orderBy != ''">
+				ORDER BY ${orderBy}
+			</when>
+			<when test="sort == 1">
+				ORDER BY profit_amount ASC, profit_rate ASC
+			</when>
+			<when test="sort == 2">
+				ORDER BY profit_amount DESC, profit_rate DESC
+			</when>
+			<otherwise>
+				ORDER BY t.franchise_id ASC
+			</otherwise>
+		</choose>
+		<if test="!chartFlag">
+			LIMIT #{limit} OFFSET #{offset}
+		</if>
+	</select>
+	<select id="getProfitCount">
+		SELECT COUNT(*) FROM (
+		SELECT h.franchise_id
+		<include refid="getProfitFragment"/>
+		GROUP BY h.franchise_id
+		) AS c
+	</select>
+
+	<select id="getCustomerRegisterStat">
+		SELECT f.franchise_id,
+		f.center_name AS franchise_name,
+		COUNT(c.customer_id) AS amount
+		FROM franchise f
+		JOIN customer c ON c.franchise_id = f.franchise_id
+		<where>
+			<if test="startDate != null">
+				AND c.created_at <![CDATA[>=]]> #{startDate}::date
+			</if>
+			<if test="endDate != null">
+				AND c.created_at <![CDATA[<=]]> #{endDate}::date
+			</if>
+		</where>
+		GROUP BY f.franchise_id
+		<choose>
+			<when test="sort == 0">
+				ORDER BY f.franchise_id ASC
+			</when>
+			<when test="sort == 1">
+				ORDER BY amount ASC
+			</when>
+			<when test="sort == 2">
+				ORDER BY amount DESC
+			</when>
+		</choose>
+	</select>
+
+	<select id="getCustomerTaskDaily">
+		WITH reserve_daily AS (
+		SELECT DATE(rs.created_at) AS dt, COUNT(*) AS reserve_cnt
+		FROM reserve rs
+		<where>
+			<if test="startDate != '' and startDate != null">
+				AND rs.created_at <![CDATA[>=]]> #{startDate}::date
+			</if>
+			<if test="endDate != '' and endDate != null">
+				AND rs.created_at <![CDATA[<=]]> #{endDate}::date
+			</if>
+			<if test="franchiseId != null and franchiseId != 9999 and franchiseId != -1">
+				AND franchise_id = #{franchiseId}
+			</if>
+		</where>
+		GROUP BY DATE(rs.created_at)
+		),
+		sale_daily AS (
+		SELECT DATE(s.created_date) AS dt, COUNT(*) AS sale_cnt
+		FROM sale s
+		<where>
+			<if test="startDate != '' and startDate != null">
+				AND s.created_date <![CDATA[>=]]> #{startDate}::date
+			</if>
+			<if test="endDate != '' and endDate != null">
+				AND s.created_date <![CDATA[<=]]> #{endDate}::date
+			</if>
+			<if test="franchiseId != null and franchiseId != 9999 and franchiseId != -1">
+				AND franchise_id = #{franchiseId}
+			</if>
+		</where>
+		GROUP BY DATE(s.created_date)
+		),
+		repair_daily AS (
+		SELECT DATE(rp.created_date) AS dt, COUNT(*) AS repair_cnt
+		FROM repair rp
+		<where>
+			<if test="startDate != '' and startDate != null">
+				AND rp.created_date <![CDATA[>=]]> #{startDate}::date
+			</if>
+			<if test="endDate != '' and endDate != null">
+				AND rp.created_date <![CDATA[<=]]> #{endDate}::date
+			</if>
+			<if test="franchiseId != null and franchiseId != 9999 and franchiseId != -1">
+				AND franchise_id = #{franchiseId}
+			</if>
+		</where>
+		GROUP BY DATE(rp.created_date)
+		),
+		experience_daily AS (
+		SELECT DATE(e.created_at) AS dt, COUNT(*) AS experience_cnt
+		FROM experience e
+		<where>
+			<if test="startDate != '' and startDate != null">
+				AND e.created_at <![CDATA[>=]]> #{startDate}::date
+			</if>
+			<if test="endDate != '' and endDate != null">
+				AND e.created_at <![CDATA[<=]]> #{endDate}::date
+			</if>
+			<if test="franchiseId != null and franchiseId != 9999 and franchiseId != -1">
+				AND franchise_id = #{franchiseId}
+			</if>
+		</where>
+		GROUP BY DATE(e.created_at)
+		)
+
+		SELECT
+		d.dt AS "date",
+		COALESCE(r.reserve_cnt, 0) AS reserve_count,
+		COALESCE(s.sale_cnt, 0) AS sale_count,
+		COALESCE(rp.repair_cnt, 0) AS repair_count,
+		COALESCE(e.experience_cnt, 0) AS experience_count
+		FROM (
+		SELECT generate_series(#{startDate}::date, #{endDate}::date, interval '1 day')::date AS dt
+		) d
+		LEFT JOIN reserve_daily r ON d.dt = r.dt
+		LEFT JOIN sale_daily s ON d.dt = s.dt
+		LEFT JOIN repair_daily rp ON d.dt = rp.dt
+		LEFT JOIN experience_daily e ON d.dt = e.dt
+		<choose>
+			<when test="sort == 0">
+				ORDER BY d.dt ASC
+			</when>
+			<when test="sort == 1">
+				ORDER BY d.dt DESC
+			</when>
+		</choose>
+	</select>
+
+	<select id="getCustomerTaskFranchise">
+		SELECT
+		f.franchise_id,
+		f.center_name AS franchise_name,
+		COALESCE(r.reserve_count, 0) AS reserve_count,
+		COALESCE(s.sale_count, 0) AS sale_count,
+		COALESCE(rp.repair_count, 0) AS repair_count,
+		COALESCE(e.experience_count, 0) AS experience_count
+		FROM franchise f
+		LEFT JOIN (
+		SELECT franchise_id, COUNT(*) AS reserve_count
+		FROM reserve rs
+		<where>
+			<if test="startDate != '' and startDate != null">
+				AND rs.created_at <![CDATA[>=]]> #{startDate}::date
+			</if>
+			<if test="endDate != '' and endDate != null">
+				AND rs.created_at <![CDATA[<=]]> #{endDate}::date
+			</if>
+		</where>
+		GROUP BY franchise_id
+		) r ON r.franchise_id = f.franchise_id
+		LEFT JOIN (
+		SELECT franchise_id, COUNT(*) AS sale_count
+		FROM sale s
+		<where>
+			<if test="startDate != '' and startDate != null">
+				AND s.created_date <![CDATA[>=]]> #{startDate}::date
+			</if>
+			<if test="endDate != '' and endDate != null">
+				AND s.created_date <![CDATA[<=]]> #{endDate}::date
+			</if>
+		</where>
+		GROUP BY franchise_id
+		) s ON s.franchise_id = f.franchise_id
+		LEFT JOIN (
+		SELECT franchise_id, COUNT(*) AS repair_count
+		FROM repair rp
+		<where>
+			<if test="startDate != '' and startDate != null">
+				AND rp.created_date <![CDATA[>=]]> #{startDate}::date
+			</if>
+			<if test="endDate != '' and endDate != null">
+				AND rp.created_date <![CDATA[<=]]> #{endDate}::date
+			</if>
+		</where>
+		GROUP BY franchise_id
+		) rp ON rp.franchise_id = f.franchise_id
+		LEFT JOIN (
+		SELECT franchise_id, COUNT(*) AS experience_count
+		FROM experience e
+		<where>
+			<if test="startDate != '' and startDate != null">
+				AND e.created_at <![CDATA[>=]]> #{startDate}::date
+			</if>
+			<if test="endDate != '' and endDate != null">
+				AND e.created_at <![CDATA[<=]]> #{endDate}::date
+			</if>
+		</where>
+		GROUP BY franchise_id
+		) e ON e.franchise_id = f.franchise_id
+		<choose>
+			<when test="sort == 0">
+				ORDER BY f.franchise_id ASC
+			</when>
+			<when test="sort == 1">
+				ORDER BY reserve_count ASC
+			</when>
+			<when test="sort == 2">
+				ORDER BY reserve_count DESC
+			</when>
+			<when test="sort == 3">
+				ORDER BY sale_count ASC
+			</when>
+			<when test="sort == 4">
+				ORDER BY sale_count DESC
+			</when>
+			<when test="sort == 5">
+				ORDER BY repair_count ASC
+			</when>
+			<when test="sort == 6">
+				ORDER BY repair_count DESC
+			</when>
+			<when test="sort == 7">
+				ORDER BY experience_count ASC
+			</when>
+			<when test="sort == 8">
+				ORDER BY experience_count DESC
+			</when>
+			<otherwise>
+				ORDER BY f.franchise_id ASC
+			</otherwise>
+		</choose>
+	</select>
+</mapper>

@@ -1,0 +1,141 @@
+---
+description: "고객(customer) 도메인 — 고객 CRUD·중간탭·병합·업로드·AI상담·통화 AI·서비스여정 API 경계 요약 (L1)"
+globs: "hanahearing_backend/**/customer/**/*.java","hanahearing_backend/**/resources/mapper/customer/**/*.xml","hanahearing_backend/**/call/history/mapper/CallHistoryCustomerPhoneNumberMapper.java","hanahearing_backend/**/common/valid/AuthValidator.java"
+alwaysApply: false
+---
+
+# 고객(customer) — 로직 요약 (L1)
+
+근거 코드: `com.hanahearing.customer` 패키지 및 `mapper/customer/*.xml`.  
+**서비스 여정** 상세(API· reconcile·규칙 엔진·첨부)는 [`service-journey.mdc`](service-journey.mdc) 정본.  
+**통화 AI 분류** 저장소·파일 규칙·pending 플로우는 [`call-ai-classification.mdc`](call-ai-classification.mdc) 정본.
+
+---
+
+## 1. 컨트롤러·베이스 경로
+
+| Controller                         | `@RequestMapping`             | Service / 비고                                                                               |
+| ---------------------------------- | ----------------------------- | -------------------------------------------------------------------------------------------- |
+| `CustomerController`               | `/api/customer`               | `CustomerService`, `CustomerAudiogramService`                                                |
+| `CustomerMiddleController`         | `/api/customer/middle`        | `CustomerMiddleService`                                                                      |
+| `CustomerMergeController`          | `/api/customer/merge`         | `CustomerMergeService`                                                                       |
+| `CustomerConsultController`        | `/api/customer/consult`       | `CustomerConsultService`                                                                     |
+| `CustomerUploadController`         | `/api/customer/upload`        | `CustomerUploadService`, 일부 `CustomerService`                                              |
+| `CustomerKAphabFormAController`    | `/api/customer`               | `CustomerKAphabFormAService`                                                                 |
+| `CustomerServiceJourneyController` | `/api/customer`               | `ServiceJourneyService` — `@PreAuthorize("@authValidator.validateAuthCustomerId(...)")` 다수 |
+| `CustomerCallAiController`         | `/api/customer`               | `CallAiClassificationService`                                                                |
+| `CallManagerRecordingController`   | `/api/callmanager/recordings` | 동일 `CallAiClassificationService` — 녹음/전사 업로드 (`SecurityConfig`에서 permit)          |
+
+---
+
+## 2. REST API 요약
+
+### 2.1 `CustomerController` (`/api/customer`)
+
+| 메서드            | 경로                                                        | 요약                                                                                     |
+| ----------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| GET               | ``                                                          | `getCustomerList` — `SearchCustomerReq`, 생일 등 `CustomerService.getCustomerTodayBirth` |
+| GET               | `sms/{franchiseId}`                                         | SMS용 고객 검색                                                                          |
+| GET               | `charge/{franchiseId}`                                      | 담당자 목록 `getChargeList`                                                              |
+| GET               | `/{customerId}`                                             | 상세 `getCustomerDetail`                                                                 |
+| POST              | ``                                                          | 고객 등록 `createCustomer`                                                               |
+| POST              | `/{customerId}`                                             | 수정                                                                                     |
+| POST              | `/profilePhoto/{customerId}` (multipart)                    | 프로필 사진                                                                              |
+| DELETE            | `/profilePhoto/{customerId}`                                | 프로필 삭제                                                                              |
+| POST              | `/sign/{customerId}` (multipart)                            | 서명 파일                                                                                |
+| POST              | `/file/{customerId}/{fileType}` (multipart)                 | 일반 첨부 — `CommonFileManager` 연동 경로는 `CustomerService` 내                         |
+| DELETE            | `/{customerId}`                                             | 고객 삭제                                                                                |
+| DELETE            | `/file/{customerFileId}`                                    | 첨부 삭제                                                                                |
+| POST/DELETE       | `/customerHearingAid`, `/customerHearingAid/{id}`           | 보청기 연결 CRUD                                                                         |
+| POST              | `/termsAgreement/{customerId}`                              | 약관 동의 UPSERT                                                                         |
+| POST              | `excel`                                                     | 엑셀 내보내기 등(스트림 응답)                                                            |
+| GET~DELETE        | `/{customerId}/audiogram`, `/audiograms`, `/audiogram/{id}` | 청력도 — `CustomerAudiogramService` 위임                                                 |
+| POST/PATCH/DELETE | `/{customerId}/memo`, `/memo`                               | 고객 메모 — `customer_memo` (`CustomerMapper`)                                           |
+
+### 2.2 `CustomerMiddleController` (`GET /api/customer/middle`)
+
+- `getCustomerMiddleCard(GetCustomerMiddleCardReq)` — 탭 코드(`tab`)에 따라 예약·상담·수리·통화·판매·체험 카드를 각 도메인 서비스에서 조회 후 시간순 병합 (`ReserveService`, `ConsultationService`, `RepairService`, `CallHistoryService`, `SaleService`, `ExperienceService`). 메모는 `CustomerService` 경유.
+
+### 2.3 `CustomerMergeController` (`/api/customer/merge`)
+
+| 메서드 | 경로             | 요약                                                                                                                                                                                                                                 |
+| ------ | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| GET    | `/{franchiseId}` | `findDuplicateCustomers` — 쿼리 `CustomerDuplicateReq`                                                                                                                                                                               |
+| POST   | ``               | `mergeCustomers(representativeId, targetIds)` — 코드상 `representativeId`에 **`@RequestParam`/`@RequestBody` 어노테이션 없음**(클라이언트는 쿼리 파라미터 등 스프링 기본 바인딩에 의존할 수 있음). 본문은 `List<Long>` 대상 고객 ID. |
+
+### 2.4 `CustomerConsultController` (`/api/customer/consult`)
+
+| 메서드 | 경로            | 요약                                    |
+| ------ | --------------- | --------------------------------------- |
+| GET    | ``              | 상담 목록 검색 `getCustomerConsultList` |
+| POST   | `/{customerId}` | AI 상담 분석 저장 `analyzeConsult`      |
+
+### 2.5 `CustomerUploadController` (`/api/customer/upload`)
+
+| 메서드 | 경로                        | 요약                                               |
+| ------ | --------------------------- | -------------------------------------------------- |
+| GET    | `/sample`                   | 업로드 양식 엑셀 스트림                            |
+| GET    | `/unmappedList`             | 미매칭 보청기 목록                                 |
+| POST   | `/excel` (multipart `file`) | 파싱 후 일괄 등록 플로우 (`CustomerUploadService`) |
+| GET    | `/file/{historyId}`         | 업로드 이력 파일 등                                |
+
+### 2.6 `CustomerKAphabFormAController`
+
+| 메서드 | 경로                               | 요약        |
+| ------ | ---------------------------------- | ----------- |
+| GET    | `/{customerId}/k-aphab/form-a`     | 스냅샷 조회 |
+| PUT    | `/{customerId}/k-aphab/form-a`     | 저장        |
+| GET    | `/{customerId}/k-aphab/form-a/pdf` | PDF 응답    |
+
+### 2.7 `CustomerServiceJourneyController`
+
+| 메서드 | 경로                                                   | 요약                                     |
+| ------ | ------------------------------------------------------ | ---------------------------------------- |
+| GET    | `/{customerId}/service-journey`                        | 전체 여정 조회                           |
+| PUT    | `/{customerId}/service-journey/focus`                  | 포커스 UPSERT (`customer_journey_focus`) |
+| POST   | `/{customerId}/service-journey/reconcile`              | reconcile + AUTO rule 평가               |
+| PATCH  | `.../steps/{stepNo}/checklist`                         | 현재 스텝 체크리스트만                   |
+| PATCH  | `.../scheduled-date`, `.../memo`, `.../force-complete` | 스텝 부가 정보                           |
+| POST   | `.../steps/{stepNo}/attachments` (multipart)           | 첨부 업로드                              |
+| DELETE | `.../service-journey/attachments/{attachmentId}`       | 첨부 소프트 삭제                         |
+| POST   | `/{customerId}/service-journey/retrack`                | 재트래킹                                 |
+
+상세는 [`service-journey.mdc`](service-journey.mdc).
+
+### 2.8 `CustomerCallAiController` · `CallManagerRecordingController`
+
+- Pending 목록·상세·confirm·reject: `/api/customer/call-ai/pending*` — [`call-ai-classification.mdc`](call-ai-classification.mdc).
+- CallManager 업로드: `/api/callmanager/recordings/audio|transcript` — 별도 API 키 검증 없음(데스크톱 callManager가 내부망/로컬에서 호출하는 전제, 엔드포인트는 permit).
+
+---
+
+## 3. 서비스·타 모듈 진입점
+
+### 3.1 `CustomerService`
+
+- **영속성**: `CustomerMapper` 중심 — 고객·연락처·주소·보청기·파일·약관·메모 등.
+- **조회 보조**: `ProductMapper`(제품명), `FranchiseMapper`/`FranchiseService`, `SaleMapper`, `ExperienceMapper`, `InventoryMapper`(체험 재고 등).
+- **파일**: `CommonFileManager.saveFile` / `deleteFile` / `getFileUrl` 정적 호출 — 저장 경로·도메인 규칙은 [`backend/core/checklist.mdc`](../core/checklist.mdc) 및 파일관리 도메인과 정합.
+
+### 3.2 `CustomerMergeService`
+
+- `CustomerMergeMapper`로 다수 자식 테이블 `customer_id` 일괄 갱신.
+- **통화 연락처 매핑**: `CallHistoryCustomerPhoneNumberMapper`(패키지 `call.history`) — 병합 후 통화–전화번호 관계 정합.
+
+### 3.3 `CustomerMiddleService`
+
+- 고객 상세 **중간 탭** 타임라인 전용 오케스트레이션; 도메인별 카드 DTO는 `sale`, `experience`, `consultation`, `reserve`, `repair`, `call.history`에서 수집.
+
+### 3.4 서비스 여정 reconcile 컨텍스트
+
+- `ServiceJourneyReconcileContextLoader`가 예약·상담·판매·체험·파일·SMS·`CustomerKAphabFormAMapper`, **`CustomerKIoiHaMapper`(step12 완료 플래그)** 등을 조합 — 상세는 `service-journey*.mdc` 및 `ServiceJourneyReconcileContextLoader` 소스.
+
+---
+
+## 4. Mapper·테이블 정본
+
+- 테이블 전개·Mapper 파일별 id: 동일 폴더 [`tables.mdc`](tables.mdc).
+
+---
+
+**검증일**: 2026-04-18 — 위 컨트롤러·`CustomerService`(상단 의존성)·`CustomerMiddleService`·`CustomerMergeService`·`CallManagerRecordingController`·`mapper/customer/*.xml` 기준.

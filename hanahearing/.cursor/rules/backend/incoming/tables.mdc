@@ -1,0 +1,39 @@
+---
+description: "입고 모듈에서 참조하는 DB 테이블 목록"
+globs: "hanahearing_backend/**/incoming/**/*.java","hanahearing_backend/**/resources/mapper/incoming/**/*.xml"
+alwaysApply: false
+---
+
+# 입고 — 테이블 참조
+
+본 모듈의 Mapper XML에서 참조하는 DB 테이블 목록입니다. (모듈 내 영향 범위 파악용)
+
+## 테이블 목록
+
+| 테이블명 | 참조 위치 | 용도(한 줄) |
+|----------|-----------|-------------|
+| incoming | IncomingMapper.xml (getIncomingList, insertIncoming, updateIncoming, markIncomingAsDeleted 등) | 입고 마스터 |
+| orders | IncomingMapper.xml (JOIN, getOrderActiveList, updateOrderStatus 등) | 주문 정보 |
+| "user" | IncomingMapper.xml (JOIN) | 담당자명 |
+| franchise | IncomingMapper.xml (JOIN) | 가맹점명 |
+| inventory | IncomingMapper.xml (서브쿼리, getInventoryListByIncomingId, updateInventoryForIncoming 등) | 입고 품목/재고 |
+| product | IncomingMapper.xml (JOIN) | 상품 정보 |
+| manufacturer | IncomingMapper.xml (JOIN, 서브쿼리) | 제조사명 |
+| orders_item | IncomingMapper.xml (getOrderItemListByOrdersId, getPendingOrderItemList 등) | 주문 품목 |
+| product_category | IncomingMapper.xml (JOIN) | 카테고리명 |
+| orders_item_document | IncomingMapper.xml (JOIN) | 주문 품목 문서(색상 등) |
+| customer_hearing_aid | IncomingMapper.xml (updateCustomerHearingAidSerialByInventory, updateCustomerHearingAidSideByInventory) | 입고 시 고객 보청기 시리얼/측 정보 갱신 |
+| sale_detail | IncomingMapper.xml (UPDATE … FROM) | 입고–판매 상세 연결 |
+
+## Mapper 근거 (검증용)
+
+`IncomingMapper.xml` 기준 테이블 등장 위치:
+
+- **incoming** — `getIncomingList`, `insertIncoming`, `updateIncoming`, `markIncomingAsDeleted`, `getIncomingTodayIndex`, `getOrdersIdByIncoming`, `getIncomingDetail` 등
+- **orders** — 목록·상세 JOIN, `updateOrderStatus`, `getOrderActiveList`, `getOrderItemListByOrdersId` 서브 조건
+- **"user"** — 목록·상세·주문 목록 담당자 JOIN
+- **franchise** — 가맹점명; 재고 서브쿼리 내 `franchise`
+- **inventory** — 입고별 상품 요약 서브쿼리, 상세 품목, pending/입고 이력, 취소 시 `nullifyInventoryByIncomingId`
+- **product**, **manufacturer**, **product_category** — 검색·품목·이력 조회 JOIN
+- **orders_item**, **orders_item_document** — 주문 품목·문서(색상)
+- **customer_hearing_aid**, **sale_detail** — `updateCustomerHearingAidSerialByInventory`, `updateCustomerHearingAidSideByInventory`

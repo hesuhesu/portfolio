@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hanahearing_mobile.ema.mapper.EmaMapper">
+
+    <insert id="insertScheduledSendTimes" parameterType="java.util.List">
+        INSERT INTO mo_ema_daily_scheduled_send_time (daily_sequence, send_time)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.dailySequence}, #{item.sendTime})
+        </foreach>
+    </insert>
+
+    <select id="selectTodayScheduledSendTimes" resultType="com.hanahearing_mobile.ema.domain.EmaDailyScheduledSendTime">
+        SELECT ema_daily_scheduled_send_time_id, daily_sequence, send_time
+        FROM mo_ema_daily_scheduled_send_time
+        WHERE DATE(send_time) = CURRENT_DATE
+        ORDER BY daily_sequence ASC
+    </select>
+
+    <select id="findEmaByAppCodeAndDate" resultType="com.hanahearing_mobile.ema.domain.Ema">
+        SELECT e.ema_id, e.app_code_id, e.ema_date, e.created_at
+        FROM mo_ema e
+        JOIN mo_app_code ac ON e.app_code_id = ac.app_code_id
+        WHERE ac.code = #{appCode}
+          AND e.ema_date = #{emaDate}
+    </select>
+
+    <select id="selectAppCodeIdByCode" resultType="java.lang.Long">
+        SELECT app_code_id
+        FROM mo_app_code
+        WHERE code = #{appCode}
+    </select>
+
+    <select id="selectFileNamingContextByAppCode"
+            resultType="com.hanahearing_mobile.ema.dto.EmaFileNamingRow">
+        SELECT f.center_name AS centerName,
+               c.name        AS customerName
+        FROM mo_app_code ac
+        JOIN customer c ON c.customer_id = ac.customer_id
+        JOIN franchise f ON f.franchise_id = c.franchise_id
+        WHERE ac.code = #{appCode}
+        LIMIT 1
+    </select>
+
+    <select id="findRoundByEmaIdAndSequence" resultType="com.hanahearing_mobile.ema.domain.EmaRound">
+        SELECT ema_round_id, ema_id, daily_sequence, start_at, end_at, created_at
+        FROM mo_ema_round
+        WHERE ema_id = #{emaId}
+          AND daily_sequence = #{dailySequence}
+        ORDER BY ema_round_id DESC
+        LIMIT 1
+    </select>
+
+    <!-- 연습 등 — end_at NULL인 진행 중 round (완료분과 구분) -->
+    <select id="findActiveRoundByEmaIdAndSequence" resultType="com.hanahearing_mobile.ema.domain.EmaRound">
+        SELECT ema_round_id, ema_id, daily_sequence, start_at, end_at, created_at
+        FROM mo_ema_round
+        WHERE ema_id = #{emaId}
+          AND daily_sequence = #{dailySequence}
+          AND end_at IS NULL
+        ORDER BY ema_round_id DESC
+        LIMIT 1
+    </select>
+
+    <insert id="insertEma" parameterType="com.hanahearing_mobile.ema.domain.Ema" useGeneratedKeys="true" keyProperty="emaId">
+        INSERT INTO mo_ema (app_code_id, ema_date)
+        VALUES (#{appCodeId}, #{emaDate})
+    </insert>
+
+    <insert id="insertRound" parameterType="com.hanahearing_mobile.ema.domain.EmaRound" useGeneratedKeys="true" keyProperty="emaRoundId">
+        INSERT INTO mo_ema_round (ema_id, daily_sequence, start_at)
+        VALUES (#{emaId}, #{dailySequence}, #{startAt})
+    </insert>
+
+    <update id="updateRoundStartAt">
+        UPDATE mo_ema_round
+        SET start_at = #{startAt}
+        WHERE ema_round_id = #{emaRoundId}
+    </update>
+
+    <!-- 설문 응답 제출 -->
+
+    <insert id="insertEmaItems" parameterType="java.util.List">
+        INSERT INTO mo_ema_item (ema_round_id, ema_question_item_id)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.emaRoundId}, #{item.emaQuestionItemId})
+        </foreach>
+    </insert>
+
+    <update id="updateRoundEndAt">
+        UPDATE mo_ema_round
+        SET end_at = #{endAt}
+        WHERE ema_round_id = #{emaRoundId}
+    </update>
+
+    <update id="clearRoundEndAt">
+        UPDATE mo_ema_round
+        SET end_at = NULL
+        WHERE ema_round_id = #{emaRoundId}
+    </update>
+
+    <delete id="deleteEmaItemsByRoundId">
+        DELETE FROM mo_ema_item
+        WHERE ema_round_id = #{emaRoundId}
+    </delete>
+
+    <insert id="insertEmaComment">
+        INSERT INTO mo_ema_comment (ema_round_id, comment, comment_updated_at)
+        VALUES (#{emaRoundId}, #{comment}, now())
+    </insert>
+
+    <insert id="upsertEmaComment">
+        INSERT INTO mo_ema_comment (ema_round_id, comment, comment_updated_at)
+        VALUES (#{emaRoundId}, #{comment}, now())
+        ON CONFLICT (ema_round_id) DO UPDATE
+            SET comment = #{comment},
+                comment_updated_at = now()
+    </insert>
+
+    <select id="selectEmaCommentCountByRoundId" resultType="int">
+        SELECT COUNT(*) FROM mo_ema_comment WHERE ema_round_id = #{emaRoundId}
+    </select>
+
+    <insert id="insertEmaFile" parameterType="com.hanahearing_mobile.ema.domain.EmaFile" useGeneratedKeys="true" keyProperty="emaFileId">
+        INSERT INTO mo_ema_file (ema_round_id, file_key, file_url, file_orgname, file_type)
+        VALUES (#{emaRoundId}, #{fileKey}, #{fileUrl}, #{fileOrgName}, #{fileType})
+    </insert>
+
+    <!-- [보류] 질문 마스터 데이터(mo_ema_question/item/branch) INSERT 미시드 — 슬라이드 #41 기반 데이터 확정 후 구현 예정 -->
+    <!-- 설문 질문 전체 조회 -->
+    <select id="selectAllQuestions" resultType="com.hanahearing_mobile.ema.domain.EmaQuestion">
+        SELECT ema_question_id AS emaQuestionId,
+               code,
+               text,
+               is_start AS isStart,
+               is_multi_response AS isMultiResponse,
+               created_at AS createdAt,
+               updated_at AS updatedAt
+        FROM mo_ema_question
+        ORDER BY ema_question_id ASC
+    </select>
+
+    <select id="selectAllQuestionItems" resultType="com.hanahearing_mobile.ema.domain.EmaQuestionItem">
+        SELECT ema_question_item_id, ema_question_id, text, created_at, updated_at
+        FROM mo_ema_question_item
+        ORDER BY ema_question_id ASC, ema_question_item_id ASC
+    </select>
+
+    <select id="selectAllBranches" resultType="com.hanahearing_mobile.ema.domain.EmaQuestionBranch">
+        SELECT ema_question_branch_id AS emaQuestionBranchId,
+               ema_question_id AS emaQuestionId,
+               next_ema_question_id AS nextEmaQuestionId,
+               is_default AS isDefault,
+               condition_type AS conditionType,
+               priority,
+               created_at AS createdAt,
+               updated_at AS updatedAt
+        FROM mo_ema_question_branch
+        ORDER BY ema_question_id ASC, priority ASC
+    </select>
+
+    <select id="selectAllBranchItems" resultType="com.hanahearing_mobile.ema.domain.EmaQuestionBranchItem">
+        SELECT ema_question_branch_id, ema_question_item_id
+        FROM mo_ema_question_branch_item
+    </select>
+
+    <!-- 기록 요약 조회 -->
+
+    <select id="selectSummaryItems" resultType="com.hanahearing_mobile.ema.dto.response.EmaSummaryRow">
+        SELECT e.ema_id, r.daily_sequence, e.ema_date,
+               q.ema_question_id, q.code AS questionCode, q.text AS questionText,
+               qi.ema_question_item_id AS itemId, qi.text AS itemText
+        FROM mo_ema_round r
+        JOIN mo_ema e ON r.ema_id = e.ema_id
+        JOIN mo_app_code ac ON e.app_code_id = ac.app_code_id
+        JOIN mo_ema_item i ON r.ema_round_id = i.ema_round_id
+        JOIN mo_ema_question_item qi ON i.ema_question_item_id = qi.ema_question_item_id
+        JOIN mo_ema_question q ON qi.ema_question_id = q.ema_question_id
+        WHERE ac.code = #{appCode}
+          AND e.ema_date = #{emaDate}
+          AND r.daily_sequence = #{dailySequence}
+        ORDER BY q.ema_question_id, qi.ema_question_item_id
+    </select>
+
+    <select id="selectCommentByRoundId" resultType="string">
+        SELECT comment
+        FROM mo_ema_comment
+        WHERE ema_round_id = #{emaRoundId}
+    </select>
+
+    <select id="selectCommentRecordUrlByRoundId" resultType="string">
+        SELECT 'mo_ema/' || file_key
+        FROM mo_ema_file
+        WHERE ema_round_id = #{emaRoundId}
+          AND file_type = 'EMA_COMMENT_RECORD'
+        ORDER BY ema_file_id DESC
+        LIMIT 1
+    </select>
+
+    <!-- 캘린더 월별 조회 -->
+
+    <select id="selectCalendarSummary" resultType="com.hanahearing_mobile.ema.dto.response.EmaCalendarRow">
+        SELECT e.ema_date,
+               COUNT(r.ema_round_id) AS totalRounds,
+               COUNT(r.end_at)       AS completedRounds
+        FROM mo_ema e
+        JOIN mo_app_code ac ON e.app_code_id = ac.app_code_id
+        LEFT JOIN mo_ema_round r ON e.ema_id = r.ema_id
+            AND r.daily_sequence BETWEEN 1 AND 4
+        WHERE ac.code = #{appCode}
+          AND e.ema_date &gt;= #{startDate}
+          AND e.ema_date &lt;= #{endDate}
+        GROUP BY e.ema_date
+        ORDER BY e.ema_date ASC
+    </select>
+
+    <!-- 캘린더 일별 조회 -->
+
+    <select id="selectScheduledSendTimesByDate" resultType="com.hanahearing_mobile.ema.domain.EmaDailyScheduledSendTime">
+        SELECT ema_daily_scheduled_send_time_id, daily_sequence, send_time
+        FROM mo_ema_daily_scheduled_send_time
+        WHERE DATE(send_time) = #{emaDate}
+        ORDER BY daily_sequence ASC
+    </select>
+
+    <select id="selectRoundsByAppCodeAndDate" resultType="com.hanahearing_mobile.ema.domain.EmaRound">
+        SELECT r.ema_round_id, r.ema_id, r.daily_sequence, r.start_at, r.end_at, r.created_at
+        FROM mo_ema_round r
+        JOIN mo_ema e ON r.ema_id = e.ema_id
+        JOIN mo_app_code ac ON e.app_code_id = ac.app_code_id
+        WHERE ac.code = #{appCode}
+          AND e.ema_date = #{emaDate}
+          AND r.daily_sequence BETWEEN 1 AND 4
+        ORDER BY r.daily_sequence ASC
+    </select>
+
+    <!-- 차수별 상세 기록 조회 -->
+
+    <select id="selectRoundDetailItems" resultType="com.hanahearing_mobile.ema.dto.response.EmaRoundDetailRow">
+        SELECT e.ema_id, r.daily_sequence, e.ema_date,
+               st.send_time AS sendTime,
+               r.start_at AS startAt,
+               r.end_at AS endAt,
+               q.ema_question_id, q.code AS questionCode, q.text AS questionText,
+               qi.ema_question_item_id AS itemId, qi.text AS itemText
+        FROM mo_ema_round r
+        JOIN mo_ema e ON r.ema_id = e.ema_id
+        JOIN mo_app_code ac ON e.app_code_id = ac.app_code_id
+        LEFT JOIN mo_ema_daily_scheduled_send_time st
+            ON DATE(st.send_time) = e.ema_date AND st.daily_sequence = r.daily_sequence
+        JOIN mo_ema_item i ON r.ema_round_id = i.ema_round_id
+        JOIN mo_ema_question_item qi ON i.ema_question_item_id = qi.ema_question_item_id
+        JOIN mo_ema_question q ON qi.ema_question_id = q.ema_question_id
+        WHERE r.ema_round_id = #{emaRoundId}
+          AND ac.code = #{appCode}
+        ORDER BY q.ema_question_id, qi.ema_question_item_id
+    </select>
+
+    <!-- FCM 알림 -->
+
+    <select id="selectUnsentScheduledSendTimes"
+            resultType="com.hanahearing_mobile.ema.domain.EmaDailyScheduledSendTime">
+        SELECT ema_daily_scheduled_send_time_id, daily_sequence, send_time
+        FROM mo_ema_daily_scheduled_send_time
+        WHERE notification_sent_at IS NULL
+          AND DATE(send_time) = CURRENT_DATE
+        ORDER BY daily_sequence ASC
+    </select>
+
+    <update id="markNotificationSent">
+        UPDATE mo_ema_daily_scheduled_send_time
+        SET notification_sent_at = now()
+        WHERE daily_sequence = #{dailySequence}
+          AND send_time = #{sendTime}
+          AND notification_sent_at IS NULL
+    </update>
+
+    <select id="countCompletedRoundsByAppCodeId" resultType="int">
+        SELECT COUNT(*)
+        FROM mo_ema_round r
+        JOIN mo_ema e ON r.ema_id = e.ema_id
+        WHERE e.app_code_id = #{appCodeId}
+          AND r.end_at IS NOT NULL
+          AND r.daily_sequence BETWEEN 1 AND 4
+    </select>
+
+</mapper>

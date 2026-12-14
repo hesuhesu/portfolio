@@ -1,0 +1,63 @@
+---
+description: "사용자 모듈에서 참조하는 DB 테이블 목록"
+globs: "hanahearing_backend/**/user/**/*.java","hanahearing_backend/**/resources/mapper/user/**/*.xml"
+alwaysApply: false
+---
+
+# 사용자 — 테이블 참조
+
+본 모듈의 Mapper XML에서 참조하는 DB 테이블 목록입니다. (모듈 내 영향 범위 파악용)
+
+## 테이블 목록
+
+| 테이블명 | 참조 위치 | 용도(한 줄) |
+|----------|-----------|-------------|
+| user | UserMapper.xml (readUserByLoginId, getUserInfo, insertUser, updatePassword 등 - "user") | 사용자 CRUD·로그인·권한·상태 관리 |
+| user_franchise | UserMapper.xml (findById, insertUserFranchiseMapping, findFranchiseIdsByUserId 등) | 사용자-가맹점 매핑 조회·등록 |
+| franchise | UserMapper.xml (findByFranchiseSTORECount, findFranchiseByUser, readPendingUser 등) | 가맹점 정보 조인 |
+| user_manufacturer | UserMapper.xml (findById, findAllUsers 등), UserManufacturerMapper.xml (selectManufacturersByUserId, insertUserManufacturers 등) | 사용자-제조사 매핑 CRUD |
+| manufacturer | UserMapper.xml (findById, findByRoleAndStatus 등), UserManufacturerMapper.xml (selectManufacturersByUserId) | 제조사명 조인 |
+| role_permission | UserMapper.xml (findPermissionsByRoleName) | 역할별 권한 조회 |
+| permission | UserMapper.xml (findPermissionsByRoleName) | 권한 마스터 조인 |
+| user_terms_agreement | UserMapper.xml (insertUserTermsAgreementWithSignature), TermsMapper.xml (findUserTermsAgreements, insertUserTermsAgreementFull 등) | 약관 동의 저장·조회 |
+| terms | TermsMapper.xml (findAllTerms) | 약관 목록 조회 |
+| user_file | UserMapper.xml (selectUserFilesByType, createUserFile, deleteUserFilesByType) | 사용자 첨부파일 CRUD |
+
+---
+
+## Mapper XML 검증 근거
+
+아래는 `FROM` / `JOIN` / `INSERT` / `UPDATE` 기준으로 추린 테이블과 대표 쿼리 id이다.
+
+### `UserMapper.xml`
+
+| 테이블 | 쿼리 id (예) |
+|--------|----------------|
+| user | readUserByLoginId, getUserInfo, insertUser, updatePassword, readPendingUser, updateUserStatus, … |
+| user_franchise | findByFranchiseSTORECount, findById, readPendingUser, insertUserFranchiseMapping, findFranchiseIdsByUserId, findStoreOwnerIdByFranchiseId, findFranchiseIdByUserId |
+| franchise | findByFranchiseSTORECount, findById, readPendingUser, findFranchiseByUser |
+| user_manufacturer | findById, findAllUsers |
+| manufacturer | findById, findAllUsers |
+| role_permission, permission | findPermissionsByRoleName |
+| user_terms_agreement | insertUserTermsAgreementWithSignature |
+| user_file | selectUserFilesByType, deleteUserFilesByType, createUserFile |
+
+**검증 필요·고아 쿼리**: `updateUserProfile` 은 **`UserMapper` 인터페이스에 메서드 없음**. `findByRoleAndStatus`, `findPendingEmployeesByFranchiseIds` 는 **Java 호출처 없음**.
+
+### `TermsMapper.xml`
+
+| 테이블 | 쿼리 id |
+|--------|---------|
+| terms | findAllTerms |
+| user_terms_agreement | findUserTermsAgreements, insertUserTermsAgreementFull, insertUserTermsAgreementSimple |
+
+`insertUserTermsAgreementFull` 은 **`TermsService` 등에서 호출하지 않음** (`Simple`·회원가입 경로 위주).
+
+### `UserManufacturerMapper.xml`
+
+| 테이블 | 쿼리 id |
+|--------|---------|
+| user_manufacturer | selectManufacturersByUserId, insertUserManufacturers, deleteByUserId |
+| manufacturer | selectManufacturersByUserId |
+
+**타 모듈**: `FranchiseService` 가 `UserManufacturerMapper` 직접 사용 (본 패키지 `UserService` 는 미사용).

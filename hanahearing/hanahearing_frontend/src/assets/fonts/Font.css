@@ -1,0 +1,41 @@
+@font-face {
+  font-weight: 800;
+  font-family: 'Pretendard-ExtraBold';
+  src: url('./Pretendard-ExtraBold.ttf') format('truetype');
+}
+
+@font-face {
+  font-weight: 600;
+  font-family: 'Pretendard-SemiBold';
+  src: url('./Pretendard-SemiBold.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Pretendard-Bold';
+  font-weight: 700;
+  src: url('./Pretendard-Bold.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Pretendard-Light';
+  font-weight: 300;
+  src: url('./Pretendard-Light.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Pretendard-Thin';
+  font-weight: 100;
+  src: url('./Pretendard-Thin.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Pretendard-Regular';
+  font-weight: 400;
+  src: url('./Pretendard-Regular.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Pretendard-Medium';
+  font-weight: 500;
+  src: url('./Pretendard-Medium.woff2') format('woff2');
+}

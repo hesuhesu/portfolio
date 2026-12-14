@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hanahearing_mobile.mycare.mapper.CareJourneyMapper">
+
+	<!-- PC selectLatestActiveJourneyByCustomer — 고객당 최신 활성 여정 1건 -->
+	<select id="selectLatestActiveJourneyByCustomer"
+		resultType="com.hanahearing_mobile.mycare.dto.CareJourneyRow">
+		SELECT service_journey_id AS serviceJourneyId,
+		       customer_id        AS customerId,
+		       current_step_no    AS currentStepNo,
+		       completed_at       AS completedAt
+		FROM service_journey
+		WHERE customer_id = #{customerId}
+		  AND deleted_at IS NULL
+		ORDER BY service_journey_id DESC
+		LIMIT 1
+	</select>
+
+	<select id="selectJourneySteps"
+		resultType="com.hanahearing_mobile.mycare.dto.CareJourneyStepRow">
+		SELECT journey_step_id AS journeyStepId,
+		       step_no         AS stepNo,
+		       scheduled_date  AS scheduledDate,
+		       step_memo       AS stepMemo,
+		       started_at      AS startedAt,
+		       completed_at    AS completedAt
+		FROM journey_step
+		WHERE service_journey_id = #{serviceJourneyId}
+		ORDER BY step_no
+	</select>
+
+</mapper>

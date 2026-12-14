@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.healingsam.angeljournal.user.verification.email.mapper.EmailVerificationMapper">
+
+    <select id="findByOid">
+        SELECT *
+        FROM email_verification
+        WHERE oid = #{oid}
+    </select>
+
+    <!--  이메일 주소로 조회  -->
+    <select id="findByEmail">
+        SELECT *
+        FROM (SELECT oid,
+                     CONVERT(
+					    AES_DECRYPT(
+					        UNHEX(email),
+					        '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+					    )
+					USING utf8mb4) AS email,
+					CONVERT(
+					    AES_DECRYPT(
+					        UNHEX(code),
+					        '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+					    )
+					USING utf8mb4) AS code,
+                     expire_dt,
+                     verified_yn,
+                     regist_dt,
+                     update_dt,
+                     verified_dt
+              FROM ilg1004.email_verification) r
+        WHERE r.email = #{email}
+    </select>
+
+    <!--  이메일 주소, 코드로 조회  -->
+    <select id="findByEmailAndCode">
+        SELECT *
+        FROM (SELECT oid,
+                     CONVERT(
+						    AES_DECRYPT(
+						        UNHEX(email),
+						        '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+						    )
+					USING utf8mb4) AS email,
+					CONVERT(
+					    AES_DECRYPT(
+					        UNHEX(code),
+					        '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+					    )
+					USING utf8mb4) AS code,
+                     expire_dt,
+                     verified_yn,
+                     regist_dt,
+                     update_dt,
+                     verified_dt
+              FROM ilg1004.email_verification) r
+        WHERE r.email = #{email}
+          AND r.code = #{code}
+    </select>
+
+    <!--  이메일 인증 요청 정보 생성  -->
+    <insert id="insertEmailVerification" useGeneratedKeys="true" keyProperty="oid">
+        INSERT INTO email_verification(email, code, expire_dt, verified_yn, regist_dt, update_dt,
+                                       verified_dt)
+        VALUES (HEX(AES_ENCRYPT(#{email},
+                                '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}')),
+                HEX(AES_ENCRYPT(#{code},
+                                '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}')),
+                DATE_ADD(NOW(), INTERVAL 10 MINUTE), 'N', NOW(), NOW(), null)
+    </insert>
+
+    <!--  update  -->
+    <update id="updateEmailVerification">
+        UPDATE email_verification
+        SET code        = HEX(AES_ENCRYPT(#{code},
+                                          '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}')),
+            expire_dt   = #{expireDt},
+            verified_yn = #{verifiedYn},
+            update_dt   = NOW(),
+            verified_dt = #{verifiedDt}
+        WHERE email = HEX(AES_ENCRYPT(#{email},
+                                      '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'))
+    </update>
+
+</mapper>

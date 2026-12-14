@@ -1,0 +1,186 @@
+---
+description: 프론트엔드 PR 체크리스트 - React/TypeScript 개발 규칙
+globs:
+  - "hanahearing_frontend/**/*.tsx"
+  - "hanahearing_frontend/**/*.ts"
+  - "hanahearing_frontend/**/*.jsx"
+  - "hanahearing_frontend/**/*.js"
+  - "hanahearing_frontend/**/*.css"
+  - "hanahearing_frontend/**/*.scss"
+alwaysApply: false
+---
+
+# 프론트엔드 코드 리뷰 체크리스트
+
+PR 제출 전에 다음 항목들을 확인하세요.
+
+## 1. 프로젝트 구조
+
+### 폴더 구조
+
+- 페이지 컴포넌트가 `page/[domain]/` 폴더에 배치되어 있는가?
+- Feature 컴포넌트가 `features/` 폴더에 분리되어 있는가?
+- 커스텀 훅이 `hooks/` 폴더에 분리되어 있는가?
+- 타입 정의가 `interface/` 폴더에 분리되어 있는가?
+- API 함수가 `api/[domain]/` 폴더에 배치되어 있는가?
+
+### 파일 배치
+
+- 공통 컴포넌트는 `common/component/` 폴더에 있는가?
+- 공통 훅은 `common/hooks/` 폴더에 있는가?
+- 전역 상태는 `common/state/` 폴더에 정의되어 있는가?
+
+## 2. 네이밍 규칙
+
+### 파일명
+
+- 컴포넌트 파일명이 PascalCase인가? (예: `CustomerList.tsx`)
+- 훅 파일명이 `use` 접두사로 시작하는가? (예: `useGetCustomerList.tsx`)
+- API 파일명이 camelCase인가? (예: `index.ts`, `consult.ts`)
+
+### 함수명
+
+- API 함수가 `[method][Resource][Action]Api` 패턴인가?
+  - 예: `getCustomerApi`, `postCustomerCustomerIdApi`
+- 이벤트 핸들러가 `handle` 또는 `on` 접두사를 사용하는가?
+  - 예: `handleSubmit`, `onClick`
+- Boolean 함수/변수가 `is`, `has`, `can` 접두사를 사용하는가?
+  - 예: `isLoading`, `hasAuthority`
+
+### 타입/인터페이스명
+
+- Form 타입이 `Form` 접미사를 사용하는가? (예: `CustomerSearchForm`)
+- Item 타입이 `Item` 접미사를 사용하는가? (예: `CustomerItem`)
+- Props 타입이 명확하게 정의되어 있는가? (예: `Props`, `FilterProps`)
+
+## 3. 컴포넌트 패턴
+
+### 구조
+
+- Import 순서가 정리되어 있는가?
+  1. React 관련
+  2. 외부 라이브러리
+  3. 공통 모듈
+  4. 로컬 모듈
+- Props 타입이 명확하게 정의되어 있는가?
+
+### 페이지 컴포넌트 (Container)
+
+- 데이터 로직과 상태 관리만 담당하는가?
+- UI 렌더링은 Feature 컴포넌트에 위임했는가?
+- FormProvider를 사용하여 폼 컨텍스트를 제공하는가?
+
+### Feature 컴포넌트 (Presentational)
+
+- Props로 데이터를 전달받는가?
+- 직접 API 호출을 하지 않는가?
+- 이벤트를 부모 컴포넌트에 위임하는가?
+- useFormContext를 사용하여 폼에 접근하는가?
+
+## 4. 상태 관리
+
+### Jotai
+
+- 전역 상태가 Jotai Atom으로 정의되어 있는가?
+- Atom 읽기만 필요한 경우 `useAtomValue`를 사용하는가?
+- Atom 쓰기만 필요한 경우 `useSetAtom`을 사용하는가?
+
+### React Query
+
+- 서버 데이터가 React Query로 관리되는가?
+- QueryKey가 명확하게 정의되어 있는가?
+  - 예: `['customerList', params]`
+- `enabled` 옵션으로 조건부 실행을 설정했는가?
+- 응답 코드가 `'0000'`인지 확인하는가?
+- 에러 발생 시 `Error`를 throw 하는가?
+
+### React Hook Form
+
+- 폼 상태가 React Hook Form으로 관리되는가?
+- FormProvider를 사용하여 폼 컨텍스트를 제공하는가?
+- defaultValues가 상수로 분리되어 있는가?
+
+## 5. API 연동
+
+### API 함수
+
+- `try-catch`로 감싸고 `err?.response`를 반환하는가?
+- FormData 사용 시 `Content-Type: multipart/form-data` 헤더를 설정했는가?
+- 파일 다운로드는 `responseType: 'blob'`를 설정했는가?
+
+### React Query 훅
+
+- useQuery 또는 useMutation으로 구현했는가?
+- 성공 시 `res?.data?.code === '0000'`를 확인하는가?
+- 실패 시 에러 메시지를 throw 하는가?
+
+### 전역 스피너 · 쓰기 API (필수)
+
+- **쓰기 API는 `useMutation` 훅의 `mutationFn`에서만** `*Api()`를 호출했는가? (`App.tsx` `MutationCache` → 전역 `<Spinner />`)
+- `handleModal` **warning 확인 `callback` 안에서 `await postXxxApi()` 직접 호출**하지 않았는가? → `mutateAsync`를 Promise로 반환하는 패턴 — [`global-spinner-mutation.mdc`](global-spinner-mutation.mdc)
+- 스피너를 끄는 경우만 `meta: { skipGlobalLoading: true }` + 사유 주석을 달았는가?
+
+### Mutation 호출 스타일 (useMutation)
+
+- **성공/실패 처리(쿼리 무효화, 모달 닫기, 토스트/에러 메시지)는 훅의 `onSuccess`/`onError`에서만 수행하는가?**
+- 컴포넌트에서는 `mutate(payload)`만 호출하고, `mutate(payload, { onSuccess, ... })` 형태로 콜백을 넘기지 않는가?
+- **확인 모달에서 쓰기가 필요할 때**만 예외: `callback: () => someMutateAsync(payload)` (CustomModal이 Promise 완료까지 대기)
+- 예: 훅에서 `onSuccess` 시 `invalidateQueries`, `resetModal`, `handleModal` 호출 → 컴포넌트는 `mutate({ ... })`만 호출
+
+## 6. 라우팅
+
+- URL 경로가 `/[domain]/[action]` 형식인가?
+- URL 파라미터가 단수형인가? (예: `customerId`, `saleId`)
+- 절대 경로를 사용하는가? (상대 경로 금지)
+- useNavigate를 사용하는가?
+- **Private 경로 UX 가드**: role·직접 URL 허용을 바꿀 때 `common/utils/menuList.ts`와 **`common/utils/routeAccess/`**(`index` 재export)를 함께 맞췄는가? — 상세는 **`frontend/core/route-access-layout-guard.mdc`**
+
+## 7. 스타일링
+
+- Bootstrap 클래스를 우선 사용했는가?
+- 인라인 스타일 대신 클래스를 사용했는가?
+- 반응형 클래스를 적용했는가? (예: `col-md-6`, `d-md-block`)
+
+## 8. 공통 패턴
+
+### 필터·검색 파라미터 (franchiseId / atom·localStorage 동기화)
+
+- **useFranchiseIdForFilter** 사용 시, 훅에서 **반환된 `setSearchParams`**를 반드시 사용하는가?
+  - `useDynamicSearchParams`의 setter는 `setSearchParamsBase` 등으로 받고, 훅에는 `setSearchParams: setSearchParamsBase`로 넘긴 뒤, **반환된 `setSearchParams`**를 `useFormSyncSearchParams`, `onSubmit` 등 검색 파라미터를 갱신하는 모든 곳에 사용하는가?
+- **동기화 시점**: 검색이 수행된 시점(즉 `setSearchParams`가 호출되어 URL이 갱신될 때)에만 atom·localStorage가 반영되도록 했는가?
+  - 셀렉트만 바꾸고 검색(제출)하지 않은 경우에는 atom/localStorage를 갱신하면 안 됨. (다른 페이지로 이동 시 마지막으로 **검색했던** 센터가 유지되어야 함.)
+  - order/search처럼 셀렉트 변경 시 바로 검색이 수행되는 페이지에서는, 래핑된 `setSearchParams`를 `useFormSyncSearchParams('franchiseId', ...)`에 넘기면 그 호출 시점에만 동기화됨.
+- **URL에 franchiseId가 없을 때** 다른 페이지에서 선택한 값을 유지하려면, `useDynamicSearchParams(..., { whenFranchiseIdMissingDontSetAll: true })`를 사용하고 defaultValues의 franchiseId는 `null`로 두는 것을 권장.
+- 참고: `common/hooks/useFranchiseIdForFilter.ts`, `page/order/search/Search.tsx`.
+
+### 모달
+
+- useModal 훅을 사용하는가?
+- 모달 타입이 적절하게 설정되어 있는가? (`alert`, `warning`, `error`, `confirm`)
+- 커스텀 UI(폼·표 등)는 `type: ''` + `*Inner.tsx` 분리·`CustomModal` 일원화 — 상세는 **`frontend/core/modal.mdc`**
+
+### 파일 업로드/다운로드
+
+- FormData를 사용하는가?
+- useDownloadFile 훅을 사용하는가?
+- **이미지·정적 파일 `<img src>` / 새 탭 URL**: 브라우저는 **Authorization 헤더를 붙이지 않음**. 보호된 `/api/...` 바이너리 URL을 `src`에 쓰지 말 것. 이 프로젝트는 공개 **`/hanahearingFile/{domain}/{fileKey}`** (`SecurityConfig` 화이트리스트) + `REACT_APP_FILE_SERVER_URL` 조립이 일반적 — 도메인별 계약은 백엔드·해당 `*_file` 테이블과 맞출 것.
+- **첨부 미리보기 모달**: 파일 서버 URL이면 `FileServerPreviewModalInner` 재사용, 확장자는 `fileExtensionUtils`·`isPdfFile` — 상세 [`file-preview.mdc`](file-preview.mdc)
+- **`common.css` 유틸 이름 확인**: 예) `mw-620px`는 실제 **`min-width: 620px !important`** — “최대 너비”가 필요하면 `maxWidth`·Bootstrap max 유틸 등으로 **의미를 다시 확인**할 것.
+
+## 9. 코드 품질
+
+### TypeScript
+
+- 타입이 명확하게 정의되어 있는가?
+- `any` 타입 사용을 최소화했는가?
+
+### 가독성
+
+- 함수가 단일 책임 원칙을 따르는가?
+- 변수명이 명확하고 이해하기 쉬운가?
+
+## 최종 확인
+
+- 로컬에서 빌드가 성공하는가? (`npm run build`)
+- ESLint 경고가 없는가? (`npm run lint`)
+- console.log가 제거되었는가?

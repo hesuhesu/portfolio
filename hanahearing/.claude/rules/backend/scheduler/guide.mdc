@@ -1,0 +1,93 @@
+---
+description: "백엔드 스케줄러(@Scheduled) 횡단 인덱스 — CommonScheduler·모듈별 Scheduler·cron·타모듈 위임"
+globs: "hanahearing_backend/**/scheduler/**/*.java","hanahearing_backend/**/*Scheduler.java","hanahearing_backend/src/main/java/com/hanahearing/HanahearingApplication.java","hanahearing_backend/src/main/java/com/hanahearing/customer/service/callai/config/CallAiProperties.java",".cursor/rules/backend/scheduler/**/*.mdc"
+alwaysApply: false
+---
+
+# 스케줄러(scheduler) — 로직 인덱스 (L1)
+
+**역할**: `@EnableScheduling` 기준으로 등록되는 **주기 작업**의 **클래스·크론·타 모듈 호출**을 한곳에서 추적한다. (REST API 없음.)
+
+**근거 탐색**: 레포 전체 `@Scheduled` grep — 2026-04-18 기준 아래 클래스만 해당.
+
+전역 스케줄 스위치: `HanahearingApplication` 에 `@EnableScheduling`.
+
+---
+
+## 1. 공통 허브 — `com.hanahearing.scheduler.CommonScheduler`
+
+| 메서드 | 크론 | 동작 |
+|--------|------|------|
+| `schedulingUnpaidAlert` | `0 30 6 * * 1-5` | 평일 06:30 — `FranchiseService.getAllFranchiseList(false)` → 가맹 ID 목록 → `AlertService.getAlertTarget("U", …)` → `createAlert(0, "U", "미납 알림", userIdList)`. |
+| `schedulingBirthdaySms` | `0 0 0 * * *` | 매일 00:00 — `CustomerService.getCustomerTodayBirth()` → 각 고객에 `SmsScheduledService.sendSmsByBirthday(customerId, franchiseId, false)`. |
+
+심층 규칙: [`alert/guide.mdc`](../alert/guide.mdc), [`sms/guide.mdc`](../sms/guide.mdc), [`reserve-sms/guide.mdc`](../reserve-sms/guide.mdc).
+
+---
+
+## 2. 주문 — `com.hanahearing.orders.scheduler.OrdersScheduler`
+
+| 메서드 | 크론 | 동작 |
+|--------|------|------|
+| `deleteUselessOrders` | `0 0 * * * *` | 매시 정각 — `OrdersMapper.findUnfinishedOrders()` 미결제 주문에 대해 문서·품목·`PurchaseMapper.deletePurchaseByOrdersId`·주문 삭제 후 `CommonFileManager.deleteFile` 로 `orders_item_document` 파일 정리. 실패 시 `OrdersException(ORDERS_DELETE_FAILED)` (한 건 실패가 전체에 전파될 수 있음). |
+
+심층: [`orders/guide.mdc`](../orders/guide.mdc), [`purchase/guide.mdc`](../purchase/guide.mdc).
+
+---
+
+## 3. 설문 — `com.hanahearing.survey.service.SurveyScheduler`
+
+| 메서드 | 크론 | 동작 |
+|--------|------|------|
+| `completeExpiredSurveys` | `0 1 0 * * *` | 매일 00:01 — `SurveyService.completeExpiredSurveys()` (종료일 경과 설문 완료 처리). |
+
+심층: [`survey/guide.mdc`](../survey/guide.mdc).
+
+---
+
+## 4. 보험/팩스 — `com.hanahearing.insurance.scheduler.FaxResendLogSyncScheduler`
+
+| 메서드 | 크론 | 동작 |
+|--------|------|------|
+| `syncSendingFaxStatus` | `0 0 * * * *` | 매시 정각 — `FaxResendLogMapper.findSendingLogsForSync(200)` → 각 `sendKey` 에 `FaxService.getFaxStatus` (내부에서 `fax_resend_log` 갱신). 클래스 주석: SENDING 건 바로빌 조회 후 COMPLETED/FAILED 반영. *(상위 JavaDoc의 “30분마다”와 cron이 불일치하면 **코드의 cron을 정본**으로 본다.)* |
+
+심층: [`insurance/guide.mdc`](../insurance/guide.mdc).
+
+---
+
+## 5. 세금계산서 — `com.hanahearing.taxinvoice.TaxIssueScheduler`
+
+| 메서드 | `@Scheduled` | 동작 |
+|--------|----------------|------|
+| `autoIssueTaxInvoiceBySchedule` | **주석 처리됨** (`// @Scheduled(cron = "0 0 4 * * *")`) | **스프링 스케줄로는 실행되지 않음.** 로직만 존재: 발행일(`getTaxIssueDate`)·전월 주문 구간·`convertOrdersToRegistTaxInvoiceReq` → `registAndIssueTaxInvoice`. 수동·외부 호출 시에만 동작. |
+
+심층: [`taxinvoice/guide.mdc`](../taxinvoice/guide.mdc).
+
+---
+
+## 6. 통화 AI — `com.hanahearing.customer.service.callai.application.CallAiClassificationRecoveryScheduler`
+
+| 메서드 | 크론 | 동작 |
+|--------|------|------|
+| `runRecovery` | `${call-ai.recovery.scheduler-cron:0 */2 * * * *}` | 기본 **2분마다** — `CallAiClassificationRecoveryService.recover()`. |
+
+**빈 조건**: `@ConditionalOnProperty(prefix = "call-ai.recovery", name = "enabled", havingValue = "true", matchIfMissing = true)` — 기본 활성. 끄려면 `call-ai.recovery.enabled=false`. 크론은 `CallAiProperties.Recovery.schedulerCron` / `application.yml` `call-ai.recovery.scheduler-cron` 과 정합.
+
+심층: [`customer/call-ai-classification.mdc`](../customer/call-ai-classification.mdc).
+
+---
+
+## 7. `schedule` 도메인과의 구분
+
+| 항목 | 패키지 / 규칙 |
+|------|----------------|
+| 캘린더 API·일정 집계 | `com.hanahearing.**schedule**` → [`schedule/guide.mdc`](../schedule/guide.mdc) |
+| 본 문서 | `@Scheduled` 배치·동기화 |
+
+---
+
+## 8. 로드맵·인덱스
+
+- 완료 정의: 레포 루트 [`DOMAIN_RULES_ROADMAP.md`](../../../../DOMAIN_RULES_ROADMAP.md) — **백엔드 Java 전용 `scheduler`** 행.
+- 테이블 L0: [`tables.mdc`](tables.mdc) (Mapper 없음·위임 표).
+- 규칙 목록: [`rules-index.mdc`](../../rules-index.mdc).

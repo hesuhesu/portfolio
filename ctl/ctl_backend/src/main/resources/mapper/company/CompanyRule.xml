@@ -1,0 +1,329 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ctl.company.mapper.CompanyRuleMapper">
+
+    <resultMap id="companyMemberMap" type="com.ctl.company.dto.res.CompanyMemberRes">
+        <id property="id" column="member_id"/>
+        <result property="loginId" column="member_login_id"/>
+        <result property="name" column="member_name"/>
+    </resultMap>
+
+    <resultMap id="ruleCompanyMap" type="com.ctl.company.dto.res.TemplateCompanyRes">
+        <id property="id" column="company_id"/>
+        <result property="name" column="company_name"/>
+        <result property="code" column="company_code"/>
+    </resultMap>
+
+    <resultMap id="ruleListItemMap" type="com.ctl.company.dto.res.RuleListItemRes">
+        <id property="id" column="rule_pk"/>
+        <result property="ruleId" column="rule_id"/>
+        <result property="condition" column="condition"/>
+        <result property="riskScore" column="risk_score"/>
+        <result property="weight" column="weight"/>
+        <result property="detail" column="detail"/>
+        <result property="purpose" column="purpose"/>
+        <result property="commonRule" column="is_common"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <resultMap id="ruleDetailMap" type="com.ctl.company.dto.res.RuleDetailRes">
+        <id property="id" column="rule_pk"/>
+        <result property="ruleId" column="rule_id"/>
+        <result property="condition" column="condition"/>
+        <result property="riskScore" column="risk_score"/>
+        <result property="weight" column="weight"/>
+        <result property="detail" column="detail"/>
+        <result property="purpose" column="purpose"/>
+        <result property="commonRule" column="is_common"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+        <association property="company" resultMap="ruleCompanyMap"/>
+        <association property="createdBy" resultMap="companyMemberMap" columnPrefix="created_"/>
+        <association property="updatedBy" resultMap="companyMemberMap" columnPrefix="updated_"/>
+    </resultMap>
+
+    <sql id="ruleFromClause">
+        FROM rule r
+        LEFT JOIN company c ON r.company_id = c.id
+        LEFT JOIN member created_m ON r.created_by = created_m.id
+        LEFT JOIN member_info created_mi ON created_m.member_info_id = created_mi.id
+        LEFT JOIN member updated_m ON r.updated_by = updated_m.id
+        LEFT JOIN member_info updated_mi ON updated_m.member_info_id = updated_mi.id
+    </sql>
+
+    <sql id="ruleListWhereClause">
+        <where>
+            (r.company_id IS NULL OR r.company_id = #{companyId})
+            <if test="startDate != null">
+                AND CAST(r.created_at AS DATE) &gt;= #{startDate}
+            </if>
+            <if test="endDate != null">
+                AND CAST(r.created_at AS DATE) &lt;= #{endDate}
+            </if>
+            <if test="searchKeyword != null and searchKeyword != ''">
+                AND (
+                    r.`condition` LIKE CONCAT('%', #{searchKeyword}, '%')
+                    OR r.detail LIKE CONCAT('%', #{searchKeyword}, '%')
+                    OR r.purpose LIKE CONCAT('%', #{searchKeyword}, '%')
+                )
+            </if>
+            <if test="searchFields != null and searchFields.size() &gt; 0">
+                <foreach collection="searchFields" item="field">
+                    AND ${field.column} LIKE CONCAT('%', #{field.value}, '%')
+                </foreach>
+            </if>
+        </where>
+    </sql>
+
+    <select id="findApplicableRules" resultType="com.ctl.common.entity.Rule">
+        SELECT
+            id,
+            rule_id AS ruleId,
+            `condition` AS `condition`,
+            risk_score AS riskScore,
+            weight,
+            company_id AS companyId,
+            detail,
+            purpose,
+            created_at AS createdAt,
+            updated_at AS updatedAt,
+            created_by AS createdBy,
+            updated_by AS updatedBy
+        FROM rule r
+        <where>
+            <choose>
+                <when test="companyId == null">
+                    r.company_id IS NULL
+                </when>
+                <otherwise>
+                    (r.company_id IS NULL OR r.company_id = #{companyId})
+                </otherwise>
+            </choose>
+        </where>
+        ORDER BY
+            CASE WHEN r.company_id IS NULL THEN 0 ELSE 1 END ASC,
+            r.id ASC
+    </select>
+
+    <select id="existsCompanyById" resultType="boolean">
+        SELECT EXISTS(
+            SELECT 1
+            FROM company
+            WHERE id = #{companyId}
+        )
+    </select>
+
+    <select id="countRules" resultType="int">
+        SELECT COUNT(*)
+        FROM rule r
+        <include refid="ruleListWhereClause"/>
+    </select>
+
+    <select id="findRules" resultMap="ruleListItemMap">
+        SELECT
+            r.id AS rule_pk,
+            r.rule_id,
+            r.`condition` AS `condition`,
+            r.risk_score,
+            r.weight,
+            r.detail,
+            r.purpose,
+            CASE WHEN r.company_id IS NULL THEN TRUE ELSE FALSE END AS is_common,
+            r.created_at
+        FROM rule r
+        <include refid="ruleListWhereClause"/>
+        ORDER BY
+            CASE WHEN r.company_id IS NULL THEN 0 ELSE 1 END ASC,
+            ${orderBy},
+            r.id DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <sql id="commonRuleListWhereClause">
+        <where>
+            r.company_id IS NULL
+            <if test="searchKeyword != null and searchKeyword != ''">
+                AND (
+                    r.`condition` LIKE CONCAT('%', #{searchKeyword}, '%')
+                    OR r.detail LIKE CONCAT('%', #{searchKeyword}, '%')
+                    OR r.purpose LIKE CONCAT('%', #{searchKeyword}, '%')
+                    OR r.rule_id LIKE CONCAT('%', #{searchKeyword}, '%')
+                )
+            </if>
+            <if test="searchFields != null and searchFields.size() &gt; 0">
+                <foreach collection="searchFields" item="field">
+                    AND ${field.column} LIKE CONCAT('%', #{field.value}, '%')
+                </foreach>
+            </if>
+        </where>
+    </sql>
+
+    <select id="countCommonRules" resultType="int">
+        SELECT COUNT(*)
+        FROM rule r
+        <include refid="commonRuleListWhereClause"/>
+    </select>
+
+    <select id="findCommonRules" resultMap="ruleListItemMap">
+        SELECT
+            r.id AS rule_pk,
+            r.rule_id,
+            r.`condition` AS `condition`,
+            r.risk_score,
+            r.weight,
+            r.detail,
+            r.purpose,
+            TRUE AS is_common,
+            r.created_at
+        FROM rule r
+        <include refid="commonRuleListWhereClause"/>
+        ORDER BY ${orderBy}, r.id DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="findCommonRuleDetailById" resultMap="ruleDetailMap">
+        SELECT
+            r.id AS rule_pk,
+            r.rule_id,
+            r.`condition` AS `condition`,
+            r.risk_score,
+            r.weight,
+            r.detail,
+            r.purpose,
+            TRUE AS is_common,
+            r.created_at,
+            r.updated_at,
+            c.id AS company_id,
+            c.name AS company_name,
+            c.code AS company_code,
+            created_m.id AS created_member_id,
+            created_m.login_id AS created_member_login_id,
+            created_mi.name AS created_member_name,
+            updated_m.id AS updated_member_id,
+            updated_m.login_id AS updated_member_login_id,
+            updated_mi.name AS updated_member_name
+        <include refid="ruleFromClause"/>
+        WHERE r.id = #{rulePk}
+          AND r.company_id IS NULL
+    </select>
+
+    <select id="findRuleDetailById" resultMap="ruleDetailMap">
+        SELECT
+            r.id AS rule_pk,
+            r.rule_id,
+            r.`condition` AS `condition`,
+            r.risk_score,
+            r.weight,
+            r.detail,
+            r.purpose,
+            CASE WHEN r.company_id IS NULL THEN TRUE ELSE FALSE END AS is_common,
+            r.created_at,
+            r.updated_at,
+            c.id AS company_id,
+            c.name AS company_name,
+            c.code AS company_code,
+            created_m.id AS created_member_id,
+            created_m.login_id AS created_member_login_id,
+            created_mi.name AS created_member_name,
+            updated_m.id AS updated_member_id,
+            updated_m.login_id AS updated_member_login_id,
+            updated_mi.name AS updated_member_name
+        <include refid="ruleFromClause"/>
+        WHERE r.id = #{rulePk}
+    </select>
+
+    <select id="findRuleById" resultType="com.ctl.common.entity.Rule">
+        SELECT
+            id,
+            rule_id AS ruleId,
+            `condition` AS `condition`,
+            risk_score AS riskScore,
+            weight,
+            company_id AS companyId,
+            detail,
+            purpose,
+            created_at AS createdAt,
+            updated_at AS updatedAt,
+            created_by AS createdBy,
+            updated_by AS updatedBy
+        FROM rule
+        WHERE id = #{rulePk}
+    </select>
+
+    <select id="existsByRuleId" resultType="boolean">
+        SELECT EXISTS(
+            SELECT 1
+            FROM rule
+            WHERE rule_id = #{ruleId}
+        )
+    </select>
+
+    <select id="existsByRuleIdExcludingId" resultType="boolean">
+        SELECT EXISTS(
+            SELECT 1
+            FROM rule
+            WHERE rule_id = #{ruleId}
+              AND id != #{rulePk}
+        )
+    </select>
+
+    <insert id="insertRule" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO rule (
+            rule_id,
+            `condition`,
+            risk_score,
+            weight,
+            company_id,
+            detail,
+            purpose,
+            created_at,
+            updated_at,
+            created_by,
+            updated_by
+        ) VALUES (
+            #{ruleId},
+            #{condition},
+            #{riskScore},
+            #{weight},
+            #{companyId},
+            #{detail},
+            #{purpose},
+            NOW(),
+            NOW(),
+            #{createdBy},
+            #{updatedBy}
+        )
+    </insert>
+
+    <update id="updateRule">
+        UPDATE rule
+        SET
+            rule_id = #{ruleId},
+            `condition` = #{condition},
+            risk_score = #{riskScore},
+            weight = #{weight},
+            detail = #{detail},
+            purpose = #{purpose},
+            updated_at = NOW(),
+            updated_by = #{updatedBy}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateRuleRiskWeight">
+        UPDATE rule
+        SET
+            risk_score = #{riskScore},
+            weight = #{weight},
+            updated_at = NOW(),
+            updated_by = #{updatedBy}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteRuleById">
+        DELETE FROM rule
+        WHERE id = #{rulePk}
+    </delete>
+
+</mapper>

@@ -1,0 +1,84 @@
+---
+description: Lombok 어노테이션 규칙 - Entity, DTO, Model 클래스
+globs: ["**/*.java"]
+alwaysApply: false
+---
+
+# Lombok 규칙
+
+Entity, DTO, Model 클래스에 Lombok 어노테이션 적용하여 getter/setter 자동 생성.
+
+## 필수 어노테이션
+
+### 기본 사용
+```java
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.AllArgsConstructor;
+
+@Data                    // getter, setter, toString, equals, hashCode 자동 생성
+@NoArgsConstructor       // 기본 생성자
+@AllArgsConstructor      // 전체 필드 생성자
+public class User {
+  private Long id;
+  private String username;
+}
+```
+
+### 선택적 어노테이션
+| 어노테이션 | 역할 |
+|-----------|------|
+| @Getter | getter만 생성 |
+| @Setter | setter만 생성 |
+| @ToString | toString() 생성 |
+| @EqualsAndHashCode | equals(), hashCode() 생성 |
+| @Builder | 빌더 패턴 생성 |
+| @Slf4j | Logger 자동 주입 |
+
+## 적용 위치
+
+- Entity 클래스 (모든 필드)
+- Request/Response DTO (모든 필드)
+- Model 클래스
+- Service 클래스 (필드 주입)
+
+## 예시: LoginRequest.java
+
+```java
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.AllArgsConstructor;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class LoginRequest {
+  @NotBlank(message = "사용자명은 필수입니다")
+  @Size(min = 3, max = 50)
+  private String username;
+
+  @NotBlank(message = "비밀번호는 필수입니다")
+  @Size(min = 6, max = 255)
+  private String password;
+}
+```
+
+## Service 클래스에서 사용
+
+```java
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@RequiredArgsConstructor
+public class UserService {
+  // 생성자 주입 (생성자 자동 생성)
+  private final UserMapper userMapper;
+
+  public void login(LoginRequest request) {
+    log.info("로그인 시도: {}", request.getUsername());
+  }
+}
+```

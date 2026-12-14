@@ -1,0 +1,38 @@
+---
+description: "거래명세(청구) 모듈에서 참조하는 DB 테이블 목록"
+globs: "hanahearing_backend/**/tradestatement/**/*.java","hanahearing_backend/**/resources/mapper/tradestatement/**/*.xml"
+alwaysApply: false
+---
+
+# 거래명세(청구) — 테이블 참조
+
+본 모듈의 Mapper XML에서 참조하는 DB 테이블 목록입니다. (모듈 내 영향 범위 파악용)
+
+## 테이블 목록
+
+| 테이블명 | 참조 위치 | 용도(한 줄) |
+|----------|-----------|-------------|
+| trade_statement | TradeStatementMapper.xml (getTradeStatementList, insertHeader, markIssued, updateHeaderTotals 등) | 월별 거래명세(청구) 헤더 CRUD·발행 처리 |
+| franchise | TradeStatementMapper.xml (getTradeStatementList, getTradeStatementTitleById) | 가맹점명 조인 |
+| transaction_statement_basic | TradeStatementMapper.xml (getTransactionStatementBasicInfo) | 거래명세 기본 정보(사업자 등) 조회 |
+| trade_statement_line | TradeStatementMapper.xml (selectByFranchiseAndMonth CTE, getTradeStatementDataById, insertLine, updateLineBySource 등) | 명세 라인 CRUD·합계·소스별 조회 |
+| orders_item | TradeStatementMapper.xml (findLinesByStatementId) | 주문 항목과 조인하여 라인 상세 표시 |
+| orders | TradeStatementMapper.xml (findLinesByStatementId) | 주문·고객 정보 조인 |
+| product | TradeStatementMapper.xml (findLinesByStatementId) | 상품명 조인 |
+| manufacturer | TradeStatementMapper.xml (findLinesByStatementId) | 제조사명 조인 |
+| customer | TradeStatementMapper.xml (findLinesByStatementId) | 주문/수리 고객명 조인 |
+| orders_item_document | TradeStatementMapper.xml (findLinesByStatementId 서브쿼리) | 주문 항목별 수령인 이름 집계 |
+| hq_invoice | TradeStatementMapper.xml (findLinesByStatementId) | HQ 인보이스 라인 상세 조인 |
+| repair | TradeStatementMapper.xml (findLinesByStatementId) | 수리 건 라인 조인 |
+
+### Mapper XML 검증 근거
+
+- **`getTradeStatementList`** / **`getTradeStatementListCount`**: `FROM trade_statement ts` → `JOIN franchise f` — `delete_flag`, 기간(`startAt`·`endAt`), 선택 `franchise_id`; 목록만 `LIMIT`/`OFFSET`.
+- **`getTradeStatementTitleById`**: `trade_statement` → `franchise` — 제목 문자열 조합.
+- **`getTransactionStatementBasicInfo`**: `FROM transaction_statement_basic` — `transaction_statement_basic_id = 1`.
+- **`selectByFranchiseAndMonth`** / **`getTradeStatementDataById`**: CTE `line_sum`은 `trade_statement_line`(그룹 합계), 본문 `FROM trade_statement`.
+- **`insertHeader`** / **`markIssued`** / **`updateHeaderTotals`** / **`issuedTradeStatement`** / **`issueTaxInvoiceTradeStatementCancel`**: `UPDATE trade_statement`(또는 INSERT 헤더).
+- **`insertLine`** / **`sumByStatementId`** / **`findBySource`** / **`findLinesByStatementId`** / **`updateLineBySource`** / **`reassignLineToHeader`** / **`getStatementIdBySource`**: `trade_statement_line`(+ `findLinesByStatementId` 에서 주문·본사청구 조인 테이블).
+- **`deleteLineBySource`**: `DELETE FROM trade_statement_line`.
+
+**참고**: `getStatementIdBySource` 는 현재 Java 서비스에서 미호출([`guide.mdc`](guide.mdc)).

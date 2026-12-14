@@ -1,0 +1,58 @@
+---
+description: mobile-bill — 모바일 레이아웃 청구서·명세·의료보험 급여관리(mobile/bill/*)·api/bill 재사용·데스크톱 bill 교차
+globs: "hanahearing_frontend/src/page/mobile-bill/**/*.tsx","hanahearing_frontend/src/page/mobile-bill/**/*.ts","hanahearing_frontend/src/api/bill/**/*.ts"
+alwaysApply: false
+---
+
+# mobile-bill — 프론트엔드 가이드
+
+**라우트**: `RouterConfig.tsx` 에서 `MobileLayout` 하위 `mobile/bill/*` → [`page/mobile-bill/MobileBill.tsx`](../../../../hanahearing_frontend/src/page/mobile-bill/MobileBill.tsx).  
+**접근 제어**: [`routeAccess/index.ts`](../../../../hanahearing_frontend/src/common/utils/routeAccess/index.ts) — `pathMatchesPrefix(pathname, \`${URL}/mobile/bill\`)`.
+
+**정본 교차**:
+
+- API·백엔드 근거·엔드포인트 표는 **[`frontend/bill/guide.mdc`](../bill/guide.mdc)** (`api/bill/search.ts`, `api/bill/management.ts`, `hqinvoicestatement`·`tradestatement`·`insurance`) — 모바일은 **동일 API 모듈**을 쓰고, 화면·라우트 문자열만 `mobile/bill/...` 로 분기한다.
+- 월별 본부 청구서 생성·헤더 연동은 데스크톱 **`page/hq_invoice`** · **`page/bill/search/hooks`** 와 공유 — 변경 시 양쪽 확인.
+
+---
+
+## 1. 라우팅·탭
+
+`MobileBill.tsx` 자식 경로는 데스크톱 [`page/bill/Bill.tsx`](../../../../hanahearing_frontend/src/page/bill/Bill.tsx) 와 **동일한 상대 세그먼트**(`/search/invoice`, `/search/spec`, `/insurance`)만 매핑한다.
+
+| 절대 경로(앱 베이스 제외)    | 컴포넌트                               | 비고                                                              |
+| ---------------------------- | -------------------------------------- | ----------------------------------------------------------------- |
+| `mobile/bill/search/invoice` | `search/invoice/BillSearchInvoice.tsx` | 검색 시 `searchParamsNavigation('mobile/bill/search/invoice', …)` |
+| `mobile/bill/search/spec`    | `search/spec/BillSearchSpec.tsx`       | zod 검증 후 `mobile/bill/search/spec`                             |
+| `mobile/bill/insurance`      | `management/BillInsurance.tsx`         | 의료보험 급여관리                                                 |
+
+- 헤더 진입 예: [`mobile/Header.tsx`](../../../../hanahearing_frontend/src/common/layout/mobile/Header.tsx) — 「청구서 관리」→ `goToNavigation('mobile/bill/search/invoice', …)`
+- 탭 전환: [`tabs/BillSearchTab.tsx`](../../../../hanahearing_frontend/src/page/mobile-bill/tabs/BillSearchTab.tsx) — `goToNavigation(\`mobile/bill/search/\${path}\`, …)` (`invoice`\|`spec`).
+
+---
+
+## 2. API·훅 (요약)
+
+| 영역          | API 파일                     | 로컬 훅 위치                      |
+| ------------- | ---------------------------- | --------------------------------- |
+| 청구서·명세   | `src/api/bill/search.ts`     | `page/mobile-bill/search/hooks/*` |
+| 적합차수·문서 | `src/api/bill/management.ts` | `page/mobile-bill/hooks/*`        |
+
+훅 구현은 `../../../../api/bill/search` 등으로 **데스크톱과 동일 모듈**을 import 한다. 상세 HTTP·경로 표는 **`frontend/bill/guide.mdc`** 를 따른다.
+
+**인터페이스**: `page/mobile-bill/interface/search.ts`, `interface/management.ts` — 폼·쿼리 타입(데스크톱 `page/bill/interface/*` 와 대응).
+
+---
+
+## 3. 화면·데스크톱과의 차이
+
+- **네비게이션 문자열**: 청구·명세 화면은 일관되게 `mobile/bill/...` 를 사용한다.
+- **`management/BillInsurance.tsx` 검색 제출**: `searchParamsNavigation('bill/insurance', …)` 로 호출되어 **데스크톱 `bill/insurance` 경로로 이동**한다(`BillInsurance.tsx` 내 `onSubmit`). 모바일 셸 안에 머물려면 `mobile/bill/insurance` 가 되어야 하나, 현재 코드는 전자이다 — 동작 수정 시 이 파일·`Filter` 검색 플로우를 함께 점검한다.
+
+---
+
+## 4. 관련 규칙
+
+- 가맹 ID: [`frontend/core/franchise-id-flow.mdc`](../core/franchise-id-flow.mdc)
+- 데스크톱 동기: [`frontend/bill/guide.mdc`](../bill/guide.mdc)
+- 백엔드: [`backend/hqinvoicestatement/guide.mdc`](../../backend/hqinvoicestatement/guide.mdc), [`backend/tradestatement/guide.mdc`](../../backend/tradestatement/guide.mdc), [`backend/insurance/guide.mdc`](../../backend/insurance/guide.mdc)

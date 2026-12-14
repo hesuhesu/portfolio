@@ -1,0 +1,28 @@
+/* 자동 전용 체크 항목 — 수동 변경이 막힌 행의 사각 아이콘. 「자동」 배지는 bootstrap badge 클래스를 쓴다. */
+
+/* 라벨 span 공통 규칙(.checklist_li label span)의 transform을 막는다. */
+.checklist_li label .sj-auto-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  border: 1px dashed #98a2b3;
+  border-radius: 4px;
+  background-color: #fff;
+  color: #fff;
+  transform: none;
+  cursor: default;
+}
+
+.checklist_li label .sj-auto-check.is-checked {
+  border: none;
+  background-color: #3d78e6;
+}
+
+.checklist_li label .sj-auto-check svg {
+  display: block;
+  width: 10px;
+  height: 10px;
+}

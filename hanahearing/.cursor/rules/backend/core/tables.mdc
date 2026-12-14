@@ -1,0 +1,17 @@
+---
+description: "backend/core 규칙 폴더 — DB Mapper·테이블 참조 없음 (규격 문서 전용)"
+globs: ".cursor/rules/backend/core/**/*.mdc"
+alwaysApply: false
+---
+
+# core — 테이블 참조
+
+`.cursor/rules/backend/core/` 는 **비즈니스 도메인 규칙 폴더가 아니라** PR 체크리스트·DTO 규격·`tables.mdc` 작성 스펙 등 **횡단 규격 문서**를 두는 위치입니다.
+
+## 테이블 목록
+
+**본 폴더명에 대응하는 `hanahearing_backend` Java 패키지(`com.hanahearing.core`) 또는 `resources/mapper/core/` 경로는 없습니다.** (2026-04-18 레포 검색 기준.)
+
+따라서 Mapper XML에서 추출할 **모듈 단위 DB 테이블 목록은 없습니다.** 다른 도메인 모듈의 테이블 문서는 각각 [`../account/tables.mdc`](../account/tables.mdc) 등 해당 모듈의 `tables.mdc`를 따릅니다.
+
+**관련**: 도메인별 `tables.mdc` 작성 형식은 [`module-tables-spec.mdc`](module-tables-spec.mdc) 정본을 따른다.

@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ctl.company.mapper.CompanyTemplateMapper">
+
+    <resultMap id="companyMemberMap" type="com.ctl.company.dto.res.CompanyMemberRes">
+        <id property="id" column="member_id"/>
+        <result property="loginId" column="member_login_id"/>
+        <result property="name" column="member_name"/>
+    </resultMap>
+
+    <resultMap id="templateCompanyMap" type="com.ctl.company.dto.res.TemplateCompanyRes">
+        <id property="id" column="company_id"/>
+        <result property="name" column="company_name"/>
+        <result property="code" column="company_code"/>
+    </resultMap>
+
+    <resultMap id="templateListItemMap" type="com.ctl.company.dto.res.TemplateListItemRes">
+        <id property="id" column="template_id"/>
+        <result property="name" column="template_name"/>
+        <result property="type" column="template_type"
+                typeHandler="com.ctl.common.mybatis.typehandler.TemplateDocumentTypeHandler"/>
+        <result property="ocrColumnCount" column="ocr_column_count"/>
+    </resultMap>
+
+    <resultMap id="templateDetailMap" type="com.ctl.company.dto.res.TemplateDetailRes">
+        <id property="id" column="template_id"/>
+        <result property="name" column="template_name"/>
+        <result property="type" column="template_type"
+                typeHandler="com.ctl.common.mybatis.typehandler.TemplateDocumentTypeHandler"/>
+        <result property="description" column="template_description"/>
+        <result property="ocrColumnCount" column="ocr_column_count"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+        <association property="company" resultMap="templateCompanyMap"/>
+        <association property="createdBy" resultMap="companyMemberMap" columnPrefix="created_"/>
+        <association property="updatedBy" resultMap="companyMemberMap" columnPrefix="updated_"/>
+        <!-- 템플릿 PK로 OCR 컬럼 목록을 함께 조회 -->
+        <collection
+                property="ocrColumns"
+                column="{templateId=template_id}"
+                ofType="com.ctl.company.dto.res.OcrColumnRes"
+                select="findOcrColumnsByTemplateId"
+        />
+    </resultMap>
+
+    <resultMap id="ocrColumnMap" type="com.ctl.company.dto.res.OcrColumnRes">
+        <id property="id" column="ocr_column_id"/>
+        <result property="name" column="ocr_column_name"/>
+        <result property="columnName" column="ocr_column_column_name"/>
+        <result property="type" column="ocr_column_type"/>
+        <result property="notes" column="ocr_column_notes"/>
+        <result property="order" column="ocr_column_order"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+        <association property="createdBy" resultMap="companyMemberMap" columnPrefix="created_"/>
+        <association property="updatedBy" resultMap="companyMemberMap" columnPrefix="updated_"/>
+    </resultMap>
+
+    <sql id="templateFromClause">
+        FROM template t
+        INNER JOIN company c ON t.company_id = c.id
+        LEFT JOIN member created_m ON t.created_by = created_m.id
+        LEFT JOIN member_info created_mi ON created_m.member_info_id = created_mi.id
+        LEFT JOIN member updated_m ON t.updated_by = updated_m.id
+        LEFT JOIN member_info updated_mi ON updated_m.member_info_id = updated_mi.id
+    </sql>
+
+    <sql id="templateSelectColumns">
+        t.id AS template_id,
+        t.name AS template_name,
+        t.type AS template_type,
+        t.description AS template_description,
+        (
+            SELECT COUNT(*)
+            FROM ocr_column oc
+            WHERE oc.template_id = t.id
+        ) AS ocr_column_count,
+        c.id AS company_id,
+        c.name AS company_name,
+        c.code AS company_code,
+        t.created_at,
+        t.updated_at,
+        created_m.id AS created_member_id,
+        created_m.login_id AS created_member_login_id,
+        created_mi.name AS created_member_name,
+        updated_m.id AS updated_member_id,
+        updated_m.login_id AS updated_member_login_id,
+        updated_mi.name AS updated_member_name
+    </sql>
+
+    <sql id="ocrColumnFromClause">
+        FROM ocr_column oc
+        LEFT JOIN member created_m ON oc.created_by = created_m.id
+        LEFT JOIN member_info created_mi ON created_m.member_info_id = created_mi.id
+        LEFT JOIN member updated_m ON oc.updated_by = updated_m.id
+        LEFT JOIN member_info updated_mi ON updated_m.member_info_id = updated_mi.id
+    </sql>
+
+    <sql id="ocrColumnSelectColumns">
+        oc.id AS ocr_column_id,
+        oc.name AS ocr_column_name,
+        oc.column_name AS ocr_column_column_name,
+        oc.type AS ocr_column_type,
+        oc.notes AS ocr_column_notes,
+        oc.`order` AS ocr_column_order,
+        oc.created_at,
+        oc.updated_at,
+        created_m.id AS created_member_id,
+        created_m.login_id AS created_member_login_id,
+        created_mi.name AS created_member_name,
+        updated_m.id AS updated_member_id,
+        updated_m.login_id AS updated_member_login_id,
+        updated_mi.name AS updated_member_name
+    </sql>
+
+    <select id="existsCompanyById" resultType="boolean">
+        SELECT EXISTS(
+            SELECT 1
+            FROM company
+            WHERE id = #{companyId}
+        )
+    </select>
+
+    <select id="countTemplatesByCompanyId" resultType="int">
+        SELECT COUNT(*)
+        FROM template
+        WHERE company_id = #{companyId}
+    </select>
+
+    <select id="countTemplatesByDocumentType" resultType="com.ctl.company.dto.res.TemplateTypeCountRes">
+        SELECT
+            COALESCE(SUM(CASE WHEN type IN ('B/L', 'BL') THEN 1 ELSE 0 END), 0) AS blCount,
+            COALESCE(SUM(CASE WHEN type = 'INV' THEN 1 ELSE 0 END), 0) AS invCount,
+            COALESCE(SUM(CASE WHEN type IN ('P/L', 'PL') THEN 1 ELSE 0 END), 0) AS plCount
+        FROM template
+    </select>
+
+    <select id="findTemplatesByCompanyId" resultMap="templateListItemMap">
+        SELECT
+            t.id AS template_id,
+            t.name AS template_name,
+            t.type AS template_type,
+            (
+                SELECT COUNT(*)
+                FROM ocr_column oc
+                WHERE oc.template_id = t.id
+            ) AS ocr_column_count
+        FROM template t
+        WHERE t.company_id = #{companyId}
+        ORDER BY ${orderBy}, t.id DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="findTemplateDetailById" resultMap="templateDetailMap">
+        SELECT
+        <include refid="templateSelectColumns"/>
+        <include refid="templateFromClause"/>
+        WHERE t.id = #{templateId}
+    </select>
+
+    <select id="findTemplateById" resultType="com.ctl.common.entity.Template">
+        SELECT
+            id,
+            name,
+            type,
+            description,
+            company_id AS companyId,
+            created_at AS createdAt,
+            updated_at AS updatedAt,
+            created_by AS createdBy,
+            updated_by AS updatedBy
+        FROM template
+        WHERE id = #{templateId}
+    </select>
+
+    <insert id="insertTemplate" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO template (
+            name,
+            type,
+            description,
+            company_id,
+            created_at,
+            updated_at,
+            created_by,
+            updated_by
+        ) VALUES (
+            #{name},
+            #{type, typeHandler=com.ctl.common.mybatis.typehandler.TemplateDocumentTypeHandler},
+            #{description},
+            #{companyId},
+            NOW(),
+            NOW(),
+            #{createdBy},
+            #{updatedBy}
+        )
+    </insert>
+
+    <update id="updateTemplate">
+        UPDATE template
+        SET
+            name = #{name},
+            type = #{type, typeHandler=com.ctl.common.mybatis.typehandler.TemplateDocumentTypeHandler},
+            description = #{description},
+            updated_at = NOW(),
+            updated_by = #{updatedBy}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteOcrColumnsByTemplateId">
+        DELETE FROM ocr_column
+        WHERE template_id = #{templateId}
+    </delete>
+
+    <delete id="deleteTemplateById">
+        DELETE FROM template
+        WHERE id = #{templateId}
+    </delete>
+
+    <select id="findOcrColumnsByTemplateId" resultMap="ocrColumnMap">
+        SELECT
+        <include refid="ocrColumnSelectColumns"/>
+        <include refid="ocrColumnFromClause"/>
+        WHERE oc.template_id = #{templateId}
+        ORDER BY oc.`order` ASC, oc.id ASC
+    </select>
+
+    <select id="findMaxOrderByTemplateId" resultType="int">
+        SELECT COALESCE(MAX(`order`), 0)
+        FROM ocr_column
+        WHERE template_id = #{templateId}
+    </select>
+
+    <select id="findOcrColumnById" resultType="com.ctl.common.entity.OcrColumn">
+        SELECT
+            id,
+            name,
+            column_name AS columnName,
+            type,
+            notes,
+            `order`,
+            template_id AS templateId,
+            created_at AS createdAt,
+            updated_at AS updatedAt,
+            created_by AS createdBy,
+            updated_by AS updatedBy
+        FROM ocr_column
+        WHERE id = #{ocrColumnId}
+    </select>
+
+    <select id="findOcrColumnResById" resultMap="ocrColumnMap">
+        SELECT
+        <include refid="ocrColumnSelectColumns"/>
+        <include refid="ocrColumnFromClause"/>
+        WHERE oc.id = #{ocrColumnId}
+    </select>
+
+    <insert id="insertOcrColumn" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO ocr_column (
+            name,
+            column_name,
+            type,
+            notes,
+            `order`,
+            template_id,
+            created_at,
+            updated_at,
+            created_by,
+            updated_by
+        ) VALUES (
+            #{name},
+            #{columnName},
+            #{type},
+            #{notes},
+            #{order},
+            #{templateId},
+            NOW(),
+            NOW(),
+            #{createdBy},
+            #{updatedBy}
+        )
+    </insert>
+
+    <update id="updateOcrColumn">
+        UPDATE ocr_column
+        SET
+            name = #{name},
+            column_name = #{columnName},
+            type = #{type},
+            notes = #{notes},
+            `order` = #{order},
+            updated_at = NOW(),
+            updated_by = #{updatedBy}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 삭제 후 남은 컬럼 순서만 갱신 -->
+    <update id="updateOcrColumnOrder">
+        UPDATE ocr_column
+        SET `order` = #{order}
+        WHERE id = #{ocrColumnId}
+    </update>
+
+    <delete id="deleteOcrColumnById">
+        DELETE FROM ocr_column
+        WHERE id = #{ocrColumnId}
+    </delete>
+
+</mapper>

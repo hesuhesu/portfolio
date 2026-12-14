@@ -1,0 +1,27 @@
+.header {
+  @apply w-full h-[74px] border-b border-gray-200 bg-white;
+}
+
+.headerContainer {
+  @apply max-w-[1440px] mx-auto flex items-center justify-between px-[40px] h-full;
+}
+
+.logoContainer {
+  @apply w-[108px] h-[40px];
+}
+
+.logo {
+  @apply w-[100px] h-[29px] bg-blue-500;
+}
+
+.loginPrompt {
+  @apply text-[16px] text-gray-500;
+}
+
+.loginButton {
+  @apply bg-blue-500 text-white text-[14px] font-bold py-[12px] px-[14px] rounded-md;
+}
+
+.loginText {
+  @apply text-white text-[14px] font-bold;
+}

@@ -1,0 +1,56 @@
+---
+description: 프론트 전역 스피너 — 쓰기 API는 useMutation, handleModal callback에서 직접 Api 호출 금지
+globs:
+  - "hanahearing_frontend/**/*.ts"
+  - "hanahearing_frontend/**/*.tsx"
+alwaysApply: false
+---
+
+# 전역 스피너 · useMutation (프론트엔드)
+
+## 메커니즘 (정본: `hanahearing_frontend/src/App.tsx`)
+
+- `QueryClient`의 `MutationCache.onMutate`가 `['__global_spinner']`를 `true`로 설정 → `<Spinner />` 표시.
+- **트리거 조건**: `useMutation`의 `mutate` / `mutateAsync`만 해당. `useQuery`·`axios` 직접 호출·`handleModal` `callback` 안 `await postXxxApi()`는 **스피너 없음**.
+
+## 필수 규칙
+
+1. **쓰기(POST/PUT/PATCH/DELETE) API**는 `page/.../hooks/useXxx.ts` 등 **전용 `useMutation` 훅**의 `mutationFn`에서만 `*Api()` 호출.
+2. **성공/실패 부수효과**(invalidate, `resetModal`, `handleModal` 알림, 라우팅)는 훅의 `onSuccess` / `onError`에서 처리. 호출부는 `mutate(payload)` 또는 확인 모달에서만 `mutateAsync(payload)` (아래 예외).
+3. **`handleModal` `callback` / `closeAction` 안에서 `await postXxxApi()` 직접 호출 금지.** 확인 후 서버 쓰기가 필요하면:
+   - 훅에서 `mutateAsync`를 노출하고,
+   - `callback: () => rejectAsync(payload)` 처럼 **Promise를 반환**해 `CustomModal`이 완료까지 대기하게 한다 (`CustomModal.confirm`이 Promise를 await).
+4. **예외 — 스피너 끄기**: 배경 자동 저장·STT 등 UX상 전역 가림이 부적절할 때만 `meta: { skipGlobalLoading: true }` + 한 줄 사유 주석.
+
+## 안티패턴 · 수정 방향
+
+| 안티패턴 | 문제 | 수정 |
+| -------- | ---- | ---- |
+| `callback: async () => { await postFooApi(...) }` | 스피너 없음, checklist와 불일치 | `useFooMutation` + `callback: () => mutateAsync(...)` |
+| 컴포넌트/훅 본문에서 `await putBarApi` (mutation 밖) | 스피너 없음 | `useMutation` 훅으로 이동 |
+| `useQuery`의 `queryFn`에서 reconcile POST | 조회 훅에 쓰기 혼재 | reconcile 전용 mutation/훅 또는 문서화된 예외만 유지 |
+
+## 통화 AI (call-ai)
+
+- **confirm**: `useConfirmAiCallMutation` — 준수.
+- **reject(취소 확인)**: `useRejectAiCallMutation` — `useAiCallModalCloseInterceptor`에서만 `rejectAsync` 호출.
+
+## 감사 메모 (2026-05 — `await *Api` 직접 호출, `api/` 제외)
+
+아래는 **추가 정리 대상** 후보(일부는 `mutationFn` 내부라 정상일 수 있음 — 파일 열어 확인).
+
+| 구분 | 경로 |
+| ---- | ---- |
+| **handleModal callback + 직접 Api** | (수정 완료) `useAiCallModalCloseInterceptor` → `useRejectAiCallMutation` |
+| **handleModal callback + mutate** | `SmsSend.tsx`, `CardRepair.tsx`, `mobile …/CardRepair.tsx` — mutation 사용, 스피너 O |
+| **컴포넌트/헬퍼 직접 Api** | `CardSale.tsx` (`putSaleApi`), `mobile …/CardExperience.tsx`, `TermsModalInner.tsx` |
+| **mutation 훅 내부(정상)** | `serviceJourney/usePatch*`, `usePut*`, `useConfirmAiCallMutation` 등 |
+| **skipGlobalLoading** | `Consultation.tsx`, `AiCallConsultationCarpReportSection.tsx` — 의도적 예외 |
+
+신규 쓰기 API 추가 시 이 목록을 PR에서 한 줄이라도 갱신한다.
+
+## 참고
+
+- PR 체크리스트: [`checklist.mdc`](checklist.mdc) § API 연동
+- 모달 확인: [`modal.mdc`](modal.mdc) § warning 확인 + mutation
+- 통화 AI: [`../customer/call-ai-classification.mdc`](../customer/call-ai-classification.mdc)

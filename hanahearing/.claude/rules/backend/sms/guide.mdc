@@ -1,0 +1,139 @@
+---
+description: "SMS 도메인 — 알리고 연동·예약발송·가맹 템플릿·타모듈 트리거 요약 (L1)"
+globs: "hanahearing_backend/**/sms/**/*.java","hanahearing_backend/**/resources/mapper/sms/**/*.xml"
+alwaysApply: false
+---
+
+# SMS — 로직 요약 (L1)
+
+근거 코드: `com.hanahearing.sms` (`common/`·`scheduled/`·`template/`·`senderNumbers/`·`aligo/`·`SmsUtil`), `mapper/sms/*.xml`.  
+예약 문자 타 모듈 진입점·관리 API 심층 요약은 [`../reserve-sms/guide.mdc`](../reserve-sms/guide.mdc). 발송 트리거·화면 플로우는 [`../reserve-sms/reserve-sms-workflow.mdc`](../reserve-sms/reserve-sms-workflow.mdc) 정본과 함께 본다.
+
+DB 테이블 목록·Mapper 근거는 [`tables.mdc`](tables.mdc).
+
+---
+
+## 1. 역할 분해
+
+| 영역 | 주요 클래스 | 역할 |
+|------|-------------|------|
+| 즉시·예약 발송 진입 | `SmsUtil`, `SmsService`, `SmsController` | 알리고 HTTP(WebClient)·`sms` 행 적재·잔여건수·고객 검색(타 모듈 Mapper) |
+| 예약 발송 관리 API | `SmsScheduledController`, `SmsScheduledService` | 목록·상세·취소·예약문구 CRUD·자동발송 토글 + **업무 트리거 메서드** (`sendSmsBy*` ) |
+| 저장 문구·발신번호 | `SmsTemplateController`/`SmsTemplateService`, `SmsSenderNumbersController`/`SmsSenderNumbersService` | `sms_templates`, `sender_numbers` CRUD |
+| 외부 연동 | `AligoApiManager`, `AligoApiUrlManager` | 가맹별 알리고 계정으로 상세·잔여·취소 API |
+
+---
+
+## 2. REST API 요약
+
+### 2.1 `SmsController` — `/api/sms`
+
+| 메서드 | 경로 | 서비스 | 요약 |
+|--------|------|--------|------|
+| POST | `/send` (`multipart/form-data`) | `SmsService.sendSms` | `SmsSendReq` + 이미지 최대 3개 → `SmsUtil.sendSmsMessage` |
+| GET | `/customer/list/{franchiseId}` | `SmsService.getSmsCustomerList` | 문자 수신 후보 검색 — `CustomerMapper.getCustomerList`/`getCustomerListCount`; 요청에 `typeList`(1·2·3)·`isActive=true` 강제 |
+| POST | `/remain-cash/{franchiseId}` | `SmsService.getRemainSmsCash` | 잔여 발송 가능 건수 — `SmsUtil.getSmsRemainCash` → `AligoApiManager.readRemainMessageData` |
+
+프론트: `hanahearing_frontend/src/api/sms/sms.ts`, 화면 `page/sms/` (`SMS.tsx`, `management/`, `detail/` 등).
+
+### 2.2 `SmsScheduledController` — `/api/sms/scheduled`
+
+| 메서드 | 경로 | 요약 |
+|--------|------|------|
+| GET | `` | 예약 문자 목록·페이지·타입 필터 (`getSmsScheduled`) — 행별 `getSmsCustomerNameList` 로 이름 보강 |
+| GET | `/{msgId}` | 예약 상세 — `SmsUtil.getSmsMessageDetail(msgId, franchiseId)` → 알리고 상세 API |
+| DELETE | `` | 예약 취소 — 바디 `CancelScheduleReq` (`msgIdList`, `franchiseId`) |
+| GET | `/form` | 예약 문구 조회 (`getSmsScheduledForm`) — 요청 타입 `D2` 이면 조회 시 `D` 로 정규화 |
+| POST | `/form` | 예약 문구 저장·신규 (`editSmsScheduledForm`) |
+| POST | `/autosend` | 타입별 자동발송 토글 (`toggleSmsScheduledActive`) |
+
+컨트롤러 주석: `getSmsScheduled` 의 `isEnable == null` 이면 예약 문구 미설정 → UI에서 토글 비활성화.
+
+### 2.3 `SmsTemplateController` — `/api/sms/templates`
+
+CRUD: 생성 `POST .../{franchiseId}`, 목록 `POST list/{franchiseId}`, 상세 `GET .../{franchiseId}/{smsTemplatesId}`, 수정 `PUT`, 삭제 `DELETE .../{franchiseId}` (바디 ID 목록).
+
+### 2.4 `SmsSenderNumbersController` — `/api/sms/sender-numbers`
+
+목록·상세·등록·수정·대표번호 일괄 변경(`PUT default/{franchiseId}`)·삭제.
+
+---
+
+## 3. `SmsUtil` — 알리고 전송·DB 이력
+
+### 3.1 즉시 발송 (`sendSmsMessage`)
+
+1. MMS/LMS/SMS 타입 결정 — 이미지 존재 → MMS, 아니면 UTF-8 바이트 길이 90 초과 → LMS, 이하 → SMS.
+2. **`FranchiseMapper.getFranchiseAligoInfo(franchiseId)`** 로 가맹별 `aligoId`·`aligoKey` 주입 후 알리고 발송 URL(`AligoApiUrlManager.getAligoSendUrl`) POST.
+
+### 3.2 예약 발송 후 DB 적재 (`sendSmsReserveMessage`)
+
+`sendSmsMessage` 호출 후, 응답 **`resultCode` 정수값 > 0** 이면 `SmsMapper.insertSms` — 컬럼 `franchise_id`, `msg_id`, `customer_id`( 다수 고객이면 `SmsSendReq.getCustomerList()` 기준 `\|` 연결 문자열 ), `reserve_at`( `rdate`/`rtime` 없으면 KST 현재 시각 ), `type`(업무 타입 문자열 ), `ref_id`.
+
+### 3.3 예약 조회·취소
+
+| 메서드 | 동작 |
+|--------|------|
+| `getSmsReserveMessageMsgIdOne` / `…MsgId` | `SmsMapper.getSmsReserveMessageOne` / `getSmsReserveMessage` — 타입·`ref_id` 로 알리고 `msg_id` 추적 |
+| `cancelSmsReserveMessage` | **`SmsScheduledMapper.cancelSmsScheduled`(soft `deleted_at`) 선실행** 후 `AligoApiManager.cancelScheduledMessage` 호출 |
+
+`SmsScheduledService.cancelSmsScheduled` 은 위를 호출한 뒤 알리고 결과 `resultCode == 1` 일 때 Mapper로 한 번 더 취소 업데이트한다(중복 업데이트 가능).
+
+### 3.4 기타
+
+- 잔여·상세: `AligoApiManager.readRemainMessageData`, `readAllMessageDetail` — 모두 가맹 알리고 정보 필수 (`NO_FRANCHISE_ALIGO_DATA` 가능).
+
+---
+
+## 4. `SmsScheduledService` — 업무 문자 트리거 (`defaultSendSmsByMenus`)
+
+**전제**: `sms_franchise_templates` 에 해당 `sms_type` 예약 문구 존재·본문 필수 (`SMS_REQUIRED_SCHEDULED_FORM`), **활성화**(`is_enable`) 일 때만 발송.
+
+- 가맹 템플릿 조회 타입: **`C2` → `C`, `W2` → `W`** 로 매핑해 판매·체험이 동일 문구를 재사용 (`resolveFranchiseTemplateSmsType`).
+- 고객: `CustomerService.getCustomerDetail` — 기본 전화번호·이름/별명으로 `SmsSendReq` 구성.
+- 가맹: `FranchiseMapper.getFranchiseDetail` — 전화(`|` 구분 마지막)·센터명·주소 치환.
+- 발신번호: `SmsSenderNumbersMapper.getDefaultNumberByFranchise`.
+- 문구 치환: `%예약목적%`, `%시리얼번호%`, `%예정일시%`, `%센터명%`, `%센터번호%`, `%센터주소%` 등.
+
+공개 트리거 메서드(모두 `isSkipSend` 로 스킵 가능):
+
+| 메서드 | 타입 코드 | 스케줄 요약 |
+|--------|-----------|-------------|
+| `sendSmsByReserve` | `N`/`R` | 방문 24시간 전 예약 발송; 예약 시각이 현재~24시간 이내면 **즉시**( `rdate`/`rtime` null ); 목적 코드는 `%예약목적%` 텍스트로 매핑 |
+| `sendSmsByConsultation` | `D`, `D2` 등 | 기준 시각 **+24시간** 에 예약 발송 |
+| `sendSmsBySale` | `C` 또는 인자 `smsType` | 판매일 기준 **6·12·…·30개월** 마다 점검 문자 |
+| `sendSmsBySaleWarranty` | `W`/`W2` | 보증 만료 **2개월 전**( `saleDate + warrantyPeriod - 2` 개월 ); **`warrantyPeriod >= 3`** 일 때만 |
+| `sendSmsByBirthday` | `B` | 당일 **11:00** KST 예약 |
+
+제목 비어 있으면 타입별 기본 제목 (`getDefaultSendSmsByMenusDefaultTitle`).
+
+---
+
+## 5. 타 모듈 진입점 (grep·코드 근거)
+
+| 호출부 | 용도 |
+|--------|------|
+| `ReserveService` | 예약 생성·변경 시 `SmsScheduledService`·`SmsUtil.getSmsReserveMessageMsgIdOne` 등 |
+| `ConsultationService` | 상담 문자·취소 시 `SmsUtil` |
+| `SaleService`, `ExperienceService` | 결제 후 점검·보증 문자 예약·취소 시 `SmsScheduledService` / `SmsUtil.getSmsReserveMessageMsgId` |
+| `CommonScheduler.schedulingBirthdaySms` | 자정 생일 고객 → `sendSmsByBirthday` |
+| `ServiceJourneyReconcileContextLoader` | 환영 여부 등 **`SmsMapper.existsNewConsultReserveSmsRecorded`** |
+
+---
+
+## 6. Mapper 식별자 (`mapper/sms/`)
+
+| 파일 | 대표 id |
+|------|---------|
+| `SmsMapper.xml` | `insertSms`, `getSmsReserveMessage*` , `existsNewConsultReserveSmsRecorded`( `sms`·`reserve` 조인 ) |
+| `SmsScheduledMapper.xml` | `getSms`, `getSmsFragment`, `getSmsCustomerNameList`, `cancelSmsScheduled`, `getSmsScheduledForm`, `insertSmsScheduledForm`, `updateSmsScheduledForm`, `toggleSmsScheduledActive`, `getSmsIsEnable`, `getSmsCount` |
+| `SmsSenderNumbersMapper.xml` | 발신번호 CRUD·`getDefaultNumberByFranchise`·`updateDefaultNumber` |
+| `SmsTemplateMapper.xml` | `sms_templates` CRUD |
+
+---
+
+## 7. 연관 규칙
+
+- 테이블·검증 블록: [`tables.mdc`](tables.mdc)
+- 예약 문자 UX·트리거 체크리스트: [`../reserve-sms/reserve-sms-workflow.mdc`](../reserve-sms/reserve-sms-workflow.mdc), [`../reserve-sms/reserve-sms.mdc`](../reserve-sms/reserve-sms.mdc)
+- 가맹 알리고 계정: [`../franchise/guide.mdc`](../franchise/guide.mdc) ( `FranchiseAligoInfo` )

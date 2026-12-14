@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.healingsam.angeljournal.user.commcode.mapper.CommcodeMapper">
+
+    <!--  카테고리로 공통 코드 목록 조회  -->
+    <select id="selectAllByCategory">
+        SELECT *
+        FROM commcode
+        <if test='category != null'>
+            WHERE category = #{category}
+        </if>
+        ORDER BY
+        category,
+        CASE
+            WHEN category = 'SC' THEN
+                CASE code
+                    WHEN 'A' THEN 1
+                    WHEN 'B' THEN 2
+                    WHEN 'C' THEN 3
+                    WHEN 'D' THEN 4
+                    WHEN 'H' THEN 5
+                    WHEN 'L' THEN 6
+                    WHEN 'G' THEN 7
+                    WHEN 'K' THEN 8
+                    WHEN 'I' THEN 9
+                    WHEN 'J' THEN 10
+                    WHEN 'E' THEN 11
+                    WHEN 'P' THEN 12
+                    WHEN 'M' THEN 13
+                    WHEN 'O' THEN 14
+                    WHEN 'F' THEN 15
+                    WHEN 'N' THEN 16
+                ELSE 99
+                END
+            ELSE 99
+        END,
+        code
+    </select>
+
+    <!-- 🚀 계통전체 매칭 디버깅용 쿼리 -->
+    <select id="debugCategoryMatching" resultType="String">
+        SELECT DISTINCT CONCAT(s.symptom, ' -> ', sc.code, '(', sc.code_value, ')') as debug_info
+        FROM symptom s 
+        INNER JOIN commcode sc ON s.symp_catecode = sc.code AND sc.category = 'SC'
+        WHERE s.symptom IN 
+        <foreach collection="nameList" item="item" index="index" separator="," open="(" close=")">
+            #{item}
+        </foreach>
+        AND s.school_oid = #{schoolOid}
+    </select>
+
+    <!-- 🚀 실제 매칭되는 처방 상세 확인용 쿼리 -->
+    <select id="debugMatchedTreatments" resultType="String">
+        SELECT DISTINCT CONCAT(
+            '매칭처방: ', mt.symptom, 
+            ' -> ', IFNULL(mt.treatment, 'NULL'),
+            ' (treat_no: ', mt.treat_no,
+            ', 등록: ', DATE_FORMAT(mt.regist_dt, '%m-%d %H:%i'),
+            ')'
+        ) as debug_info
+        FROM mytreatment mt
+        WHERE mt.school_oid = #{schoolOid}
+        AND mt.dbsts = 'A'
+        AND (
+            -- 개별 증상 매칭
+            mt.symptom IN 
+            <foreach collection="nameList" item="item" index="index" separator="," open="(" close=")">
+                #{item}
+            </foreach>
+            OR 
+            -- 계통전체 매칭
+            (
+                (mt.symptom LIKE '%계통전체' OR mt.symptom LIKE '%계계통전체')
+                AND EXISTS (
+                    SELECT 1
+                    FROM symptom s 
+                    INNER JOIN commcode sc ON s.symp_catecode = sc.code AND sc.category = 'SC'
+                    WHERE s.symptom IN 
+                    <foreach collection="nameList" item="item" index="index" separator="," open="(" close=")">
+                        #{item}
+                    </foreach>
+                    AND s.school_oid = #{schoolOid}
+                    AND mt.symptom LIKE CONCAT(sc.code_value, '%')
+                    AND (
+                        mt.symptom LIKE '%계통전체'
+                        OR mt.symptom LIKE '%계계통전체'
+                    )
+                )
+            )
+        )
+        ORDER BY mt.treat_no DESC
+    </select>
+
+    <!-- 🚀 실제 등록된 계통전체 처방 확인용 쿼리 -->
+    <select id="debugRegisteredCategoryTreatments" resultType="String">
+        SELECT DISTINCT CONCAT(
+            '등록된처방: ', symptom, 
+            ' (treat_no: ', treat_no, 
+            ', 처방: ', IFNULL(treatment, 'NULL'),
+            ', 등록일: ', DATE_FORMAT(regist_dt, '%Y-%m-%d %H:%i'),
+            ')'
+        ) as debug_info
+        FROM mytreatment 
+        WHERE school_oid = #{schoolOid}
+        AND dbsts = 'A'
+        AND (symptom LIKE '%계통전체' OR symptom LIKE '%계계통전체')
+        ORDER BY treat_no DESC, symptom
+    </select>
+
+    <select id="selectSolutionList">
+        SELECT category,
+        cat_name AS cat_name,
+        code,
+        code_value AS code_value,
+        NULL AS qtty_dose,
+        NULL AS treat_no
+        FROM commcode
+        WHERE category = 'TR'
+
+        AND code IN ('F', 'G', 'A', 'B', 'E', 'C', 'D', 'J', 'N')
+
+        UNION ALL
+
+        SELECT DISTINCT 'medicine' AS category,
+        '의약품' AS cat_name,
+        oid AS code,
+        CASE
+        WHEN LENGTH(abbr_name) = 0 OR abbr_name IS NULL THEN drug_name
+        ELSE abbr_name END
+        AS code_value,
+        IFNULL(qtty_dose, 1) AS qtty_dose,
+        NULL AS treat_no
+        FROM medicine md
+        INNER JOIN commcode cc
+        ON md.symp_catcode LIKE CONCAT('%', cc.code, '%')
+        AND cc.idx IN
+        <foreach collection="commcodeOidList" item="item" index="index" separator="," open="("
+            close=")">
+            #{item}
+        </foreach>
+        WHERE school_oid = #{schoolOid}
+        AND md.dbsts = 'A'
+        AND md.bang_1004_item_oid IS NOT NULL
+ <!--        AND (-->
+ <!--            md.symp_detail_oids IS NULL-->
+ <!--            OR md.symp_detail_oids = ''-->
+ <!--            OR-->
+ <!--            <choose>-->
+ <!--                <when test="symptomBaseOidParsedList != null and symptomBaseOidParsedList.size > 0">-->
+ <!--                    (-->
+ <!--                        <foreach collection="symptomBaseOidParsedList" item="baseOid" separator=" OR ">-->
+ <!--                            FIND_IN_SET(#{baseOid}, md.symp_detail_oids) > 0-->
+ <!--                        </foreach>-->
+ <!--                    )-->
+ <!--                </when>-->
+ <!--                <otherwise>-->
+ <!--                    EXISTS (-->
+ <!--                        SELECT 1-->
+ <!--                        FROM symptom sx-->
+ <!--                        WHERE sx.school_oid = #{schoolOid}-->
+ <!--                          AND sx.dbsts = 'A'-->
+ <!--                          AND FIND_IN_SET(sx.oid, md.symp_detail_oids) > 0-->
+ <!--                          AND (-->
+ <!--                            <foreach collection="nameList" item="symptomName" separator=" OR ">-->
+ <!--                                sx.symptom = #{symptomName}-->
+ <!--                                OR #{symptomName} LIKE CONCAT(sx.symptom, '(%')-->
+ <!--                            </foreach>-->
+ <!--                          )-->
+ <!--                    )-->
+ <!--                </otherwise>-->
+ <!--            </choose>-->
+ <!--        )-->
+        AND (
+            md.symp_detail_names IS NULL
+            OR md.symp_detail_names = ''
+            <if test="symptomBaseNameParsedList != null and symptomBaseNameParsedList.size > 0">
+                OR (
+                    <foreach collection="symptomBaseNameParsedList"
+                             item="baseName"
+                             separator=" OR ">
+                        md.symp_detail_names LIKE CONCAT('%&quot;', #{baseName}, '&quot;%')
+                    </foreach>
+                )
+            </if>
+        )
+
+        UNION ALL
+
+        SELECT
+            'mytreatment' AS category,
+            '맞춤처방' AS cat_name,
+            GROUP_CONCAT(CASE WHEN m.treat_cd IS NULL THEN m.medicine_oid ELSE m.treat_cd END ORDER BY m.idx SEPARATOR '|') AS code,
+            GROUP_CONCAT(m.treatment ORDER BY m.idx SEPARATOR '|') AS code_value,
+            NULL AS qtty_dose,
+            treat_no
+        FROM mytreatment m
+        WHERE dbsts = 'A'
+            AND m.school_oid  = #{schoolOid}
+            AND m.treat_no IN (
+                SELECT treat_no
+                FROM mytreatment m1
+                WHERE dbsts = 'A'
+                    AND school_oid = #{schoolOid}
+                    AND EXISTS (
+                        SELECT 1
+                        FROM mytreatment m2
+                        WHERE m2.treat_no = m1.treat_no
+                          AND m2.symp_catcode IS NOT NULL
+                          AND m2.school_oid = #{schoolOid}
+                    )
+                    AND (
+                            m1.symp_catcode IN (
+                                SELECT code
+                                FROM commcode
+                                WHERE idx IN
+                                    <foreach collection="commcodeOidList" item="i" open="(" close=")" separator=",">
+                                        #{i}
+                                    </foreach>
+                            )
+
+                            OR
+
+                            (
+                                <foreach collection="nameList" item="i" separator=" OR ">
+                                    #{i} LIKE CONCAT('%', m1.symptom, '%')
+                                </foreach>
+                            )
+                    )
+            )
+            AND m.symp_catcode IS NULL
+            AND (
+                (m.medicine_oid IS NOT NULL AND m.treatment IS NOT NULL AND m.treat_cd IS NULL)
+                OR
+                (m.treat_cd IS NOT NULL AND m.treatment IS NOT NULL)
+            )
+        GROUP BY m.treat_no
+
+        ORDER BY
+            CASE
+                WHEN category = 'mytreatment' THEN 1
+                WHEN category = 'medicine' THEN 2
+                ELSE 0
+            END,
+            CASE
+                WHEN category = 'mytreatment' THEN treat_no
+            END
+    </select>
+
+    <select id="selectCategoryAndCodeValue">
+        SELECT *
+        FROM commcode
+        WHERE category = #{category}
+          AND code_value = #{codeValue}
+    </select>
+
+    <select id="selectByCategoryAndCode">
+        SELECT *
+        FROM commcode
+        WHERE category = #{category}
+          AND code = #{code}
+    </select>
+</mapper>

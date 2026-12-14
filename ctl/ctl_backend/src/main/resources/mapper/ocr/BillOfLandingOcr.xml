@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ctl.ocr.mapper.BillOfLandingOcrMapper">
+
+    <select id="findByInvoiceNo" resultType="com.ctl.common.entity.BillOfLandingOcr">
+        SELECT
+            id,
+            invoice_no AS invoiceNo,
+            bl_no AS blNo,
+            weight,
+            pieces,
+            shipper,
+            consignee,
+            type,
+            shipping_documents_id AS shippingDocumentsId
+        FROM bill_of_landing_ocr
+        WHERE invoice_no = #{invoiceNo}
+        ORDER BY id DESC
+        LIMIT 1
+    </select>
+
+    <insert id="insertBillOfLandingOcr" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO bill_of_landing_ocr (
+            invoice_no,
+            bl_no,
+            weight,
+            pieces,
+            shipper,
+            consignee,
+            type,
+            shipping_documents_id
+        ) VALUES (
+            #{invoiceNo},
+            #{blNo},
+            #{weight},
+            #{pieces},
+            #{shipper},
+            #{consignee},
+            #{type, typeHandler=com.ctl.common.mybatis.typehandler.BillOfLandingTypeHandler},
+            #{shippingDocumentsId}
+        )
+    </insert>
+
+    <update id="updateBillOfLandingOcr">
+        UPDATE bill_of_landing_ocr
+        SET
+            invoice_no = #{invoiceNo},
+            bl_no = #{blNo},
+            weight = #{weight},
+            pieces = #{pieces},
+            shipper = #{shipper},
+            consignee = #{consignee},
+            type = #{type, typeHandler=com.ctl.common.mybatis.typehandler.BillOfLandingTypeHandler},
+            shipping_documents_id = #{shippingDocumentsId}
+        WHERE id = #{id}
+    </update>
+</mapper>

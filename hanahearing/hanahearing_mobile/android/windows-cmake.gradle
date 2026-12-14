@@ -1,0 +1,50 @@
+// Windows CMake/Ninja 경로 길이 이슈 완화 (react-native-audio-recorder-player 등 Nitro 모듈)
+def projectNinja = new File(rootProject.projectDir, "tools/ninja.exe")
+def shortCxxRoot = new File("C:/o")
+shortCxxRoot.mkdirs()
+
+def cmakeArgs = ["-DCMAKE_OBJECT_PATH_MAX=128"]
+if (projectNinja.exists()) {
+    cmakeArgs.add("-DCMAKE_MAKE_PROGRAM=${projectNinja.absolutePath.replace('\\', '/')}")
+}
+
+def configureWindowsCmake = { subproject ->
+    def hasAndroidPlugin =
+            subproject.plugins.hasPlugin("com.android.application") ||
+            subproject.plugins.hasPlugin("com.android.library")
+    if (!hasAndroidPlugin) {
+        return
+    }
+
+    def androidExt = subproject.extensions.findByName("android")
+    if (androidExt == null) {
+        return
+    }
+
+    def extNative = androidExt.hasProperty("externalNativeBuild") ? androidExt.externalNativeBuild : null
+    if (extNative == null || extNative.cmake == null) {
+        return
+    }
+
+    def moduleName = subproject.name.startsWith(":") ? subproject.name.substring(1) : subproject.name
+    def stagingDir = new File(shortCxxRoot, moduleName)
+    stagingDir.mkdirs()
+
+    extNative.cmake.buildStagingDirectory = stagingDir.absolutePath
+
+    androidExt.defaultConfig {
+        externalNativeBuild {
+            cmake {
+                arguments(*cmakeArgs)
+            }
+        }
+    }
+}
+
+subprojects { subproject ->
+    if (subproject.state.executed) {
+        configureWindowsCmake(subproject)
+    } else {
+        subproject.afterEvaluate(configureWindowsCmake)
+    }
+}

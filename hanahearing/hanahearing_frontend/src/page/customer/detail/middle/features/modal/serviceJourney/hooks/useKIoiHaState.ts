@@ -1,0 +1,117 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import dayjs from 'dayjs';
+import {
+  getCustomerKIoiHaApi,
+  type CustomerKIoiHaResult,
+} from '../../../../../../../../api/customer/kIoiHa';
+import { getCustomerCustomerIdApi } from '../../../../../../../../api/customer';
+import usePutCustomerKIoiHa from '../../../../hooks/serviceJourney/usePutCustomerKIoiHa';
+import {
+  extractCustomerInfo,
+  toKoreanDate,
+  toKoreanGender,
+} from '../view/kaphabFormAViewModel';
+import {
+  toAnswerMap,
+  toSubmitPayload,
+  type KIoiHaAnswerMap,
+} from '../view/kioiHaViewModel';
+
+type UseKIoiHaStateReturn = {
+  isLoading: boolean;
+  isPending: boolean;
+  answers: KIoiHaAnswerMap;
+  infoName: string;
+  infoGender: string;
+  infoBirth: string;
+  infoDate: string;
+  setAnswer: (questionNo: number, answer: string) => void;
+  submit: (onSuccess: () => void) => void;
+};
+
+// K-IOI-HA 조회/초기화/저장 payload 조립을 모달 렌더와 분리한다.
+export default function useKIoiHaState(
+  customerId: number,
+): UseKIoiHaStateReturn {
+  const queryClient = useQueryClient();
+  const idNumber = Number(customerId ?? 0);
+  const { mutate: putForm, isPending } = usePutCustomerKIoiHa(idNumber);
+
+  // 모달 진입 시 최신 K-IOI-HA 데이터를 먼저 로드한다.
+  const { data: formRes, isLoading } = useQuery({
+    queryKey: ['kioiHa', idNumber],
+    queryFn: async () => {
+      const res = await getCustomerKIoiHaApi(idNumber);
+      return res?.data?.result as CustomerKIoiHaResult | null | undefined;
+    },
+    enabled: idNumber > 0,
+  });
+
+  // 고객 상세(useGetCustomerCustomerId)와 동일 queryFn/select로 캐시 원본 형태를 맞춘다.
+  const { data: customerDetailRaw } = useQuery({
+    queryKey: ['getCustomerCustomerId', idNumber],
+    queryFn: () => getCustomerCustomerIdApi(idNumber),
+    enabled: idNumber > 0,
+    select: (data) => data?.data?.result ?? [],
+  });
+
+  const [answers, setAnswers] = useState<KIoiHaAnswerMap>({});
+
+  // 서버 응답을 라디오 UI 상태로 1회 정규화한다.
+  useEffect(() => {
+    if (formRes === undefined) {
+      return;
+    }
+    if (formRes == null) {
+      setAnswers({});
+      return;
+    }
+    setAnswers(toAnswerMap(formRes));
+  }, [formRes]);
+
+  // 고객 상세 응답/캐시 형태 차이를 흡수해 성명·성별·생년월일을 최대한 채움
+  const customerInfo = useMemo(() => {
+    return (
+      extractCustomerInfo(customerDetailRaw) ??
+      extractCustomerInfo(
+        queryClient.getQueryData(['getCustomerCustomerId', idNumber]),
+      ) ??
+      extractCustomerInfo(queryClient.getQueryData(['getCustomerCustomerId']))
+    );
+  }, [customerDetailRaw, queryClient, idNumber]);
+
+  // 기존 snapshot이 없는 최초 진입 시 고객 기본정보를 fallback으로 채움
+  const infoName =
+    formRes?.snapshotName?.trim() || customerInfo?.name?.trim() || '';
+  const infoGender = toKoreanGender(
+    formRes?.snapshotGender ?? customerInfo?.gender,
+  );
+  const infoBirth = toKoreanDate(
+    (formRes?.snapshotBirth as string | null | undefined) ??
+      customerInfo?.birth,
+  );
+  const infoDate =
+    toKoreanDate(formRes?.recordDate) || dayjs().format('YYYY년 MM월 DD일');
+
+  return {
+    isLoading,
+    isPending,
+    answers,
+    infoName,
+    infoGender,
+    infoBirth,
+    infoDate,
+    setAnswer: (questionNo, answer) => {
+      setAnswers((prev) => ({
+        ...prev,
+        [questionNo]: answer,
+      }));
+    },
+    submit: (onSuccess) => {
+      // 저장 payload 조립 규칙을 viewModel 유틸로 고정한다.
+      const payload = toSubmitPayload(answers);
+      putForm(payload, { onSuccess });
+    },
+  };
+}

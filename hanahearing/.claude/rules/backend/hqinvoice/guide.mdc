@@ -1,0 +1,110 @@
+---
+description: "본사 청구서(hq_invoice) — API·거래명세서 연동·세금계산서 재발행·타 모듈 Mapper/서비스 진입점"
+globs: "hanahearing_backend/**/hqinvoice/**/*.java","hanahearing_backend/**/resources/mapper/hqinvoice/**/*.xml"
+alwaysApply: false
+---
+
+# hqinvoice — 로직 요약 (L1)
+
+근거 코드: `com.hanahearing.hqinvoice` (`HqInvoiceController`, `HqInvoiceService`, DTO), `resources/mapper/hqinvoice/HqInvoiceMapper.xml`, 엔티티 `com.hanahearing.domain.HqInvoice`.
+
+**역할**: 본사 청구서 마스터(`hq_invoice`) CRUD·목록 검색, (선택) 바로빌 세금계산서 재발행, **거래명세서**(`tradestatement`) 상의 `sourceType = "2"`(INVOICE) 라인과 동기화. 일부 타 도메인은 **Mapper를 직접** 호출해 INSERT/일괄 상태 갱신한다.
+
+세금계산서·거래명세(월별 청구) 도메인 정본: [`../taxinvoice/tables.mdc`](../taxinvoice/tables.mdc), [`../tradestatement/guide.mdc`](../tradestatement/guide.mdc), [`../tradestatement/tables.mdc`](../tradestatement/tables.mdc).
+
+---
+
+## 1. `HqInvoiceController` — `/api/hqInvoice`
+
+클래스: `com.hanahearing.hqinvoice.controller.HqInvoiceController`.  
+**클래스 레벨 `@PreAuthorize` 없음** — 프로젝트 공통 보안(역할·URL) 정책에 따름.
+
+| 메서드 | HTTP | 경로 | 요약 |
+|--------|------|------|------|
+| `insertHqInvoice` | POST | `/api/hqInvoice` | `HqInvoiceReq` + JWT `userId` → 신규 등록 |
+| `searchHqInvoice` | GET | `/api/hqInvoice` | `SearchHqInvoiceReq`(기간 필수, 페이징) |
+| `ReIssueTaxInvoice` | POST | `/api/hqInvoice/taxReIssue/{hqInvoiceId}` | 세금계산서 재발행(`HqInvoice` body) |
+| `updateHqInvoice` | POST | `/api/hqInvoice/{hqInvoiceId}` | 수정 |
+| `updateHqInvoicePayAvailableFlag` | POST | `/api/hqInvoice/confirm` | 미수금 납부 허용 플래그 일괄 true |
+| `deleteHqInvoice` | DELETE | `/api/hqInvoice/{hqInvoiceId}` | 삭제(서비스에서 세금처리·소프트삭제) |
+| `getHqInvoiceDetail` | GET | `/api/hqInvoice/{hqInvoiceId}` | 상세 |
+
+---
+
+## 2. `HqInvoiceService` — 핵심 분기
+
+클래스: `com.hanahearing.hqinvoice.service.HqInvoiceService`.
+
+### 2.1 의존성
+
+| 빈 | 용도 |
+|----|------|
+| `HqInvoiceMapper` | DB |
+| `TaxInvoiceService` | 재발행 시 `convertHqInvoiceToUpdateTaxInvoiceReq` → `registAndIssueTaxInvoice`, 실패 시 `HQ_TAX_INVOICE_ISSUE_FAILED` |
+| `HqProcessHistoryService` | `toHqProcessHistory(franchiseId, "5", userId, hqInvoiceId)` — 등록(direct)·수정·삭제 시 |
+| `TradeStatementService` | 신규 시 `addNewOccurrenceLine`(sourceType `"2"`); 수정 시 `ensureHeaderLocked` + `updateOriginalLineWhenUnissued` |
+| `BarobillApiService` | 필드만 선언, **본 클래스 내 미사용**(2026-04-18 코드 기준) |
+
+### 2.2 신규 `insertHqInvoice(HqInvoiceReq)`
+
+1. `toHqInvoice`로 빌드 후 `insertHqInvoice` (발행 플래그 등은 `toHqInvoice`에서 false).
+2. **신규 직후 자동 세금계산서 발행** 로직은 **주석 처리됨** (`registAndIssueTaxInvoice`, `markIssuedWithKey`).
+3. `req.isDirectInsertFlag()` 이면 본부 처리 내역 `"5"` 등록.
+4. 상세 재조회 후 `tradeStatementService.addNewOccurrenceLine` — `sourceType "2"`, `sourceId = hqInvoiceId`, 비고 HTML 제거(`stripHtml`).
+
+### 2.3 수정 `updateHqInvoice(HqInvoice)`
+
+- 수정 전 상세로 존재 검증(`NOT_FOUND_HQ_INVOICE`), **가맹점 ID 변경 불가**(`INVALID_FRANCHISE_INFO`).
+- `hqProcessHistoryService.toHqProcessHistory` 호출.
+- 거래명세서: 원본월/수정월 헤더 `ensureHeaderLocked` 후 `updateOriginalLineWhenUnissued` (월 변경 시 `addReplaceAdjustment` 분기는 주석 처리됨 — 코드 주석 `260407`).
+- 대량 이월 조정 로직은 `ROLL_FORWARD_ADJUSTMENTS` 상수와 함께 **이전 구현 전체가 주석**으로 남아 있음.
+
+### 2.4 재발행 `reIssueTaxInvoice`
+
+- `TaxInvoiceService.convertHqInvoiceToUpdateTaxInvoiceReq(..., "1")` → 발행 성공 시 `markIssuedWithKey`, `payAvailableFlag`는 기존 값 유지 후 `updateHqInvoice`.
+
+### 2.5 삭제 `cancelTaxInvoice`
+
+- 세금계산서 취소 API 호출부 **주석**.
+- 본부 처리 내역 후 `deleteHqInvoice` — XML상 **`delete_flag = true`** 소프트 삭제. 거래명세서 라인 삭제/역분개는 **본 메서드에서 호출 없음**.
+
+### 2.6 기타
+
+- `updateHqInvoicePayAvailableFlag`: ID 목록 비면 `FAILED_UPDATE_PAY_AVAILABLE_FLAG`, 아니면 `updateHqInvoicePayAvailableFlag`(전부 `pay_available_flag = true`).
+- 검색: 목록/카운트 동일 필터 — 기간, 가맹(`-1` 전체), `type`, 키워드(브랜드/내용), `isActive`(납부 필터: `isActive != true` 일 때만 `paid_flag` 조건), **`delete_flag = false`**.
+
+---
+
+## 3. `type` / Mapper 표기
+
+- DB·XML에서 `type`은 `'1'|'ORDER'` → 화면용 `'주문'`, `'2'|'REPAIR'` → `'수리'`, 그 외 `'기타'`.
+
+---
+
+## 4. 타 모듈에서의 진입점 (grep·코드 근거)
+
+`HqInvoiceService`를 쓰는 곳:
+
+| 호출부 | 용도 |
+|--------|------|
+| `orders.service.OrdersService` | 주문 흐름에서 `insertHqInvoice(HqInvoiceReq)` |
+| `repair.service.RepairService` | 보청기 정보로 과금 문구 구성 후 `insertHqInvoice`; 취소 시 `cancelTaxInvoice` |
+| `account.postpaid.controller.PostpaidController` | `getHqInvoiceDetail` (상세 API 위임) |
+
+`HqInvoiceMapper`만 주입하는 곳 (트랜잭션·도메인 로직은 각 서비스):
+
+| 호출부 | 주요 메서드 |
+|--------|----------------|
+| `account.postpaid.service.PostpaidService` | `selectInvoicesByIds`, `batchMarkInvoicesPaid` (후입금 예치금 차감 후 납부 처리) |
+| `account.deposit.service.DepositService` | `selectInvoicesByIds` (예치금·청구 연동 검증 등) |
+| `returns.service.ReturnsService` | `findHqInvoiceByOrdersId`, `insertHqInvoice` |
+| `tradestatement.service.TradeStatementService` | 거래명세서 **합산 세금계산서 발행 성공** 후 `batchMarkIssued`; 발행 취소 시 `batchCancelMarkIssued` (라인 `sourceType == "2"`) |
+| `repair.service.RepairService` | `getChargeProductInfoByHearingAidId`, `getHqInvoiceInfoByRepairId` 등 Mapper + 위 서비스 혼합 |
+
+`orders.service.OrderDepositPaymentService` 에 `hqInvoiceService.insertHqInvoice` 호출 **주석** 존재.
+
+---
+
+## 5. 연관 규칙
+
+- 테이블·쿼리 id: [`tables.mdc`](tables.mdc)

@@ -1,0 +1,12 @@
+{
+  "name": "bat-kit",
+  "private": true,
+  "description": "프로젝트 문서 자동 생성 키트 (프론트엔드 의존성 없이 독립 실행)",
+  "scripts": {
+    "build": "npm run build --prefix package",
+    "setup": "npm install --prefix package && npm run build --prefix package",
+    "docs": "node package/bin/doc-gen.js --project-root ..",
+    "docs:discover": "node package/bin/doc-gen.js --discover --project-root ..",
+    "init": "node package/bin/doc-gen.js init --project-root .."
+  }
+}

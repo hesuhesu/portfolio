@@ -1,0 +1,29 @@
+---
+description: 서명패드 규칙 (SignaturePadBridge, SignatureController, 이미지 변환/임시파일 정리)
+globs:
+  - "callManager/callManager/WebServer/Services/SignaturePadBridge.cs"
+  - "callManager/callManager/WebServer/Services/ImageProcessing/SignatureImageProcessor.cs"
+  - "callManager/callManager/WebServer/Services/Interfaces/ISignaturePadBridge.cs"
+  - "callManager/callManager/WebServer/Controllers/SignatureController.cs"
+  - "callManager/callManager/appsettings*.json"
+alwaysApply: false
+---
+
+# 서명패드 모듈 규칙
+
+## 장비 호출 계약
+
+- `OpenPort` 성공 후에만 `NicePosSign`을 호출하고, 실패/성공과 무관하게 `ClosePort`를 보장한다.
+- 포트/보드레이트는 `Signature` 설정값을 단일 소스로 사용한다.
+- DLL 호출 버퍼 크기/인코딩(EUC-KR/ASCII) 처리 계약을 임의 변경하지 않는다.
+
+## 파일/이미지 처리
+
+- BMP 생성 후 PNG 변환 실패 시에도 raw hex 응답 경로를 유지한다.
+- 임시 BMP는 변환 성공 여부와 무관하게 삭제를 시도하고 실패는 warning으로 남긴다.
+- 컨트롤러 응답 포맷(`status`, `hasData`, `data.formats`)의 키 계약을 유지한다.
+
+## 안정성/보안
+
+- 서명 데이터·파일 경로 로그는 최소화하고 민감 원문을 과도하게 남기지 않는다.
+- 장비 예외 시 500 응답은 유지하되 프로세스 크래시로 전파되지 않도록 catch 경계를 유지한다.

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper
+    namespace="com.healingsam.angeljournal.owner.adminsettings.medicine.request.mapper.AdminMedicineRequestMapper">
+
+    <select id="selectByOid">
+        SELECT *
+        FROM medicine_request
+        WHERE oid = #{oid}
+    </select>
+
+    <select id="selectMedicineRequestManagementList">
+	    SELECT
+	        mr.oid,
+	        mr.member_oid,
+	        mr.company,
+	        mr.name,
+	        mr.state,
+	        mr.note,
+	        mr.package_unit,
+	        mr.link,
+	        mr.regist_dt,
+	        mr.update_dt,
+	        CONVERT(
+	            AES_DECRYPT(
+	                UNHEX(m.member_name),
+	                '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+	            )
+	        USING utf8mb4) AS member_name,
+	        s.school_name AS school_name
+	    FROM medicine_request mr
+	    LEFT JOIN member m ON mr.member_oid = m.oid
+	    LEFT JOIN school s ON m.school_oid = s.oid
+	    WHERE 1 = 1
+	    <if test='startDate != null and !startDate.equals("") and endDate != null and !endDate.equals("")'>
+	        AND mr.regist_dt BETWEEN CONCAT(#{startDate}, ' 00:00:00') AND CONCAT(#{endDate}, ' 23:59:59')
+	    </if>
+	    <if test="!state.isEmpty()">
+	        AND mr.state IN
+	        <foreach collection="state" item="i" open="(" separator="," close=")">
+	            #{i}
+	        </foreach>
+	    </if>
+	    <if test='keyword != null and !keyword.equals("")'>
+	        AND mr.name LIKE CONCAT('%', #{keyword}, '%')
+	    </if>
+	</select>
+
+    <update id="updateMedicineRequestState">
+        UPDATE medicine_request
+        SET update_dt = NOW(),
+            state     = #{state}
+        WHERE oid = #{oid}
+    </update>
+</mapper>

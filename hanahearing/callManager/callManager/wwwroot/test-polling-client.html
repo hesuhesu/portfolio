@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CallManager Polling Test Client</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+        }
+        
+        h2 {
+            color: #555;
+            margin-top: 20px;
+        }
+        
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        
+        .status.polling {
+            background: #28a745;
+            color: white;
+        }
+        
+        .status.stopped {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .status.paused {
+            background: #ffc107;
+            color: black;
+        }
+        
+        .info-panel {
+            background: #f8f9fa;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        
+        .info-row {
+            margin: 10px 0;
+            display: flex;
+            align-items: center;
+        }
+        
+        .info-label {
+            font-weight: bold;
+            margin-right: 10px;
+            min-width: 200px;
+        }
+        
+        .info-value {
+            font-family: monospace;
+            background: white;
+            padding: 4px 8px;
+            border-radius: 3px;
+            border: 1px solid #ddd;
+        }
+        
+        .event-log {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 10px;
+            background: #f9f9f9;
+        }
+        
+        .event-item {
+            padding: 8px;
+            margin-bottom: 8px;
+            background: white;
+            border-radius: 4px;
+            border-left: 4px solid #007bff;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .event-item.incoming {
+            border-left-color: #28a745;
+        }
+        
+        .event-item.outgoing {
+            border-left-color: #17a2b8;
+        }
+        
+        .event-item.ended {
+            border-left-color: #dc3545;
+        }
+        
+        .event-time {
+            color: #888;
+            font-size: 0.9em;
+            margin-right: 10px;
+        }
+        
+        .event-type {
+            display: inline-block;
+            padding: 2px 6px;
+            background: #007bff;
+            color: white;
+            border-radius: 3px;
+            font-size: 0.85em;
+            margin-right: 10px;
+        }
+        
+        .controls {
+            margin: 20px 0;
+        }
+        
+        .controls button {
+            padding: 8px 16px;
+            margin-right: 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .controls button:hover {
+            opacity: 0.9;
+        }
+        
+        button.primary {
+            background: #007bff;
+            color: white;
+        }
+        
+        button.danger {
+            background: #dc3545;
+            color: white;
+        }
+        
+        button.warning {
+            background: #ffc107;
+            color: black;
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .stats {
+            display: flex;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .stat-card {
+            flex: 1;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #007bff;
+        }
+        
+        .stat-label {
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 4px;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>CallManager Polling Test Client</h1>
+        <p>이 클라이언트는 HTTP 폴링 방식으로 통화 상태를 모니터링합니다.</p>
+        
+        <div style="display: flex; align-items: center;">
+            <strong>Status:</strong>
+            <span id="connectionStatus" class="status stopped">Stopped</span>
+        </div>
+        
+        <div class="controls">
+            <button id="startBtn" class="primary" onclick="startPolling()">Start Polling</button>
+            <button id="stopBtn" class="danger" onclick="stopPolling()" disabled>Stop Polling</button>
+            <button id="pauseBtn" class="warning" onclick="pausePolling()" disabled>Pause</button>
+            <button id="resumeBtn" class="primary" onclick="resumePolling()" disabled>Resume</button>
+            <button id="clearBtn" onclick="clearLog()">Clear Log</button>
+            <button id="simulateNetworkErrorBtn" onclick="simulateNetworkError()">Simulate Network Error</button>
+        </div>
+        
+        <div class="info-panel">
+            <h3>Polling Information</h3>
+            <div class="info-row">
+                <span class="info-label">Current Event ID (Server):</span>
+                <span class="info-value" id="currentEventId">-</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Last Requested Event ID:</span>
+                <span class="info-value highlight" id="lastRequestedEventId">null</span>
+                <span style="margin-left: 10px; color: green;">← 서버가 클라이언트 요청값을 기억</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Session ID:</span>
+                <span class="info-value" id="sessionId">-</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Polling Interval:</span>
+                <span class="info-value">
+                    <input type="number" id="pollingInterval" value="2000" min="500" max="10000" step="500" style="width: 80px;"> ms
+                </span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Total Requests:</span>
+                <span class="info-value" id="totalRequests">0</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Network Status:</span>
+                <span class="info-value" id="networkStatus" style="color: green;">Online</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <h2>통계</h2>
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-value" id="totalEvents">0</div>
+                <div class="stat-label">총 이벤트</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="activeCalls">0</div>
+                <div class="stat-label">활성 통화</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="acknowledgments">0</div>
+                <div class="stat-label">확인 처리</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="errors">0</div>
+                <div class="stat-label">오류</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <h2>이벤트 로그</h2>
+        <div id="eventLog" class="event-log">
+            <div style="color: #999; text-align: center; padding: 20px;">
+                Start Polling 버튼을 클릭하여 폴링을 시작하세요.
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let pollingTimer = null;
+        let isPaused = false;
+        let isPolling = false;
+        let lastResponse = null;  // 마지막 응답 저장
+        let stats = {
+            total: 0,
+            active: 0,
+            acknowledgments: 0,
+            errors: 0,
+            requests: 0
+        };
+        let networkError = false;
+        
+        const API_URL = 'http://localhost:25000/api/calls/status';
+        
+        function updateStatus(status) {
+            const statusEl = document.getElementById('connectionStatus');
+            statusEl.className = 'status ' + status;
+            statusEl.textContent = status === 'polling' ? 'Polling' : 
+                                   status === 'paused' ? 'Paused' : 'Stopped';
+            
+            // 버튼 상태 업데이트
+            document.getElementById('startBtn').disabled = isPolling;
+            document.getElementById('stopBtn').disabled = !isPolling;
+            document.getElementById('pauseBtn').disabled = !isPolling || isPaused;
+            document.getElementById('resumeBtn').disabled = !isPaused;
+        }
+        
+        function addEventToLog(type, message, eventClass = '') {
+            const log = document.getElementById('eventLog');
+            const time = new Date().toLocaleTimeString('ko-KR');
+            
+            const eventItem = document.createElement('div');
+            eventItem.className = 'event-item ' + eventClass;
+            eventItem.innerHTML = `
+                <span class="event-time">${time}</span>
+                <span class="event-type">${type}</span>
+                ${message}
+            `;
+            
+            // 최신 이벤트를 위에 추가
+            if (log.firstChild && log.firstChild.className !== 'event-item') {
+                log.removeChild(log.firstChild);
+            }
+            log.insertBefore(eventItem, log.firstChild);
+            
+            // 최대 100개까지만 표시
+            while (log.children.length > 100) {
+                log.removeChild(log.lastChild);
+            }
+        }
+        
+        async function pollStatus() {
+            if (isPaused || !isPolling) return;
+            
+            try {
+                stats.requests++;
+                document.getElementById('totalRequests').textContent = stats.requests;
+                
+                // 네트워크 오류 시뮬레이션
+                if (networkError) {
+                    throw new Error('Network error simulation');
+                }
+                
+                // LastRequestedEventId 사용 - 서버가 기억해준 값을 그대로 사용!
+                const lastEventId = lastResponse?.data?.LastRequestedEventId || null;
+                const url = lastEventId ? 
+                    `${API_URL}?lastEventId=${lastEventId}` : 
+                    API_URL;
+                
+                console.log('Polling with lastEventId:', lastEventId);
+                
+                const response = await fetch(url);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                
+                const result = await response.json();
+                lastResponse = result; // 응답 저장
+                
+                if (result.Success && result.Data) {
+                    const data = result.Data;
+                    
+                    // UI 업데이트
+                    document.getElementById('currentEventId').textContent = data.CurrentEventId || '-';
+                    document.getElementById('lastRequestedEventId').textContent = 
+                        data.LastRequestedEventId !== undefined ? 
+                        (data.LastRequestedEventId || 'null') : 
+                        'undefined';
+                    
+                    // Session ID 추출 (있다면)
+                    if (data.SessionId) {
+                        document.getElementById('sessionId').textContent = data.SessionId;
+                    }
+                    
+                    // 활성 통화 수 업데이트
+                    document.getElementById('activeCalls').textContent = data.ActiveCallCount || 0;
+                    
+                    // 새로운 이벤트 처리
+                    if (data.RecentEvents && data.RecentEvents.length > 0) {
+                        stats.total += data.RecentEvents.length;
+                        document.getElementById('totalEvents').textContent = stats.total;
+                        
+                        // 확인 처리된 이벤트 수 계산
+                        const acknowledgedEvents = data.RecentEvents.filter(e => 
+                            e.AcknowledgmentCount > 0
+                        ).length;
+                        if (acknowledgedEvents > 0) {
+                            stats.acknowledgments += acknowledgedEvents;
+                            document.getElementById('acknowledgments').textContent = stats.acknowledgments;
+                        }
+                        
+                        // 이벤트 로그에 추가
+                        data.RecentEvents.forEach(event => {
+                            let eventClass = '';
+                            let eventType = 'Event';
+                            
+                            if (event.EventType === 'EventCID' || event.EventType === 'EventV2CID') {
+                                eventClass = 'incoming';
+                                eventType = 'Incoming';
+                            } else if (event.EventType === 'EventCTC') {
+                                eventClass = 'outgoing';
+                                eventType = 'Outgoing';
+                            } else if (event.EventType === 'EventCallTerminate') {
+                                eventClass = 'ended';
+                                eventType = 'Ended';
+                            }
+                            
+                            const ackInfo = event.AcknowledgmentCount > 0 ? 
+                                ` <span style="color: green;">[Ack: ${event.AcknowledgmentCount}]</span>` : '';
+                            
+                            addEventToLog(eventType, 
+                                `${event.PhoneNumber || 'Unknown'} - ${event.Direction || ''} ${ackInfo}`,
+                                eventClass);
+                        });
+                    }
+                    
+                    // Reset 필요 시 알림
+                    if (data.ResetRequired) {
+                        addEventToLog('RESET', 'Server restart detected - Event ID reset required', 'warning');
+                        lastResponse = null; // 응답 초기화
+                    }
+                    
+                    // 다음 폴링에 LastRequestedEventId 사용 예시 표시
+                    if (data.LastRequestedEventId !== undefined) {
+                        console.log('Next polling will use LastRequestedEventId:', data.LastRequestedEventId);
+                    }
+                }
+                
+            } catch (error) {
+                console.error('Polling error:', error);
+                stats.errors++;
+                document.getElementById('errors').textContent = stats.errors;
+                document.getElementById('networkStatus').textContent = 'Error';
+                document.getElementById('networkStatus').style.color = 'red';
+                
+                addEventToLog('ERROR', error.message, 'error');
+                
+                // 오류 발생 시에도 lastResponse는 유지 (복구 시 재사용)
+                console.log('Error occurred, but maintaining lastResponse for recovery:', lastResponse);
+            }
+            
+            // 다음 폴링 예약
+            if (isPolling) {
+                const interval = parseInt(document.getElementById('pollingInterval').value) || 2000;
+                pollingTimer = setTimeout(pollStatus, interval);
+            }
+        }
+        
+        function startPolling() {
+            isPolling = true;
+            isPaused = false;
+            updateStatus('polling');
+            addEventToLog('SYSTEM', 'Polling started', 'system');
+            
+            // lastResponse 초기화하지 않음 - 이전 상태 유지
+            if (!lastResponse) {
+                console.log('Starting fresh polling (no previous response)');
+            } else {
+                console.log('Resuming polling with LastRequestedEventId:', 
+                    lastResponse.data?.LastRequestedEventId);
+            }
+            
+            pollStatus();
+        }
+        
+        function stopPolling() {
+            isPolling = false;
+            isPaused = false;
+            if (pollingTimer) {
+                clearTimeout(pollingTimer);
+                pollingTimer = null;
+            }
+            updateStatus('stopped');
+            addEventToLog('SYSTEM', 'Polling stopped', 'system');
+            
+            // Stop 시에도 lastResponse 유지 (재시작 시 사용)
+            console.log('Polling stopped, maintaining state for next start');
+        }
+        
+        function pausePolling() {
+            isPaused = true;
+            updateStatus('paused');
+            addEventToLog('SYSTEM', 'Polling paused', 'system');
+        }
+        
+        function resumePolling() {
+            isPaused = false;
+            updateStatus('polling');
+            addEventToLog('SYSTEM', 'Polling resumed', 'system');
+            pollStatus();
+        }
+        
+        function clearLog() {
+            document.getElementById('eventLog').innerHTML = `
+                <div style="color: #999; text-align: center; padding: 20px;">
+                    Log cleared. Start polling to see new events.
+                </div>
+            `;
+        }
+        
+        function simulateNetworkError() {
+            networkError = !networkError;
+            document.getElementById('networkStatus').textContent = networkError ? 'Simulated Error' : 'Online';
+            document.getElementById('networkStatus').style.color = networkError ? 'orange' : 'green';
+            document.getElementById('simulateNetworkErrorBtn').textContent = 
+                networkError ? 'Resume Network' : 'Simulate Network Error';
+            
+            if (networkError) {
+                addEventToLog('SYSTEM', 'Network error simulation started', 'warning');
+            } else {
+                addEventToLog('SYSTEM', 'Network error simulation ended', 'system');
+            }
+        }
+        
+        // 페이지 언로드 시 정리
+        window.addEventListener('beforeunload', () => {
+            if (pollingTimer) {
+                clearTimeout(pollingTimer);
+            }
+        });
+    </script>
+</body>
+</html>

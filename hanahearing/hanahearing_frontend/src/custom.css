@@ -1,0 +1,722 @@
+:root {
+  --primary-color: #1c2e5e;
+}
+
+#inicisModalDiv {
+  opacity: 1 !important;
+}
+
+.modal-xxl .modal-dialog {
+  max-width: 1480px; /* 원하는 크기로 조절 가능 */
+  width: 100%;
+}
+
+/* 본부 입고 등록 · 상품조회 모달: 열 축소에 맞춰 폭도 줄임 */
+.modal-product-lookup.modal-xxl .modal-dialog {
+  max-width: min(1180px, 88vw);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* 상품조회 모달: 필터·목록이 테두리에 붙지 않도록 안쪽 패딩 (상단은 헤더를 위로 붙이기 위해 축소) */
+.modal-product-lookup.modal-xxl .modal-content {
+  padding: 0.45rem 1.35rem 1.35rem;
+}
+
+/* 상품조회 모달: 제목 하단 구분선을 흰 영역 좌우 끝까지 (modal-content 좌우 패딩만큼 풀블리드) */
+.modal-product-lookup.modal-xxl .modal-header {
+  margin-left: -1.35rem;
+  margin-right: -1.35rem;
+  width: calc(100% + 2.7rem);
+  max-width: none;
+  box-sizing: border-box;
+  height: auto;
+  min-height: unset;
+  /* 제목·닫기: 위쪽으로, 좌우 끝에 가깝게 */
+  padding-top: 0.35rem;
+  padding-bottom: 0.5rem;
+  padding-left: calc(1.35rem + 0.15rem);
+  padding-right: calc(1.35rem + 0.35rem);
+  align-items: center;
+}
+
+.modal-product-lookup.modal-xxl .modal-header .modal-title {
+  margin-bottom: 0;
+  line-height: 1.2;
+  margin-left: -2px;
+}
+
+.modal-product-lookup.modal-xxl .modal-header .btn-close {
+  margin-top: -6px;
+  margin-right: -5px;
+  margin-left: auto;
+  padding: 0.2rem;
+}
+
+/* 상품조회 모달: 헤더 하단 구분선과 첫 필터 행(분류) 사이 여백 */
+.modal-product-lookup.modal-xxl .modal-body {
+  padding-top: 1.25rem !important;
+}
+
+/* 상품조회 모달: 필터·목록 사이 연한 구분선을 흰 영역 좌우 끝까지 */
+.modal-product-lookup.modal-xxl .modal-body .divider_modal {
+  margin-left: -1.35rem;
+  margin-right: -1.35rem;
+  width: calc(100% + 2.7rem);
+  box-sizing: border-box;
+}
+
+.ml-5px {
+  margin-left: 5px;
+}
+
+.custom-flex {
+  display: flex;
+  flex-direction: row;
+  min-width: 250px;
+}
+
+.notfound-container {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background-color: #f9f9f9;
+  text-align: center;
+  padding: 20px;
+  color: #333;
+}
+
+.notfound-icon {
+  font-size: 4rem;
+  margin-bottom: 12px;
+}
+
+.notfound-title {
+  font-size: 2rem;
+  font-weight: bold;
+  margin-bottom: 16px;
+}
+
+.notfound-message {
+  font-size: 1rem;
+  max-width: 400px;
+  line-height: 1.6;
+  margin-bottom: 24px;
+}
+
+.notfound-buttons {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.notfound-button {
+  padding: 10px 20px;
+  border-radius: 8px;
+  background-color: #4b79ee;
+  color: white;
+  text-decoration: none;
+  font-weight: bold;
+  transition: background-color 0.2s ease;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.notfound-button:hover {
+  background-color: #3459c9;
+}
+
+.notfound-button.secondary {
+  background-color: #6c757d;
+}
+
+.notfound-button.secondary:hover {
+  background-color: #5a6268;
+}
+
+.not-allow-effect {
+  pointer-events: none;
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.blue-color {
+  color: var(--primary-color);
+  font-family: 'Pretendard-SemiBold';
+  font-size: 16px;
+  line-height: 19px;
+}
+
+.h-34px {
+  height: 34px;
+}
+
+.gap-8px {
+  gap: 8px;
+}
+
+.bg-blue {
+  background-color: var(--primary-color) !important; /* 원하는 파란색 코드 */
+  color: white !important; /* 텍스트 가독성을 위해 흰색 */
+}
+
+.border-blue-left {
+  position: relative;
+  padding-left: 4px;
+  font-weight: bold !important;
+}
+
+.border-blue-left::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background-color: var(--primary-color);
+}
+
+.border-blue-bottom {
+  position: relative;
+  padding-top: 4px; /* 위쪽 여백 추가 */
+  font-weight: bold !important;
+}
+
+.border-blue-bottom::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0; /* 위쪽에 테두리를 배치 */
+  width: 100%;
+  height: 4px;
+  background-color: var(--primary-color);
+}
+
+.text-with-circle {
+  position: relative;
+}
+.text-with-circle::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 10%;
+  transform: translateY(-50%);
+  width: 6px;
+  height: 6px;
+  background-color: #c3d600;
+  border-radius: 50%;
+}
+
+.green-span {
+  font-weight: bold;
+  color: #22c5ad;
+}
+
+.blue-span {
+  font-weight: bold;
+  color: var(--primary-color);
+}
+
+.red-span {
+  font-weight: bold;
+  color: #ef3e56;
+}
+
+.top_left {
+  font-weight: bold;
+  font-family: 'Pretendard-SemiBold';
+}
+
+.bottom_right {
+  font-weight: bold;
+  text-align: right;
+  margin-top: 21px;
+  font-family: 'Pretendard-SemiBold';
+}
+
+.classic-black {
+  color: #222;
+  font-family: 'Pretendard-SemiBold';
+  font-size: 16px;
+  line-height: 19px;
+}
+
+.branch-text-1 {
+  display: flex;
+  justify-content: space-between;
+  width: 100%; /* 또는 명확한 고정/최소 너비 */
+}
+.branch-text-2 {
+  display: flex;
+  justify-content: space-between;
+  width: 100%; /* 또는 명확한 고정/최소 너비 */
+}
+
+.py-5px {
+  padding-top: 5px !important;
+  padding-bottom: 5px !important;
+}
+
+.custom-textarea {
+  resize: none;
+  border: 1px white solid !important;
+  height: 100%;
+}
+
+.pointer {
+  cursor: pointer !important;
+}
+
+.error_text {
+  color: #ef3e56 !important;
+  font-weight: bold !important;
+}
+
+.disable-div {
+  opacity: 0.5;
+  pointer-events: none;
+  user-select: none;
+}
+
+.blue-font {
+  color: var(--primary-color) !important;
+}
+
+.t-auto {
+  width: 'auto' !important;
+}
+
+.info_box {
+  background-color: #f8f9fa;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 14px;
+  color: #333;
+  line-height: 1.5;
+}
+
+.info_box .highlight {
+  font-weight: bold;
+  color: #007bff; /* 포인트 컬러 */
+}
+
+.custom-scrollY {
+  max-height: 600px !important; /* 원하는 높이 제한 */
+  overflow-y: auto !important;
+  padding-right: 8px !important; /* 스크롤 때문에 내용 잘리지 않게 */
+}
+
+.custom-toggle {
+  width: 50px;
+  height: 26px;
+  border-radius: 50px;
+  background-color: #ccc;
+  position: relative;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.custom-toggle.on {
+  background-color: #1c2e5e; /* 초록색 (ON 상태) */
+}
+
+.custom-toggle.off {
+  background-color: #ccc; /* 회색 (OFF 상태) */
+}
+
+.custom-toggle.disabled {
+  background-color: #e0e0e0; /* 회색으로 표시 */
+}
+
+.custom-toggle.disabled .toggle-circle {
+  background-color: #f5f5f5; /* 원도 밝게 */
+}
+
+.toggle-circle {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background-color: white;
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  transition: transform 0.3s ease;
+}
+
+.custom-toggle.on .toggle-circle {
+  transform: translateX(24px);
+}
+
+.default-font {
+  color: #222;
+  font-family: 'Pretendard-SemiBold';
+  font-size: 16px;
+  line-height: 19px;
+}
+
+.drawer {
+  display: none;
+}
+.drawer.open {
+  display: block;
+}
+
+.drawer-item {
+  opacity: 0;
+  transform: translateY(-20px);
+  transition:
+    opacity 0.4s ease,
+    transform 0.4s ease;
+}
+
+.drawer.open .drawer-item {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.drawer.open .drawer-item.delay-1 {
+  transition-delay: 0.1s;
+}
+.drawer.open .drawer-item.delay-2 {
+  transition-delay: 0.3s;
+}
+
+.emoji_info_text {
+  font-family: pretendard-regular;
+}
+
+.important-12px {
+  font-size: 12px !important;
+}
+
+.important-13px {
+  font-size: 13px !important;
+}
+
+.important-14px {
+  font-size: 14px !important;
+}
+
+.important-18px {
+  font-size: 18px !important;
+}
+
+.bg-bg {
+  background-color: #fedada !important;
+}
+
+.wd-114px {
+  width: 114px !important;
+}
+
+.new-color {
+  color: #1d2e5d !important;
+}
+
+.old-color {
+  color: var(--primary-color) !important;
+}
+
+/* 한 쌍의 첫 번째 tr */
+.ord-pair-first td {
+  border-top: 2px solid #18afba !important;
+  border-left: 2px solid #18afba !important;
+  border-right: 2px solid #18afba !important;
+}
+
+/* 한 쌍의 두 번째 tr */
+.ord-pair-second td {
+  border-bottom: 2px solid #18afba !important;
+  border-left: 2px solid #18afba !important;
+  border-right: 2px solid #18afba !important;
+}
+
+.f5f5f5-bg {
+  background-color: #f5f5f5 !important;
+}
+
+.z-index-9999 {
+  z-index: 9999 !important;
+}
+
+.h-22px {
+  height: 22px !important;
+}
+
+.font-bold {
+  font-weight: 800 !important;
+}
+
+.li-blue {
+  background-color: #e5f1f9 !important;
+  border: 1px solid #609aff !important;
+}
+
+.li-red {
+  background-color: #fdeaea !important;
+  border: 1px solid #ee5454 !important;
+}
+
+.li-orange {
+  background-color: #fff4e5 !important;
+  border: 1px solid #e6a23c !important;
+}
+
+.li-green {
+  background-color: #22ccad !important;
+  border: 1px solid #00bbcb !important;
+}
+
+.ft-16px {
+  font-size: 16px !important;
+}
+
+.bold {
+  font-weight: bold !important;
+}
+
+.under-line {
+  border-bottom: 1px solid #1c2e5e !important;
+}
+
+.deposit-refund-balance-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #f5f5f5;
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  font-family: pretendard-regular;
+}
+
+.deposit-refund-balance-label {
+  font-size: 13px;
+  color: #444;
+  font-family: pretendard-regular;
+}
+
+.deposit-refund-balance-amount {
+  font-size: 18px;
+  font-weight: 500;
+  color: #222;
+  font-family: pretendard-regular;
+}
+
+.deposit-refund-input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff;
+  font-family: inherit;
+}
+
+.deposit-refund-input {
+  flex: 1;
+  border: none !important;
+  outline: none !important;
+  padding: 10px 0;
+  font-size: 15px;
+  font-family: pretendard-regular;
+  text-align: right;
+  background: transparent;
+}
+
+.deposit-refund-input-suffix {
+  font-size: 15px;
+  color: #444;
+  font-family: pretendard-regular;
+  white-space: nowrap;
+}
+
+.experience-acceptance-signature-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #f5f5f5;
+  border-radius: 8px;
+  padding: 14px 16px;
+  font-family: pretendard-regular;
+}
+/* 고객상세 > 메모 탭 — 기본정보 테이블(좌측 라벨 회색) */
+table.memo-basic-info-table > tbody > tr.memo-basic-info__memo-row {
+  height: auto;
+}
+
+.experience-acceptance-signature-label {
+  font-size: 16px;
+  color: #444;
+  font-family: pretendard-regular;
+}
+
+table.memo-basic-info-table > tbody > tr.memo-basic-info__memo-row > th,
+table.memo-basic-info-table > tbody > tr.memo-basic-info__memo-row > td {
+  vertical-align: top;
+}
+
+table.memo-basic-info-table > tbody > tr.memo-basic-info__memo-row > td {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+/* type=date 빈 값일 때 브라우저 기본 '년-월-일' 안내 문구 숨김 (포커스 시에만 표시) */
+table.memo-basic-info-table
+  input.memo-basic-info-date.memo-basic-info-date--empty:not(
+    :focus
+  )::-webkit-datetime-edit {
+  color: transparent;
+}
+
+table.memo-basic-info-table
+  input.memo-basic-info-date.memo-basic-info-date--empty:focus::-webkit-datetime-edit,
+table.memo-basic-info-table
+  input.memo-basic-info-date:not(
+    .memo-basic-info-date--empty
+  )::-webkit-datetime-edit {
+  color: inherit;
+}
+
+table.memo-basic-info-table
+  input.memo-basic-info-date.memo-basic-info-date--empty:not(:focus) {
+  color: transparent;
+}
+
+table.memo-basic-info-table
+  input.memo-basic-info-date.memo-basic-info-date--empty:focus,
+table.memo-basic-info-table
+  input.memo-basic-info-date:not(.memo-basic-info-date--empty) {
+  color: inherit;
+}
+
+/* 입고 목록: 주문번호 없음(orderCode null/빈값) 행 강조 — td에도 배경 필요(Bootstrap .table이 셀 배경 사용) */
+table.table.my_table > tbody > tr.incoming-row-no-order,
+table.table.my_table > tbody > tr.incoming-row-no-order > td {
+  background-color: #ffcdd2;
+}
+
+/*
+ * 가로 스크롤 테이블 틀고정 (table_scroll + my_table 조합)
+ * common.css 의 `td { position: relative }` 보다 specificity 높게 유지
+ */
+.table_scroll.table_sticky {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+table.table.my_table.table_sticky {
+  width: max-content;
+  min-width: 100%;
+  margin-bottom: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+table.table.my_table.table_sticky > thead > tr > th,
+table.table.my_table.table_sticky > tbody > tr > td {
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+table.table.my_table.table_sticky > thead > tr > th.sticky_left,
+table.table.my_table.table_sticky > tbody > tr > td.sticky_left {
+  position: sticky !important;
+  background-color: #fff;
+  z-index: 2;
+  box-shadow: 2px 0 4px rgba(0, 0, 0, 0.06);
+}
+
+table.table.my_table.table_sticky > thead > tr > th.sticky_left {
+  background-color: #e9e9e9;
+  z-index: 3;
+}
+
+table.table.my_table.table_sticky > thead > tr > th.sticky_right,
+table.table.my_table.table_sticky > tbody > tr > td.sticky_right {
+  position: sticky !important;
+  right: 0;
+  background-color: #fff;
+  z-index: 4;
+  box-shadow: -2px 0 4px rgba(0, 0, 0, 0.06);
+}
+
+table.table.my_table.table_sticky > thead > tr > th.sticky_right {
+  background-color: #e9e9e9;
+  z-index: 5;
+}
+
+table.table.my_table.table_sticky .field_cell {
+  min-width: 132px;
+  width: 132px;
+}
+
+table.table.my_table.table_sticky .field_cell_wide {
+  min-width: 250px;
+  width: 250px;
+}
+
+table.table.my_table.table_sticky .product_name_col {
+  min-width: 280px;
+  width: 280px;
+  white-space: normal !important;
+  word-break: break-word;
+}
+
+/* 상품명 입력: 가격 칸(110px)과 달리 셀 전체 너비 사용 */
+table.table.my_table.table_sticky .product_name_col .table_input_wrap {
+  width: 100%;
+  margin: 0;
+}
+
+table.table.my_table.table_sticky .product_name_col .table_input_wrap .form-control {
+  width: 100%;
+  min-width: 0;
+}
+
+table.table.my_table.table_sticky .field_radio_group {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+
+table.table.my_table.table_sticky .field_radio_group .form-check {
+  margin-bottom: 0;
+  min-height: auto;
+  padding-left: 1.4em;
+}
+
+table.table.my_table.table_sticky .table_input_wrap {
+  width: 110px;
+  margin: 0 auto;
+}
+
+table.table.my_table.table_sticky .table_input_wrap .form-control {
+  width: 110px;
+  min-width: 110px;
+}
+
+table.table.my_table.table_sticky .date_field {
+  display: flex;
+  justify-content: center;
+}
+
+table.table.my_table.table_sticky .date_field .range_5px {
+  flex-wrap: nowrap;
+}
+
+.detail_empty_box {
+  min-height: 420px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #dddddd;
+  border-radius: 8px;
+  background: #fafafa;
+  font-size: 16px;
+  font-family: 'pretendard-regular';
+  color: #888888;
+  font-weight: 500;
+}

@@ -1,0 +1,562 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.franchise.mapper.FranchiseMapper">
+
+	<!-- 가맹점 정보 등록-->
+	<insert id="insertFranchise" useGeneratedKeys="true" keyProperty="franchiseId">
+		INSERT INTO franchise (center_name, document_center_name, franchise_code, name, phone,
+		                       franchise_tel, email,
+		                       contract_status, remark,
+		                       registration_number, birth_date, zipcode, address1, address2,
+		                       contract_open_date, contract_writable_date, info_open_date,
+		                       current_status_open_date,
+		                       ad_fee, ad_fee_reg_date, ad_fee_end_date,
+		                       royalty_fee, royalty_fee_reg_date, royalty_fee_end_date,
+		                       erp_fee, erp_fee_reg_date, erp_fee_end_date,
+		                       etc_fee, etc_fee_reg_date, etc_fee_end_date,
+		                       cms_registered_date,
+		                       certificate1, certificate2, license1, license2,
+		                       repair_payment, repair_delivery, repair_training,
+		                       booth_payment, booth_delivery,
+		                       contract_deposit, soundproof_booth_fee, speaker_360_fee, scanner_3d_fee,
+		                       drawing_3d_fee, hearing_tester_fee, hipro_airlink_fee, contract_date,
+		                       is_deleted, franchise_bank, bank_code, refund_bank, refund_bank_code,
+		                       hearing_aid_royalty_accept, hearing_aid_royalty, cat_id, franchise_brand)
+		VALUES (#{centerName}, #{documentCenterName}, #{franchiseCode}, #{name}, #{phone},
+		        #{franchiseTel}, #{email},
+		        #{contractStatus},
+		        #{remark},
+		        #{registrationNumber}, #{birthDate}, #{zipcode}, #{address1}, #{address2},
+		        #{contractOpenDate}, #{contractWritableDate}, #{infoOpenDate}, #{currentStatusOpenDate},
+		        #{adFee}, #{adFeeRegDate}, #{adFeeEndDate},
+		        #{royaltyFee}, #{royaltyFeeRegDate}, #{royaltyFeeEndDate},
+		        #{erpFee}, #{erpFeeRegDate}, #{erpFeeEndDate},
+		        #{etcFee}, #{etcFeeRegDate}, #{etcFeeEndDate},
+		        #{cmsRegisteredDate},
+		        #{certificate1}, #{certificate2}, #{license1}, #{license2},
+		        #{repairPayment}, #{repairDelivery}, #{repairTraining},
+		        #{boothPayment}, #{boothDelivery},
+		        #{contractDeposit}, #{soundproofBoothFee}, #{speaker360Fee}, #{scanner3dFee},
+		        #{drawing3dFee}, #{hearingTesterFee}, #{hiproAirlinkFee}, #{contractDate},
+		        false, #{franchiseBank}, #{bankCode}, #{refundBank}, #{refundBankCode},
+		        #{hearingAidRoyaltyAccept}, #{hearingAidRoyalty}, #{catId},
+		        COALESCE(#{franchiseBrand}, 'HANA'))
+	</insert>
+
+
+	<!--가맹점 수정-->
+	<update id="updateFranchise">
+		UPDATE franchise
+		SET center_name                = #{centerName},
+		    document_center_name       = #{documentCenterName},
+		    franchise_code             = #{franchiseCode},
+		    name                       = #{name},
+		    phone                      = #{phone},
+		    franchise_tel              = #{franchiseTel},
+		    email                      = #{email},
+		    contract_status            = #{contractStatus},
+		    remark                     = #{remark},
+		    registration_number        = #{registrationNumber},
+		    birth_date                 = #{birthDate},
+		    zipcode                    = #{zipcode},
+		    address1                   = #{address1},
+		    address2                   = #{address2},
+		    contract_open_date         = #{contractOpenDate},
+		    contract_writable_date     = #{contractWritableDate},
+		    info_open_date             = #{infoOpenDate},
+		    current_status_open_date   = #{currentStatusOpenDate},
+		    ad_fee                     = #{adFee},
+		    ad_fee_reg_date            = #{adFeeRegDate},
+		    ad_fee_end_date            = #{adFeeEndDate},
+		    royalty_fee                = #{royaltyFee},
+		    royalty_fee_reg_date       = #{royaltyFeeRegDate},
+		    royalty_fee_end_date       = #{royaltyFeeEndDate},
+		    erp_fee                    = #{erpFee},
+		    erp_fee_reg_date           = #{erpFeeRegDate},
+		    erp_fee_end_date           = #{erpFeeEndDate},
+		    etc_fee                    = #{etcFee},
+		    etc_fee_reg_date           = #{etcFeeRegDate},
+		    etc_fee_end_date           = #{etcFeeEndDate},
+		    cms_registered_date        = #{cmsRegisteredDate},
+		    certificate1               = #{certificate1},
+		    certificate2               = #{certificate2},
+		    license1                   = #{license1},
+		    license2                   = #{license2},
+		    repair_payment             = #{repairPayment},
+		    repair_delivery            = #{repairDelivery},
+		    repair_training            = #{repairTraining},
+		    booth_payment              = #{boothPayment},
+		    booth_delivery             = #{boothDelivery},
+		    contract_deposit           = #{contractDeposit},
+		    soundproof_booth_fee       = #{soundproofBoothFee},
+		    speaker_360_fee            = #{speaker360Fee},
+		    scanner_3d_fee             = #{scanner3dFee},
+		    drawing_3d_fee             = #{drawing3dFee},
+		    hearing_tester_fee         = #{hearingTesterFee},
+		    hipro_airlink_fee          = #{hiproAirlinkFee},
+		    contract_date              = #{contractDate},
+		    is_deleted                 = #{isDeleted},
+		    franchise_bank             = #{franchiseBank},
+		    bank_code                  = #{bankCode},
+		    refund_bank                = #{refundBank},
+		    refund_bank_code           = #{refundBankCode},
+		    hearing_aid_royalty_accept = #{hearingAidRoyaltyAccept},
+		    hearing_aid_royalty        = #{hearingAidRoyalty},
+		    cat_id                     = #{catId},
+		    franchise_brand            = COALESCE(#{franchiseBrand}, franchise_brand)
+		WHERE franchise_id = #{franchiseId}
+	</update>
+
+
+	<!--	가맹점 전체 조회-->
+	<select id="getAllFranchiseList">
+		select franchise_id, center_name, franchise_code
+		from franchise
+		<if test="!showDisabled">
+			where is_deleted IS FALSE
+		</if>
+		order by case when franchise_id = 9999 then 0 else 1 end,
+		center_name collate "ko-KR-x-icu";
+
+	</select>
+
+	<!-- 공지사항용 - 모든 활성 가맹점 조회 (franchise 기준, 공지 확인/미확인 분류용) -->
+	<select id="findAllActiveFranchises"
+		resultType="com.hanahearing.board.dto.model.FranchiseConfirmationData">
+		SELECT franchise_id AS franchiseId,
+		       center_name  AS centerName,
+		       NULL         AS confirmedAt,
+		       NULL         AS confirmedByUserName,
+		       false        AS isOwnerConfirmed
+		FROM franchise
+		WHERE is_deleted = false
+			AND franchise_id != 9999
+			AND (#{targetBrand} IS NULL
+			 OR #{targetBrand} = 'ALL'
+			 OR franchise_brand = #{targetBrand})
+		ORDER BY franchise_id
+	</select>
+
+	<!-- 가맹점 상세 조회 -->
+	<select id="getFranchiseDetail">
+		SELECT *
+		FROM franchise
+		WHERE franchise_id = #{franchiseId}
+	</select>
+
+	<!-- 전화번호로 가맹점 조회: franchise_tel 파이프 세그먼트 exact 매칭 (부분 LIKE는 고객번호→본부 오매칭) -->
+	<select id="selectFranchiseByTel">
+		SELECT *
+		FROM franchise
+		WHERE is_deleted = false
+			AND EXISTS (
+				SELECT 1
+				FROM unnest(string_to_array(REPLACE(COALESCE(franchise_tel, ''), '-', ''), '|')) AS part
+				WHERE part = #{tel}
+			)
+		LIMIT 1
+	</select>
+
+	<select id="getAllUserByFranchiseId">
+		select u.user_id,
+		       u.name
+		from "user" u
+					 LEFT JOIN user_franchise uf ON uf.user_id = u.user_id
+		WHERE uf.franchise_id = #{franchiseId}
+
+		order by u.role, u.name collate "ko-KR-x-icu"
+	</select>
+
+	<!-- 가맹점에 속한 유저(직원) 목록 -->
+	<select id="getUserByFranchiseId">
+		SELECT
+		u.user_id,
+		u.login_id,
+		u.name,
+		u.mobile_phone,
+		u.email,
+		u.role,
+		u.registered_at,
+		u.is_deleted,
+		u.is_board_excluded
+		<if test="franchiseId != 0">
+			, uf.main_flag
+		</if>
+		FROM "user" u
+		<if test="franchiseId != 0">
+			LEFT JOIN user_franchise uf ON uf.user_id = u.user_id
+		</if>
+		<where>
+			<if test="franchiseId != 0">
+				uf.franchise_id = #{franchiseId}
+			</if>
+			<if test="isDeleted != null">
+				AND u.is_deleted = #{isDeleted}
+			</if>
+		</where>
+		ORDER BY
+		<choose>
+			<when test="orderBy != null and orderBy != ''">${orderBy}</when>
+			<otherwise>u.role, u.name collate "ko-KR-x-icu"</otherwise>
+		</choose>
+		limit #{limit} offset #{offset}
+	</select>
+
+	<!-- 가맹점에 속한 유저(직원) 목록 Count-->
+	<select id="getUserByFranchiseIdCount">
+		SELECT
+		count(*)
+		FROM "user" u
+		<if test="franchiseId != 0">
+			LEFT JOIN user_franchise uf ON uf.user_id = u.user_id
+		</if>
+		<where>
+			<if test="franchiseId != 0">
+				uf.franchise_id = #{franchiseId}
+			</if>
+			<if test="isDeleted != null">
+				AND u.is_deleted = #{isDeleted}
+			</if>
+		</where>
+	</select>
+
+
+	<!-- 유저가 속한 가맹점들 조회 -->
+	<select id="getUserFranchise">
+		SELECT uf.user_franchise_id,
+		       uf.user_id,
+		       uf.franchise_id,
+		       f.center_name,
+		       f.franchise_code,
+		       f.franchise_bank,
+		       f.registration_number,
+		       f.hearing_aid_royalty_accept,
+		       f.hearing_aid_royalty,
+		       COALESCE(f.franchise_brand, 'HANA') AS franchise_brand,
+		       uf.main_flag
+		FROM user_franchise uf
+					 LEFT JOIN franchise f ON f.franchise_id = uf.franchise_id
+		WHERE uf.user_id = #{userId}
+			and f.is_deleted = false
+		order by center_name collate "ko-KR-x-icu";
+
+	</select>
+
+	<!-- 가맹점 활성/비활성화 -->
+	<update id="updateFranchiseStatus">
+		UPDATE franchise
+		SET is_deleted = #{isDeleted}
+		WHERE franchise_id = #{franchiseId}
+	</update>
+
+	<!-- 유저 활성/비활성화 -->
+	<update id="deleteUser">
+		UPDATE "user"
+		SET is_deleted = #{isDeleted}
+		WHERE user_id = #{userId}
+	</update>
+
+	<!-- 유저 정보 수정 -->
+	<update id="updateUser">
+		UPDATE "user"
+		SET mobile_phone      = #{mobilePhone},
+		    email             = #{email},
+		    role              = #{role},
+		    is_board_excluded = #{isBoardExcluded},
+		    updated_at        = NOW()
+		WHERE user_id = #{userId}
+	</update>
+
+	<!-- 유저가 속한 가맹점 정보 저장/수정 -->
+	<insert id="saveUserFranchise">
+		INSERT INTO user_franchise (user_id, franchise_id, main_flag)
+		VALUES (#{userId}, #{franchiseId}, #{mainFlag}) ON CONFLICT (user_franchise_id) DO
+		UPDATE SET
+			user_id = EXCLUDED.user_id,
+			franchise_id = EXCLUDED.franchise_id
+	</insert>
+
+	<!--	유저가 속한 가맹점 정보 초기화 -->
+	<delete id="deleteUserFranchiseByUserId">
+		DELETE
+		FROM user_franchise
+		WHERE user_id = #{userId}
+	</delete>
+
+	<!--	가맹점 계약 갱신 일자 조회 -->
+
+	<select id="getFranchiseContractDate">
+		SELECT franchise_id,
+		       center_name,
+		       name,
+		       birth_date,
+		       contract_status,
+		       contract_date,
+		       case
+						 when contract_status = '1' then '작성중'
+			       when contract_status = '2' then '아직불가'
+			       when contract_status = '3' then '작성완료'
+			       else
+							 '미작성'
+						 end as contract_status_name,
+
+		       CASE
+						 WHEN birth_date &gt; CURRENT_DATE THEN
+							 'D-' || (birth_date - CURRENT_DATE)
+			       WHEN birth_date &lt; CURRENT_DATE THEN
+							 'D+' || (CURRENT_DATE - birth_date)
+			       when birth_date = contract_date then
+							 'D-DAY'
+			       ELSE
+							 ''
+						 END AS d_day
+		FROM franchise
+		WHERE is_deleted = false
+	</select>
+
+	<select id="getFranchiseContractDateCount">
+		SELECT count(*)
+		FROM franchise
+		WHERE is_deleted = false
+	</select>
+
+	<insert id="saveFranchiseBarobillData">
+		INSERT INTO public.franchise_barobill (franchise_id,
+		                                       barobill_contact_id,
+		                                       barobill_cert_key,
+		                                       barobill_corp_num,
+		                                       barobill_contact_name)
+		VALUES (#{franchiseId},
+		        #{barobillContactId},
+		        #{barobillCertKey},
+		        #{barobillCorpNum},
+		        #{barobillContactName}) ON CONFLICT (franchise_id) DO
+		UPDATE SET
+			barobill_contact_id = EXCLUDED.barobill_contact_id,
+			barobill_cert_key = EXCLUDED.barobill_cert_key,
+			barobill_corp_num = EXCLUDED.barobill_corp_num,
+			barobill_contact_name = EXCLUDED.barobill_contact_name;
+
+	</insert>
+
+	<!-- 가맹점 최초 등록 시 기존 바로빌 설정 1건을 템플릿으로 복사 -->
+	<insert id="insertFranchiseBarobillFromFirst">
+		INSERT INTO franchise_barobill (franchise_id,
+		                                barobill_contact_id,
+		                                barobill_cert_key,
+		                                barobill_corp_num,
+		                                barobill_contact_name)
+		SELECT #{franchiseId},
+		       barobill_contact_id,
+		       barobill_cert_key,
+		       barobill_corp_num,
+		       barobill_contact_name
+		FROM franchise_barobill LIMIT 1
+	</insert>
+
+
+	<select id="existsFranchiseBank" resultType="boolean">
+		SELECT EXISTS (
+		SELECT 1
+		FROM franchise
+		WHERE franchise_bank = #{franchiseBank}
+		<if test="excludeFranchiseId != null">
+			AND franchise_id != #{excludeFranchiseId}
+		</if>
+		)
+	</select>
+
+
+	<!--	본사 가맹점인지 검사 -->
+	<select id="existsUserFranchise9999">
+		SELECT EXISTS (SELECT 1
+		               FROM user_franchise
+		               WHERE user_id = #{userId}
+				             AND franchise_id = 9999)
+	</select>
+
+	<select id="getAllFranchiseListFor9999">
+		SELECT f.franchise_id,
+		       f.center_name,
+		       f.franchise_code,
+		       f.franchise_bank,
+		       f.registration_number,
+		       f.hearing_aid_royalty_accept,
+		       f.hearing_aid_royalty,
+		       COALESCE(f.franchise_brand, 'HANA') AS franchise_brand
+		FROM franchise f
+		where f.is_deleted = false
+		order by case
+							 when f.franchise_id = 9999 then 0
+			         else 1
+							 end,
+		         f.center_name collate "ko-KR-x-icu";
+	</select>
+
+	<select id="getFranchiseBankCode">
+		SELECT f.bank_code,
+		       bc.code,
+		       bc.name,
+		       bc_r.code AS refund_bank_code,
+		       bc_r.name AS refund_bank_name
+		FROM franchise f
+					 JOIN bank_code bc ON bc.code = f.bank_code
+			     JOIN bank_code bc_r ON bc_r.code = f.refund_bank_code
+		WHERE f.franchise_id = #{franchiseId}
+	</select>
+
+	<select id="getBankCodeList">
+		select *
+		from bank_code
+		order by code
+
+	</select>
+
+	<update id="updateTransactionStatementBasic">
+		UPDATE transaction_statement_basic
+		SET business_number     = #{businessNumber},
+		    company_name        = #{companyName},
+		    representative_name = #{representativeName},
+		    company_address     = #{companyAddress},
+		    business_type       = #{businessType},
+		    business_item       = #{businessItem},
+		    manager_name        = #{managerName},
+		    connect_no          = #{connectNo}
+		WHERE transaction_statement_basic_id = #{transactionStatementBasicId}
+	</update>
+
+	<insert id="upsertFranchiseAligoInfo">
+		INSERT INTO franchise_aligo_info (franchise_id,
+		                                  aligo_id,
+		                                  aligo_key)
+		VALUES (#{franchiseId},
+		        #{aligoId},
+		        #{aligoKey}) ON CONFLICT (franchise_id) DO
+		UPDATE
+			SET
+				aligo_id = EXCLUDED.aligo_id,
+			aligo_key = EXCLUDED.aligo_key,
+			mod_at = NOW();
+	</insert>
+
+	<select id="getFranchiseAligoInfo">
+		select franchise_aligo_info_id,
+		       franchise_id,
+		       aligo_id,
+		       aligo_key,
+		       kakao_key
+		from franchise_aligo_info
+		where franchise_id = #{franchiseId}
+
+	</select>
+
+	<!-- 가맹점 STT/LLM API 키 -->
+	<insert id="upsertFranchiseSttKey">
+		INSERT INTO franchise_stt_key (franchise_id,
+		                               chatgpt_key,
+		                               gemini_key,
+		                               claude_key)
+		VALUES (#{franchiseId},
+		        #{chatgptKey},
+		        #{geminiKey},
+		        #{claudeKey}) ON CONFLICT (franchise_id) DO
+		UPDATE
+			SET
+				chatgpt_key = EXCLUDED.chatgpt_key,
+			gemini_key = EXCLUDED.gemini_key,
+			claude_key = EXCLUDED.claude_key,
+			mod_at = NOW();
+	</insert>
+
+	<select id="getFranchiseSttKey">
+		SELECT franchise_stt_key_id,
+		       franchise_id,
+		       chatgpt_key,
+		       gemini_key,
+		       claude_key
+		FROM franchise_stt_key
+		WHERE franchise_id = #{franchiseId}
+	</select>
+
+	<!--	가맹점 sms 기본 문구 설정 -->
+	<insert id="upsertTemplates">
+		INSERT INTO sms_franchise_templates
+		(sms_type, "content", franchise_id, title, is_enable)
+		VALUES
+		<foreach collection="list" item="t" separator=",">
+			(#{t.smsType}, #{t.content}, #{t.franchiseId}, #{t.title}, #{t.isEnable})
+		</foreach>
+		ON CONFLICT (sms_type, franchise_id) DO UPDATE
+		SET "content" = EXCLUDED."content",
+		title = EXCLUDED.title,
+		is_enable = false,
+		updated_at = CURRENT_TIMESTAMP
+	</insert>
+
+	<update id="updateUserMain">
+		UPDATE user_franchise
+		SET main_flag = true
+		WHERE franchise_id = #{franchiseId}
+			AND user_id = #{userId}
+	</update>
+
+	<update id="updateUserMainExclude">
+		UPDATE user_franchise
+		SET main_flag = false
+		WHERE franchise_id = #{franchiseId}
+			AND user_id != #{userId}
+	</update>
+
+	<!-- 포인트 환전 신청 목록 — 좌측 가맹점(0=전체) + 년/월 필터 -->
+	<sql id="pointCashExchangeWhere">
+		<where>
+			<if test="franchiseId != 0">
+				AND c.franchise_id = #{franchiseId}
+			</if>
+			<if test="year != null">
+				AND EXTRACT(YEAR FROM pce.requested_at) = #{year}
+			</if>
+			<if test="month != null">
+				AND EXTRACT(MONTH FROM pce.requested_at) = #{month}
+			</if>
+		</where>
+	</sql>
+
+	<select id="getPointCashExchangeList"
+		parameterType="com.hanahearing.franchise.dto.FranchisePointCashExchangeSearchReq"
+		resultType="com.hanahearing.franchise.dto.FranchisePointCashExchangeInfo">
+		SELECT pce.point_cash_exchange_id,
+		pce.requested_at,
+		f.franchise_id,
+		f.center_name,
+		c.customer_id,
+		c.name AS customer_name,
+		c.alias AS customer_alias,
+		pce.exchange_points,
+		pce.bank,
+		pce.account_name,
+		pce.account_number,
+		pce.status
+		FROM mo_point_cash_exchange pce
+		JOIN mo_app_code ac ON ac.app_code_id = pce.app_code_id
+		JOIN customer c ON c.customer_id = ac.customer_id
+		JOIN franchise f ON f.franchise_id = c.franchise_id
+		<include refid="pointCashExchangeWhere"/>
+		ORDER BY pce.requested_at DESC, pce.point_cash_exchange_id DESC
+	</select>
+
+	<select id="getPointCashExchangeListCount"
+		parameterType="com.hanahearing.franchise.dto.FranchisePointCashExchangeSearchReq"
+		resultType="int">
+		SELECT count(*)
+		FROM mo_point_cash_exchange pce
+		JOIN mo_app_code ac ON ac.app_code_id = pce.app_code_id
+		JOIN customer c ON c.customer_id = ac.customer_id
+		JOIN franchise f ON f.franchise_id = c.franchise_id
+		<include refid="pointCashExchangeWhere"/>
+	</select>
+
+</mapper>

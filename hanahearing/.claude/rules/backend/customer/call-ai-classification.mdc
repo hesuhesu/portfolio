@@ -1,0 +1,30 @@
+---
+description: 통화 AI 분류 백엔드 규칙 - aggregate, pending, CommonFile, confirm 저장
+globs:
+  - "hanahearing_backend/src/main/java/com/hanahearing/customer/**/*.java"
+  - "hanahearing_backend/src/main/resources/mapper/customer/**/*.xml"
+  - "hanahearing_backend/src/main/resources/db/migration/V2026*call*sql"
+alwaysApply: false
+---
+
+# 통화 AI 분류 백엔드 규칙
+
+- 이번 기능의 소스 오브 레코드는 `customer_consult` 가 아니라 `call_ai_classification_request` / `call_ai_classification_result` 다.
+- GPT 응답 `reservationDraft`, `consultationDraft` 는 **pending 검토용 초안** 이며, `InsertReserveReq` / `InsertConsultationReq` 완성본으로 취급하지 않는다.
+- confirm 시점에만 실제 저장 DTO를 조립한다:
+  - reserve: `customerId`, `managerId`, `franchiseId`, `reserveAt`, `reserveEndAt`, `purpose`, `content`
+  - consultation: `customerId`, `managerId`, `franchiseId`, `consultationDate`, `hearingAidInfoId`, `title`
+- `audio + transcript` 둘 다 준비되기 전에는 GPT 분류를 시작하지 않는다.
+- 상태 전이는 `WAITING_FILES -> READY_FOR_CLASSIFICATION -> CLASSIFYING -> PENDING_REVIEW -> CONFIRMED/REJECTED/FAILED` 를 벗어나지 않게 유지한다.
+- 중복 실행 방지: 같은 `dbid` 에 대해 `READY_FOR_CLASSIFICATION -> CLASSIFYING` 전이는 1회만 허용한다.
+- 파일 메타는 기존 CommonFile 패턴을 그대로 따른다:
+  - `/hanahearingFile/call_recording/{key}` -> `call_recording_file`
+  - `/hanahearingFile/call_transcript/{key}` -> `call_transcript_file`
+- `_file` 메타는 별도 테이블로 관리하고, aggregate 에는 `file_key` / `domain` 만 저장한다. `reserve`, `consultation`, `customer_consult` 에 파일 컬럼을 추가하지 않는다.
+- 대신 파일 메타 row에는 `request_id`, `customer_id`, `dbid` 와 함께 confirm 후 `reserve_id`, `consultation_id` 를 업데이트해 최종 업무 row와 역추적 가능하게 유지한다.
+- `ai-chatbot` 응답은 raw JSON 그대로만 믿지 말고, **raw 저장 -> DTO 파싱 -> 값 검증 -> 서버 draft 정규화** 순서로 처리한다.
+- 실패 시 `failure_code`, `failure_message`, `retry_count` 를 남기고 `FAILED` 로 전이한다.
+- UI에서 파일을 직접 노출하지 않더라도, **DB 기준으로 `reserve` / `consultation` 에서 관련 녹음·전사 파일을 찾을 수 있어야 한다**. 구현 시 이 역추적 요구를 깨는 단방향 연결 금지.
+- confirm 성공 시 `call_ai_classification_result` 의 `confirmed_reserve_id`, `confirmed_consultation_id` 만 업데이트하고 끝내지 말고, **`call_recording_file` / `call_transcript_file` 의 FK도 함께 동기화** 한다.
+- 관리자(본부) 계정 조회 가능성을 고려해, 파일 검색 기준은 최소 `customer_id`, `dbid`, `reserve_id`, `consultation_id` 를 지원하도록 유지한다.
+- `request_id` 만으로 파일을 찾는 구조에 머무르지 않는다. pending 단계가 지나도 최종 업무 데이터와 연결이 남아야 한다.

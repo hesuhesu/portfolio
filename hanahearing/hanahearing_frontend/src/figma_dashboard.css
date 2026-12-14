@@ -1,0 +1,123 @@
+:root {
+  --primary-color: #1c2e5e;
+}
+
+.container {
+  width: 1077px;
+  background-color: #ffffff;
+  position: relative;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 15px 0 15px;
+}
+
+.title {
+  font-family: 'Pretendard';
+  font-weight: 600;
+  font-size: 16px;
+  color: #000000;
+}
+
+.closeButton {
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+}
+
+.closeIcon {
+  width: 15px;
+  height: 15px;
+  border: 1px solid #cccccc;
+}
+
+divider {
+  width: 1077px;
+  height: 1px;
+  background-color: #d5d5d5;
+  margin-top: 15px;
+}
+
+.searchResult {
+  font-family: 'Pretendard';
+  font-weight: 600;
+  font-size: 15px;
+  color: #000000;
+  margin: 15px 0;
+}
+
+.tableDivider {
+  width: 1047px;
+  height: 1px;
+  background-color: #d5d5d5;
+  margin: 15px 0;
+}
+
+.bottomDivider {
+  width: 1077px;
+  height: 1px;
+  background-color: #d5d5d5;
+  margin-top: 15px;
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 15px 0;
+}
+
+.paginationItem {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0 5px;
+  background-color: #ffffff;
+  border: 1px solid #e4e4e4;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.paginationItem.active {
+  border-color: var(--primary-color);
+}
+
+.paginationItem.active span {
+  color: var(--primary-color);
+}
+
+.paginationItem span {
+  font-family: 'Pretendard';
+  font-size: 15px;
+  color: #404040;
+}
+
+.paginationIcon {
+  width: 9px;
+  height: 5px;
+  border: 1px solid #e4e4e4;
+}
+
+.selectButton {
+  width: 60px;
+  height: 34px;
+  background-color: #004ec2;
+  border: 1px solid #004ec2;
+  border-radius: 4px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 15px auto;
+  cursor: pointer;
+}
+
+.selectButton span {
+  font-family: 'Pretendard';
+  font-size: 15px;
+  color: #ffffff;
+}

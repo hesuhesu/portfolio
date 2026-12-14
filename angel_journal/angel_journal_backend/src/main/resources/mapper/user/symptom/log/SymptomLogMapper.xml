@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.healingsam.angeljournal.user.symptom.log.mapper.SymptomLogMapper">
+
+    <select id="selectByOid">
+        SELECT *
+        FROM symptom_log
+        WHERE idx = #{oid}
+          AND dbsts = 'A'
+    </select>
+
+    <select id="selectByDiaryLogOid">
+        SELECT *
+        FROM symptom_log
+        WHERE diarylog_oid = #{diaryLogOid}
+          AND dbsts = 'A'
+    </select>
+
+    <!--  마감 여부  -->
+    <select id="findClosedYearIfExists">
+        SELECT dc.year
+        FROM ilg1004.diary_closing dc
+                 INNER JOIN ilg1004.diary di ON dc.school_oid = di.school_oid
+                 INNER JOIN ilg1004.diary_log dl ON di.oid = dl.diary_oid
+        WHERE dl.oid = #{diaryLogOid}
+          AND dc.year = YEAR (di.ddate)
+          AND dc.isClosed = 'Y'
+            LIMIT 1
+    </select>
+
+    <!--  oid, school oid로 조회  -->
+    <select id="selectByOidAndSchoolOid">
+        SELECT *
+        FROM symptom_log sl
+                 JOIN diary_log dl ON sl.diarylog_oid = dl.oid
+                 JOIN diary d ON dl.diary_oid = d.oid
+        WHERE sl.idx = #{oid}
+          AND d.school_oid = #{schoolOid}
+    </select>
+
+    <!--  증상 정보 유효성 확인 -->
+    <select id="checkSymptomInfo">
+        SELECT oid,
+               (SELECT idx
+                FROM commcode
+                WHERE code = #{symptomCategoryCode}
+                  AND category = 'SC') AS commcode_oid,
+               school_oid,
+               symp_catecode           AS symptom_category_code,
+               symptom
+        FROM symptom
+        WHERE school_oid = #{schoolOid}
+          AND symp_catecode = #{symptomCategoryCode}
+          AND dbsts = 'A'
+          AND (SELECT idx
+               FROM commcode
+               WHERE code = #{symptomCategoryCode}
+                 AND category = 'SC') = #{oid}
+          AND symptom = #{name}
+    </select>
+
+    <!--  증상 로그 생성  -->
+    <insert id="insertSymptomLog">
+        INSERT INTO ilg1004.symptom_log (diarylog_oid,
+        symptom_oid,
+        symp_catcode,
+        symptom, regist_dt,update_dt)
+        VALUES
+        <foreach collection="symptomList" item="s" separator=",">
+            (#{diaryLogOid, javaType=Integer},
+            #{s.oid},
+            #{s.code},
+            #{s.name}, NOW(), NOW())
+        </foreach>
+    </insert>
+
+    <!--  증상 로그 생성  -->
+    <insert id="insertSymptomLog2" useGeneratedKeys="true" keyProperty="idx">
+        INSERT INTO ilg1004.symptom_log (diarylog_oid,
+                                         symptom_oid,
+                                         symp_catcode,
+                                         symptom, regist_dt, update_dt, dbsts, regist_memoid,
+                                         update_memoid, handwriting_yn)
+        VALUES (#{diarylogOid},
+                #{symptomOid},
+                #{sympCatcode},
+                #{symptom}, NOW(), NOW(), #{dbsts}, #{registMemoid}, #{updateMemoid},
+                #{handwritingYn})
+    </insert>
+
+    <!-- oid로 삭제 -->
+    <delete id="deleteByOid">
+        DELETE
+        FROM ilg1004.symptom_log
+        WHERE idx = #{oid}
+    </delete>
+
+    <update id="updateSymptomLogContent">
+        UPDATE ilg1004.symptom_log
+        SET symptom       = #{symptom},
+            update_dt     = NOW(),
+            update_memoid = #{updateMemoid}
+        WHERE idx = #{idx}
+    </update>
+
+    <update id="updateAsDelete">
+        UPDATE ilg1004.symptom_log
+        SET dbsts = 'D'
+        WHERE idx = #{oid}
+    </update>
+
+    <update id="updateAsActive">
+        UPDATE ilg1004.symptom_log
+        SET dbsts = 'A'
+        WHERE idx = #{oid}
+    </update>
+</mapper>

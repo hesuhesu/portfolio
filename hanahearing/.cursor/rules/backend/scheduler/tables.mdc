@@ -1,0 +1,29 @@
+---
+description: "스케줄러(@Scheduled) 횡단 관심 — Mapper XML 없음; DB는 위임 서비스·도메인 guide 참조"
+globs: "hanahearing_backend/**/scheduler/**/*.java","hanahearing_backend/**/*Scheduler.java",".cursor/rules/backend/scheduler/**/*.mdc"
+alwaysApply: false
+---
+
+# scheduler — 테이블 참조 (L0)
+
+`com.hanahearing.scheduler` 및 프로젝트 내 `*Scheduler.java` 클래스는 **전용 Mapper XML을 두지 않는다.** DB 접근은 각 스케줄 메서드가 호출하는 **도메인 Service / Mapper** 를 따른다.
+
+## 이 폴더에서 직접 참조하는 Mapper XML
+
+**없음** — 테이블 목록은 아래 도메인 `tables.mdc`로 위임한다.
+
+| 위임 대상 | 스케줄 진입 클래스(요약) | 규칙 파일 |
+|-----------|---------------------------|-----------|
+| 미납 알림·가맹·생일 문자 | `CommonScheduler` | [`alert/guide`](../alert/guide.mdc), [`franchise/guide`](../franchise/guide.mdc), [`customer/guide`](../customer/guide.mdc), [`sms/guide`](../sms/guide.mdc) |
+| 미결제 주문 정리 | `OrdersScheduler` | [`orders/tables`](../orders/tables.mdc), [`purchase/tables`](../purchase/tables.mdc), [`filemanagement/guide`](../filemanagement/guide.mdc) |
+| 설문 만료 | `SurveyScheduler` | [`survey/tables`](../survey/tables.mdc) |
+| 팩스 재전송 로그 동기화 | `FaxResendLogSyncScheduler` | [`insurance/tables`](../insurance/tables.mdc) |
+| 세금계산서 자동 발행(비활성) | `TaxIssueScheduler` | [`taxinvoice/tables`](../taxinvoice/tables.mdc), [`orders/tables`](../orders/tables.mdc) |
+| 통화 AI 분류 복구 | `CallAiClassificationRecoveryScheduler` | [`customer/call-ai-classification`](../customer/call-ai-classification.mdc)(심층) |
+
+---
+
+## 혼동 방지
+
+- **일정 캘린더 도메인**은 패키지 `com.hanahearing.**schedule**` — 규칙 [`backend/schedule/guide.mdc`](../schedule/guide.mdc).
+- 본 문서는 **`@Scheduled` 크론 작업** 인덱스이다.

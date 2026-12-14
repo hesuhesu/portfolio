@@ -1,0 +1,269 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.material.team.mapper.TeamMapper">
+
+    <!-- 팀 목록 조회 -->
+    <select id="getTeamList" resultType="com.material.team.dto.res.GetTeamRes">
+        SELECT
+            t.team_id AS teamId,
+            t.team_name AS teamName,
+            t.description AS description,
+            t.created_at AS createdAt,
+            t.updated_at AS updatedAt,
+            s.site_id AS siteId,
+            s.site_name AS siteName
+        FROM team t
+        INNER JOIN site s ON t.site_id = s.site_id
+        WHERE 1=1
+          AND t.is_default = 0
+
+        <if test="siteId != null">
+            AND t.site_id = #{siteId}
+        </if>
+
+        <if test="keyword != null and keyword != ''">
+            AND t.team_name LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+
+        ORDER BY t.team_id DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+    
+    <select id="getTeamListCount" resultType="int">
+	    SELECT COUNT(*)
+	    FROM team t
+	    INNER JOIN site s ON t.site_id = s.site_id
+	    WHERE 1=1
+            AND t.is_default = 0
+	
+	    <if test="siteId != null">
+	        AND t.site_id = #{siteId}
+	    </if>
+	
+	    <if test="keyword != null and keyword != ''">
+	        AND t.team_name LIKE CONCAT('%', #{keyword}, '%')
+	    </if>
+	</select>
+    
+
+    <!-- 팀 상세 조회 -->
+    <select id="getTeamDetail" resultType="com.material.team.dto.res.GetTeamRes">
+        SELECT
+            t.team_id AS teamId,
+            t.team_name AS teamName,
+            t.description AS description,
+            t.created_at AS createdAt,
+            t.updated_at AS updatedAt,
+
+            s.site_id AS siteId,
+            s.site_name AS siteName
+
+        FROM team t
+        INNER JOIN site s ON t.site_id = s.site_id
+        WHERE t.team_id = #{id}
+    </select>
+
+    <!-- 현장 내 동일 팀명 존재 여부 (기본팀 제외) -->
+    <select id="existsBySiteIdAndTeamName" resultType="boolean">
+        SELECT EXISTS(
+            SELECT 1
+            FROM team t
+            WHERE t.site_id = #{siteId}
+              AND t.is_default = 0
+              AND t.team_name = #{teamName}
+              <if test="excludeTeamId != null">
+                  AND t.team_id != #{excludeTeamId}
+              </if>
+        )
+    </select>
+
+    <!-- 팀 등록 -->
+    <insert id="insertTeam" useGeneratedKeys="true" keyProperty="teamId">
+        INSERT INTO team (
+            site_id,
+            team_name,
+            description,
+            is_default
+        ) VALUES (
+            #{siteId},
+            #{teamName},
+            #{description},
+            #{isDefault}
+        )
+    </insert>
+
+    <!-- 팀 수정 (동적 업데이트) -->
+    <update id="updateTeam">
+        UPDATE team
+        <set>
+            <if test="req.teamName != null and req.teamName != ''">
+                team_name = #{req.teamName},
+            </if>
+            <if test="req.description != null and req.description != ''">
+                description = #{req.description},
+            </if>
+            updated_at = CURRENT_TIMESTAMP
+        </set>
+        WHERE team_id = #{id}
+    </update>
+
+    <!-- 팀 상태 수정 -->
+    <delete id="deleteTeam">
+        DELETE FROM team WHERE team_id = #{id}
+    </delete>
+    
+    <insert id="enterTeam">
+	    INSERT INTO account_team (user_id, team_id, job)
+	    VALUES (#{uid}, #{teamId}, #{job})
+	</insert>
+
+    <select id="getMyTeamList" resultType="com.material.mypage.dto.MyTeamDto">
+        SELECT
+            s.site_id AS siteId,
+            t.team_id AS teamId,
+            s.site_name AS siteName,
+            t.team_name AS teamName,
+            atm.job AS job,
+            atm.can_view_price AS canViewPrice,
+            atm.status AS status,
+            atm.role AS role,
+            s.status AS siteStatus,
+            s.updated_at AS updatedAt,
+            s.created_at AS createdAt
+        FROM account_team AS atm
+        JOIN team AS t ON atm.team_id = t.team_id
+        JOIN site AS s ON t.site_id = s.site_id
+        WHERE atm.user_id = #{uid}
+--         AND s.status = #{siteStatus}
+    </select>
+
+    <insert id="addAccountTeam">
+        INSERT INTO account_team(
+                                 user_id,
+                                 team_id,
+                                 status,
+                                 job,
+                                 role,
+                                 can_view_price,
+                                 accepted_uid
+        ) VALUES (
+                  #{uid},
+                  #{teamId},
+                  #{status},
+                  #{job},
+                  #{role},
+                  #{canViewPrice},
+                  #{updaterUid}
+        )
+    </insert>
+
+    <select id="getAccountTeamStatus">
+        SELECT
+            status
+        FROM account_team atm
+        WHERE atm.user_id = #{uid} AND atm.team_id = #{teamId}
+    </select>
+
+    <delete id="deleteAccountTeam">
+        DELETE atm
+        FROM account_team atm
+        JOIN team t ON atm.team_id = t.team_id
+        WHERE atm.user_id = #{uid} AND t.site_id = #{siteId}
+    </delete>
+
+    <update id="updateAccountTeam">
+        UPDATE account_team atm
+        JOIN team t ON atm.team_id = t.team_id
+        SET
+            atm.team_id = #{changeTeamId},
+            atm.status = #{status},
+            atm.job = #{job},
+            atm.role = #{role},
+            atm.can_view_price = #{canViewPrice},
+            atm.accepted_uid = #{updaterUid}
+        WHERE
+            atm.user_id = #{uid} AND t.site_id = #{siteId}
+
+    </update>
+
+    <select id="getTeamNameByUserAndSite" resultType="String">
+        SELECT t.team_name
+        FROM account_team atm
+        JOIN team t ON atm.team_id = t.team_id
+        WHERE atm.user_id = #{uid}
+          AND t.site_id = #{siteId}
+        LIMIT 1
+    </select>
+
+    <update id="bulkUpdateMemberExposureBySiteRole">
+        UPDATE account_team atm
+        JOIN team t ON atm.team_id = t.team_id
+        SET
+            atm.can_view_price = #{canViewPrice},
+            atm.accepted_uid = #{updaterUid}
+        WHERE t.site_id = #{siteId}
+          AND atm.role = #{role}
+          AND atm.status = #{status}
+          AND atm.user_id != #{excludedUid}
+    </update>
+
+    <select id="isExistTeamAccountInThisSite" resultType="Boolean">
+        SELECT EXISTS(
+            SELECT 1
+            FROM account_team atm
+            JOIN team t ON atm.team_id = t.team_id
+            JOIN site s ON t.site_id = s.site_id
+            WHERE atm.user_id = #{user.uid} AND s.site_id = #{siteId}
+        )
+    </select>
+
+    <select id="isExistTeamAccountInThisTeam" resultType="Boolean">
+        SELECT EXISTS(
+            SELECT 1
+            FROM account_team atm
+            WHERE atm.user_id = #{user.uid} AND atm.team_id = #{teamId}
+        )
+    </select>
+
+    <select id="getTeamMemberStats">
+        SELECT
+            COALESCE(SUM(CASE WHEN atm.status = '2' THEN 1 ELSE 0 END), 0) AS level5UserCount,
+            COALESCE(SUM(CASE WHEN atm.status = '2' AND atm.created_at &lt; #{todayStart} THEN 1 ELSE 0 END), 0) AS yesterdayLevel5UserCount,
+            COALESCE(SUM(CASE WHEN atm.status = '1' THEN 1 ELSE 0 END), 0) AS waitingCount,
+            COALESCE(SUM(CASE WHEN atm.status = '1' AND atm.created_at &lt; #{todayStart} THEN 1 ELSE 0 END), 0) AS yesterdayWaitingCount,
+            COALESCE(SUM(CASE WHEN atm.status = '3' THEN 1 ELSE 0 END), 0) AS returnedCount,
+            COALESCE(SUM(CASE WHEN atm.status = '3' AND atm.created_at &lt; #{todayStart} THEN 1 ELSE 0 END), 0) AS yesterdayReturnedCount
+        FROM
+            account_team atm
+        JOIN team t ON atm.team_id = t.team_id
+        WHERE t.site_id = #{siteId}
+    </select>
+
+    <select id="getTeamCount" resultType="com.material.dashboard.dto.TeamStatsData">
+        SELECT
+            COUNT(*) AS teamCount,
+            COALESCE(SUM(CASE WHEN t.created_at &lt; #{todayStart} THEN 1 ELSE 0 END), 0) AS yesterdayTeamCount
+        FROM team t
+        WHERE t.site_id = #{siteId} AND t.is_default = 0
+    </select>
+
+    <select id="getSiteId">
+        SELECT
+            t.site_id AS siteId
+        FROM team t
+        WHERE t.team_id = #{teamId}
+    </select>
+
+    <update id="updateAccountTeamToDefault">
+        UPDATE account_team atm
+        JOIN team delete_t ON atm.team_id = delete_t.team_id
+        JOIN team default_t
+            ON default_t.site_id = delete_t.site_id
+            AND default_t.is_default = 1
+        SET atm.team_id = default_t.team_id
+        WHERE delete_t.team_id = #{id}
+    </update>
+</mapper>

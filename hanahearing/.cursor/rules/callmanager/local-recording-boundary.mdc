@@ -1,0 +1,19 @@
+---
+description: callManager 로컬 녹음/AI 텍스트 파일 경계와 업로드 책임
+globs:
+  - "callManager/callManager/**/*.cs"
+  - "callManager/callManager/**/*.json"
+alwaysApply: false
+---
+
+# callManager 로컬 파일 경계
+
+- `callManager`는 **상담원 PC 로컬에서 실행되는 프로그램**이다.
+- KT 레코딩/AI 텍스트(`GetRecordFile`, `GetRecordText`) 결과는 우선 **그 PC 로컬에서 처리·저장**된다고 가정한다.
+- **백엔드가 상담원 PC의 로컬 디스크를 직접 읽거나 다운로드한다고 가정하지 말 것.**
+- 백엔드에서 재사용/조회해야 하면 구조는 **`callManager -> 백엔드 업로드`** 이다. 표현을 “백엔드 다운로드”로 쓰지 않는다.
+- 브라우저는 상담원 PC의 로컬 파일 경로(`C:\...`)에 **직접 접근할 수 없다**.
+- 브라우저가 파일을 보려면 둘 중 하나다:
+  - `callManager`의 localhost API가 파일/상태를 내려준다
+  - 백엔드에 업로드된 뒤 `/hanahearingFile/{domain}/{key}` 로 서빙된다
+- 통화 종료 후 녹음/AI 텍스트 준비 시간은 문서상 고정 SLA가 없으므로, 준비 완료 확인은 **상태 기반 재시도/폴링** 으로 설계한다.

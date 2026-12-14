@@ -1,0 +1,107 @@
+---
+description: insurance — 보조기기·보청기 적합관리 급여 청구 라우트·api/insurance·팩스·백엔드 insurance/bill 교차 참조
+globs: "hanahearing_frontend/src/page/insurance/**/*.tsx","hanahearing_frontend/src/page/insurance/**/*.ts","hanahearing_frontend/src/api/insurance/**/*.ts"
+alwaysApply: false
+---
+
+# insurance — 프론트엔드 가이드
+
+**라우트**: `RouterConfig.tsx` Private 하위 `insurance/*` → `page/insurance/Insurance.tsx`.  
+**네비게이션**: [`menuList.ts`](../../../../hanahearing_frontend/src/common/utils/menuList.ts) — 「의료보험 급여관리」는 **`bill/insurance`**(적합차수·문서 CRUD), 「의료보험 급여 현황」은 **`insurance/accessory|device/management`**(청구 목록·상세).
+
+**정본 교차**:
+
+- 적합차수 통합·문서 검색/등록은 **`page/bill`** 의 `BillInsurance.tsx`가 **`api/bill/management`** (`api/insurance/fitting-order-management`) 사용 — 상세는 [`frontend/bill/guide.mdc`](../bill/guide.mdc).
+- 팩스·보조기기/기기 REST 근거는 [`backend/insurance/guide.mdc`](../../backend/insurance/guide.mdc).
+
+---
+
+## 1. 라우팅 (`Insurance.tsx`)
+
+| 경로 | 컴포넌트 | 역할 |
+|------|-----------|------|
+| `insurance/accessory/management` | `management/Management.tsx` | 보조기기 급여지급 청구 목록 |
+| `insurance/accessory/detail/:id` | `detail/Detail.tsx` | 보조기기 상세·첨부·지급청구서·표준계약서·위임장·팩스 |
+| `insurance/device/management` | `management/DeviceManagement.tsx` | 보청기 적합관리 청구 목록 |
+| `insurance/device/detail/:id` | `detail/DeviceDetail.tsx` | 기기 상세·적합관리청구서 1~4차·위임장·팩스 |
+
+그 외 `*` → `not_found`.
+
+---
+
+## 2. 목록·필터
+
+- **보조기기**: `useGetInsuranceAccessorySearch` → `getInsuranceAccessorySearchApi` (`GET api/insurance/accessory/search`). 쿼리·`franchiseIdAtom`·`PaginationSub` (`page` 등 `useSearchParams`).
+- **기기**: `useGetInsuranceDeviceSearch` → `getInsuranceDeviceSearchApi` (`GET api/insurance/device/search`). 동일 패턴.
+- **필터**: `Filter.tsx` / `DeviceManagementFilter.tsx` — 제조사·상품 모달(`ProductSelectInner`)·`navigate` 로 검색 파라미터 반영.
+
+---
+
+## 3. API — `src/api/insurance/accessory.ts`
+
+`basePath`: `api/insurance/accessory`
+
+| 함수 | HTTP | 요지 |
+|------|------|------|
+| `getInsuranceAccessorySearchApi` | GET | `/search` — 목록 |
+| `getInsuranceAccessoryDetailApi` | GET | `/{id}` — 상세 |
+| `postInsuranceAccessoryUploadFileApi` | POST | `/{id}/files?fileType=` |
+| `putInsuranceAccessoryUploadFileApi` | PUT | 동상 |
+| `deleteInsuranceAccessoryUploadFileApi` | DELETE | 동상 |
+| `postInsuranceAccessorySignApi` | POST | `/{id}/sign?fileType=` |
+| `postInsuranceAccessoryIdPrintStandardContractApi` | POST | `/print/standard-contract?saleId=` |
+| `postInsuranceAccessoryIdPrintPaymentClaimApi` | POST | `/print/payment-claim?saleId=` |
+| `patchStandardContractApi` | PATCH | `/standard-contract` |
+| `putPaymentClaimApi` | PATCH | `/payment-claim` |
+| `patchAuthorizationApi` | PATCH | `/authorization` |
+| `postInsuranceAccessoryPdfApi` | POST | `/{id}/pdf?fileType=` |
+
+타입: `InsuranceAccessoryFileType`, `InsuranceAccessoryUploadFileParamType`, `PaymentClaimReq`, `StandardContractReq`, `AuthorizationReq`.
+
+---
+
+## 4. API — `src/api/insurance/device.ts`
+
+**팩스·가맹 팩스번호**(보조기기/기기 공통):
+
+| 함수 | HTTP | 경로 |
+|------|------|------|
+| `postInsuranceIdFranchiseIdApi` | POST | `api/insurance/{insuranceId}/franchise/{franchiseId}/fax` |
+| `getInsuranceIdFranchiseIdFaxApi` | GET | 동상 (`sendKey` query) |
+| `getInsuranceFranchiseIdFaxNumberApi` | GET | `api/insurance/franchise/{franchiseId}/fax-number` |
+| `putInsuranceFranchiseIdFaxNumberApi` | PUT | 동상 (`faxNumber` param) |
+
+**기기 청구** — `basePath`: `api/insurance/device`
+
+| 함수 | HTTP | 요지 |
+|------|------|------|
+| `getInsuranceDeviceSearchApi` | GET | `/search` |
+| `getInsuranceDeviceDetailApi` | GET | `/{insuranceDocumentId}` |
+| `postInsuranceDeviceUploadFileApi` 등 | POST/PUT/DELETE | `/files?fileType=` |
+| `postInsuranceDevicePdfApi` | POST | `/pdf?fileType=` |
+| `patchDeviceAuthorizationApi` | PATCH | `/authorization` |
+| `patchInsuranceDeviceDelegateApi` | PATCH | `/delegate` |
+| `patchDeviceSuitableManagementClaimApi` | PATCH | `/suitable-management-claim` |
+| `postInsuranceDeviceSignApi` | POST | `/sign?fileType=` |
+
+타입: `InsuranceDeviceFileType`, `DeviceSuitableManagementClaimReq`, `FaxReq`.
+
+---
+
+## 5. 상세 화면 (`detail/`)
+
+- **`Detail.tsx` / `DeviceDetail.tsx`**: 탭별 첨부(`UploaderSection`), 지급청구서·표준계약서·위임장 모달, **`FaxModal`** + 전송 후 `sendKey`·`useGetInsuranceIdFranchiseIdFax` 폴링(`MAX_POLLING_ATTEMPTS`), 가맹 팩스번호 편집.
+- **기기**: `DeviceSuitableManagementClaim` + `Second`/`Third`/`Fourth` 모달로 차수별 PATCH.
+- **훅**: `detail/hooks/*` — 상세 조회·업로드·PDF·서명·팩스·프린트 등 API 1:1 래핑.
+- **`signatureUtils.ts`**: 서명 이미지 처리 보조.
+
+---
+
+## 6. 급여관리(적합차수)와의 경계
+
+| UI 위치 | API 모듈 | 백엔드 베이스 |
+|---------|----------|----------------|
+| `bill/insurance` | `api/bill/management.ts` | `api/insurance/fitting-order-management` |
+| `insurance/*/management|detail` | `api/insurance/accessory.ts`, `device.ts` | `api/insurance/accessory`, `api/insurance/device`, `api/insurance/.../fax` |
+
+동일 고객·문서 마스터(`insurance_document`)를 쓰지만, **적합차수 CRUD는 bill 쪽**, **청구 첨부·팩스·차수별 서류는 insurance 쪽**에서 주로 노출된다.

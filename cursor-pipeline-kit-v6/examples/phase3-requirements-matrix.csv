@@ -1,0 +1,2 @@
+requirementId,source,criterion,scenarioId,area,required,status,evidence,blocker
+REQ-EXAMPLE,예시 원본 위치,실제 수용 기준으로 교체,SC-EXAMPLE,E2E,true,NOT_RUN,,예시 행이며 실행 결과 아님

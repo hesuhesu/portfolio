@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.sms.common.mapper.SmsMapper">
+	<insert id="insertSms">
+		INSERT INTO sms(franchise_id, msg_id, customer_id, reserve_at, type, ref_id)
+		VALUES (#{franchiseId},
+						#{msgId},
+						#{customerId},
+						#{reserveAt},
+						#{type},
+						#{refId})
+	</insert>
+
+	<!-- 발송 채널 명시 insert. S=SMS, K=카카오 알림톡 -->
+	<insert id="insertSmsWithChannel">
+		INSERT INTO sms(franchise_id, msg_id, customer_id, reserve_at, type, ref_id, send_channel)
+		VALUES (#{franchiseId},
+						#{msgId},
+						#{customerId},
+						#{reserveAt},
+						#{type},
+						#{refId},
+						#{sendChannel})
+	</insert>
+
+	<sql id="getSmsReserveMessageSql">
+		SELECT s.msg_id
+		FROM sms s
+		WHERE s.type = #{type}
+			AND s.ref_id = #{refId}
+			AND s.deleted_at IS NULL
+	</sql>
+	<select id="getSmsReserveMessageOne">
+		<include refid="getSmsReserveMessageSql"/>
+	</select>
+	<select id="getSmsReserveMessage">
+		<include refid="getSmsReserveMessageSql"/>
+	</select>
+
+	<select id="existsNewConsultReserveSmsRecorded" resultType="int">
+		SELECT CASE
+							 WHEN EXISTS (SELECT 1
+														FROM sms s
+																 INNER JOIN reserve r ON r.reserve_id = s.ref_id
+														WHERE s.deleted_at IS NULL
+															AND s.type IN ('N', 'R')
+															AND r.customer_id = #{customerId}
+															AND r.purpose IN (1, 2)
+															AND (s.customer_id = CAST(#{customerId} AS VARCHAR)
+																OR POSITION(',' || CAST(#{customerId} AS TEXT) || ',' IN
+																					',' || s.customer_id || ',') > 0))
+								 THEN 1
+							 ELSE 0 END
+	</select>
+
+	<!-- msg_id로 발송 채널 조회. K=카카오 알림톡, S/null=SMS. 미취소 건에서만 조회 (재취소 시 null → SMS 폴백) -->
+	<select id="getSendChannelByMsgId" resultType="String">
+		SELECT s.send_channel
+		FROM sms s
+		WHERE s.msg_id = #{msgId}
+			AND s.deleted_at IS NULL
+		LIMIT 1
+	</select>
+
+	<!-- 미취소+발송시각 경과, 또는 발송시각 이후(동일 시각 포함)에 취소된 건 → 이미 발송/도래로 간주 -->
+	<select id="existsSmsAlreadyDispatchedOrPast" resultType="int">
+		SELECT CASE
+						 WHEN EXISTS (SELECT 1
+													FROM sms s
+													WHERE s.type = #{type}
+														AND s.ref_id = #{refId}
+														AND (
+															(s.deleted_at IS NULL AND s.reserve_at &lt;= CURRENT_TIMESTAMP)
+																OR (s.deleted_at IS NOT NULL AND s.reserve_at &lt;= s.deleted_at)
+															))
+							 THEN 1
+						 ELSE 0 END
+	</select>
+</mapper>

@@ -1,0 +1,73 @@
+import { useAtomValue } from 'jotai';
+import { jwtInfo } from '../../../../../common/state';
+import useGoToNavigation from '../../../../../common/hooks/useGoNavigation';
+import { useDeleteQnAId } from '../../hooks/useDeleteQnAId';
+import { useModal } from '../../../../../common/hooks/useModal';
+
+const Footer = ({ id }: { id: string }) => {
+  const jwt = useAtomValue(jwtInfo);
+  const { handleModal } = useModal();
+  const { goToNavigation } = useGoToNavigation();
+  const { mutate: deleteBoardNoticeNoticesId } = useDeleteQnAId();
+
+  const handleGoToList = () => goToNavigation('board/qna/main', {}, false);
+  const handleModify = () =>
+    goToNavigation(`board/qna/modify/${id}`, {}, false);
+  const handleDelete = () => {
+    handleModal({
+      isOpen: true,
+      title: '공지사항 삭제',
+      contents: '해당 공지사항을 삭제하겠습니까?',
+      type: 'warning',
+      callback: () => {
+        deleteBoardNoticeNoticesId(Number(id), {
+          onSuccess: () => {
+            // goToNavigation('board/announcement/main', {}, false);
+            handleModal({
+              isOpen: true,
+              title: '삭제 성공',
+              contents: '공지사항 게시물 삭제가 완료되었습니다.',
+              type: 'confirm',
+              closeAction: () => {
+                goToNavigation('board/qna/main', {}, false);
+              },
+            });
+            return;
+          },
+        });
+      },
+    });
+  };
+  return (
+    <>
+      <div className="row mt-20px">
+        <div className="col-md-6 col-12">
+          <button
+            className="btn btn-light btn_md w-90px"
+            onClick={handleGoToList}
+          >
+            목록
+          </button>
+        </div>
+        <div className="col-md-6 col-12 d-flex align-items-center justify-content-end">
+          <>
+            <button
+              className="btn btn-light color-2 btn_md w-90px"
+              onClick={handleModify}
+            >
+              수정
+            </button>
+            <button
+              className="btn btn-danger btn_md w-90px ms-5px"
+              onClick={handleDelete}
+            >
+              삭제
+            </button>
+          </>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default Footer;

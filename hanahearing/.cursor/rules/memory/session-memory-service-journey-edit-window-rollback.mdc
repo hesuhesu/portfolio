@@ -1,0 +1,58 @@
+---
+description: 서비스여정 스텝 7일 수정창 + 본부 롤백 요청(승인 시 해당 스텝만 언락, 이후 스텝 유지)
+alwaysApply: false
+---
+
+# 서비스여정 — 7일 수정창 · 본부 롤백
+
+## 체험 카드(별도 트랙)
+
+- 체험 카드에 판매 로직이 엉켜 있던 UX를 **카드 안 탭(체험 | 판매)** 으로 분리 표현(회의 합의) — **FE 반영됨**.
+- 체험·판매는 **연동** 개념. 체험 카드 **판매 탭에서 2차 결제(판매) 가능**. (체험 카드에서 판매 불가 정책 아님.)
+- 데스크톱·모바일 `CardExperience`: `my_subtabs`로 체험|판매. 체험=선수금·회수·결제하기·T취소 / 판매=판매결제·결제하기·계약서(인도). 결제 API·훅은 공유, UI만 탭 분리.
+- 분류 헬퍼: `experience/logic/paymentCalculations.ts` — `classifyExperiencePaymentRows`, `getExperienceDepositPaymentStats`.
+- **판매 탭 목록(A)**: 고객 middle `tab=3`에 `sale_at` 있는 체험 카드도 포함 (`CustomerMiddleService` + `ExperienceMapper` sale_at 필터). Sale 레코드 생성(B)은 후속.
+- 본 메모의 DB/API는 **여정 수정창·롤백** 중심.
+
+## 오픈·앵커 (2026-10-26 추가)
+
+- **여정 UI**: 직영(H/HH) 한정 해제 → **전 가맹점** 노출. 카드 **대표설정 버튼 UI 삭제**(2026-10).
+- **체험 대표 필수**: 스텝6+ 해제. BE `isStepAllowedByAnchors` 항상 true. 스텝7 결제/서명/전달·체험개시는 **고객 단위 AUTO**.
+- **롤백**: 완료 시점 기준 **7일** 가맹 재수정 가능. 7일 초과 시 가맹「본부 롤백 요청」→ 본부 메뉴 **여정 롤백** (`/service-journey-rollback`)에서 승인/거절.
+
+## 여정 수정 규칙
+
+| editMode | 의미 |
+| --- | --- |
+| `CURRENT` | 현재 진행 스텝 |
+| `WITHIN_WINDOW` | `completed_at` 기준 **7일** 이내 재수정 |
+| `HQ_UNLOCKED` | 본부 롤백 승인 → `journey_step.hq_edit_unlocked_at` |
+| `LOCKED_NEED_ROLLBACK` | 7일 경과 → 가맹「본부 롤백 요청」 |
+| `LOCKED` | 미래 스텝 등 |
+
+- **롤백 승인 시**: 해당 스텝만 언락. **이후 스텝(예 4~6) completed_at·체크는 유지**. `current_step_no` 되돌리지 않음.
+- **재완료(과거/언락 스텝)**: `completed_at` 갱신 + 언락 클리어. **전진은 현재 스텝일 때만**.
+
+## SQL
+
+- Flyway: `hanahearing_backend/src/main/resources/db/migration/V202610260001__service_journey_step_edit_window_rollback.sql`
+- 운영 수동: `docs/sql/V202610260001__service_journey_step_edit_window_rollback.sql`
+
+## API
+
+- 가맹: `POST /api/customer/{id}/service-journey/steps/{stepNo}/rollback-request`
+- 본부: `GET /api/hq/service-journey-rollback`, `POST /api/hq/service-journey-rollback/{id}/review`
+- GET 스텝 필드: `editMode`, `editWindowExpiresAt`, `hqEditUnlockedAt`, `rollbackRequestPending`
+
+## FE
+
+- 정책: `serviceJourneyStepAccordionPolicy.ts`
+- 본부 화면: `/service-journey-rollback` (`ServiceJourneyRollbackHq.tsx`)
+- **「수정」↔「완료 처리」**: `WITHIN_WINDOW`/`HQ_UNLOCKED`는 확인 후 로컬 초안만 변경(즉시 PATCH 금지). 「완료 처리」 시 체크·메모 일괄 저장 후 세션 종료·「수정」 복귀. AUTO 항목도 세션 중 토글 가능.
+- CURRENT는 「수정」 없이 즉시 저장. PATCH `stepNo`는 **activeStep**.
+- BE: AUTO 해제 금지(`E000050`)는 **CURRENT**만. 재수정 창에서는 해제 허용.
+- HQ 목록 센터명: SQL `f.center_name`(대표자 `f.name` 아님). 요청일시 `YYYY-MM-DD HH:mm:ss`.
+- HQ 고객: `이름 (별칭)` (`customerName` + `customerAlias`).
+- 가맹 롤백 요청: 사유 필수 모달(`ServiceJourneyRollbackRequestModalInner`) → `requestReason`.
+- **버그(2026-10-27)**: 모달에서 `useParams()`면 `customerId=0` → 여정 신규 INSERT FK 500. **customerId props 전달** 필수.
+- 과거 스텝 재수정 중 체크 해제: **`completed_at` 유지**(CURRENT만 클리어). 클리어하면 WITHIN_WINDOW → LOCKED_NEED_ROLLBACK로 잘못 전환됨.

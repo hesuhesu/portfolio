@@ -1,0 +1,25 @@
+---
+description: ctl 프론트엔드 작업 시 Cursor rules 최우선 적용
+alwaysApply: true
+---
+
+# ctl 프론트엔드 — Rules 우선
+
+프론트 작업 대상: `ctl_frontend/src/**`
+
+## 우선순위
+
+작업 실행 전, 아래 규칙이 해당되면 **반드시 rules를 먼저 따른다.** (일반 추측·임의 패턴보다 우선)
+
+| 규칙 파일                   | 주제                                                               |
+| --------------------------- | ------------------------------------------------------------------ |
+| `ctl-api-integration.mdc`   | API 연동 — `src/test` 분석 후 `src/apis`·`hooks`·`interfaces` 반영 |
+| `ctl-hooks-placement.mdc`   | Hook 배치 — `src/hooks`(API) vs 페이지 `hooks/`(UI)                |
+| `ctl-styles-colocation.mdc` | 페이지 스타일 — `features`/`mod`와 동일 레벨 `styles/`             |
+| `ctl-manual-index.mdc`      | `src/manual/` 인덱스 — 모달·토스트·피드백·포맷 등 상세 가이드      |
+| `ctl-search-list-pages.mdc` | 검색 목록 — URL 쿼리·기간 기본값·PaginationMain·EmptyTr            |
+
+## 공통
+
+- 응답·설명 주석은 **한국어** (식별자·API 경로는 원문 유지)
+- `ctl_backend/**` 작업은 본 규칙 세트와 별도 — 요청 범위에 맞게 판단

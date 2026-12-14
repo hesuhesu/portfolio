@@ -1,0 +1,85 @@
+---
+description: "거래명세(statement) 패키지 — 월별 거래명세 API·Jasper 출력·목록과 상세 간 ID 의미 차이 요약"
+globs: "hanahearing_backend/**/statement/**/*.java","hanahearing_backend/**/resources/mapper/statement/**/*.xml","hanahearing_backend/**/domain/TransactionStatement*.java","hanahearing_backend/**/franchise/controller/FranchiseController.java","hanahearing_backend/**/franchise/service/FranchiseService.java"
+alwaysApply: false
+---
+
+# 거래명세(statement) — 로직 요약 (L1)
+
+`com.hanahearing.statement`는 **주문 품목 단위 월별 거래명세**(`transaction_statement_header` / `transaction_statement`) 조회·인쇄용 Jasper를 담당한다.  
+**가맹점 월별 청구·라인 단위 거래명세서(`trade_statement`)** 는 `tradestatement` 패키지와 [`../tradestatement/guide.mdc`](../tradestatement/guide.mdc)·[`../tradestatement/tables.mdc`](../tradestatement/tables.mdc) 가 정본이다. 두 스키마는 다르며, 아래 **목록 API의 ID 필드**와 혼동하지 말 것.
+
+---
+
+## 1. REST API (`StatementController`)
+
+기본 경로: `/api/statement`.
+
+| 메서드 | 경로 | 역할 |
+|--------|------|------|
+| POST | `/api/statement/list` | body `FindTransactionStatementReq`(가맹·기간·페이지) → `StatementService.findTransactionStatement` → 목록·건수 |
+| GET | `/api/statement/{transactionStatementHeaderId}` | 월별 헤더 ID로 상세 집계 데이터 → `getTransactionStatementData` |
+| GET | `/api/statement/{transactionStatementHeaderId}/preview` | Jasper → 페이지별 PNG 바이트 배열 (`List<byte[]>`), `Content-Disposition` 인라인 |
+| GET | `/api/statement/{transactionStatementHeaderId}/excel` | 동일 Jasper 소스로 **XLSX** 바이트 반환 |
+
+주석 처리된 테스트용 `POST /test/{ordersId}` 는 현재 비활성.
+
+---
+
+## 2. `StatementService`
+
+### 2.1 목록·상세
+
+- **`findTransactionStatement`** — `StatementMapper.findTransactionStatementSimpleDataList` / `findTransactionStatementSimpleDataListCount`.  
+  쿼리는 **`trade_statement`** + `franchise` 조인이며, **`ts.trade_statement_id`를 DTO 필드 `transactionStatementHeaderId`에 매핑**한다 (`StatementMapper.xml` `findTransactionStatementSimpleDataList`).  
+  응답 필드명은 «거래 명세서 헤더 ID»이나 **실제 값은 `trade_statement` PK**이다.
+- **`getTransactionStatementData`** — `getTransactionStatementHeaderById` → **`FranchiseMapper.getFranchiseDetail`**, `getTransactionStatementBasicById`, `getTransactionStatementPartDataByTransactionStatementHeaderId` → `TransactionStatementPartData.setAdditionalData` 후 `TransactionStatementMonthData.fromData`.  
+  여기서의 `transactionStatementHeaderId`는 **`transaction_statement_header.transaction_statement_header_id`** 이다.
+
+**주의**: 목록에서 받은 `transactionStatementHeaderId`를 상세·미리보기·엑셀 경로의 path 변수로 그대로 쓰면, **`transaction_statement_header` 조회와 키가 일치하지 않을 수 있다** (스키마·쿼리 설계 불일치). 클라이언트·통합 시 반드시 쿼리와 ID 정의를 대조할 것.
+
+### 2.2 주문 연동 (생성)
+
+- **`createTransactionStatementForOrders(Orders, OrdersItem)`** — 당월 `ISSUE_DATE`(고정 `1일`) 기준으로 월별 헤더가 없으면 `createTransactionStatementHeader`, 이후 `createTransactionStatement`(orders_item_id 연결).  
+  레포 전체 grep 기준 **현재 어떤 서비스에서도 호출되지 않음**(내부 테스트 블록만 주석). TODO: 후입금 시에도 발행 필요 여부 검토.
+
+### 2.3 Jasper 출력
+
+- **`getStatementJasperPrint`** — 클래스패스 `reports/transaction_statement.jrxml` 컴파일·fill. 파라미터로 품목 리스트(`JRBeanCollectionDataSource`), 일련번호·가맹·본사 기본 정보·금액 합계·한글 금액 등.
+- **`previewTransactionStatement`** — `JRGraphics2DExporter`로 페이지별 PNG 바이트 배열. (`Content-Disposition` 파일명 접미사는 코드상 `.pdf` 이지만 바디는 PNG 리스트이다.)
+- **`downloadTransactionStatement`** — `JRXlsxExporter`로 XLSX (`application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`).
+
+---
+
+## 3. 금액·과세 규칙 (`TransactionStatementPartData`)
+
+`setAdditionalData` — 행 번호 부여 후, 카테고리명이 **「보청기」** 이면 공급가=총액·세액 0, 그 외는 `CalculateUtils.calculateSupplyAmount` / `calculateTaxAmount`(부가세 10% 전제).  
+서비스 상단 주석: 보청기 세액 0, 기타 과세 10%.
+
+---
+
+## 4. 유틸 (`StatementUtils`)
+
+합계·콤마 포맷·한글 금액 변환. 동일 유틸은 **`TradeStatementDetailRes`** 등 `tradestatement` DTO에서도 사용한다(표시 형식 공유).
+
+---
+
+## 5. 타 모듈과의 경계
+
+| 구분 | 위치 | 비고 |
+|------|------|------|
+| 본사 거래명세 **기본 정보**(사업자·상호 등) 조회·수정 | `FranchiseController` `GET|POST /api/franchise/statement` → `FranchiseService` | DB `transaction_statement_basic` 를 statement 모듈의 `getTransactionStatementBasicById`와 공유 |
+| 월별 청구서·거래명세서 라인·세금계산서 연동 | `tradestatement` | `TradeStatementController` 경로 `/api/tradestatment` 등. 프론트 `api/bill/search.ts` 의 «명세» 탭은 이쪽 호출 |
+
+---
+
+## 6. 프론트엔드
+
+레포 내 `grep` 기준 **`/api/statement` 를 호출하는 프론트 코드는 없음**. 명세 관련 UI는 `api/tradestatment`·`api/invoice`·`api/hqInvoiceStatement` 쪽이 중심이다.
+
+---
+
+## 7. Mapper
+
+- 단일 XML: `resources/mapper/statement/StatementMapper.xml`.  
+- 테이블 목록·쿼리 id 근거: [`tables.mdc`](tables.mdc).

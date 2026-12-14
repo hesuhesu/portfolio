@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper
+    namespace="com.healingsam.angeljournal.user.diary.log.run.history.mapper.DiaryLogRunHistoryMapper">
+
+    <select id="selectLastHistory">
+        SELECT dlrh.oid,
+               dlrh.diary_log_oid,
+               dlrh.member_oid,
+               dlrh.before_oid,
+               dlrh.after_oid,
+               dlrh.before_data,
+               dlrh.after_data,
+               dlrh.type,
+               dlrh.regist_dt,
+               dlrh.update_dt
+        FROM ilg1004.diary_log_run_history dlrh
+                 JOIN diary_log dl ON dl.oid = dlrh.diary_log_oid
+                 JOIN diary d ON d.oid = dl.diary_oid
+        WHERE dlrh.member_oid = #{memberOid}
+          AND d.oid = #{diaryOid}
+          AND dlrh.regist_dt = (SELECT MAX(dlrh.regist_dt)
+                                FROM ilg1004.diary_log_run_history dlrh
+                                         JOIN diary_log dl
+                                              ON dl.oid = dlrh.diary_log_oid
+                                         JOIN diary d ON d.oid = dl.diary_oid
+                                WHERE dlrh.member_oid = #{memberOid}
+                                  AND d.oid = #{diaryOid})
+    </select>
+
+    <select id="selectEarlyHistory">
+        SELECT dlrh.oid,
+               dlrh.diary_log_oid,
+               dlrh.member_oid,
+               dlrh.before_oid,
+               dlrh.after_oid,
+               dlrh.before_data,
+               dlrh.after_data,
+               dlrh.type,
+               dlrh.regist_dt,
+               dlrh.update_dt
+        FROM ilg1004.diary_log_run_history dlrh
+                 JOIN diary_log dl ON dl.dbsts = 'A' AND dl.oid = dlrh.diary_log_oid
+                 JOIN diary d ON d.oid = dl.diary_oid
+        WHERE dlrh.member_oid = #{memberOid}
+          AND d.oid = #{diaryOid}
+          AND dlrh.regist_dt = (SELECT MIN(dlrh.regist_dt)
+                                FROM ilg1004.diary_log_run_history dlrh
+                                         JOIN diary_log dl
+                                              ON dl.dbsts = 'A' AND dl.oid = dlrh.diary_log_oid
+                                         JOIN diary d ON d.oid = dl.diary_oid
+                                WHERE dlrh.member_oid = #{memberOid}
+                                  AND d.oid = #{diaryOid})
+    </select>
+
+    <insert id="insertHistory" useGeneratedKeys="true" keyProperty="oid">
+        INSERT INTO ilg1004.diary_log_run_history (diary_log_oid,
+                                                   member_oid,
+                                                   before_oid,
+                                                   after_oid,
+                                                   before_data,
+                                                   after_data,
+                                                   type,
+                                                   regist_dt,
+                                                   update_dt)
+        VALUES (#{diaryLogOid},
+                #{memberOid},
+                #{beforeOid},
+                #{afterOid},
+                #{beforeData},
+                #{afterData},
+                #{type},
+                #{registDt},
+                #{updateDt})
+    </insert>
+
+    <select id="checkFull" resultType="boolean">
+        SELECT count(*) = 5
+        FROM (SELECT dlrh.regist_dt
+              FROM ilg1004.diary_log_run_history dlrh
+                       JOIN diary_log dl ON dl.dbsts = 'A' AND dl.oid = dlrh.diary_log_oid
+                       JOIN diary d ON d.oid = dl.diary_oid
+              WHERE dlrh.member_oid = #{memberOid}
+                AND d.oid = #{diaryOid}
+              GROUP BY dlrh.regist_dt) r
+    </select>
+
+    <delete id="deleteByOid">
+        DELETE
+        FROM ilg1004.diary_log_run_history
+        WHERE oid = #{oid}
+    </delete>
+</mapper>

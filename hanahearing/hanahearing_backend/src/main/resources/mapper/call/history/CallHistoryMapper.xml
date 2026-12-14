@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.call.history.mapper.CallHistoryMapper">
+
+    <!--  ID로 통화기록 조회  -->
+    <select id="selectCallHistoryById">
+        SELECT *
+        FROM call_history
+        WHERE call_history_id = #{callHistoryId}
+    </select>
+
+    <!--  ID, eventId, 전화번호로 조회   -->
+    <select id="selectByIdAndEventIdAndPhoneNumber">
+        SELECT *
+        FROM call_history
+        WHERE call_history_id = #{callHistoryId}
+          AND event_id = #{eventId}
+          AND phone_number = #{phoneNumber}
+            FOR UPDATE
+    </select>
+
+    <!--  전화번호, eventId로 조회  -->
+    <select id="selectByPhoneNumberAndEventId">
+        SELECT *
+        FROM call_history
+        WHERE event_id = #{eventId}
+          AND phone_number = #{phoneNumber}
+            FOR UPDATE
+    </select>
+
+    <!--  통화기록 추가  -->
+    <insert id="insertCallHistory"
+        parameterType="com.hanahearing.domain.CallHistory"
+        useGeneratedKeys="true" keyProperty="callHistoryId">
+        INSERT INTO call_history
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            phone_number,
+            call_status,
+            event_id,
+            created_at,
+            updated_at,
+            franchise_id,
+            user_id,
+            <if test="memo != null">memo,</if>
+            <if test="receivedAt != null">received_at,</if>
+        </trim>
+        VALUES
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            #{phoneNumber},
+            #{callStatus},
+            #{eventId},
+            CURRENT_TIMESTAMP,
+            CURRENT_TIMESTAMP,
+            #{franchiseId},
+            #{userId}
+            <if test="memo != null">#{memo},</if>
+            <if test="receivedAt != null">#{receivedAt},</if>
+        </trim>
+        ON CONFLICT (event_id, phone_number)
+        DO UPDATE
+        SET
+        call_status = EXCLUDED.call_status,
+        updated_at = CURRENT_TIMESTAMP
+        <if test="memo != null">, memo = EXCLUDED.memo</if>
+        <if test="receivedAt != null">, received_at = EXCLUDED.received_at</if>
+        WHERE
+        -- 기존 row의 상태보다 새로 들어온 상태의 우선순위가 높을 때만 update
+        (
+        CASE
+        WHEN call_history.call_status = 'RECEIVE_WAITING' OR call_history.call_status =
+        'SEND_WAITING' THEN 1
+        WHEN call_history.call_status = 'RECEIVE_ING' OR call_history.call_status = 'SEND_ING' THEN
+        2
+        WHEN call_history.call_status IN ('RECEIVE_MISS','SEND_MISS','ON_CALL') THEN 3
+        WHEN call_history.call_status IN ('RECEIVE_END','SEND_END') THEN 4
+        ELSE 99
+        END
+        )
+        <![CDATA[ < ]]>
+        (
+        CASE
+        WHEN EXCLUDED.call_status = 'RECEIVE_WAITING' OR EXCLUDED.call_status = 'SEND_WAITING' THEN
+        1
+        WHEN EXCLUDED.call_status = 'RECEIVE_ING' OR EXCLUDED.call_status = 'SEND_ING' THEN 2
+        WHEN EXCLUDED.call_status IN ('RECEIVE_MISS','SEND_MISS','ON_CALL') THEN 3
+        WHEN EXCLUDED.call_status IN ('RECEIVE_END','SEND_END') THEN 4
+        ELSE 99
+        END
+        )
+    </insert>
+
+    <!--  ID로 통화 상태 업데이트  -->
+    <update id="updateCallHistory">
+        UPDATE call_history
+        SET call_status = #{callStatus},
+        updated_at = now()
+        <if test="memo != null">, memo = #{memo}</if>
+        <if test="receivedAt != null">, received_at = #{receivedAt}</if>
+        WHERE call_history_id = #{callHistoryId} AND event_id = #{eventId} AND phone_number =
+        #{phoneNumber}
+        AND
+        (CASE
+        WHEN call_status = 'RECEIVE_WAITING' OR call_status ='SEND_WAITING' THEN 1
+        WHEN call_status = 'RECEIVE_ING' OR call_status ='SEND_ING' THEN 2
+        WHEN call_status = 'RECEIVE_MISS' OR call_status = 'SEND_MISS' OR call_status ='ON_CALL' THEN 3
+        WHEN call_status ='RECEIVE_END' OR call_status ='SEND_END' THEN 4
+        END
+        )
+        &lt;
+        ( CASE
+        WHEN #{callStatus} = 'RECEIVE_WAITING' OR #{callStatus} ='SEND_WAITING' THEN 1
+        WHEN #{callStatus} ='RECEIVE_ING' OR #{callStatus} ='SEND_ING' THEN 2
+        WHEN #{callStatus} = 'RECEIVE_MISS' OR #{callStatus} = 'SEND_MISS' OR #{callStatus} ='ON_CALL' THEN 3
+        WHEN #{callStatus} ='RECEIVE_END' OR #{callStatus} ='SEND_END' THEN 4
+        END
+        )
+    </update>
+
+    <!-- 다PC POST: franchise_id NULL 인 행만 tel 매칭 가맹으로 채움 -->
+    <update id="updateFranchiseIdIfNull">
+        UPDATE call_history
+        SET franchise_id = #{franchiseId},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE call_history_id = #{callHistoryId}
+          AND franchise_id IS NULL
+    </update>
+
+    <delete id="deleteCallHistory">
+        DELETE
+        FROM call_history
+        WHERE call_history_id = #{callHistoryId}
+    </delete>
+
+    <delete id="deleteByIdAndEventId">
+        DELETE
+        FROM call_history
+        WHERE call_history_id = #{callHistoryId}
+          AND event_id = #{eventId}
+    </delete>
+
+    <select id="selectCallHistoryForMiddleCard" resultType="com.hanahearing.call.history.dto.CallCardData">
+      select  COALESCE(concat(c.name,':',cpn.phone_type), '미등록') as customer_name,
+              c.alias AS customer_alias,
+              coalesce(c.birth) as customer_birth,
+              CASE
+               WHEN LENGTH(REPLACE(ch.phone_number, '-', '')) >= 11 THEN
+                 SUBSTRING(REPLACE(ch.phone_number, '-', ''), 1, 3) || '-' ||
+                 SUBSTRING(REPLACE(ch.phone_number, '-', ''), 4, 4) || '-' ||
+                 SUBSTRING(REPLACE(ch.phone_number, '-', ''), 8, LENGTH(REPLACE(ch.phone_number, '-', '')))
+               WHEN LENGTH(REPLACE(ch.phone_number, '-', '')) >= 10 THEN
+                 SUBSTRING(REPLACE(ch.phone_number, '-', ''), 1, 2) || '-' ||
+                 SUBSTRING(REPLACE(ch.phone_number, '-', ''), 3, 4) || '-' ||
+                 SUBSTRING(REPLACE(ch.phone_number, '-', ''), 7, LENGTH(REPLACE(ch.phone_number, '-', '')))
+               ELSE REPLACE(ch.phone_number, '-', '')
+               END as number,
+             ch.created_at,
+             '' as call_time,
+             f.phone as received_number,
+             coalesce(ch.memo,'') as memo,
+             ch.call_status,
+             ch.call_history_id,
+             c.customer_id,
+             c.alias AS customer_alias,
+             COALESCE(c.name, '미등록') as customer_name
+      from call_history ch
+             LEFT JOIN franchise f on f.franchise_id = ch.franchise_id
+             LEFT JOIN call_history_customer_phone_number chcpn on ch.call_history_id = chcpn.call_history_id
+             LEFT JOIN customer_phone_number cpn on cpn.customer_phone_number_id = chcpn.customer_phone_number_id
+                                                 AND cpn.is_deleted = false
+             LEFT JOIN customer c on c.customer_id = cpn.customer_id and c.is_active = true and c.is_active = true
+      where 1=1
+      <if test="customerId != null">
+        and c.customer_id = #{customerId}
+      </if>
+      <if test="franchiseId != null">
+        and ch.franchise_id = #{franchiseId}
+      </if>
+      <if test="startDate != null">
+          and ch.created_at::date >= #{startDate}::date
+      </if>
+      <if test="endDate != null">
+        and ch.created_at::date <![CDATA[<=]]> #{endDate}::date
+      </if>
+      <if test="date != null">
+        and ch.created_at::date = #{date}::date
+      </if>
+      order by ch.phone_number, ch.created_at desc
+    </select>
+
+  <update id="patchMemo">
+    update call_history set memo = #{memo},
+                            updated_at = NOW()
+    where call_history_id = #{id}
+  </update>
+</mapper>

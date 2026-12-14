@@ -1,0 +1,907 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.material.material.mapper.MaterialMapper">
+    <sql id="selectMaterialData">
+        SELECT m.material_id,
+               type_name,
+               supply_name,
+               m.category1 AS category1,
+               m.category2 AS category2,
+               m.category3 AS category3,
+               product_name,
+               spec,
+               spec_detail1 as specDetail1,
+               spec_detail2 as specDetail2,
+               spec_detail3 as specDetail3,
+               m.size,
+               unit,
+               initial_qty as initialQty,
+               (COALESCE(material_per_total_payment.total_qty, 0) + COALESCE(purchase_per_total_payment.total_qty, 0)) as totalQty,
+               CASE
+                   WHEN m.material_type_id = 3 THEN '신규'
+                   ELSE m.unit_price
+                   END AS unitPrice,
+               vendors,
+               u.uname as updater,
+               m.updated_at,
+               m.site_id,
+               COUNT(*) OVER() AS total_count
+        FROM material as m
+                 JOIN supply_type as s ON m.supply_type_id=s.supply_id
+                 JOIN material_type as mt ON m.material_type_id=mt.type_id
+                 <include refid="getPaymentQuantity"/>
+        LEFT JOIN user as u ON m.updater_id = u.uid
+    </sql>
+
+    <sql id="getPaymentQuantity">
+        LEFT JOIN (
+            SELECT
+                material_id,
+                SUM(used_quantity) AS total_qty
+            FROM material_request
+            WHERE material_request.status = '2'
+            GROUP BY material_id
+        ) material_per_total_payment ON m.material_id = material_per_total_payment.material_id
+        LEFT JOIN(
+            SELECT
+                material_id,
+                SUM(quantity) AS total_qty
+            FROM purchase_request
+            WHERE purchase_request.status = '3'
+            GROUP BY material_id
+        ) purchase_per_total_payment ON m.material_id = purchase_per_total_payment.material_id
+    </sql>
+
+    <sql id="getRequestQuantity">
+        LEFT JOIN (
+            SELECT
+                material_id,
+                SUM(quantity) AS total_qty
+            FROM material_request
+            WHERE material_request.status = '1'
+            GROUP BY material_id
+        ) material_per_total_request ON m.material_id = material_per_total_request.material_id
+        LEFT JOIN(
+            SELECT
+                material_id,
+                SUM(quantity) AS total_qty
+            FROM purchase_request
+            WHERE purchase_request.status = '1'
+            GROUP BY material_id
+        ) purchase_per_total_request ON m.material_id = purchase_per_total_request.material_id
+    </sql>
+
+    <select id="getListMaterialData">
+        <include refid="selectMaterialData"/>
+        WHERE m.site_id IN
+        <foreach collection="siteList"
+                 item="site"
+                 open="("
+                 separator=","
+                 close=")">
+            #{site}
+        </foreach>
+        ORDER BY m.material_id ASC
+        <if test="page != null">
+            LIMIT #{page.limit} OFFSET #{page.offset}
+        </if>
+    </select>
+
+    <select id="getMaterialDataDetail">
+        <include refid="selectMaterialData"/>
+        WHERE m.site_id = #{siteId}
+        AND m.material_id = #{materialId}
+    </select>
+
+    <select id="getListMaterialDataExcelRes">
+        SELECT type_name,
+               supply_name,
+               category1,
+               category2,
+               category3,
+               product_name,
+               spec,
+               spec_detail1 as specDetail1,
+               spec_detail2 as specDetail2,
+               spec_detail3 as specDetail3,
+               m.size,
+               unit,
+               initial_qty as initialQty,
+               unit_price,
+               vendors
+        FROM material as m
+        JOIN supply_type as s ON m.supply_type_id=s.supply_id
+        JOIN material_type as mt ON m.material_type_id=mt.type_id
+        WHERE m.site_id IN
+        <foreach collection="siteList"
+                 item="site"
+                 open="("
+                 separator=","
+                 close=")">
+            #{site}
+        </foreach>
+        ORDER BY m.material_id ASC
+    </select>
+
+    <select id="isOverlapData" resultType="Boolean">
+        SELECT EXISTS(
+            SELECT 1
+            FROM material
+            WHERE REPLACE(product, ' ', '') = REPLACE(#{product}, ' ', '')
+                AND site_id = #{siteId}
+                <if test="exceptPK != null">
+                    AND material_id != #{exceptPK}
+                </if>
+        )
+    </select>
+
+    <select id="existsByCategoryHash" resultType="Boolean">
+        SELECT EXISTS(
+            SELECT 1
+            FROM material
+            WHERE category_hash = #{categoryHash}
+              AND site_id = #{siteId}
+              <if test="exceptPK != null">
+                  AND material_id != #{exceptPK}
+              </if>
+        )
+    </select>
+
+    <!-- 정규 카테고리 삼중키 중복 (현장당 정규 조합은 1행) -->
+    <select id="existsByCategoryNorm" resultType="Boolean">
+        SELECT EXISTS(
+            SELECT 1
+            FROM material
+            WHERE site_id = #{siteId}
+              AND IFNULL(category1_norm, '') = IFNULL(#{category1Norm}, '')
+              AND IFNULL(category2_norm, '') = IFNULL(#{category2Norm}, '')
+              AND IFNULL(category3_norm, '') = IFNULL(#{category3Norm}, '')
+              <if test="exceptPK != null">
+                  AND material_id != #{exceptPK}
+              </if>
+        )
+    </select>
+
+    <select id="getMaterialIdByRawCategory" resultType="Long">
+        SELECT material_id
+        FROM material
+        WHERE site_id = #{siteId}
+          AND category1 = #{category1}
+          AND IFNULL(category2, '') = IFNULL(#{category2}, '')
+          AND IFNULL(category3, '') = IFNULL(#{category3}, '')
+        LIMIT 1
+    </select>
+
+    <select id="getMaterialIdByCategoryHash" resultType="Long">
+        SELECT material_id
+        FROM material
+        WHERE category_hash = #{categoryHash}
+          AND site_id = #{siteId}
+        LIMIT 1
+    </select>
+
+    <select id="getMaterialIdByCategoryNorm" resultType="Long">
+        SELECT material_id
+        FROM material
+        WHERE site_id = #{siteId}
+          AND IFNULL(category1_norm, '') = IFNULL(#{category1Norm}, '')
+          AND IFNULL(category2_norm, '') = IFNULL(#{category2Norm}, '')
+          AND IFNULL(category3_norm, '') = IFNULL(#{category3Norm}, '')
+        ORDER BY material_id ASC
+        LIMIT 1
+    </select>
+
+    <select id="getMaterialIdByProduct" resultType="Long">
+        SELECT material_id
+        FROM material
+        WHERE REPLACE(product, ' ', '') = REPLACE(#{product}, ' ', '')
+          AND site_id = #{siteId}
+        LIMIT 1
+    </select>
+
+    <!-- 엑셀 업로드: 정규 카테고리 일치 시 원문·norm·hash·품목 데이터·초기수량 갱신 -->
+    <update id="updateMaterialFromUpload">
+        UPDATE material
+        SET
+            material_type_id = #{item.typeId},
+            supply_type_id = #{item.supplyId},
+            category1 = #{item.category1},
+            category2 = #{item.category2},
+            category3 = #{item.category3},
+            category1_norm = #{item.category1Norm},
+            category2_norm = #{item.category2Norm},
+            category3_norm = #{item.category3Norm},
+            product_name = #{item.productName},
+            product = #{item.product},
+            product_norm = #{item.productNorm},
+            category_hash = #{item.categoryHash},
+            spec = #{item.spec},
+            spec_detail1 = #{item.specDetail1},
+            spec_detail2 = #{item.specDetail2},
+            spec_detail3 = #{item.specDetail3},
+            size = #{item.size},
+            unit = #{item.unit},
+            initial_qty = #{item.initialQty},
+            unit_price = #{item.unitPrice},
+            vendors = #{item.vendors},
+            updater_id = #{uid}
+        WHERE material_id = #{item.materialId}
+          AND site_id = #{siteId}
+    </update>
+
+    <insert id="insertBatchMaterial" parameterType="com.material.material.dto.UploadMaterialDataDto">
+        INSERT INTO material (
+                              material_type_id,
+                              supply_type_id,
+                              category1,
+                              category2,
+                              category3,
+                              category1_norm,
+                              category2_norm,
+                              category3_norm,
+                              product_norm,
+                              category_hash,
+                              product_name,
+                              product,
+                              spec,
+                              spec_detail1,
+                              spec_detail2,
+                              spec_detail3,
+                              size,
+                              unit,
+                              initial_qty,
+                              unit_price,
+                              vendors,
+                              site_id,
+                              updater_id
+        )
+        VALUES
+        <foreach collection="materialDtoList" item="item" separator=",">
+        (
+             #{item.typeId},
+             #{item.supplyId},
+             #{item.category1},
+             #{item.category2},
+             #{item.category3},
+             #{item.category1Norm},
+             #{item.category2Norm},
+             #{item.category3Norm},
+             #{item.productNorm},
+             #{item.categoryHash},
+             #{item.productName},
+             #{item.product},
+             #{item.spec},
+             #{item.specDetail1},
+             #{item.specDetail2},
+             #{item.specDetail3},
+             #{item.size},
+             #{item.unit},
+             #{item.initialQty},
+             #{item.unitPrice},
+             #{item.vendors},
+             #{siteId},
+             #{uid}
+        )
+        </foreach>
+    </insert>
+
+    <select id="getMaterialDateDetail">
+        <include refid="selectMaterialData"/>
+        WHERE m.material_id = #{materialId}
+    </select>
+
+    <select id="getSupplyTypeId" resultType="java.lang.Long">
+        SELECT supply_type_id
+        FROM material
+        WHERE material_id = #{materialId}
+    </select>
+
+    <update id="updateMaterialData">
+        UPDATE material m
+        <set>
+            <if test="req.materialTypeId != null">
+                material_type_id = #{req.materialTypeId},
+            </if>
+            <if test="req.supplyTypeId != null">
+                supply_type_id = #{req.supplyTypeId},
+            </if>
+            <if test="req.category1 != null and req.category1 != '' ">
+                category1 = #{req.category1},
+            </if>
+            <if test="req.category2 != null">
+                category2 = #{req.category2},
+            </if>
+            <if test="req.category3 != null">
+                category3 = #{req.category3},
+            </if>
+            <if test="req.category1Norm != null">
+                category1_norm = #{req.category1Norm},
+            </if>
+            <if test="req.category2Norm != null">
+                category2_norm = #{req.category2Norm},
+            </if>
+            <if test="req.category3Norm != null">
+                category3_norm = #{req.category3Norm},
+            </if>
+            <if test="req.productNorm != null">
+                product_norm = #{req.productNorm},
+            </if>
+            <if test="req.categoryHash != null">
+                category_hash = #{req.categoryHash},
+            </if>
+            <if test="req.product != null">
+                product = #{req.product},
+            </if>
+            <if test="req.productName != null and req.productName != '' ">
+                product_name = #{req.productName},
+            </if>
+            <if test="req.spec != null">
+                spec = #{req.spec},
+            </if>
+            <if test="req.spec1 != null">
+                spec_detail1 = #{req.spec1},
+            </if>
+            <if test="req.spec2 != null">
+                spec_detail2 = #{req.spec2},
+            </if>
+            <if test="req.spec3 != null">
+                spec_detail3 = #{req.spec3},
+            </if>
+            <if test="req.size != null">
+                m.size = #{req.size},
+            </if>
+            <if test="req.unit != null and req.unit != '' ">
+                m.unit = #{req.unit},
+            </if>
+            <if test="req.unitPrice != null">
+                unit_price = #{req.unitPrice},
+            </if>
+            <if test="req.initialQty != null">
+                initial_qty = #{req.initialQty},
+            </if>
+            <if test="req.vendors != null">
+                vendors = #{req.vendors},
+            </if>
+            <if test="updater != null">
+                updater_id = #{updater}
+            </if>
+        </set>
+        WHERE material_id = #{req.materialId} AND site_id = #{siteId}
+    </update>
+
+    <select id="getCategoryList">
+        SELECT DISTINCT
+        <if test="req.categoryNumber != null and req.categoryNumber == 1">
+            m.category1 AS categoryName
+        </if>
+        <if test="req.categoryNumber != null and req.categoryNumber == 2">
+            m.category2 AS categoryName
+        </if>
+        <if test="req.categoryNumber != null and req.categoryNumber == 3">
+            m.category3 AS categoryName
+        </if>
+        FROM material m
+        <where>
+            m.site_id = #{siteId}
+            <if test="data.category1 != null and data.category1.size() > 0">
+                AND (
+                <foreach collection="data.category1" item="c1" separator="OR">
+                    FIND_IN_SET(
+                    #{c1},
+                    REPLACE(REPLACE(REPLACE(REPLACE(m.category1, '{', ''), '}', ''),'(',''),')','')
+                    ) > 0
+                </foreach>
+                )
+            </if>
+            <if test="data.category2 != null and data.category2.size() > 0">
+                AND (
+                <foreach collection="data.category2" item="c2" separator="OR">
+                    FIND_IN_SET(
+                    #{c2},
+                    REPLACE(REPLACE(REPLACE(REPLACE(m.category2, '{', ''), '}', ''),'(',''),')','')
+                    ) > 0
+                </foreach>
+                )
+            </if>
+        </where>
+    </select>
+
+    <select id="searchMaterialData">
+        SELECT
+            m.material_id AS materialId,
+            mt.type_name AS typeName,
+            st.supply_name AS supplyName,
+            m.category1 AS category1,
+            m.category2 AS category2,
+            m.category3 AS category3,
+            m.product_name AS productName,
+            m.spec AS spec,
+            m.spec_detail1 AS specDetail1,
+            m.spec_detail2 AS specDetail2,
+            m.spec_detail3 AS specDetail3,
+            m.size,
+            m.unit AS unit,
+            m.unit_price AS unitPrice,
+            m.vendors AS vendors
+        FROM material m
+        LEFT JOIN material_type mt ON m.material_type_id = mt.type_id
+        LEFT JOIN supply_type st ON m.supply_type_id = st.supply_id
+        <where>
+            m.site_id = #{siteId}
+            <if test="req.productName != null and req.productName != '' ">
+                AND REPLACE(LOWER(m.product_name), ' ', '')
+                LIKE REPLACE(LOWER(CONCAT('%', #{req.productName}, '%')), ' ', '')
+            </if>
+            <if test="req.category1 != null and req.category1.size() > 0">
+                AND (
+                <foreach collection="req.category1" item="c1" separator="OR">
+                    FIND_IN_SET(
+                    #{c1},
+                    REPLACE(REPLACE(REPLACE(REPLACE(m.category1, '{', ''), '}', ''),'(',''),')','')
+                    ) > 0
+                </foreach>
+                )
+            </if>
+            <if test="req.category2 != null and req.category2.size() > 0">
+                AND (
+                <foreach collection="req.category2" item="c2" separator="OR">
+                    FIND_IN_SET(
+                    #{c2},
+                    REPLACE(REPLACE(REPLACE(REPLACE(m.category2, '{', ''), '}', ''),'(',''),')','')
+                    ) > 0
+                </foreach>
+                )
+            </if>
+            <if test="req.category3 != null and req.category3.size() > 0">
+                AND (
+                <foreach collection="req.category3" item="c3" separator="OR">
+                    FIND_IN_SET(
+                    #{c3},
+                    REPLACE(REPLACE(REPLACE(REPLACE(m.category3, '{', ''), '}', ''),'(',''),')','')
+                    ) > 0
+                </foreach>
+                )
+            </if>
+        </where>
+    </select>
+
+    <insert id="insertNewMaterialData" useGeneratedKeys="true" keyProperty="req.materialId">
+        INSERT INTO material (
+            material_type_id,
+            supply_type_id,
+            category1,
+            category2,
+            category3,
+            category1_norm,
+            category2_norm,
+            category3_norm,
+            product_norm,
+            category_hash,
+            product,
+            product_name,
+            site_id,
+            updater_id,
+            unit
+        )
+        VALUES (
+                3,
+                3,
+                #{req.category1},
+                #{req.category2},
+                #{req.category3},
+                #{req.category1Norm},
+                #{req.category2Norm},
+                #{req.category3Norm},
+                #{req.productNorm},
+                #{req.categoryHash},
+                #{req.product},
+                #{req.productName},
+                #{siteId},
+                #{uid},
+                #{req.unit}
+        )
+    </insert>
+
+    <select id="getYearlyMaterialStats">
+        WITH RECURSIVE months AS (
+            SELECT 1 AS targetMonth
+            UNION ALL
+            SELECT targetMonth + 1
+            FROM months
+            WHERE targetMonth &lt; 12
+        ),
+        unioned AS (
+            -- material_request
+            SELECT
+            MONTH (mr.updated_at) AS targetMonth,
+            COUNT(DISTINCT mr.request_id) AS cnt,
+            SUM(CASE
+            WHEN mr.amount REGEXP '^[0-9]+$' AND mr.status = '2'
+            THEN mr.amount
+            ELSE 0
+            END) AS price
+        FROM
+            material_request mr
+            JOIN material m ON mr.material_id = m.material_id
+        WHERE mr.updated_at >= #{yearStart} AND mr.updated_at &lt; #{yearEnd}
+        <if test="siteId != null">
+            AND m.site_id = #{siteId}
+        </if>
+        GROUP BY MONTH(mr.updated_at)
+
+        UNION ALL
+
+        -- purchase_request
+        SELECT
+            MONTH (pr.updated_at) AS targetMonth,
+            COUNT(DISTINCT pr.purchase_id) AS cnt,
+            COALESCE(SUM(CASE
+            WHEN pr.amount REGEXP '^[0-9]+$' AND pr.status = '3'
+            THEN pr.amount
+            ELSE 0
+            END)) AS price
+        FROM purchase_request pr
+        <if test="siteId != null">
+            JOIN material m ON pr.material_id = m.material_id
+        </if>
+        WHERE pr.updated_at >= #{yearStart} AND pr.updated_at &lt; #{yearEnd}
+        <if test="siteId != null">
+            AND m.site_id = #{siteId}
+        </if>
+        GROUP BY MONTH(pr.updated_at)
+        ),
+        agg AS (
+            -- 월별로 지급 요청 과 구매 요청 합치기
+            SELECT
+                targetMonth,
+                SUM(cnt) AS cnt,
+                SUM(price) AS price
+            FROM unioned
+            GROUP BY targetMonth
+        )
+        SELECT
+            YEAR(#{yearStart}) AS targetYear,
+            mo.targetMonth AS targetmonth,
+            COALESCE(a.cnt, 0) AS totalRequestCount,
+            COALESCE(a.price, 0) AS totalPaymentAmount
+        FROM months mo
+        LEFT JOIN agg a ON a.targetMonth = mo.targetMonth
+        ORDER BY mo.targetMonth
+    </select>
+
+    <select id="getTotalMaterialDataPrice">
+        SELECT
+            SUM(CASE
+                    WHEN m.initial_qty IS NULL THEN 0
+                    WHEN m.unit_price REGEXP '^[0-9]+$' THEN m.initial_qty * CAST(m.unit_price AS UNSIGNED)
+                    ELSE 0
+                END
+            ) AS yesterdayMaterialDataPrice
+        FROM material m
+        WHERE m.site_id = #{siteId}
+    </select>
+
+    <select id="getOverPaymentOverview">
+        WITH sumPurchaseAndMaterial AS (
+            SELECT
+                mr.used_quantity AS usedQuantity,
+                m.material_id AS materialId,
+                (
+                    CASE
+                        WHEN m.unit_price REGEXP '^[0-9]+$'
+                        THEN CAST(m.unit_price AS UNSIGNED) * mr.used_quantity
+                    ELSE 0
+                    END
+                ) AS price
+            FROM
+                material_request mr
+            JOIN material m ON mr.material_id = m.material_id
+            WHERE mr.status = '2'
+
+            UNION ALL
+
+            SELECT
+                pr.quantity AS usedQuantity,
+                m.material_id AS materialId,
+                (
+                    CASE
+                        WHEN m.unit_price REGEXP '^[0-9]+$'
+                        THEN CAST(m.unit_price AS UNSIGNED) * pr.quantity
+                    ELSE 0
+                    END
+                ) AS price
+            FROM
+                purchase_request pr
+            JOIN material m ON pr.material_id = m.material_id
+            WHERE pr.status = '3'
+        ),
+        agg AS (
+            SELECT
+                sp.materialId AS materialId,
+                SUM(sp.usedQuantity) AS sum_used_quantity_until_yesterday,
+                SUM(
+                    sp.price
+                ) AS sum_price_until_yesterday
+            FROM sumPurchaseAndMaterial sp
+            JOIN material m ON m.material_id = sp.materialId
+            GROUP BY sp.materialId
+        )
+        SELECT
+            SUM(
+                CASE
+                    WHEN COALESCE(m.initial_qty, 0) &lt; agg.sum_used_quantity_until_yesterday
+                    THEN 1
+                    ELSE 0
+                END
+            ) AS yesterdayOverPaymentCount,
+            SUM(
+                CASE
+                    WHEN COALESCE(m.initial_qty, 0) &lt; agg.sum_used_quantity_until_yesterday
+                    THEN agg.sum_price_until_yesterday - (COALESCE(CAST(m.unit_price AS UNSIGNED), 0) * COALESCE(m.initial_qty, 0))
+                    ELSE 0
+                END
+            ) AS yesterdayOverPaymentAmount
+        FROM agg
+        JOIN material m ON agg.materialId = m.material_id
+        WHERE m.site_id = #{siteId}
+    </select>
+
+    <!-- 카테고리(파싱된)별로 나눠야 하는데 초기수량을 어떻게 더해줘야 할 지 -->
+    <select id="getOverPaymentPerCategory">
+        WITH sumPurchaseAndMaterial AS (
+            SELECT
+                mr.used_quantity AS usedQuantity,
+                m.material_id AS materialId,
+                mr.category1 AS category1,
+               (
+                    CASE
+                        WHEN mr.unit_price REGEXP '^[0-9]+$'
+                        THEN CAST(mr.unit_price AS UNSIGNED) * mr.used_quantity
+                        ELSE 0
+                    END
+                ) AS price
+            FROM
+                material_request mr
+            JOIN material m ON mr.material_id = m.material_id
+            WHERE mr.status = '2' AND m.site_id = #{siteId}
+
+            UNION ALL
+
+            SELECT
+                pr.quantity AS usedQuantity,
+                m.material_id AS materialId,
+                pr.category1 AS category1,
+                (
+                    CASE
+                        WHEN pr.amount REGEXP '^[0-9]+$'
+                        THEN pr.amount
+                        ELSE 0
+                    END
+                ) AS price
+            FROM
+                purchase_request pr
+            JOIN material m ON pr.material_id = m.material_id
+            WHERE pr.status = '3' AND m.site_id = #{siteId}
+        ),
+        agg AS (
+            SELECT
+                sp.materialId AS materialId,
+                sp.category1 AS category1,
+                SUM(
+                    sp.usedQuantity
+                ) AS sum_used_quantity_until_yesterday
+            FROM sumPurchaseAndMaterial sp
+            GROUP BY sp.materialId, sp.category1
+        )
+        SELECT
+            agg.category1 AS category1,
+            SUM(
+                CASE
+                    WHEN COALESCE(m.initial_qty, 0) &lt; agg.sum_used_quantity_until_yesterday
+                    THEN agg.sum_used_quantity_until_yesterday
+                    ELSE 0
+                END
+            ) AS totalPaymentCount,
+            SUM(
+                CASE
+                    WHEN COALESCE(m.initial_qty, 0) &lt; agg.sum_used_quantity_until_yesterday
+                    THEN m.initial_qty
+                    ELSE 0
+                END
+            ) AS totalInitialQty
+        FROM agg
+        JOIN material m ON agg.materialId = m.material_id
+        GROUP BY agg.category1
+        HAVING COALESCE(totalPaymentCount, 0) > COALESCE(totalInitialQty, 0)
+        ORDER BY totalPaymentCount DESC
+        LIMIT 11
+    </select>
+
+    <select id="getSiteId">
+        SELECT
+            m.site_id AS siteId
+        FROM material m
+        WHERE m.material_id = #{materialId}
+    </select>
+
+    <select id="getMaterialDataLatestUpdateHistory">
+        SELECT
+            CASE
+                WHEN m.created_at = m.updated_at
+                THEN 1
+                ELSE 2
+            END AS status,
+            u.uname AS updaterName,
+            m.updated_at AS updatedAt
+        FROM material m
+        JOIN user u ON m.updater_id = u.uid
+        WHERE m.site_id = #{siteId}
+        ORDER BY updatedAt DESC
+        LIMIT 2
+    </select>
+
+    <select id="selectAll">
+        SELECT
+            m.material_id AS id,
+            m.site_id AS siteId,
+            m.category1 AS category1,
+            m.category2 AS category2,
+            m.category3 AS category3
+        FROM material m
+    </select>
+
+    <select id="selectAllWithoutCategoryHash">
+        SELECT
+            m.material_id AS id,
+            m.site_id AS siteId,
+            m.category1 AS category1,
+            m.category2 AS category2,
+            m.category3 AS category3
+        FROM material m
+        WHERE m.category_hash IS NULL
+    </select>
+
+    <update id="updateCategoryNorm">
+        UPDATE material
+        SET category1_norm = #{item.category1Norm},
+            category2_norm = #{item.category2Norm},
+            category3_norm = #{item.category3Norm},
+            product_norm = #{item.productNorm},
+            category_hash = #{item.categoryHash},
+            product = #{item.product}
+        WHERE material_id = #{materialId}
+    </update>
+
+    <update id="updateProductCol">
+
+        UPDATE material
+        SET product = #{it.product}
+        WHERE material_id = #{it.id}
+
+    </update>
+
+    <select id="selectCategory">
+        SELECT
+            CASE
+                WHEN #{req.categoryIndex} = 1 THEN COALESCE(NULLIF(m.category1_norm, ''), m.category1)
+                WHEN #{req.categoryIndex} = 2 THEN COALESCE(NULLIF(m.category2_norm, ''), m.category2)
+                WHEN #{req.categoryIndex} = 3 THEN COALESCE(NULLIF(m.category3_norm, ''), m.category3)
+                ELSE NULL
+            END AS category,
+            SUM(m.initial_qty) AS totalInitialQty
+        FROM material m
+        WHERE m.site_id = #{siteId}
+          AND (
+            (#{req.categoryIndex} = 1 AND m.category1_norm IS NOT NULL AND m.category1_norm != '')
+            OR (#{req.categoryIndex} = 2 AND m.category2_norm IS NOT NULL AND m.category2_norm != '')
+            OR (#{req.categoryIndex} = 3 AND m.category3_norm IS NOT NULL AND m.category3_norm != '')
+            OR (#{req.categoryIndex} = 1 AND (m.category1_norm IS NULL OR m.category1_norm = '') AND m.category1 IS NOT NULL AND m.category1 != '')
+            OR (#{req.categoryIndex} = 2 AND (m.category2_norm IS NULL OR m.category2_norm = '') AND m.category2 IS NOT NULL AND m.category2 != '')
+            OR (#{req.categoryIndex} = 3 AND (m.category3_norm IS NULL OR m.category3_norm = '') AND m.category3 IS NOT NULL AND m.category3 != '')
+          )
+
+        <if test="req.categoryIndex == 2">
+            AND (
+                #{req.category1} IS NULL OR #{req.category1} = ''
+                OR m.category1 = #{req.category1}
+                OR IFNULL(m.category1_norm, '') = #{req.category1}
+            )
+        </if>
+
+        <if test="req.categoryIndex == 3">
+            AND (
+                #{req.category1} IS NULL OR #{req.category1} = ''
+                OR m.category1 = #{req.category1}
+                OR IFNULL(m.category1_norm, '') = #{req.category1}
+            )
+            AND (
+                #{req.category2} IS NULL OR #{req.category2} = ''
+                OR m.category2 = #{req.category2}
+                OR IFNULL(m.category2_norm, '') = #{req.category2}
+            )
+        </if>
+
+        <!-- 접두어(keyword%)만 쓰면 {PIPE, 파이프, 배관} / {HDPE, 피이, 외주} / PIPE1 등 동의어·부분문자 검색이 누락됨 -->
+        <if test="req.keyword != null and req.keyword != ''">
+            AND (
+            REPLACE(LOWER(IFNULL(m.category1, '')), ' ', '') LIKE REPLACE(LOWER(CONCAT('%', #{req.keyword}, '%')), ' ', '')
+            OR REPLACE(LOWER(IFNULL(m.category2, '')), ' ', '') LIKE REPLACE(LOWER(CONCAT('%', #{req.keyword}, '%')), ' ', '')
+            OR REPLACE(LOWER(IFNULL(m.category3, '')), ' ', '') LIKE REPLACE(LOWER(CONCAT('%', #{req.keyword}, '%')), ' ', '')
+            OR REPLACE(LOWER(IFNULL(m.category1_norm, '')), ' ', '') LIKE REPLACE(LOWER(CONCAT('%', #{req.keyword}, '%')), ' ', '')
+            OR REPLACE(LOWER(IFNULL(m.category2_norm, '')), ' ', '') LIKE REPLACE(LOWER(CONCAT('%', #{req.keyword}, '%')), ' ', '')
+            OR REPLACE(LOWER(IFNULL(m.category3_norm, '')), ' ', '') LIKE REPLACE(LOWER(CONCAT('%', #{req.keyword}, '%')), ' ', '')
+            OR REPLACE(LOWER(IFNULL(m.product_norm, '')), ' ', '') LIKE REPLACE(LOWER(CONCAT('%', #{req.keyword}, '%')), ' ', '')
+            OR REPLACE(LOWER(IFNULL(m.product, '')), ' ', '') LIKE REPLACE(LOWER(CONCAT('%', #{req.keyword}, '%')), ' ', '')
+            OR REPLACE(LOWER(IFNULL(m.product_name, '')), ' ', '') LIKE REPLACE(LOWER(CONCAT('%', #{req.keyword}, '%')), ' ', '')
+            OR IFNULL(m.spec, '') LIKE CONCAT('%', #{req.keyword}, '%')
+            OR IFNULL(m.spec_detail1, '') LIKE CONCAT('%', #{req.keyword}, '%')
+            OR IFNULL(m.spec_detail2, '') LIKE CONCAT('%', #{req.keyword}, '%')
+            OR IFNULL(m.spec_detail3, '') LIKE CONCAT('%', #{req.keyword}, '%')
+            OR IFNULL(m.size, '') LIKE CONCAT('%', #{req.keyword}, '%')
+            )
+        </if>
+
+        GROUP BY category
+        ORDER BY totalInitialQty DESC
+    </select>
+
+    <select id="searchWithProduct">
+        SELECT
+            m.material_id AS materialId,
+            mt.type_name AS typeName,
+            st.supply_name AS supplyName,
+            m.category1 AS category1,
+            m.category2 AS category2,
+            m.category3 AS category3,
+            m.product AS product,
+            m.product_name AS productName,
+            m.spec AS spec,
+            m.spec_detail1 AS specDetail1,
+            m.spec_detail2 AS specDetail2,
+            m.spec_detail3 AS specDetail3,
+            m.size,
+            m.unit AS unit,
+            m.unit_price AS unitPrice,
+            m.vendors AS vendors
+        FROM material m
+        LEFT JOIN material_type mt ON m.material_type_id = mt.type_id
+        LEFT JOIN supply_type st ON m.supply_type_id = st.supply_id
+        <where>
+            m.site_id = #{siteId}
+            AND (
+                m.category1 = #{category1}
+                OR IFNULL(m.category1_norm, '') = #{category1}
+            )
+            AND (
+                (#{category2} IS NULL OR #{category2} = '') AND (m.category2 IS NULL OR m.category2 = '')
+                OR m.category2 = #{category2}
+                OR IFNULL(m.category2_norm, '') = #{category2}
+            )
+            AND (
+                (#{category3} IS NULL OR #{category3} = '') AND (m.category3 IS NULL OR m.category3 = '')
+                OR m.category3 = #{category3}
+                OR IFNULL(m.category3_norm, '') = #{category3}
+            )
+            <!-- norm/product 및 동의어 원문(category*) 부분일치 — 외주·E1(PIPE1) 등 -->
+            <if test="req.keyword != null and req.keyword != ''">
+                AND (
+                    REPLACE(LOWER(IFNULL(m.category1, '')), ' ', '') LIKE REPLACE(LOWER(CONCAT('%', #{req.keyword}, '%')), ' ', '')
+                    OR REPLACE(LOWER(IFNULL(m.category2, '')), ' ', '') LIKE REPLACE(LOWER(CONCAT('%', #{req.keyword}, '%')), ' ', '')
+                    OR REPLACE(LOWER(IFNULL(m.category3, '')), ' ', '') LIKE REPLACE(LOWER(CONCAT('%', #{req.keyword}, '%')), ' ', '')
+                    OR REPLACE(LOWER(IFNULL(m.category1_norm, '')), ' ', '') LIKE REPLACE(LOWER(CONCAT('%', #{req.keyword}, '%')), ' ', '')
+                    OR REPLACE(LOWER(IFNULL(m.category2_norm, '')), ' ', '') LIKE REPLACE(LOWER(CONCAT('%', #{req.keyword}, '%')), ' ', '')
+                    OR REPLACE(LOWER(IFNULL(m.category3_norm, '')), ' ', '') LIKE REPLACE(LOWER(CONCAT('%', #{req.keyword}, '%')), ' ', '')
+                    OR REPLACE(LOWER(IFNULL(m.product_norm, '')), ' ', '') LIKE REPLACE(LOWER(CONCAT('%', #{req.keyword}, '%')), ' ', '')
+                    OR REPLACE(LOWER(IFNULL(m.product, '')), ' ', '') LIKE REPLACE(LOWER(CONCAT('%', #{req.keyword}, '%')), ' ', '')
+                    OR REPLACE(LOWER(IFNULL(m.product_name, '')), ' ', '') LIKE REPLACE(LOWER(CONCAT('%', #{req.keyword}, '%')), ' ', '')
+                    OR IFNULL(m.spec, '') LIKE CONCAT('%', #{req.keyword}, '%')
+                    OR IFNULL(m.spec_detail1, '') LIKE CONCAT('%', #{req.keyword}, '%')
+                    OR IFNULL(m.spec_detail2, '') LIKE CONCAT('%', #{req.keyword}, '%')
+                    OR IFNULL(m.spec_detail3, '') LIKE CONCAT('%', #{req.keyword}, '%')
+                    OR IFNULL(m.size, '') LIKE CONCAT('%', #{req.keyword}, '%')
+                )
+            </if>
+        </where>
+    </select>
+</mapper>

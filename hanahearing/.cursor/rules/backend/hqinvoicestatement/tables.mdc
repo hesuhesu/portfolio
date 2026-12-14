@@ -1,0 +1,31 @@
+---
+description: "본사 청구서 명세 모듈에서 참조하는 DB 테이블 목록"
+globs: "hanahearing_backend/**/hqinvoicestatement/**/*.java","hanahearing_backend/**/resources/mapper/hqinvoicestatement/**/*.xml"
+alwaysApply: false
+---
+
+# 본사 청구서 명세 — 테이블 참조
+
+본 모듈의 Mapper XML에서 참조하는 DB 테이블 목록입니다. (모듈 내 영향 범위 파악용)
+
+## 테이블 목록
+
+| 테이블명 | 참조 위치 | 용도(한 줄) |
+|----------|-----------|-------------|
+| hq_invoice_statement | HqInvoiceStatementMapper.xml (getInvoiceStatementList, getInvoiceStatementListCount, insertInvoiceStatement, selectStatementHeader, existsStatementFor, deleteStatement) | 청구서 명세 헤더 |
+| hq_invoice_statement_item | HqInvoiceStatementMapper.xml (insertInvoiceStatementItems, selectStatementItems, deleteStatementItem) | 청구서 명세 항목(스냅샷) |
+| hq_invoice | HqInvoiceStatementMapper.xml (selectUnpaidInvoicesForMonth) | 미납 청구 원장 조회 |
+| franchise | HqInvoiceStatementMapper.xml (목록 JOIN, selectActiveFranchiseIdsExcept9999) | 가맹점 목록·명칭 |
+
+---
+
+## 코드 동기화 (근거)
+
+| 항목 | 내용 |
+|------|------|
+| 검증일 | 2026-04-18 |
+| Mapper 정본 | `hanahearing_backend/src/main/resources/mapper/hqinvoicestatement/HqInvoiceStatementMapper.xml` |
+| 추출 기준 | 위 파일만 대상으로 `FROM` / `JOIN` / `INSERT INTO` / `DELETE FROM` 에 등장하는 테이블명을 나열·중복 병합 (`public.` 접두는 동일 테이블로 간주). |
+| 결과 | 상단 표의 테이블 집합이 위 XML과 일치함. |
+
+**연관 문서**: API·발행 플로우는 [`guide.mdc`](guide.mdc) (코드 근거).

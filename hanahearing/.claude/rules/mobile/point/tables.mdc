@@ -1,0 +1,34 @@
+---
+description: "모바일 point 모듈 DB 테이블 — mo_point_*·mo_gift"
+globs: "hanahearing_mobile/backend/**/point/**/*.java","hanahearing_mobile/backend/**/resources/mapper/point*.xml"
+alwaysApply: false
+---
+
+# 모바일 point — 테이블 참조
+
+본 모듈이 다루는 `mo_*` 포인트·기프트 테이블. 스키마 상세·ERD는 [`mo-ema-erd.md`](../../../hanahearing_mobile/backend/docs/mo-ema-erd.md) 정본.
+
+Mapper XML `point.xml` — `PointMapper` 쿼리 구현됨 (`selectBalanceByAppCodeId`, `selectBalanceForUpdate`, `insertBalance`, `updateBalance`, `insertHistory`).
+
+## 테이블 목록
+
+| 테이블명                | Java 도메인    | 참조 위치       | 용도(한 줄)                           |
+| ----------------------- | -------------- | --------------- | ------------------------------------- |
+| `mo_app_code`           | (타 모듈)      | point Service   | 포인트 집계 단위·고객 연결            |
+| `mo_point_balance`      | `PointBalance` | `point.xml`     | 앱 코드별 현재 포인트 잔액 (1:1)      |
+| `mo_point_history`      | `PointHistory` | `point.xml`     | 적립·차감 이력                        |
+| `mo_gift`               | `Gift`         | — (Mapper 후속) | 교환 가능 기프트 카탈로그             |
+| `(미정) mo_gift_coupon` | `GiftCoupon`   | —               | 교환으로 발급된 쿠폰 — **DDL 미제공** |
+
+## 제약 (ERD 요약)
+
+| 제약             | 대상                                           |
+| ---------------- | ---------------------------------------------- |
+| UK `app_code_id` | `mo_point_balance` — 앱 코드당 잔액 1행        |
+| `gift_coupon_id` | `mo_point_history` 컬럼 존재, **FK 제약 없음** |
+
+## 외부 테이블 (직접 Mapper 없을 수 있음)
+
+| 테이블     | 관계                           |
+| ---------- | ------------------------------ |
+| `customer` | `mo_app_code.customer_id` 경유 |

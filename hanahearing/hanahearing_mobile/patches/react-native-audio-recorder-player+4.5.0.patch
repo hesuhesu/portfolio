@@ -1,0 +1,13 @@
+diff --git a/node_modules/react-native-audio-recorder-player/android/build.gradle b/node_modules/react-native-audio-recorder-player/android/build.gradle
+index 96d14f6..e95e01c 100644
+--- a/node_modules/react-native-audio-recorder-player/android/build.gradle
++++ b/node_modules/react-native-audio-recorder-player/android/build.gradle
+@@ -42,7 +42,7 @@ android {
+     externalNativeBuild {
+       cmake {
+         cppFlags "-frtti -fexceptions -Wall -fstack-protector-all"
+-        arguments "-DANDROID_STL=c++_shared", "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON"
++        arguments "-DANDROID_STL=c++_shared", "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON", "-DCMAKE_OBJECT_PATH_MAX=128"
+         abiFilters (*reactNativeArchitectures())
+ 
+         buildTypes {

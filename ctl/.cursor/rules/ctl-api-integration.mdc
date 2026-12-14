@@ -1,0 +1,38 @@
+---
+description: API 연동 — src/test 스테이징 분석 후 운영 레이어 반영
+globs: ctl_frontend/src/**/*.{ts,tsx}
+alwaysApply: true
+---
+
+# API 연동 (test → 운영)
+
+## 워크플로
+
+API 연동·추가·갱신 요청 시 **항상 이 순서**를 따른다.
+
+1. **`ctl_frontend/src/test` 분석** (생성기 출력)
+   - `src/test/apis/{Tag}.ts`
+   - `src/test/interfaces/{Tag}.ts`
+   - `src/test/hooks/{Tag}/use*.ts`
+2. **diff·검토** — 엔드포인트·타입·hook 시그니처·`default*Form` 확인
+3. **운영 레이어에 반영**
+   - `src/apis/`
+   - `src/interfaces/`
+   - `src/hooks/`
+4. **페이지·features**에서는 운영 hook을 import해 사용 (test 경로 직접 import 금지)
+
+## 반영 원칙
+
+- import 경로는 **운영 기준** (`../common`, `../interfaces`, `./util/blob`, `../../apis` 등). `src/test` → `src` 이식 시 import 수정이 필요 없도록 유지한다.
+- `src/apis/current-api.json`, `src/apis/util/blob.ts`는 공유 인프라 — 생성기·diff 스크립트와 동일 경로 유지
+- hook에 비즈니스 로직(onSuccess, invalidate, modal 등)을 넣을 때는 `// @preserve-start` ~ `// @preserve-end`로 감싸 재생성 시 보존 (`generate-api-layer-manual.md` 참고)
+
+## 금지
+
+- `src/test`를 분석하지 않고 apis/interfaces/hooks를 임의 작성
+- 페이지 `features`·`mod`에 axios·useQuery·useMutation API 호출 로직을 직접 작성 (→ `src/hooks` 또는 페이지 `hooks/`)
+
+## 참고
+
+- 생성기: `ctl_frontend/src/scripts/generate-api-layer.ts`
+- 매뉴얼: `ctl_frontend/src/scripts/generate-api-layer-manual.md`

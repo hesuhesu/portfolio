@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.healingsam.angeljournal.user.community.reply.mapper.ReplyMapper">
+
+    <!-- 댓글 목록 조회 (게시글별, 계층 구조) -->
+    <select id="selectReplyList" resultType="com.healingsam.angeljournal.user.community.reply.dto.res.ReplyListRes">
+        SELECT
+            r.oid,
+            r.com_id AS comId,
+            r.parent_reply_oid AS parentReplyOid,
+            r.reply,
+            r.id,
+            (SELECT CONVERT(
+                        AES_DECRYPT(
+                            UNHEX(m.member_name),
+                            'ilg1004'
+                        )
+                        USING utf8mb4) FROM member m
+                                               WHERE ((m.bang_1004_member_oid IS NOT NULL
+                                                 AND m.member_id = CONCAT('new_', r.id)) OR
+                                                       (m.bang_1004_member_oid IS NULL
+                                                           AND m.member_id = r.id
+                                                       )) ORDER BY regist_dt DESC LIMIT 1) AS name,
+            r.auth,
+            r.secret_yn AS secretYn,
+            r.down,
+            r.regist_dt AS registDt,
+            r.update_dt AS updateDt,
+            r.regist_memoid AS registMemoid,
+            r.update_memoid AS updateMemoid,
+            CASE WHEN r.regist_memoid = #{currentMemberOid} THEN TRUE ELSE FALSE END AS isMine,
+            CASE
+                WHEN r.secret_yn != 1 THEN TRUE
+                WHEN #{currentAdminYn} = 'Y' THEN TRUE
+                WHEN r.regist_memoid = #{currentMemberOid} THEN TRUE
+                WHEN EXISTS (
+                    SELECT 1 FROM community c
+                    WHERE c.oid = r.com_id AND c.regist_memoid = #{currentMemberOid}
+                ) THEN TRUE
+                WHEN r.parent_reply_oid IS NOT NULL AND EXISTS (
+                    SELECT 1 FROM reply pr
+                    WHERE pr.oid = r.parent_reply_oid AND pr.regist_memoid = #{currentMemberOid}
+                ) THEN TRUE
+                ELSE FALSE
+            END AS canView
+        FROM reply r
+        WHERE r.com_id = #{comId}
+        ORDER BY
+            COALESCE(r.parent_reply_oid, r.oid),
+            r.oid
+    </select>
+
+    <!-- 댓글 생성 -->
+    <insert id="insertReply" useGeneratedKeys="true" keyProperty="oid">
+        INSERT INTO reply (
+            com_id,
+            parent_reply_oid,
+            id,
+            reply,
+            auth,
+            secret_yn,
+            fname,
+            fsize,
+            down,
+            ipaddress,
+            regist_dt,
+            regist_memoid
+        ) VALUES (
+            #{comId},
+            #{parentReplyOid},
+            #{id},
+            #{reply},
+            #{auth},
+            #{secretYn},
+            #{fname},
+            #{fsize},
+            #{down},
+            #{ipaddress},
+            NOW(),
+            #{registMemoid}
+        )
+    </insert>
+
+    <!-- 댓글 수정 -->
+    <update id="updateReply">
+        UPDATE reply
+        SET
+            reply = #{reply},
+            update_dt = NOW(),
+            update_memoid = #{updateMemoid}
+            <if test='secretYn != null'>
+                , secret_yn = #{secretYn}
+            </if>
+            <if test='fname != null'>
+                , fname = #{fname}, fsize = #{fsize}, down = #{down}
+            </if>
+        WHERE oid = #{oid}
+    </update>
+
+    <!-- 댓글 삭제 (하드 삭제) -->
+    <delete id="deleteReply">
+        DELETE FROM reply
+        WHERE oid = #{oid}
+    </delete>
+
+    <!-- OID로 댓글 조회 -->
+    <select id="selectByOid" resultType="com.healingsam.angeljournal.user.domain.Reply">
+        SELECT *
+        FROM reply
+        WHERE oid = #{oid}
+    </select>
+
+    <!-- 게시글 OID로 댓글 전체 삭제 (게시글 삭제 시 사용) -->
+    <delete id="deleteRepliesByComId">
+        DELETE FROM reply
+        WHERE com_id = #{comId}
+    </delete>
+
+    <!-- 부모 댓글 OID로 자식 댓글 조회 -->
+    <select id="selectChildReplies" resultType="com.healingsam.angeljournal.user.domain.Reply">
+        SELECT *
+        FROM reply
+        WHERE parent_reply_oid = #{parentReplyOid}
+        ORDER BY regist_dt ASC
+    </select>
+
+    <!-- 부모 댓글 OID로 자식 댓글 삭제 -->
+    <delete id="deleteChildReplies">
+        DELETE FROM reply
+        WHERE parent_reply_oid = #{parentReplyOid}
+    </delete>
+
+</mapper>

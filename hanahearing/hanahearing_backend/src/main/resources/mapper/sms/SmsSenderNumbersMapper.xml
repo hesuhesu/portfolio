@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.sms.senderNumbers.mapper.SmsSenderNumbersMapper">
+	<select id="findSenderNumbersList">
+		SELECT sn.sender_numbers_id,
+					 sn.phone_number,
+					 sn.franchise_id,
+					 f.center_name,
+					 sn.number_name,
+					 sn.default_flag
+		FROM sender_numbers sn
+					 LEFT JOIN franchise f ON sn.franchise_id = f.franchise_id
+		WHERE sn.is_deleted = false
+			AND sn.franchise_id = #{franchiseId}
+		ORDER BY sn.default_flag DESC, sn.created_at DESC
+			LIMIT #{limit}
+		OFFSET #{offset}
+	</select>
+
+	<select id="findSenderNumbersCount">
+		SELECT COUNT(*)
+		FROM sender_numbers
+		WHERE is_deleted = false
+			AND franchise_id = #{franchiseId}
+	</select>
+
+	<insert id="createSenderNumbers" useGeneratedKeys="true" keyProperty="senderNumbersId">
+		INSERT INTO sender_numbers(phone_number, franchise_id, number_name)
+		VALUES (#{phoneNumber}, #{franchiseId}, #{numberName}) returning sender_numbers_id
+	</insert>
+
+	<select id="getSenderNumbers">
+		SELECT sender_numbers_id,
+					 phone_number,
+					 franchise_id,
+					 created_at,
+					 updated_at,
+					 is_deleted,
+					 deleted_at,
+					 number_name,
+					 default_flag
+		FROM sender_numbers
+		WHERE is_deleted = false
+			AND sender_numbers_id = #{senderNumbersId}
+	</select>
+
+	<update id="updateSenderNumbers">
+		UPDATE sender_numbers
+		SET phone_number = #{phoneNumber},
+				number_name  = #{numberName}
+
+		WHERE sender_numbers_id = #{senderNumbersId}
+	</update>
+
+	<update id="deleteSenderNumbers">
+		UPDATE sender_numbers
+		SET is_deleted = true,
+				deleted_at = NOW()
+		WHERE sender_numbers_id = #{senderNumbersId}
+	</update>
+
+	<select id="getDefaultNumberByFranchise">
+		select phone_number
+		from sender_numbers
+		where franchise_id = #{franchiseId}
+			and is_deleted = false
+			and default_flag is true LIMIT 1
+	</select>
+
+	<update id="updateDefaultNumber">
+		UPDATE sender_numbers
+		SET default_flag = CASE
+												 WHEN sender_numbers_id = #{senderNumbersId} THEN TRUE
+												 ELSE FALSE
+			END,
+				updated_at   = NOW()
+		WHERE franchise_id = #{franchiseId}
+			AND is_deleted = FALSE
+	</update>
+</mapper>

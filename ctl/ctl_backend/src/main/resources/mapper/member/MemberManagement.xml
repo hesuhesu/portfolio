@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ctl.member.mapper.MemberManagementMapper">
+
+    <select id="findAllDepartments" resultType="com.ctl.common.model.Department">
+        SELECT
+            id,
+            name
+        FROM department
+        ORDER BY id
+    </select>
+
+    <select id="findAllPositions" resultType="com.ctl.common.model.Position">
+        SELECT
+            id,
+            name
+        FROM position
+        ORDER BY id
+    </select>
+
+    <select id="existsByLoginId" resultType="boolean">
+        SELECT EXISTS(
+            SELECT 1
+            FROM member
+            WHERE login_id = #{loginId}
+        )
+    </select>
+
+    <select id="existsDepartmentById" resultType="boolean">
+        SELECT EXISTS(
+            SELECT 1
+            FROM department
+            WHERE id = #{departmentId}
+        )
+    </select>
+
+    <select id="existsPositionById" resultType="boolean">
+        SELECT EXISTS(
+            SELECT 1
+            FROM position
+            WHERE id = #{positionId}
+        )
+    </select>
+
+    <insert id="insertMemberInfo" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO member_info (
+            name,
+            email,
+            phone,
+            join_date,
+            position_id,
+            department_id
+        ) VALUES (
+            #{name},
+            #{email},
+            #{phone},
+            #{joinDate},
+            #{positionId},
+            #{departmentId}
+        )
+    </insert>
+
+    <insert id="insertMember" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO member (
+            login_id,
+            password,
+            auth_code,
+            member_info_id,
+            role,
+            identify_key,
+            status
+        ) VALUES (
+            #{loginId},
+            #{password},
+            #{authCode},
+            #{memberInfoId},
+            #{role, typeHandler=com.ctl.common.mybatis.typehandler.MemberRoleTypeHandler},
+            #{identifyKey},
+            #{status, typeHandler=com.ctl.common.mybatis.typehandler.MemberStatusTypeHandler}
+        )
+    </insert>
+
+    <sql id="memberListFromClause">
+        FROM member m
+        INNER JOIN member_info mi ON m.member_info_id = mi.id
+        INNER JOIN department d ON mi.department_id = d.id
+        INNER JOIN position p ON mi.position_id = p.id
+    </sql>
+
+    <sql id="memberListWhereClause">
+        <where>
+            <if test="status != null">
+                AND m.status = #{status, typeHandler=com.ctl.common.mybatis.typehandler.MemberStatusTypeHandler}
+            </if>
+            <if test="searchKeyword != null and searchKeyword != ''">
+                AND (
+                    mi.name LIKE CONCAT('%', #{searchKeyword}, '%')
+                    OR m.login_id LIKE CONCAT('%', #{searchKeyword}, '%')
+                    OR d.name LIKE CONCAT('%', #{searchKeyword}, '%')
+                    OR mi.email LIKE CONCAT('%', #{searchKeyword}, '%')
+                )
+            </if>
+            <if test="positionId != null">
+                AND mi.position_id = #{positionId}
+            </if>
+            <if test="searchFields != null and searchFields.size() &gt; 0">
+                <foreach collection="searchFields" item="field">
+                    AND ${field.column} LIKE CONCAT('%', #{field.value}, '%')
+                </foreach>
+            </if>
+        </where>
+    </sql>
+
+    <resultMap id="memberListItemMap" type="com.ctl.member.dto.res.MemberListItemRes">
+        <id property="id" column="id"/>
+        <result property="identifyKey" column="identify_key"/>
+        <result property="loginId" column="login_id"/>
+        <result property="name" column="name"/>
+        <result property="email" column="email"/>
+        <result property="department" column="department_name"/>
+        <result property="position" column="position_name"/>
+        <result property="status" column="status"
+                typeHandler="com.ctl.common.mybatis.typehandler.MemberStatusTypeHandler"/>
+    </resultMap>
+
+    <select id="countMembers" resultType="int">
+        SELECT COUNT(*)
+        <include refid="memberListFromClause"/>
+        <include refid="memberListWhereClause"/>
+    </select>
+
+    <select id="findMembers" resultMap="memberListItemMap">
+        SELECT
+            m.id,
+            m.identify_key,
+            m.login_id,
+            mi.name,
+            mi.email,
+            d.name AS department_name,
+            p.name AS position_name,
+            m.status
+        <include refid="memberListFromClause"/>
+        <include refid="memberListWhereClause"/>
+        ORDER BY ${orderBy}
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="findAllMembers" resultMap="memberListItemMap">
+        SELECT
+            m.id,
+            m.identify_key,
+            m.login_id,
+            mi.name,
+            mi.email,
+            d.name AS department_name,
+            p.name AS position_name,
+            m.status
+        <include refid="memberListFromClause"/>
+        <include refid="memberListWhereClause"/>
+        ORDER BY ${orderBy}
+    </select>
+
+    <resultMap id="memberDetailMap" type="com.ctl.member.dto.res.MemberDetailRes">
+        <id property="id" column="id"/>
+        <result property="identifyKey" column="identify_key"/>
+        <result property="name" column="name"/>
+        <result property="loginId" column="login_id"/>
+        <result property="position" column="position_name"/>
+        <result property="status" column="status"
+                typeHandler="com.ctl.common.mybatis.typehandler.MemberStatusTypeHandler"/>
+        <result property="department" column="department_name"/>
+        <result property="email" column="email"/>
+        <result property="phone" column="phone"/>
+        <result property="joinDate" column="join_date"/>
+        <result property="lastLoginTime" column="last_login_time"/>
+    </resultMap>
+
+    <select id="findMemberDetail" resultMap="memberDetailMap">
+        SELECT
+            m.id,
+            m.identify_key,
+            mi.name,
+            m.login_id,
+            p.name AS position_name,
+            m.status,
+            d.name AS department_name,
+            mi.email,
+            mi.phone,
+            mi.join_date,
+            m.last_login_time
+        FROM member m
+        INNER JOIN member_info mi ON m.member_info_id = mi.id
+        INNER JOIN department d ON mi.department_id = d.id
+        INNER JOIN position p ON mi.position_id = p.id
+        WHERE m.id = #{id}
+          AND m.identify_key = #{identifyKey}
+    </select>
+
+    <select id="findMemberMenuPermissions" resultType="com.ctl.member.dto.res.MemberMenuPermissionRes">
+        SELECT
+            menu.id AS menuId,
+            menu.name AS menuName,
+            COALESCE(mrl.role, 0) AS role
+        FROM menu
+        LEFT JOIN menu_role_list mrl
+            ON menu.id = mrl.menu_id
+           AND mrl.member_id = #{memberId}
+        ORDER BY menu.id
+    </select>
+
+    <select id="findMemberUpdateTarget" resultType="com.ctl.member.dto.MemberUpdateTarget">
+        SELECT
+            m.member_info_id AS memberInfoId,
+            m.login_id AS loginId
+        FROM member m
+        WHERE m.id = #{id}
+          AND m.identify_key = #{identifyKey}
+    </select>
+
+    <select id="existsByLoginIdExcludingMember" resultType="boolean">
+        SELECT EXISTS(
+            SELECT 1
+            FROM member
+            WHERE login_id = #{loginId}
+              AND id != #{memberId}
+        )
+    </select>
+
+    <select id="existsMenuById" resultType="boolean">
+        SELECT EXISTS(
+            SELECT 1
+            FROM menu
+            WHERE id = #{menuId}
+        )
+    </select>
+
+    <update id="updateMemberInfo">
+        UPDATE member_info
+        SET
+            name = #{name},
+            email = #{email},
+            phone = #{phone},
+            <if test="joinDate != null">
+            join_date = #{joinDate},
+            </if>
+            position_id = #{positionId},
+            department_id = #{departmentId}
+        WHERE id = #{memberInfoId}
+    </update>
+
+    <update id="updateMember">
+        UPDATE member
+        SET
+            login_id = #{loginId},
+            status = #{status, typeHandler=com.ctl.common.mybatis.typehandler.MemberStatusTypeHandler}
+        WHERE id = #{id}
+    </update>
+
+    <insert id="upsertMenuRole">
+        INSERT INTO menu_role_list (
+            member_id,
+            menu_id,
+            role
+        ) VALUES (
+            #{memberId},
+            #{menuId},
+            #{role}
+        )
+        ON DUPLICATE KEY UPDATE
+            role = VALUES(role)
+    </insert>
+
+    <update id="resetMemberPassword">
+        UPDATE member
+        SET password = #{password}
+        WHERE id = #{id}
+          AND identify_key = #{identifyKey}
+    </update>
+
+</mapper>

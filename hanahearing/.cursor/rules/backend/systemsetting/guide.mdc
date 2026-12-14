@@ -1,0 +1,100 @@
+---
+description: "systemsetting — 글로벌 설정 API·소프트 삭제 이력·타모듈(taxinvoice 발행일) 참조 요약"
+globs: "hanahearing_backend/**/systemsetting/**/*.java","hanahearing_backend/**/resources/mapper/systemsetting/**/*.xml"
+alwaysApply: false
+---
+
+# systemsetting — 로직 요약 (L1)
+
+근거 코드: `com.hanahearing.systemsetting` (`controller`·`service`·`mapper`), `com.hanahearing.domain.SystemSetting`, `resources/mapper/systemsetting/SystemSettingMapper.xml`.
+
+**역할**: ERP 전역 설정을 `system_setting` 단일 테이블에 **삽입 이력 + 소프트 삭제(`is_deleted`)** 로 보관하고, 활성 행만 API로 노출한다. 타 모듈 세금 발행 스케줄은 **`tax_invoice_issue_day` 만** Mapper로 직접 읽는다.
+
+**보안**: `SystemSettingController` 에 `@PreAuthorize` 없음 — `SecurityConfig` 기본으로 `/api/**` 는 **인증 필요** (`anyRequest().authenticated()`), 로그인 JWT 전제.
+
+---
+
+## 1. HTTP API — `SystemSettingController`
+
+클래스: `com.hanahearing.systemsetting.controller.SystemSettingController`  
+베이스 경로: `/api/systemSetting`
+
+| 메서드 | 경로 | 요약 |
+|--------|------|------|
+| `GET` | `/api/systemSetting` | 현재 활성 설정 1건 (`DefaultRes.build`) |
+| `POST` | `/api/systemSetting` | 설정 등록 후 동일 조회 결과 (`DefaultRes.buildSaveMsg`) |
+
+스웨거 그룹: `SwaggerConfig` 의 `SystemSettingApi` → `com.hanahearing.systemsetting` 패키지 스캔.
+
+---
+
+## 2. `SystemSettingService`
+
+클래스: `com.hanahearing.systemsetting.service.SystemSettingService`.
+
+| 메서드 | 동작 |
+|--------|------|
+| `readSystemSetting()` | `SystemSettingMapper.readSystemSetting()` — `is_deleted = false` 행 조회 |
+| `insertSystemSetting(SystemSetting)` | `@Transactional`: (1) `insertSystemSetting` 신규 행 삽입 (`useGeneratedKeys` → `settingId`), (2) `markOtherSettingsAsDeleted(settingId)` 로 **다른 행** `is_deleted = true`, (3) `readSystemSetting()` 으로 응답용 DTO 재조회 |
+
+**정책**: “수정” API는 없고 **항상 INSERT + 이전 비활성**으로 이력을 남긴다. 클라이언트는 URL·HTTP 메서드만 보면 PUT이 아닌 POST로 덮어쓰기에 가깝게 동작한다.
+
+**조회 주의**: `readSystemSetting` XML 은 `WHERE is_deleted = false` 만 있고 **`ORDER BY`/`LIMIT` 없음** — 정상 운영에서는 최신 삽입 후 나머지가 비활성화되어 **활성 행이 1개**일 때만 안전. DB에 활성 행이 2건 이상이면 MyBatis가 `TooManyResultsException` 을 유발할 수 있다.
+
+---
+
+## 3. `SystemSettingMapper` ↔ XML
+
+파일: `SystemSettingMapper.xml`
+
+| 쿼리 id | 내용 |
+|---------|------|
+| `readSystemSetting` | `SELECT * FROM system_setting WHERE is_deleted = false` |
+| `insertSystemSetting` | `tax_invoice_issue_day`, `health_insurance_fax`, `card_fee_rate`, `bill_issue_day`, `monthly_transaction_issue_day`, `is_deleted=false`, `created_at=now()` |
+| `markOtherSettingsAsDeleted` | `UPDATE ... SET is_deleted = true WHERE setting_id != #{settingId}` |
+
+---
+
+## 4. 도메인 DTO — `com.hanahearing.domain.SystemSetting`
+
+| 필드 | 스키마 설명(요약) |
+|------|-------------------|
+| `settingId` | 설정 PK |
+| `taxInvoiceIssueDay` | 세금계산서 발행일(예치금 관점) |
+| `healthInsuranceFax` | 건강보험공단 팩스 |
+| `cardFeeRate` | 카드 수수료(%) |
+| `billIssueDay` | 청구서 발행일(후입금) |
+| `monthlyTransactionIssueDay` | 월간 거래명세서 발행일 |
+| `createdAt` | 생성일시 (hidden in schema) |
+
+`is_deleted` 는 INSERT 시에만 Mapper에 있고 **Java DTO 필드에는 없음** — 응답 바디에는 없을 수 있음.
+
+---
+
+## 5. 타 모듈에서의 `system_setting` 사용
+
+본 패키지의 `SystemSettingService` 를 주입하는 코드는 **컨트롤러뿐**이다 (다른 서비스에서 직접 호출 없음).
+
+| 진입 | 파일·메서드 | 설명 |
+|------|-------------|------|
+| 세금 발행일 | `TaxInvoiceMapper.xml` `getTaxIssueDate` | `SELECT tax_invoice_issue_day FROM system_setting WHERE is_deleted = false` |
+| 호출 체인 | `TaxInvoiceService.getTaxIssueDate()` → 스케줄러 예: `TaxIssueScheduler` | 발행 일자 비교 등에 사용 |
+
+그 외 컬럼(`health_insurance_fax`, `card_fee_rate`, …)은 현재 코드베이스 기준 **다른 Mapper에서 조회하지 않음**(프론트 설정 화면·향후 로직용 저장).
+
+---
+
+## 6. 프론트
+
+| 항목 | 경로 |
+|------|------|
+| API 래퍼 | `hanahearing_frontend/src/api/setup/main.ts` — `api/systemSetting` GET/POST |
+| 훅 | `page/setup/main/hooks/useGetSystemSetting.ts`, `usePostSystemSetting.ts` |
+| 프론트 L1 | [`../../frontend/setup/guide.mdc`](../../frontend/setup/guide.mdc) — 라우트·`routeAccess`·읽기/수정 모드·미연결 `AccessSetupDetail` 안내 |
+
+---
+
+## 7. 관련 규칙·로드맵
+
+- 테이블 L0: [`tables.mdc`](tables.mdc)  
+- 세금 발행일·바로빌 등 타 모듈 상세: [`../taxinvoice/guide.mdc`](../taxinvoice/guide.mdc)·[`../taxinvoice/tables.mdc`](../taxinvoice/tables.mdc)

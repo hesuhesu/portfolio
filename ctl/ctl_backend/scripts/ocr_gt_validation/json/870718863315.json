@@ -1,0 +1,50 @@
+{
+  "code": "0000",
+  "message": "Success",
+  "result": {
+    "results": [
+      {
+        "fileName": "870718863315_BL.pdf",
+        "documentType": "BL",
+        "billOfLandingOcr": [
+          {
+            "id": null,
+            "invoiceNo": null,
+            "blNo": "8707-1886-3315",
+            "weight": "5.5",
+            "pieces": "1",
+            "shipper": "MIHO ARIGA LAM RESEARCH GK YUSEN SHINYOKOHAMA1-CHOMEBLDG. 1-7-9 SHINYOKOHAMA, KOHOKU-KU YOKOHAMA-SHI KOHOKU-KU JP 2220033",
+            "consignee": "HWANG HYE IN LAM RESEARCH KOREA LLC YH CO DSV CONTRACT LOGISTICS 37 DONGSTANSANDAN 4GIL,DONGTAN HWASEONG-SI, GYEONGGI-DO KR 18487",
+            "type": "FEDEX",
+            "shippingDocumentsId": null
+          }
+        ]
+      },
+      {
+        "fileName": "870718863315_IP.pdf",
+        "documentType": "IP",
+        "invoiceOcr": [
+          {
+            "invoiceNo": "815823664",
+            "invoiceTotal": "2059.87",
+            "exporter": "Lam Research GK",
+            "consignee": "Lam Research International Sdn. Bhd.",
+            "lines": [
+              {
+                "materialNo": "810-107813R117",
+                "quantity": "1",
+                "uom": "EA",
+                "coo": "MY",
+                "unitPrice": "2059.87",
+                "extendedPrice": "2059.87",
+                "hsCode": "8504409510",
+                "lineNo": "10"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "processedCount": 2
+  }
+}

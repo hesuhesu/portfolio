@@ -1,0 +1,21 @@
+---
+description: ai-chatbot 통화 transcript 분류 규칙 - stateless inference, strict JSON, prompt ownership
+globs:
+  - "c:/git/ai-chatbot/**/*.py"
+  - "c:/git/ai-chatbot/**/*.md"
+alwaysApply: false
+---
+
+# ai-chatbot 통화 transcript 분류 규칙
+
+- `ai-chatbot` 은 이번 기능에서 **상태 저장 서비스가 아니라 stateless inference API** 로 동작한다.
+- 새 엔드포인트는 `/api/v1/chat` 과 분리된 **전용 transcript classification endpoint** 로 설계한다.
+- 긴 transcript 는 query string 으로 보내지 말고 `POST application/json` body 로만 받는다.
+- 응답은 자유 텍스트 금지, **JSON object 하나만 반환** 하도록 강제한다.
+- `isReservation`, `isConsultation` 은 반드시 `0|1` 로 제한한다.
+- `reservationDraft`, `consultationDraft` 는 null 대신 항상 object 로 반환한다.
+- ai-chatbot 응답은 **최종 DB insert DTO가 아니라 검토용 초안 응답** 이다.
+- prompt 버전과 모델명은 응답에 함께 포함해 하나히어링 백엔드가 저장할 수 있게 한다.
+- transcript 전문, 개인정보, API key 를 info 로그에 원문으로 남기지 않는다.
+- 이번 기능의 비즈니스 상태(`PENDING_REVIEW`, `CONFIRMED` 등)는 ai-chatbot DB가 아니라 하나히어링 백엔드에서 관리한다.
+- ai-chatbot 은 파일-업무 row 연결 상태를 저장/판단하지 않는다. `reserve_id`, `consultation_id`, 파일 FK 연계는 하나히어링 백엔드 책임이다.

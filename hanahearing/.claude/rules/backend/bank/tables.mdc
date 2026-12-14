@@ -1,0 +1,20 @@
+---
+description: "은행 모듈에서 참조하는 DB 테이블 목록"
+globs: "hanahearing_backend/**/bank/**/*.java","hanahearing_backend/**/resources/mapper/bank/**/*.xml"
+alwaysApply: false
+---
+
+# 은행 — 테이블 참조
+
+본 모듈의 Mapper XML에서 참조하는 DB 테이블 목록입니다. (모듈 내 영향 범위 파악용)
+
+## 테이블 목록
+
+본 모듈에서 직접 참조하는 Mapper XML이 없습니다.
+
+### 검증 근거 (코드베이스)
+
+- `hanahearing_backend/src/main/resources/mapper/bank/**/*.xml`: **파일 없음** (2026-04-18).
+- `com.hanahearing.bank.mapper.BankMapper`: MyBatis `@Mapper` 인터페이스만 존재하고 **선언 메서드 없음** — XML 바인딩 없음.
+
+비즈니스 상 환불 계좌·가맹점 정보는 `franchise` 등 타 모듈 저장소를 경유한다. 상세는 [`guide.mdc`](guide.mdc), [`backend/account/tables.mdc`](../account/tables.mdc) 참고.

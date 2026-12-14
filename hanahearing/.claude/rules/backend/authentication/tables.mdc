@@ -1,0 +1,15 @@
+---
+description: "인증 모듈에서 참조하는 DB 테이블 목록"
+globs: "hanahearing_backend/**/authentication/**/*.java","hanahearing_backend/**/resources/mapper/authentication/**/*.xml"
+alwaysApply: false
+---
+
+# 인증 — 테이블 참조
+
+본 모듈의 Mapper XML에서 참조하는 DB 테이블 목록입니다. (모듈 내 영향 범위 파악용)
+
+## 테이블 목록
+
+본 모듈에서 직접 참조하는 Mapper XML이 없습니다. (`hanahearing_backend/src/main/resources/mapper/authentication/` 경로 없음 — 2026-04-18 검색 기준.)
+
+인증 시 사용자 조회는 **`user` 모듈 `UserMapper`** 를 통해 이루어지며, 해당 테이블 목록은 [`../user/tables.mdc`](../user/tables.mdc)를 참고합니다.

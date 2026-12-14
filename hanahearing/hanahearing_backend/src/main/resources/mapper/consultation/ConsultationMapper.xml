@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.consultation.mapper.ConsultationMapper">
+
+	<insert id="insertConsultation" useGeneratedKeys="true" keyProperty="consultationId">
+		INSERT INTO consultation(customer_id,
+														 manager_id,
+														 franchise_id,
+														 consultation_date,
+														 hearing_aid_info_id,
+														 type1,
+														 type2,
+														 title,
+														 complain,
+														 action,
+														 record,
+														 plan,
+		                         						origin_record_text)
+		VALUES (#{customerId},
+						#{managerId},
+						#{franchiseId},
+						#{consultationDate},
+						#{hearingAidInfoId},
+						#{type1},
+						#{type2},
+						#{title},
+						#{complain},
+						#{action},
+						#{record},
+						#{plan},
+		        		#{transcript})
+	</insert>
+
+	<update id="updateConsultation">
+		UPDATE consultation
+		SET consultation_date   = #{consultationDate},
+				hearing_aid_info_id = #{hearingAidInfoId},
+				type1               = #{type1},
+				type2               = #{type2},
+				title               = #{title},
+				complain            = #{complain},
+				action              = #{action},
+				record              = #{record},
+				plan                = #{plan},
+				origin_record_text = #{transcript}
+		WHERE consultation_id = #{consultationId}
+	</update>
+
+	<delete id="deleteConsultation">
+		DELETE
+		FROM consultation
+		WHERE consultation_id = #{consultationId}
+	</delete>
+
+	<resultMap id="getConsultationForCustomerMiddleCardMap"
+		type="com.hanahearing.consultation.dto.model.ConsultationCardData">
+		<id property="consultationId" column="consultation_id"/>
+		<result property="customerId" column="customer_id"/>
+		<result property="customerName" column="customer_name"/>
+		<result property="customerAlias" column="customer_alias"/>
+		<result property="customerBirth" column="customer_birth"/>
+		<result property="consultationDate" column="consultation_date"/>
+		<result property="hearingAidInfoId" column="hearing_aid_info_id"/>
+		<result property="type1" column="type1"/>
+		<result property="type2" column="type2"/>
+		<result property="title" column="title"/>
+		<result property="complain" column="complain"/>
+		<result property="action" column="action"/>
+		<result property="record" column="record"/>
+		<result property="plan" column="plan"/>
+		<result property="franchiseId" column="franchise_id"/>
+		<result property="franchiseName" column="franchise_name"/>
+		<result property="managerId" column="manager_id"/>
+		<result property="managerName" column="manager_name"/>
+		<result property="createdDate" column="created_date"/>
+		<result property="content" column="origin_record_text"/>
+		<collection property="hearingAidInfoList"
+			resultMap="getConsultationForCustomerMiddleCardItemDataMap"/>
+	</resultMap>
+	<resultMap id="getConsultationForCustomerMiddleCardItemDataMap"
+		type="com.hanahearing.customer.dto.middle.CustomerMiddleCardOwnedHearingAidItemData">
+		<result property="customerHearingAidId" column="customer_hearing_aid_id"/>
+		<result property="productId" column="product_id"/>
+		<result property="serialNumber" column="serial_number"/>
+		<result property="side" column="side"/>
+		<result property="remarks" column="remarks"/>
+		<result property="useFlag" column="use_flag"/>
+		<result property="canSubsidy" column="can_subsidy"/>
+	</resultMap>
+	<select id="getConsultationForCustomerMiddleCard"
+		resultMap="getConsultationForCustomerMiddleCardMap">
+		SELECT c.consultation_id,
+		c.customer_id,
+		cus.name AS customer_name,
+		cus.alias AS customer_alias,
+		cus.birth AS customer_birth,
+		c.consultation_date,
+		c.hearing_aid_info_id,
+		c.type1,
+		c.type2,
+		c.title,
+		c.complain,
+		c.action,
+		c.record,
+		c.plan,
+		c.franchise_id,
+		f.center_name AS franchise_name,
+		c.manager_id,
+		u.name AS manager_name,
+		c.created_date,
+		c.origin_record_text,
+
+		cha.customer_hearing_aid_id,
+		cha.product_id,
+		cha.serial_number,
+		cha.side,
+		cha.remarks,
+		cha.use_flag,
+		cha.can_subsidy
+		FROM consultation c
+		LEFT JOIN customer cus ON cus.customer_id = c.customer_id
+		LEFT JOIN customer_hearing_aid cha
+		ON cha.customer_hearing_aid_id::text = ANY (
+		string_to_array(c.hearing_aid_info_id, '|')::text[]
+		)
+		LEFT JOIN "user" u
+		ON u.user_id = c.manager_id
+		LEFT JOIN franchise f ON f.franchise_id = c.franchise_id
+		<where>
+			<if test="customerId != null and customerId != 0">
+				AND c.customer_id = #{customerId}
+			</if>
+			<if test="franchiseId != null and franchiseId != 0">
+				AND c.franchise_id = #{franchiseId}
+			</if>
+			<if test="userId != null and userId != 0">
+				AND c.manager_id = #{userId}
+			</if>
+			<if test="date != null and date != ''">
+				AND c.consultation_date::date = #{date}::date
+			</if>
+			<if test="keyword != null and keyword != ''">
+				AND (u.name ILIKE CONCAT('%', #{keyword}, '%')
+				OR c.title ILIKE CONCAT('%', #{keyword}, '%')
+				OR c.complain ILIKE CONCAT('%', #{keyword}, '%')
+				OR c.action ILIKE CONCAT('%', #{keyword}, '%')
+				OR c.record ILIKE CONCAT('%', #{keyword}, '%')
+				OR c.plan ILIKE CONCAT('%', #{keyword}, '%'))
+			</if>
+		</where>
+		ORDER BY created_date DESC
+	</select>
+
+	<resultMap id="getConsultationDetailMap"
+		type="com.hanahearing.consultation.dto.model.ConsultationDetailData">
+		<id property="consultationId" column="consultation_id"/>
+		<result property="customerId" column="customer_id"/>
+		<result property="customerName" column="customer_name"/>
+		<result property="customerBirth" column="customer_birth"/>
+		<result property="consultationDate" column="consultation_date"/>
+		<result property="hearingAidInfoId" column="hearing_aid_info_id"/>
+		<result property="type1" column="type1"/>
+		<result property="type2" column="type2"/>
+		<result property="title" column="title"/>
+		<result property="complain" column="complain"/>
+		<result property="action" column="action"/>
+		<result property="record" column="record"/>
+		<result property="plan" column="plan"/>
+		<result property="franchiseId" column="franchise_id"/>
+		<result property="franchiseName" column="franchise_name"/>
+		<result property="managerId" column="manager_id"/>
+		<result property="managerName" column="manager_name"/>
+		<result property="createdDate" column="created_date"/>
+		<collection property="hearingAidInfoList"
+			resultMap="getConsultationDetailListMap"/>
+	</resultMap>
+	<resultMap id="getConsultationDetailListMap"
+		type="com.hanahearing.customer.dto.middle.CustomerMiddleCardOwnedHearingAidItemData">
+		<result property="customerHearingAidId" column="customer_hearing_aid_id"/>
+		<result property="productId" column="product_id"/>
+		<result property="serialNumber" column="serial_number"/>
+		<result property="side" column="side"/>
+		<result property="remarks" column="remarks"/>
+		<result property="useFlag" column="use_flag"/>
+		<result property="canSubsidy" column="can_subsidy"/>
+	</resultMap>
+	<select id="getConsultationDetail" resultMap="getConsultationDetailMap">
+		SELECT c.consultation_id,
+					 c.customer_id,
+					 cus.name      AS customer_name,
+			cus.alias AS customer_alias,
+					 cus.birth     AS customer_birth,
+					 c.franchise_id,
+					 f.center_name AS franchise_name,
+					 c.manager_id,
+					 u.name        AS manager_name,
+					 c.consultation_date,
+					 c.hearing_aid_info_id,
+					 c.type1,
+					 c.type2,
+					 c.title,
+					 c.complain,
+					 c.action,
+					 c.record,
+					 c.plan,
+					 c.created_date,
+
+					 cha.customer_hearing_aid_id,
+					 cha.product_id,
+					 cha.serial_number,
+					 cha.side,
+					 cha.remarks,
+					 cha.use_flag,
+					 cha.can_subsidy
+		FROM consultation c
+					 LEFT JOIN customer cus ON cus.customer_id = c.customer_id
+					 LEFT JOIN customer_hearing_aid cha
+										 ON cha.customer_hearing_aid_id::text = ANY (
+		string_to_array(c.hearing_aid_info_id, '|')::text[]
+		)
+		LEFT JOIN "user" u
+		ON u.user_id = c.manager_id
+			LEFT JOIN franchise f ON f.franchise_id = c.franchise_id
+		WHERE c.consultation_id = #{consultationId}
+	</select>
+
+	<select id="getFranchiseIdByConsultation">
+		select
+		    cus.franchise_id
+		FROM consultation c
+					 LEFT JOIN customer cus ON cus.customer_id = c.customer_id
+		where c.consultation_id = #{consultationId}
+	</select>
+
+	<insert id="insultConsultationFile">
+		INSERT INTO consultation_file(
+		                              consultation_id,
+		                              original_file_name,
+		                              url
+		) VALUES (
+		          #{consultationId},
+		          #{originalFileName},
+		          #{gcsPath}
+		)
+	</insert>
+
+	<insert id="insultConsultationReport">
+		INSERT INTO consultation_report(
+			consultation_id,
+			report_content
+		) VALUES (
+					 #{consultationId},
+					 #{report}
+				 )
+	</insert>
+
+	<select id="getConsultationGcsUrl">
+		SELECT
+		    cf.url
+		FROM consultation_file cf
+		WHERE cf.consultation_id = #{consultationId}
+	</select>
+
+	<update id="updateConsultationFile">
+		UPDATE consultation_file
+		SET original_file_name = #{originalFileName},
+		    url = #{gcsPath}
+		WHERE consultation_id = #{consultationId}
+	</update>
+
+	<delete id="deleteConsultationFile">
+		DELETE FROM consultation_file
+		WHERE consultation_id = #{consultationId}
+	</delete>
+
+	<delete id="deleteConsultationReport">
+		DELETE FROM consultation_report
+		WHERE consultation_id = #{consultationId}
+	</delete>
+</mapper>

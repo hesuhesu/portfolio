@@ -1,0 +1,135 @@
+---
+description: 예약 문자(SMS 예약 발송) 프론트엔드 구조, API·훅, 화면
+globs: "hanahearing_frontend/**/sms/**/*.ts","hanahearing_frontend/**/sms/**/*.tsx","hanahearing_frontend/**/customer/**/CardReserve*.tsx","hanahearing_frontend/**/customer/**/CardSale*.tsx","hanahearing_frontend/**/dashboard/**/useDashboardReserve*"
+alwaysApply: false
+---
+
+# 예약 문자(SMS 예약 발송) 프론트엔드 규칙
+
+## 1. 개요
+
+- **예약 문자**: 예약 발송 목록 조회/취소, 예약문구 조회·편집, 자동발송 토글 등 **SMS 관리** 화면에서 다룸.
+- **즉시 문자 발송**과 구분: 고객 상세/모달의 "문자 발송"은 즉시 발송 API(`postSmsSendApi`). 예약 발송은 `api/sms/sms.ts`의 **scheduled** 관련 API 사용.
+
+| 구분 | 경로/파일 |
+|------|-----------|
+| SMS 관리 라우트 | `page/sms/SMS.tsx` → management / detail |
+| 예약 발송 목록·필터 | `page/sms/management/` |
+| API | `api/sms/sms.ts` |
+| 타입·기본값 | `page/sms/interface/index.ts` |
+
+---
+
+## 2. 예약 발송 API·훅 (scheduled)
+
+| 기능 | API 함수 | 훅 | 비고 |
+|------|----------|-----|------|
+| 예약 발송 목록 | `getSmsScheduledApi` | `useGetSmsScheduled` | GET `/api/sms/scheduled`, query: franchiseId, type, startAt, endAt, keyword, limit, pageNo |
+| 예약문구 조회 | `getSmsScheduledFormApi` | `useGetSmsScheduledForm` | GET `/api/sms/scheduled/form`, params: franchiseId, type |
+| 예약문구 편집 | `postSmsScheduledFormApi` | `usePostSmsScheduledForm` | POST `/api/sms/scheduled/form` |
+| 자동발송 토글 | `postSmsScheduledAutoSendApi` | `usePostSmsScheduledAutoSend` | POST `/api/sms/scheduled/autosend`. 성공 시 `getSmsScheduled` 쿼리 무효화 |
+| 예약 발송 취소 | `deleteSmsScheduledApi` | `useDeleteSmsScheduled` | DELETE `/api/sms/scheduled`, body: msgIdList, franchiseId |
+| 예약 발송 상세 | `getSmsScheduledMsgIdApi` | `useGetSmsScheduledMsgId` | GET `/api/sms/scheduled/{msgId}?franchiseId=...` |
+
+- Mutation 성공/실패 처리(쿼리 무효화, 메시지)는 **훅**에서 수행. 컴포넌트는 `mutate(payload)`만 호출.
+
+---
+
+## 3. 타입·폼 기본값 (interface)
+
+- **목록 조회 요청**: `GetSmsScheduledApiForm` — limit, pageNo, franchiseId, type, startAt, endAt, keyword.  
+  기본값: `defaultGetSmsScheduledApiForm` (type 'R', 당월 startAt/endAt).
+- **목록 응답**: `GetSmsScheduledForm` — dataList, total, isEnable.  
+  항목: `GetSmsScheduledFormItem` (msgId, franchiseId, franchiseName, customerIdString, customerNameList, type, refId, createdAt, reserveAt, deleteFlag 등).
+- **예약문구 편집**: `PostSmsScheduledFormApiForm` — franchiseId, type, title, content.  
+  기본값: `defaultPostSmsScheduledFormApiForm`.
+- **자동발송 토글**: `PostSmsScheduledAutoSendApiForm` — franchiseId, type, isEnable.
+
+---
+
+## 4. SMS 관리 화면 구조 (예약 발송)
+
+| 구분 | 경로 | 역할 |
+|------|------|------|
+| 관리 메인 | `page/sms/management/Management.tsx` | FormProvider, Filter, CountList, TabContainer, SmsList. `useGetSmsScheduled(searchParams)` 로 목록 조회 |
+| 필터 | `management/features/Filter.tsx` | 기간, 타입, 키워드. onSubmit 시 쿼리 네비게이션 |
+| 탭 | `management/features/TabContainer.tsx` | type 탭(R/N/D/C/W/B). setValue로 type 변경 |
+| 목록 | `management/features/SmsList.tsx` | 목록 테이블, **예약 발송 취소**, **자동발송 토글**, 상세 모달 열기 |
+| 예약문구 편집 모달 | `page/sms/mod/ManagementModalBody.tsx` | `useGetSmsScheduledForm`, `usePostSmsScheduledForm`. 예약문구 조회 후 title/content 편집 저장 |
+| 상세 모달 | `page/sms/mod/DetailModalBody.tsx` | `useGetSmsScheduledMsgId` 로 msgId 기준 상세 표시 |
+
+- URL/쿼리: `useDynamicSearchParams`로 searchParams 동기화. onSubmit 시 `searchParamsNavigation('sms/management', { ...data, pageNo: 1 }, false)`.
+
+---
+
+## 5. 고객/대시보드에서의 예약 문자 안내
+
+- 연락처가 없을 때 **예약 문자가 발송되지 않는다**는 확인 메시지를 쓰는 위치:
+  - `page/customer/detail/middle/features/cards/CardReserve.tsx`
+  - `page/customer/detail/middle/features/cards/CardSale.tsx`
+  - `page/customer/detail/middle/hooks/funtions/useConsultation.ts`
+  - `page/dashboard/hooks/functions/useDashboardReserve.tsx`
+- 문구 예: "등록된 연락처가 없어 예약 문자가 발송되지 않습니다. 진행하시겠습니까?"
+- 이 화면들은 예약/상담/판매 등록·수정 시 **백엔드가 예약 문자를 걸어주는 것**에 대한 안내만 하며, 예약 발송 목록/취소/문구 편집은 **SMS 관리**에서만 수행.
+
+---
+
+## 6. 즉시 문자 발송과의 구분
+
+- **즉시 발송**: `postSmsSendApi` (POST `/api/sms/send`).  
+  사용처: 고객 상세 우측/모달 `SmsSend.tsx` (customer, mobile-customer), `BtnSend` 등.
+- **예약 발송**: 위의 scheduled API만 사용. 고객 카드에서는 문구 안내만 하고, 실제 예약 발송 CRUD는 `page/sms/management/` 와 `api/sms/sms.ts` scheduled 함수들로만 처리.
+
+---
+
+## 7. 네이밍·패턴
+
+- API 함수: `getSmsScheduledApi`, `postSmsScheduledFormApi` 등 **SmsScheduled** 접미사로 예약 발송 구분.
+- 훅: `useGetSmsScheduled`, `usePostSmsScheduledForm` 등.
+- SMS 타입 값: 'R' | 'N' | 'D' | 'C' | 'W' | 'B' (백엔드와 동일).
+
+---
+
+## 8. 예약 문자 관련 조건·상태관리 검토 체크리스트
+
+### 8.1 연락처 없을 때 확인 문구 및 isSkipSend
+
+다음 위치에서 **등록된 연락처가 없어 예약 문자가 발송되지 않습니다. 진행하시겠습니까?** 확인 후 `isSkipSend: true` 로 API 호출해야 함.
+
+| 위치 | 동작 | 비고 |
+|------|------|------|
+| `useReserve.ts` → btnReserveSave | 연락처 없으면 확인 모달 → callback에서 saveCore(true) | 등록/수정 공통 |
+| `useConsultation.ts` → btnConsultationSave | 연락처 없으면 확인 모달 → saveCore(true) | 등록/수정 공통 |
+| `useDashboardReserve.tsx` → btnReserveSave | 연락처 없으면 확인 모달 → mutatePostMainpageReserve(..., isSkipSend: true) | 대시보드 예약 등록 |
+| `CardSale.tsx` → btnPayment (paymentCore) | 연락처 없으면 확인 모달 → paymentCore(true) | 결제 시 isSkipSend 전달 |
+| `CardReserve.tsx` → handleReReserve | 연락처 없으면 확인 모달 후 delete → btnSave(card) 호출 | **보완 권장**: 연락처 없을 때 callback에서 `btnSave?.({ ...card, isSkipSend: true })` 호출. 그렇지 않으면 재예약 등록 시 isSkipSend 미전달로 백엔드에서 연락처 없을 때 예외 가능 |
+| `useReserve.ts` → btnReserveReSave | `mutatePostCustomerMiddleReserve({ ...card, hearingAidIdList })` 만 전달, isSkipSend 미포함 | 카드에 isSkipSend 없으면 기본값으로 전달됨. 재예약 시 연락처 없으면 CardReserve에서 isSkipSend: true 를 담은 객체로 btnSave 호출 필요 |
+
+### 8.2 SMS 관리 화면 쿼리 무효화
+
+| 훅 | 성공 시 무효화 | 비고 |
+|------|----------------|------|
+| useDeleteSmsScheduled | `getSmsScheduled` | 예약 발송 취소 후 목록 갱신 |
+| usePostSmsScheduledAutoSend | `getSmsScheduled` | 자동발송 토글 후 목록·isEnable 갱신 |
+| usePostSmsScheduledForm | (없음) | **보완 권장**: 예약문구 편집 성공 시 `getSmsScheduled` 무효화 시 목록의 isEnable 등이 갱신됨 |
+
+### 8.3 고객 상세·대시보드와 연동되는 쿼리
+
+예약/상담/판매 등록·수정·삭제·상태 변경 시 아래 쿼리 무효화로 카드/일정이 갱신되도록 확인.
+
+| 동작 | 무효화 대상 |
+|------|-------------|
+| 예약 등록/수정 | getCustomerMiddleCard |
+| 예약 상태 변경 | getCustomerMiddleCard, postScheduleCard |
+| 예약 삭제 | getCustomerMiddleCard |
+| 상담 등록/수정/삭제 | getCustomerMiddleCard |
+| 판매 결제/결제취소/환불 등 | getCustomerMiddleCard, getCustomerCustomerId (필요 시) |
+
+연락처 변경 시 예약문자 발송 여부는 백엔드에서 처리하므로, 고객 연락처 수정 후에는 `getCustomerCustomerId` 무효화만으로도 다음 예약/상담/결제 시 최신 연락처로 isSkipSend 판단 가능.
+
+---
+
+## 9. 공통 작업 플로우
+
+예약 문자 관련 **프론트·백엔드 공통** 플로우(트리거별 단계, 연락처/isSkipSend, 취소 호출 요약)는  
+`backend/reserve-sms/reserve-sms-workflow.mdc` 참조. 백엔드 API·서비스 경계는 `backend/reserve-sms/guide.mdc`.

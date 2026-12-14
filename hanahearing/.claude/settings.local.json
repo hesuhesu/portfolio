@@ -1,0 +1,36 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx repomix@latest --style xml)",
+      "Bash(npx repomix@latest:*)",
+      "Bash(find:*)",
+      "Bash(grep:*)",
+      "mcp__plugin_repomix-mcp_repomix__pack_codebase",
+      "mcp__plugin_repomix-mcp_repomix__grep_repomix_output",
+      "mcp__plugin_repomix-mcp_repomix__read_repomix_output",
+      "Bash(ls:*)",
+      "Bash(dir:*)",
+      "Bash(findstr:*)",
+      "Bash(cat:*)",
+      "Bash(git diff:*)",
+      "Bash(git show:*)",
+      "mcp__plugin_repomix-mcp_repomix__file_system_read_directory",
+      "mcp__sequential-thinking__sequentialthinking",
+      "mcp__context7__resolve-library-id",
+      "mcp__context7__query-docs",
+      "WebSearch",
+      "Bash(python3 *)",
+      "Bash(git stash *)",
+      "Bash(git checkout *)",
+      "Bash(timeout 30 git status *)",
+      "Bash(sudo rm *)",
+      "Bash(xargs -n1 basename)",
+      "Bash(Get-ChildItem C:\\\\git\\\\hanahearing\\\\callManager *)",
+      "PowerShell(head *)",
+      "Bash(rm -rf .claude/rules)",
+      "Bash(cmd //c \"mklink /J .claude\\\\\\\\rules .cursor\\\\\\\\rules\")",
+      "mcp__postgres__query"
+    ]
+  },
+  "outputStyle": "Learning"
+}

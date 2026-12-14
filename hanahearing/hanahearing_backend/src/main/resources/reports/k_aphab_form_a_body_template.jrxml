@@ -1,0 +1,14 @@
+<!-- k_aphab_form_a_body_template.jrxml — K-APHAB Form A(스텝2) 파라미터 본문만 출력하는 간이 레이아웃 -->
+<jasperReport name="k_aphab_form_a" language="java" columnCount="1" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="c1a2b3c4-d5e6-7890-abcd-ef1234567890">
+	<parameter name="reportTitle" class="java.lang.String"/>
+	<parameter name="reportBody" class="java.lang.String"/>
+	<query language="sql"><![CDATA[]]></query>
+	<title height="780" splitType="Stretch">
+		<element kind="textField" uuid="f1a2b3c4-d5e6-7890-abcd-ef1234567891" x="0" y="0" width="555" height="30" fontName="맑은 고딕" fontSize="14.0" bold="true" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+			<expression><![CDATA[$P{reportTitle} != null ? $P{reportTitle} : "K-APHAB Form A"]]></expression>
+		</element>
+		<element kind="textField" uuid="f1a2b3c4-d5e6-7890-abcd-ef1234567892" x="0" y="40" width="555" height="730" fontName="맑은 고딕" fontSize="10.0" textAdjust="StretchHeight" blankWhenNull="true">
+			<expression><![CDATA[$P{reportBody} != null ? $P{reportBody} : ""]]></expression>
+		</element>
+	</title>
+</jasperReport>

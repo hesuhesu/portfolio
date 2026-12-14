@@ -1,0 +1,125 @@
+---
+description: "통계 패키지 — 매출입·마진·손익·고객 등록·업무 건수 집계 API 및 StatisticsMapper 근거"
+globs: "hanahearing_backend/**/statistics/**/*.java","hanahearing_backend/**/resources/mapper/statistics/**/*.xml"
+alwaysApply: false
+---
+
+# statistics — 로직 요약 (L1)
+
+근거 코드: `com.hanahearing.statistics` (`StatisticsController`, `StatisticsService`, `StatisticsMapper`), `resources/mapper/statistics/StatisticsMapper.xml`.
+
+**역할**: 읽기 전용 **통계 API** 모듈. 다른 백엔드 패키지에서 `StatisticsService`를 호출하지 않으며, 진입점은 **`StatisticsController` 단일**.
+
+**매출입 원장**: `sales_purchase_history`에서 `type` 기준으로 매입(`type = 1`)과 매출(`type != 1`)을 구분한다.
+
+프론트·API 래퍼: `hanahearing_frontend/src/api/statistics/index.ts` (`basePath` `api/stat`) · 페이지 `src/page/statistics/`(매출입·고객 탭), 동일 훅이 `page/revenues/sales_revenue/` 에서도 재사용된다.
+
+---
+
+## 1. API — `StatisticsController`
+
+베이스 경로: **`/api/stat`**. 클래스·메서드에 **`@PreAuthorize` 없음** — JWT·라우팅 수준 접근 제어에 의존.
+
+| 메서드 | HTTP | 경로 | 서비스 |
+|--------|------|------|--------|
+| `getTurnover` | GET | `turnover` | `getTurnover` |
+| `getTurnoverChart` | GET | `turnover/chart` | `getTurnoverChart` |
+| `getTurnoverDetail` | GET | `turnover/merged` | `getTurnoverDetail` |
+| `getTurnoverDetailDual` | GET | `turnover/dual` | `getTurnoverDetailDual` |
+| `getMarginManufacturer` | GET | `margin/manufacturer` | `getMarginManufacturer` |
+| `getMarginManufacturerChart` | GET | `margin/manufacturer/chart` | `getMarginManufacturerChart` |
+| `getMarginFranchise` | GET | `margin/franchise` | `getMarginFranchise` |
+| `getMarginFranchiseChart` | GET | `margin/franchise/chart` | `getMarginFranchiseChart` |
+| `getProfit` | GET | `profit` | `getProfit` |
+| `getProfitChart` | GET | `profit/chart` | `getProfitChart` |
+| `getCustomerRegisterStat` | GET | `customer/register/chart` | `getCustomerRegisterStat` |
+| `getCustomerTaskDaily` | GET | `customer/task/daily/chart` | `getCustomerTaskDaily` |
+| `getCustomerTaskFranchise` | GET | `customer/task/franchise/chart` | `getCustomerTaskFranchise` |
+
+레거시(동일 파일): `getStatisticsManufacturerMarginApi` · `getStatisticsFranchiseMarginApi` → **`api/statics/margin`** — 현재 `StatisticsController`와 분리된 구 경로.
+
+---
+
+## 2. 가맹·기간 공통 규칙
+
+### 2.1 `franchiseId` (매출입·마진 가맹·손익 행 등)
+
+요청 스키마 주석과 Mapper `<where>` 일치:
+
+- **`null` 또는 `-1`**: 가맹 필터 없음(전체).
+- **`0` 또는 `9999`**: 본부 두 코드 — `franchise_id IN (0, 9999)` 형태로만 조회.
+- **그 외**: 해당 `franchise_id` 한 곳만.
+
+### 2.2 고객 업무 일별·가맹별 (`getCustomerTaskDaily` / `getCustomerTaskFranchise`)
+
+`getCustomerTaskDaily` 의 CTE들만 `franchiseId != null && != 9999 && != -1` 일 때 `franchise_id = #{franchiseId}` 적용. **`9999`/`-1`은 필터 미적용**(주석상 본부·전체 의미와 맞춰 사용).
+
+### 2.3 매출입 상세 `type` (`GetTurnoverDetailReq`)
+
+`getTurnoverDetailFragment`: **`type == 1`** → 매입 행만, **`type == 2`** → 매출 행만 (`h.type != 1`).
+
+### 2.4 마진 (`PAID` 판매만)
+
+`getMarginManufacturerFragment` / `getMarginFranchiseFragment`: **`s.sale_status = 'PAID'`**. 마진 산식은 `product.hq_price` 와 `sale_detail.pay_amount` 기반.
+
+### 2.5 차트 vs 테이블
+
+여러 요청 DTO에 **`chartFlag`** 가 있다. 서비스에서 차트 메서드가 `req.setChartFlag(true)` 후 목록 쿼리만 호출하면, Mapper에서 **`LIMIT`/`OFFSET` 생략**(전체 행 차트용).
+
+---
+
+## 3. `StatisticsService` — 분기 요약
+
+| 메서드 | 동작 |
+|--------|------|
+| `getTurnover` | `getTurnover`(합계·건수) 후 `getTurnoverItem` 으로 `dataList` 채움 |
+| `getTurnoverChart` | `chartFlag=true` 후 `getTurnoverItem` 만 |
+| `getTurnoverDetail` | `getTurnoverDetail`(합계·금액) 후 `getTurnoverDetailItem` |
+| `getTurnoverDetailDual` | 매입용·매출용 `GetTurnoverDetailReq` 각각 `type` 1·2 로 `getTurnoverDetail` 두 번 호출 후 `GetTurnoverDetailDualRes` 로 합침 |
+| `getMarginManufacturer` / `getMarginFranchise` | 요약 + item 목록 + `get*Count` 로 `total` |
+| 마진 차트 | `chartFlag=true` 후 item 목록만 |
+| `getProfit` | `getProfit` + `getProfitItem` + `getProfitCount` (`total` null 이면 0) |
+| `getProfitChart` | `chartFlag=true` 후 `getProfitItem` 만 |
+| `getCustomerRegisterStat` | 목록만 래핑 |
+| `getCustomerTaskDaily` / `getCustomerTaskFranchise` | Mapper 목록 후 **네 카운트가 모두 0인 행 제거** |
+
+트랜잭션 어노테이션 없음(조회 전용).
+
+---
+
+## 4. Mapper — `StatisticsMapper.xml` 요지
+
+- **매출입 월별**: `sales_purchase_history` 집계 → `franchise` 조인(`center_name` 정렬).
+- **매출입 상세**: 동일 원장 일자 범위·타입 분기·페이지네이션.
+- **마진**: `product` · `sale_detail` · `sale`, 제조사는 `manufacturer_id`, 가맹은 `sale.franchise_id` 분기.
+- **손익**: 월별 요약은 `getProfitFragment` 만; 가맹별 행은 가맹별 `GROUP BY` 후 `franchise` 조인.
+- **고객 등록**: `franchise` LEFT 쪽에서 `customer` 조인 후 가맹별 `COUNT`.
+- **업무 건수 일별**: `reserve`·`sale`·`repair`·`experience` 일별 CTE + `generate_series` 로 날짜 축 채움.
+- **업무 건수 가맹별**: `franchise` 기준으로 네 도메인별 서브쿼리 `COUNT` 후 조인.
+
+테이블·쿼리 id 근거는 [`tables.mdc`](tables.mdc).
+
+---
+
+## 5. 타 모듈
+
+이 모듈은 **다른 서비스를 주입하지 않음**. 매출·예약 등 **데이터 생성은 각 도메인**에서 이루어지고, 통계는 위 테이블들을 **읽기만** 한다.
+
+---
+
+## 6. 프론트 연동 (근거 경로)
+
+| 백엔드 | 프론트 함수 (`src/api/statistics/index.ts`) |
+|--------|-----------------------------------------------|
+| GET `api/stat/turnover` | `getStatTurnoverApi` |
+| GET `api/stat/turnover/chart` | `getStatTurnoverChartApi` |
+| GET `api/stat/turnover/merged` | `getStatTurnoverMergedApi` |
+| GET `api/stat/turnover/dual` | `getStatTurnoverDualApi` |
+| GET `api/stat/profit` · `/profit/chart` | `getStatProfitApi` · `getStatProfitChartApi` |
+| GET `api/stat/margin/manufacturer` (+ `/chart`) | `getStatMarginManufacturerApi` (+ Chart) |
+| GET `api/stat/margin/franchise` (+ `/chart`) | `getStatMarginFranchiseApi` (+ Chart) |
+| GET `api/stat/customer/register/chart` | `getStatCustomerRegisterChartApi` |
+| GET `api/stat/customer/task/daily/chart` | `getStatCustomerTaskDailyChartApi` |
+| GET `api/stat/customer/task/franchise/chart` | `getStatCustomerTaskFranchiseChartApi` |
+
+훅·화면: `page/statistics/sales_revenue/**`, `page/statistics/customer/**`, 중복 레이아웃 `page/revenues/sales_revenue/**`.

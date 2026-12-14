@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.healingsam.angeljournal.owner.adminsettings.useraggregate.mapper.AdminUserAggregateMapper">
+
+    <select id="selectRegionStats2">
+        SELECT
+            t.*,
+            SUM(t.cnt) AS total,
+            SUM(CASE WHEN t.gender = 'M' THEN t.cnt ELSE 0 END) AS male,
+            SUM(CASE WHEN t.gender = 'F' THEN t.cnt ELSE 0 END) AS female,
+            SUM(CASE WHEN t.gender != 'F' AND t.gender != 'M' THEN t.cnt ELSE 0 END) AS etc
+        FROM
+            (
+                SELECT
+                    lm.year,
+                    lm.month,
+                    lm.date,
+                    <choose>
+                        <when test='request.term.equals("R") or request.term.equals("D")'>
+                            DATE_FORMAT(lm.statdate, '%Y년 %m월 %d일') AS dateStr,
+                        </when>
+                        <when test='request.term.equals("M")'>
+                            DATE_FORMAT(lm.statdate, '%Y년 %m월') AS dateStr,
+                        </when>
+                        <otherwise>
+                            DATE_FORMAT(lm.statdate, '%Y년') AS dateStr,
+                        </otherwise>
+                    </choose>
+                    lm.region01,
+                    lm.region02,
+                    lm.gender,
+                    lm.cnt
+                FROM
+                    login_stat_mem lm
+                WHERE
+                    lm.statdate BETWEEN DATE_FORMAT(#{request.fromDate}, '%Y-%m-%d') AND DATE_FORMAT(#{request.toDate}, '%Y-%m-%d')
+            ) t
+        GROUP BY
+            t.dateStr,
+            t.region01,
+            t.region02
+    </select>
+
+    <!-- 1. 지역별 접속 통계 조회 (테이블1) -->
+    <select id="selectRegionStats" resultType="com.healingsam.angeljournal.owner.adminsettings.useraggregate.dto.res.UserAggregateRegionDataRes">
+        <choose>
+            <!-- 실시간 접속자 (R) -->
+            <!-- 크로스 스키마 조인 불가로 member 테이블만 사용, 성별 정보는 서비스에서 처리 -->
+            <when test='request.term == "R"'>
+                SELECT
+                    0 AS year,
+                    0 AS month,
+                    0 AS date,
+                    sc.region01,
+                    sc.region02,
+                    mb.bang_1004_member_oid,
+                    <if test="request.useGender == true">
+                        0 AS male,
+                        0 AS female,
+                    </if>
+                    COUNT(DISTINCT mb.oid) AS total
+                FROM member mb
+                INNER JOIN school sc ON mb.school_oid = sc.oid
+                WHERE ((mb.login_dt IS NOT NULL AND mb.logout_dt IS NULL)
+                    OR mb.loginsts = 'Y')
+                  AND mb.dbsts = 'A'
+                  AND mb.bang_1004_member_oid IS NOT NULL
+                GROUP BY sc.region01, sc.region02
+                ORDER BY sc.region01, sc.region02
+            </when>
+
+            <!-- 일별/월별/학년도별 (D/M/Y) - 최적화된 버전 -->
+            <otherwise>
+                SELECT
+                    YEAR(ls.statdate) AS year,
+                    <choose>
+                        <when test='request.term == "Y"'>
+                            0 AS month,
+                        </when>
+                        <otherwise>
+                            MONTH(ls.statdate) AS month,
+                        </otherwise>
+                    </choose>
+                    <choose>
+                        <when test='request.term == "Y" or request.term == "M"'>
+                            0 AS date,
+                        </when>
+                        <otherwise>
+                            DAYOFMONTH(ls.statdate) AS date,
+                        </otherwise>
+                    </choose>
+                    ls.region01,
+                    ls.region02,
+                    <if test="request.useGender == true">
+                        SUM(CASE WHEN ls.gender = 'M' THEN ls.cnt ELSE 0 END) AS male,
+                        SUM(CASE WHEN ls.gender = 'F' THEN ls.cnt ELSE 0 END) AS female,
+                    </if>
+                    SUM(ls.cnt) AS total
+                FROM login_stat ls
+                WHERE ls.statdate BETWEEN STR_TO_DATE(#{request.fromDate}, '%Y%m%d')
+                                     AND STR_TO_DATE(#{request.toDate}, '%Y%m%d')
+                GROUP BY 
+                    YEAR(ls.statdate),
+                    <choose>
+                        <when test='request.term == "Y"'>
+                            0,
+                        </when>
+                        <otherwise>
+                            MONTH(ls.statdate),
+                        </otherwise>
+                    </choose>
+                    <choose>
+                        <when test='request.term == "Y" or request.term == "M"'>
+                            0,
+                        </when>
+                        <otherwise>
+                            DAYOFMONTH(ls.statdate),
+                        </otherwise>
+                    </choose>
+                    ls.region01, ls.region02
+                ORDER BY 
+                    YEAR(ls.statdate) DESC, 
+                    MONTH(ls.statdate) DESC, 
+                    DAYOFMONTH(ls.statdate) DESC, 
+                    ls.region01, ls.region02
+            </otherwise>
+        </choose>
+    </select>
+
+    <!-- 2. 접속자 현황 요약 조회 (테이블2) -->
+    <select id="selectStatSummary"
+        resultType="com.healingsam.angeljournal.owner.adminsettings.useraggregate.dto.res.UserAggregateStatSummaryRes">
+        SELECT
+            (SELECT COUNT(*)
+             FROM member
+             WHERE dbsts = 'A'
+               AND bang_1004_member_oid IS NOT NULL) AS totalRegistered,
+            SUM(CASE WHEN DATEDIFF(statdate, NOW()) = 0 THEN cnt ELSE 0 END) AS todayVisitors,
+            SUM(CASE WHEN DATEDIFF(statdate, NOW()) = -1 THEN cnt ELSE 0 END) AS yesterdayVisitors,
+            SUM(CASE WHEN YEAR(NOW()) = YEAR(statdate) AND MONTH(NOW()) = MONTH(statdate) THEN cnt ELSE 0 END) AS thisMonthVisitors,
+            SUM(CASE WHEN YEAR(NOW()) = YEAR(statdate) THEN cnt ELSE 0 END) AS thisYearVisitors,
+            SUM(cnt) AS totalVisitors
+        FROM ilg1004.login_stat_mem
+	</select>
+
+    <!-- 3. 실시간 접속자 명단 조회 (테이블3) - 최적화된 버전 -->
+    <!-- 서브쿼리를 윈도우 함수로 변경하여 성능 개선 -->
+    <select id="selectRealtimeUsers" resultType="com.healingsam.angeljournal.owner.adminsettings.useraggregate.dto.res.UserAggregateRealtimeUserRes">
+        SELECT
+            ll.login_ip AS ip,
+            CONCAT(
+                IFNULL(c1.code_value, ''),
+                CASE
+                    WHEN c1.code_value IS NOT NULL AND c3.code_value IS NOT NULL
+                    THEN ' '
+                    ELSE ''
+                END,
+                IFNULL(c3.code_value, '')
+            ) AS region,
+            sc.school_name AS schoolName,
+            CONVERT(
+                AES_DECRYPT(
+                    UNHEX(mb.member_name),
+                    '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+                )
+            USING utf8mb4) AS userName,
+            c2.code_value AS browser,
+            mb.using_menu AS currentPage
+        FROM (
+            SELECT 
+                ll.*,
+                ROW_NUMBER() OVER (PARTITION BY ll.member_id ORDER BY ll.idx DESC) as rn
+            FROM login_log ll
+            WHERE ll.login_dt >= DATE_SUB(NOW(), INTERVAL 1 DAY) -- 최근 1일 로그인 기록만 조회
+        ) ll
+        INNER JOIN member mb ON ll.member_id = mb.member_id 
+            AND mb.loginsts = 'Y' 
+            AND mb.dbsts = 'A'
+        INNER JOIN school sc ON mb.school_oid = sc.oid
+        LEFT JOIN commcode c1 ON c1.idx = ll.country_code_oid
+        LEFT JOIN commcode c2 ON c2.idx = ll.browser_code_oid
+        LEFT JOIN commcode c3 ON c3.idx = ll.region_code_oid
+        WHERE ll.rn = 1 -- 각 사용자의 최신 로그인 기록만
+        ORDER BY ll.login_dt DESC
+        LIMIT 1000 -- 최대 1000명으로 제한
+    </select>
+
+    <!-- 4. 일일 접속 집계 조회 (테이블4) -->
+    <select id="selectDailyLogs"
+        resultType="com.healingsam.angeljournal.owner.adminsettings.useraggregate.dto.res.UserAggregateDailyLogRes">
+       SELECT
+           d.dt AS date,
+           IFNULL(SUM(l.cnt), 0) AS visitorCount
+       FROM (
+                SELECT CURDATE() - INTERVAL 0 DAY AS dt
+                UNION ALL SELECT CURDATE() - INTERVAL 1 DAY
+                UNION ALL SELECT CURDATE() - INTERVAL 2 DAY
+                UNION ALL SELECT CURDATE() - INTERVAL 3 DAY
+                UNION ALL SELECT CURDATE() - INTERVAL 4 DAY
+                UNION ALL SELECT CURDATE() - INTERVAL 5 DAY
+                UNION ALL SELECT CURDATE() - INTERVAL 6 DAY
+                UNION ALL SELECT CURDATE() - INTERVAL 7 DAY
+                UNION ALL SELECT CURDATE() - INTERVAL 8 DAY
+            ) d
+                LEFT JOIN ilg1004.login_stat_mem l
+                          ON l.statdate = d.dt
+       GROUP BY d.dt
+       ORDER BY d.dt DESC;
+	</select>
+
+    <!-- 5. 실시간 접속자 목록 조회 (성별 정보 처리용) -->
+    <select id="selectRealtimeUserList" resultType="java.util.Map">
+        SELECT 
+            mb.bang_1004_member_oid as memberOid,
+            sc.region01,
+            sc.region02
+        FROM member mb
+        INNER JOIN school sc ON mb.school_oid = sc.oid
+        WHERE ((mb.login_dt IS NOT NULL AND mb.logout_dt IS NULL)
+            OR mb.loginsts = 'Y')
+          AND mb.dbsts = 'A'
+          AND mb.bang_1004_member_oid IS NOT NULL
+    </select>
+
+    <!-- 6. g5_member 테이블에서 성별 정보 조회 (크로스 스키마 대응) -->
+    <select id="selectGenderInfoByOids" resultType="java.util.Map">
+        SELECT 
+            mb_no as memberOid,
+            mb_sex as gender
+        FROM g5_member
+        WHERE mb_no IN
+        <foreach collection="memberOids" item="oid" open="(" separator="," close=")">
+            #{oid}
+        </foreach>
+    </select>
+
+</mapper>

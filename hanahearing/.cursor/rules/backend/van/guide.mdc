@@ -1,0 +1,106 @@
+---
+description: "VAN(NICE 카드 단말) 결제 허브 — Mapper·단말 응답 검증·sales_purchase_history 적재·타모듈(Sale·Experience·Repair) 진입점 요약"
+globs: "hanahearing_backend/**/van/**/*.java","hanahearing_backend/**/resources/mapper/van/**/*.xml"
+alwaysApply: false
+---
+
+# VAN 결제 (`com.hanahearing.van`) — 로직 요약 (L1)
+
+근거 코드: `com.hanahearing.van`, `mapper/van/RequestPaymentMapper.xml`. **`van` 패키지에는 REST 컨트롤러가 없음** — 단말 연동 요청 본문·응답 처리와 `sales_purchase_history` Mapper만 제공하고, 비즈니스 규칙은 **`SaleService` · `ExperienceService` · `RepairService`** 에서 실행된다.
+
+DB 테이블 목록은 [`tables.mdc`](tables.mdc).
+
+**세부 플로우**(판매·체험·수리 상태·금액 검증·SMS 등)는 각 도메인 정본으로 본다:
+
+- 판매 결제 API·상태 전이: [`backend/sale/guide.mdc`](../sale/guide.mdc)
+- 체험 결제·2차 분할·환불: [`backend/experience/guide.mdc`](../experience/guide.mdc)
+- 수리 결제·HQ 청구 연동: [`backend/repair/guide.mdc`](../repair/guide.mdc)
+
+---
+
+## 1. 패키지 구성
+
+| 클래스 | 역할 |
+|--------|------|
+| `RequestPaymentService` | `sales_purchase_history` 삽입·결제 라인 소프트 삭제(`is_deleted`, `cancelled_at`) 위임만 수행 (`@Transactional`) |
+| `RequestPaymentMapper` / `RequestPaymentMapper.xml` | `insertSalesPurchaseHistory`, `deleteSaleHistory` |
+| `RequestPaymentUtil` | 카드 단말 응답 `RequestPaymentReceiveData.statusCode` → 승인/취소별 `CommonException` 또는 `ExceptionCode`(NICE VAN 계열) |
+| `dto/model/*` | 단말 응답(`RequestPaymentReceiveData`), 매출 이력 삽입(`InsertSalesPurchaseHistoryData`), 결제 항목 표시(`PaymentItemData`), 요청 베이스(`RequestPaymentReqBase`, `CancelPaymentReqBase`) |
+
+---
+
+## 2. `RequestPaymentService` 메서드
+
+| 메서드 | 호출 Mapper | 반환값 의미 |
+|--------|-------------|-------------|
+| `insertSalesPurchaseHistory(InsertSalesPurchaseHistoryData)` | `insertSalesPurchaseHistory` | 호출부에서 **`result == 1`** 성공 가정 (`useGeneratedKeys` 후 영향 행수) |
+| `deleteSaleHistory(Long salesPurchaseHistoryId)` | `deleteSaleHistory` | 동일 |
+
+생성키: XML `useGeneratedKeys="true"` `keyProperty="salesPurchaseHistoryId"` — 예: `RepairService.processRepairPayment` 에서 삽입 직후 `insertSalesPurchaseHistoryData.getSalesPurchaseHistoryId()` 로 수리 행과 연결.
+
+---
+
+## 3. `InsertSalesPurchaseHistoryData`와 `ref_table_name`
+
+타 모듈이 넣는 대표값(코드 상 문자열 리터럴):
+
+| 도메인 | `ref_table_name` | `ref_table_pk` | 비고 |
+|--------|------------------|----------------|------|
+| 판매 | `"sale"` | `sale_id` | `type = 2`, `details = "판매"` (`SaleService.requestSalePayment`) |
+| 체험 | `"experience"` | `experience_id` | `type = 4`, `details = "체험"` (`ExperienceService.requestExperiencePayment`) |
+| 수리 | `"repair"` | `repair_id` | `type = 3`, `details = "수리"` (`RepairService.processRepairPayment`) |
+
+`payment_type`: **1 신용카드**, **2 현금**. 신용카드일 때만 단말 응답 검증을 탄다(아래 §4).
+
+---
+
+## 4. `RequestPaymentUtil` — 단말 `statusCode`
+
+입력: `RequestPaymentReceiveData`(필드 `statusCode`, `rejectMessage1`/`2`, …).
+
+승인/무응답 처리 시:
+
+- **`requestPaymentStatusCodeChecker`**: 결제 승인 플로우용 `ExceptionCode.NICE_VAN_*` 매핑.
+- **`cancelPaymentStatusCodeChecker`**: 취소 플로우용 별도 코드 세트(`NICE_VAN_FAILED_CANCEL_*`).
+
+공통 패턴:
+
+- `"", "1", "A"` → 통과.
+- `"B"` → `CommonException("E900000", rejectMessage1+rejectMessage2)`.  
+  NICE 스펙상 Reject Code **`B` = 거절**(망상취소·CATID 불일치 포함). 거절 문구는 전문 **메시지 I/II** 가변값 — 벤더 요약 [`docs/vendor/nice-van/reject-code-B.md`](../../../docs/vendor/nice-van/reject-code-B.md), 원본 변환 [`docs/vendor/nice-van/README.md`](../../../docs/vendor/nice-van/README.md).
+- `"0", "-1" … "-100"` 및 default → 타임아웃·포트·LRC·단말 타입 등 고정 코드로 매핑 (`RequestPaymentUtil` 스위치문이 정본). DLL 리턴코드와 Reject Code `B`는 별개 축.
+
+호출 타이밍(근거 메서드):
+
+| 서비스 | 결제 검증 | 취소 검증 |
+|--------|-----------|-----------|
+| `SaleService` | `requestSalePayment` — `paymentType == 1` 일 때만 | `cancelSalePayment` — `paymentType.equals("1")` 일 때만 |
+| `ExperienceService` | `requestExperiencePayment` 동일 | `cancelExperiencePayment` 동일 |
+| `RepairService` | `requestRepairPayment` 동일 | `cancelRepairPayment` 동일 |
+
+현금(`paymentType == 2`)은 단말 데이터 없이 통과 가능(`requestPaymentReceiveData` null 허용 패턴은 호출부별로 상이 — Repair 무상 시뮬 등은 Repair 가이드 참고).
+
+---
+
+## 5. 타 모듈에서의 `RequestPaymentService` 사용
+
+| 호출부 | 메서드 | 용도 |
+|--------|--------|------|
+| `SaleService` | `requestSalePayment`, `cancelSalePayment` | 결제·취소 후 `sale_status`·재고·고객·예약문자 |
+| `ExperienceService` | `requestExperiencePayment`, `cancelExperiencePayment` | 결제·취소 후 체험/판매 상태·재고·SMS |
+| `ExperienceService` | `refundExperience` | **선수금 0원·단일 0원 결제** 특례 시 `deleteSaleHistory` 직접 호출(단말 취소 검증 없음) |
+| `RepairService` | `processRepairPayment`, `processRepairPaymentCancel`(내부) | 수리 결제·취소 후 `repair` 금액·HQ 청구 연동 |
+
+프론트 전용 `/api/van` 엔드포인트는 없음. 결제 요청은 **`/api/sale/requestPayment`**, **`/api/experience/...`**, **`/api/repair/...`** 등 각 도메인 컨트롤러를 따른다.
+
+---
+
+## 6. `PaymentItemData` (조회 DTO)
+
+`payStatus`: **`false` = 결제 완료**, **`true` = 취소**(Mapper/서비스가 `sales_purchase_history.is_deleted` 등과 매핑). 금액 집계 시 취소 건 필터링은 각 서비스에서 `!isPayStatus()` 패턴으로 통일.
+
+---
+
+## 7. 테스트·연동 참고
+
+통합 테스트에서 `PaymentItemData`·단말 응답 모킹을 쓰는 예: `hanahearing_backend/src/test/java/com/hanahearing/payment/integration/` 하위.

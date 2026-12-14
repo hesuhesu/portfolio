@@ -1,0 +1,510 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.product.bulkupdate.mapper.ProductBulkUpdateMapper">
+
+	<sql id="productBulkUpdateListWhere">
+		<where>
+			<if test="status != null and status != ''">
+				AND b.status = #{status}
+			</if>
+			<if test="description != null and description != ''">
+				AND b.description ILIKE CONCAT('%', #{description}, '%')
+			</if>
+			<if test="keyword != null and keyword != ''">
+				AND EXISTS (
+					SELECT 1
+					FROM product_bulk_update_target t
+					LEFT JOIN product p ON p.product_id = t.product_id
+					LEFT JOIN manufacturer m ON m.manufacturer_id = p.manufacturer_id
+					WHERE t.product_bulk_update_id = b.product_bulk_update_id
+					AND (
+						t.product_name ILIKE CONCAT('%', #{keyword}, '%')
+						OR m.manufacturer_name ILIKE CONCAT('%', #{keyword}, '%')
+					)
+				)
+			</if>
+			<if test="startDate != null and startDate != ''">
+				AND (
+					CASE
+						WHEN b.execution_mode = 'SCHEDULED' THEN b.scheduled_at
+						ELSE COALESCE(b.started_at, b.created_at)
+					END
+				)::date <![CDATA[>=]]> #{startDate}::date
+			</if>
+			<if test="endDate != null and endDate != ''">
+				AND (
+					CASE
+						WHEN b.execution_mode = 'SCHEDULED' THEN b.scheduled_at
+						ELSE COALESCE(b.started_at, b.created_at)
+					END
+				)::date <![CDATA[<=]]> #{endDate}::date
+			</if>
+		</where>
+	</sql>
+
+	<select id="findProductBulkUpdateList"
+			resultType="com.hanahearing.product.bulkupdate.dto.response.ProductBulkUpdateListItemRes">
+		SELECT
+			b.product_bulk_update_id,
+			b.description,
+			b.total_count,
+			b.status,
+			b.created_at,
+			CASE
+				WHEN b.execution_mode = 'SCHEDULED' THEN b.scheduled_at
+				ELSE COALESCE(b.started_at, b.created_at)
+			END AS execution_at,
+			u.name AS requested_by_name,
+			<!-- 첫 대상 상품(또는 legacy job-level) 기간 — 목록 표시용 -->
+			COALESCE(
+				(
+					SELECT tf.field_value
+					FROM product_bulk_update_target_field tf
+					WHERE tf.product_bulk_update_target_id = (
+						SELECT t.product_bulk_update_target_id
+						FROM product_bulk_update_target t
+						WHERE t.product_bulk_update_id = b.product_bulk_update_id
+						ORDER BY t.product_bulk_update_target_id
+						LIMIT 1
+					)
+						AND tf.field_key = 'manufacturer_promotion_start_date'
+					LIMIT 1
+				),
+				(
+					SELECT f.field_value
+					FROM product_bulk_update_field f
+					WHERE f.product_bulk_update_id = b.product_bulk_update_id
+						AND f.field_key = 'manufacturer_promotion_start_date'
+					LIMIT 1
+				)
+			) AS manufacturer_promotion_start_date,
+			COALESCE(
+				(
+					SELECT tf.field_value
+					FROM product_bulk_update_target_field tf
+					WHERE tf.product_bulk_update_target_id = (
+						SELECT t.product_bulk_update_target_id
+						FROM product_bulk_update_target t
+						WHERE t.product_bulk_update_id = b.product_bulk_update_id
+						ORDER BY t.product_bulk_update_target_id
+						LIMIT 1
+					)
+						AND tf.field_key = 'manufacturer_promotion_end_date'
+					LIMIT 1
+				),
+				(
+					SELECT f.field_value
+					FROM product_bulk_update_field f
+					WHERE f.product_bulk_update_id = b.product_bulk_update_id
+						AND f.field_key = 'manufacturer_promotion_end_date'
+					LIMIT 1
+				)
+			) AS manufacturer_promotion_end_date,
+			COALESCE(
+				(
+					SELECT tf.field_value
+					FROM product_bulk_update_target_field tf
+					WHERE tf.product_bulk_update_target_id = (
+						SELECT t.product_bulk_update_target_id
+						FROM product_bulk_update_target t
+						WHERE t.product_bulk_update_id = b.product_bulk_update_id
+						ORDER BY t.product_bulk_update_target_id
+						LIMIT 1
+					)
+						AND tf.field_key = 'promotion_start_date'
+					LIMIT 1
+				),
+				(
+					SELECT f.field_value
+					FROM product_bulk_update_field f
+					WHERE f.product_bulk_update_id = b.product_bulk_update_id
+						AND f.field_key = 'promotion_start_date'
+					LIMIT 1
+				)
+			) AS promotion_start_date,
+			COALESCE(
+				(
+					SELECT tf.field_value
+					FROM product_bulk_update_target_field tf
+					WHERE tf.product_bulk_update_target_id = (
+						SELECT t.product_bulk_update_target_id
+						FROM product_bulk_update_target t
+						WHERE t.product_bulk_update_id = b.product_bulk_update_id
+						ORDER BY t.product_bulk_update_target_id
+						LIMIT 1
+					)
+						AND tf.field_key = 'promotion_end_date'
+					LIMIT 1
+				),
+				(
+					SELECT f.field_value
+					FROM product_bulk_update_field f
+					WHERE f.product_bulk_update_id = b.product_bulk_update_id
+						AND f.field_key = 'promotion_end_date'
+					LIMIT 1
+				)
+			) AS promotion_end_date
+		FROM product_bulk_update b
+		LEFT JOIN "user" u ON u.user_id = b.requested_by_user_id
+		<include refid="productBulkUpdateListWhere"/>
+		ORDER BY
+		<choose>
+			<when test="orderBy != null and orderBy != ''">
+				${orderBy}, b.product_bulk_update_id DESC
+			</when>
+			<otherwise>
+				b.created_at DESC, b.product_bulk_update_id DESC
+			</otherwise>
+		</choose>
+		LIMIT #{limit} OFFSET #{offset}
+	</select>
+
+	<select id="countProductBulkUpdateList" resultType="int">
+		SELECT COUNT(*)
+		FROM product_bulk_update b
+		<include refid="productBulkUpdateListWhere"/>
+	</select>
+
+	<select id="findProductBulkUpdateById"
+			resultType="com.hanahearing.domain.ProductBulkUpdate">
+		SELECT
+			b.product_bulk_update_id,
+			b.execution_mode,
+			b.scheduled_at,
+			b.status,
+			b.requested_by_user_id,
+			u.login_id AS requested_by_login_id,
+			u.name AS requested_by_name,
+			b.total_count,
+			b.success_count,
+			b.fail_count,
+			b.skip_count,
+			b.started_at,
+			b.completed_at,
+			b.description,
+			b.summary_message,
+			b.created_at,
+			b.updated_at
+		FROM product_bulk_update b
+		LEFT JOIN "user" u ON u.user_id = b.requested_by_user_id
+		WHERE b.product_bulk_update_id = #{productBulkUpdateId}
+	</select>
+
+	<select id="findFieldsByBulkUpdateId"
+			resultType="com.hanahearing.domain.ProductBulkUpdateField">
+		SELECT
+			product_bulk_update_field_id,
+			product_bulk_update_id,
+			field_key,
+			field_value,
+			value_type
+		FROM product_bulk_update_field
+		WHERE product_bulk_update_id = #{productBulkUpdateId}
+		ORDER BY product_bulk_update_field_id
+	</select>
+
+	<select id="findTargetsByBulkUpdateId"
+			resultType="com.hanahearing.domain.ProductBulkUpdateTarget">
+		SELECT
+			t.product_bulk_update_target_id,
+			t.product_bulk_update_id,
+			t.product_id,
+			t.product_code,
+			t.product_name,
+			m.manufacturer_name,
+			pc.category_name,
+			pl.platform_name,
+			p.can_subsidy,
+			<!-- 적용 전 가격 표시용: product 현재값 (PENDING=적용 전, SUCCESS 미변경 컬럼=적용 전) -->
+			p.product_name AS live_product_name,
+			p.hq_price,
+			p.ph_price,
+			p.franchise_price,
+			p.new_franchise_price,
+			p.special_price1,
+			p.special_price2,
+			p.promotion_price,
+			p.is_promotion AS promotion,
+			p.promotion_start_date,
+			p.promotion_end_date,
+			p.is_manufacturer_promotion AS manufacturer_promotion,
+			p.manufacturer_promotion_price,
+			p.manufacturer_promotion_start_date,
+			p.manufacturer_promotion_end_date,
+			t.status,
+			t.error_code,
+			t.error_message,
+			t.applied_at
+		FROM product_bulk_update_target t
+		LEFT JOIN product p ON p.product_id = t.product_id
+		LEFT JOIN manufacturer m ON m.manufacturer_id = p.manufacturer_id
+		LEFT JOIN product_category pc ON pc.product_category_id = p.category_id
+		LEFT JOIN platform pl ON pl.platform_id = p.platform_id
+		WHERE t.product_bulk_update_id = #{productBulkUpdateId}
+		ORDER BY t.product_bulk_update_target_id
+	</select>
+
+	<!-- SUCCESS 건: 적용 전 값은 change_log.before_value 우선 -->
+	<select id="findChangeLogsByBulkUpdateId"
+			resultType="com.hanahearing.domain.ProductBulkUpdateChangeLog">
+		SELECT
+			product_bulk_update_change_log_id,
+			product_bulk_update_id,
+			product_bulk_update_target_id,
+			product_id,
+			field_key,
+			before_value,
+			after_value,
+			created_at
+		FROM product_bulk_update_change_log
+		WHERE product_bulk_update_id = #{productBulkUpdateId}
+		ORDER BY product_bulk_update_target_id, product_bulk_update_change_log_id
+	</select>
+
+	<select id="findTargetFieldsByBulkUpdateId"
+			resultType="com.hanahearing.domain.ProductBulkUpdateTargetField">
+		SELECT
+			tf.product_bulk_update_target_field_id,
+			tf.product_bulk_update_target_id,
+			tf.field_key,
+			tf.field_value,
+			tf.value_type
+		FROM product_bulk_update_target_field tf
+		INNER JOIN product_bulk_update_target t
+			ON t.product_bulk_update_target_id = tf.product_bulk_update_target_id
+		WHERE t.product_bulk_update_id = #{productBulkUpdateId}
+		ORDER BY tf.product_bulk_update_target_id, tf.product_bulk_update_target_field_id
+	</select>
+
+	<insert id="insertProductBulkUpdateTarget" useGeneratedKeys="true"
+			keyProperty="productBulkUpdateTargetId" keyColumn="product_bulk_update_target_id">
+		INSERT INTO product_bulk_update_target (
+			product_bulk_update_id,
+			product_id,
+			product_code,
+			product_name,
+			status
+		) VALUES (
+			#{productBulkUpdateId},
+			#{productId},
+			#{productCode},
+			#{productName},
+			COALESCE(#{status}, 'PENDING')
+		)
+	</insert>
+
+	<insert id="insertProductBulkUpdateTargetFields">
+		INSERT INTO product_bulk_update_target_field (
+			product_bulk_update_target_id,
+			field_key,
+			field_value,
+			value_type
+		) VALUES
+		<foreach collection="fields" item="field" separator=",">
+			(
+				#{productBulkUpdateTargetId},
+				#{field.fieldKey},
+				#{field.fieldValue},
+				#{field.valueType}
+			)
+		</foreach>
+	</insert>
+
+	<insert id="insertProductBulkUpdate" useGeneratedKeys="true"
+			keyProperty="productBulkUpdateId" keyColumn="product_bulk_update_id">
+		INSERT INTO product_bulk_update (
+			execution_mode,
+			scheduled_at,
+			status,
+			requested_by_user_id,
+			description,
+			total_count,
+			created_at,
+			updated_at
+		) VALUES (
+			#{executionMode},
+			#{scheduledAt},
+			COALESCE(#{status}, 'PENDING'),
+			#{requestedByUserId},
+			#{description},
+			COALESCE(#{totalCount}, 0),
+			CURRENT_TIMESTAMP,
+			CURRENT_TIMESTAMP
+		)
+	</insert>
+
+	<insert id="insertProductBulkUpdateFields">
+		INSERT INTO product_bulk_update_field (
+			product_bulk_update_id,
+			field_key,
+			field_value,
+			value_type
+		) VALUES
+		<foreach collection="fields" item="field" separator=",">
+			(
+				#{productBulkUpdateId},
+				#{field.fieldKey},
+				#{field.fieldValue},
+				#{field.valueType}
+			)
+		</foreach>
+	</insert>
+
+	<insert id="insertProductBulkUpdateTargets">
+		INSERT INTO product_bulk_update_target (
+			product_bulk_update_id,
+			product_id,
+			product_code,
+			product_name,
+			status
+		) VALUES
+		<foreach collection="targets" item="target" separator=",">
+			(
+				#{productBulkUpdateId},
+				#{target.productId},
+				#{target.productCode},
+				#{target.productName},
+				COALESCE(#{target.status}, 'PENDING')
+			)
+		</foreach>
+	</insert>
+
+	<update id="updateProductBulkUpdateHeader">
+		UPDATE product_bulk_update
+		SET
+			scheduled_at = #{scheduledAt},
+			description = #{description},
+			updated_at = CURRENT_TIMESTAMP
+		WHERE product_bulk_update_id = #{productBulkUpdateId}
+	</update>
+
+	<update id="updateProductBulkUpdateTotalCount">
+		UPDATE product_bulk_update
+		SET
+			total_count = #{totalCount},
+			updated_at = CURRENT_TIMESTAMP
+		WHERE product_bulk_update_id = #{productBulkUpdateId}
+	</update>
+
+	<delete id="deleteFieldsByBulkUpdateId">
+		DELETE FROM product_bulk_update_field
+		WHERE product_bulk_update_id = #{productBulkUpdateId}
+	</delete>
+
+	<delete id="deleteTargetsByBulkUpdateId">
+		DELETE FROM product_bulk_update_target
+		WHERE product_bulk_update_id = #{productBulkUpdateId}
+	</delete>
+
+	<update id="cancelProductBulkUpdate">
+		UPDATE product_bulk_update
+		SET
+			status = 'CANCELLED',
+			updated_at = CURRENT_TIMESTAMP
+		WHERE product_bulk_update_id = #{productBulkUpdateId}
+	</update>
+
+	<select id="findDueScheduledBulkUpdateIds" resultType="long">
+		SELECT product_bulk_update_id
+		FROM product_bulk_update
+		WHERE status = 'PENDING'
+			AND execution_mode = 'SCHEDULED'
+			AND scheduled_at <![CDATA[<=]]> CURRENT_TIMESTAMP
+		ORDER BY scheduled_at ASC, product_bulk_update_id ASC
+		LIMIT #{limit}
+	</select>
+
+	<update id="claimProductBulkUpdateForProcessing">
+		UPDATE product_bulk_update
+		SET
+			status = 'PROCESSING',
+			started_at = CURRENT_TIMESTAMP,
+			updated_at = CURRENT_TIMESTAMP
+		WHERE product_bulk_update_id = #{productBulkUpdateId}
+			AND status = 'PENDING'
+	</update>
+
+	<update id="completeProductBulkUpdate">
+		UPDATE product_bulk_update
+		SET
+			status = #{status},
+			success_count = #{successCount},
+			fail_count = #{failCount},
+			skip_count = #{skipCount},
+			summary_message = #{summaryMessage},
+			completed_at = CURRENT_TIMESTAMP,
+			updated_at = CURRENT_TIMESTAMP
+		WHERE product_bulk_update_id = #{productBulkUpdateId}
+	</update>
+
+	<update id="markProductBulkUpdateFailed">
+		UPDATE product_bulk_update
+		SET
+			status = 'FAILED',
+			summary_message = #{summaryMessage},
+			completed_at = CURRENT_TIMESTAMP,
+			updated_at = CURRENT_TIMESTAMP
+		WHERE product_bulk_update_id = #{productBulkUpdateId}
+	</update>
+
+	<update id="updateTargetResult">
+		UPDATE product_bulk_update_target
+		SET
+			status = #{status},
+			error_code = #{errorCode},
+			error_message = #{errorMessage},
+			applied_at = #{appliedAt}
+		WHERE product_bulk_update_target_id = #{productBulkUpdateTargetId}
+	</update>
+
+	<update id="updateProductBulkFields">
+		UPDATE product
+		<set>
+			<if test="fields.product_name != null">product_name = #{fields.product_name},</if>
+			<if test="fields.hq_price != null">hq_price = #{fields.hq_price},</if>
+			<if test="fields.ph_price != null">ph_price = #{fields.ph_price},</if>
+			<if test="fields.franchise_price != null">franchise_price = #{fields.franchise_price},</if>
+			<if test="fields.new_franchise_price != null">new_franchise_price = #{fields.new_franchise_price},</if>
+			<if test="fields.special_price1 != null">special_price1 = #{fields.special_price1},</if>
+			<if test="fields.special_price2 != null">special_price2 = #{fields.special_price2},</if>
+			<if test="fields.promotion_price != null">promotion_price = #{fields.promotion_price},</if>
+			<if test="fields.is_promotion != null">is_promotion = #{fields.is_promotion},</if>
+			<if test="fields.promotion_start_date != null">promotion_start_date = #{fields.promotion_start_date},</if>
+			<if test="fields.promotion_end_date != null">promotion_end_date = #{fields.promotion_end_date},</if>
+			<if test="fields.is_manufacturer_promotion != null">is_manufacturer_promotion = #{fields.is_manufacturer_promotion},</if>
+			<if test="fields.manufacturer_promotion_price != null">manufacturer_promotion_price = #{fields.manufacturer_promotion_price},</if>
+			<if test="fields.manufacturer_promotion_start_date != null">manufacturer_promotion_start_date = #{fields.manufacturer_promotion_start_date},</if>
+			<if test="fields.manufacturer_promotion_end_date != null">manufacturer_promotion_end_date = #{fields.manufacturer_promotion_end_date},</if>
+			updated_at = CURRENT_DATE,
+		</set>
+		WHERE product_id = #{productId}
+			AND is_deleted = false
+	</update>
+
+	<insert id="insertProductBulkUpdateChangeLogs">
+		INSERT INTO product_bulk_update_change_log (
+			product_bulk_update_id,
+			product_bulk_update_target_id,
+			product_id,
+			field_key,
+			before_value,
+			after_value,
+			created_at
+		) VALUES
+		<foreach collection="logs" item="log" separator=",">
+			(
+				#{log.productBulkUpdateId},
+				#{log.productBulkUpdateTargetId},
+				#{log.productId},
+				#{log.fieldKey},
+				#{log.beforeValue},
+				#{log.afterValue},
+				CURRENT_TIMESTAMP
+			)
+		</foreach>
+	</insert>
+
+</mapper>

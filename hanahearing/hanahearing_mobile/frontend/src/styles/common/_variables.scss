@@ -1,0 +1,29 @@
+// vite.config.ts additionalData로 빌드 시 주입 (로컬 fallback: /)
+$vite-base-url: '/' !default;
+
+@function asset-url($path) {
+  @return url('#{$vite-base-url}#{$path}');
+}
+
+//색상 변수
+$primary-color: #3d72ff;
+$sub-color: #f1f5ff;
+$red-color: #fe6b6b;
+$green-color: #00d592;
+$btn-color1-hover-color: #0073ff;
+$btn-color1-disabled-color: rgba(44, 139, 255, 0.5);
+
+//폰트
+$font-size-large: 36px;
+$font-size-medium: 16px;
+$font-size-small: 13px;
+$font-kor: 'Pretendard', 'Noto Sans KR', sans-serif;
+
+// RN WebView 주입(--app-safe-*) + iOS env() fallback
+$app-safe-top: var(--app-safe-top, env(safe-area-inset-top, 0px));
+$app-safe-bottom: var(--app-safe-bottom, env(safe-area-inset-bottom, 0px));
+
+//너비, 높이
+$web-header-height: 60px;
+$web-footer-height: 50px;
+$web-contents-width: 1280px;

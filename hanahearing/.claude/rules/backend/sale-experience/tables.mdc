@@ -1,0 +1,44 @@
+---
+description: "판매·체험 통합 가이드용 — sale·experience Mapper XML에서 참조하는 DB 테이블 통합 목록"
+globs: "hanahearing_backend/**/sale/**/*.java","hanahearing_backend/**/experience/**/*.java","hanahearing_backend/**/customer/**/CustomerMiddle*.java","hanahearing_backend/**/resources/mapper/sale/**/*.xml","hanahearing_backend/**/resources/mapper/experience/**/*.xml"
+alwaysApply: false
+---
+
+# 판매·체험(sale-experience) — 테이블 참조 (통합)
+
+본 폴더는 **Java 패키지가 아니라** 통합 규칙용 디렉터리이다. 아래 목록은 **`mapper/sale/SaleMapper.xml`** 과 **`mapper/experience/ExperienceMapper.xml`** 에서 등장하는 테이블의 **합집합**이다. 모듈별 세부 행·쿼리 id는 각각 [`../sale/tables.mdc`](../sale/tables.mdc), [`../experience/tables.mdc`](../experience/tables.mdc) 를 정본으로 한다.
+
+## 테이블 목록
+
+| 테이블명 | 참조 Mapper | 용도(한 줄) |
+|----------|-------------|-------------|
+| customer | SaleMapper.xml, ExperienceMapper.xml | 고객·이름·연동 |
+| customer_phone_number | SaleMapper.xml | 대표 연락처 |
+| experience | ExperienceMapper.xml | 체험 마스터 |
+| experience_acceptance | ExperienceMapper.xml | 체험 동의(T) 본문 |
+| experience_detail | ExperienceMapper.xml | 체험 품목 |
+| experience_file | ExperienceMapper.xml | 체험 첨부·서명 등 |
+| franchise | SaleMapper.xml, ExperienceMapper.xml | 가맹점명 |
+| inventory | SaleMapper.xml, ExperienceMapper.xml | 재고·시리얼·상태 |
+| manufacturer | SaleMapper.xml | 제조사명 |
+| orders_item | SaleMapper.xml | 선결제–주문 품목 연결 |
+| platform | SaleMapper.xml | 선결제 목록 플랫폼명 |
+| product | SaleMapper.xml, ExperienceMapper.xml | 상품·카테고리·가격 |
+| product_category | SaleMapper.xml | 카테고리명 |
+| product_hearing_aid_detail | SaleMapper.xml | 선결제 보청기 상세 |
+| sale | SaleMapper.xml | 판매 마스터·상태·인도 |
+| sale_detail | SaleMapper.xml | 판매 품목·선결제 |
+| sale_file | SaleMapper.xml | 판매 인도 서명 파일 |
+| sales_purchase_history | SaleMapper.xml, ExperienceMapper.xml | VAN 매출입 이력(ref sale·experience) |
+| user | SaleMapper.xml, ExperienceMapper.xml | 담당자(`"user"`) |
+
+---
+
+## 코드 동기화 (근거)
+
+| 항목 | 내용 |
+|------|------|
+| 검증일 | 2026-04-18 |
+| Mapper 정본 | `hanahearing_backend/src/main/resources/mapper/sale/SaleMapper.xml`, `hanahearing_backend/src/main/resources/mapper/experience/ExperienceMapper.xml` |
+| 추출 기준 | 각 파일의 `FROM` / `JOIN` / `INSERT INTO` / `UPDATE` 및 서브쿼리 내 테이블명 |
+| 비고 | 고객 중간 카드용 조회는 `SaleMapper.getSaleForCustomerMiddleCard` 등 **동일 SaleMapper** 에 포함되어 있으며, 체험 카드는 `ExperienceMapper` 쪽 조회와 합쳐져 본 통합 목록과 일치한다. |

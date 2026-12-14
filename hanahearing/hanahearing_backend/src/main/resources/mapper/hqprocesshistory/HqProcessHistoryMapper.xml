@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.hqprocesshistory.mapper.HqProcessHistoryMapper">
+
+  <!-- 본부처리내역 목록 조회 -->
+  <select id="getHqProcessHistoryList">
+    SELECT
+    h.hq_process_history_id,
+    f.center_name,
+    CASE
+    WHEN h."type" = '1'  THEN '주문 처리'
+    WHEN h."type" = '2'  THEN '반품 처리'
+    WHEN h."type" = '3'  THEN '계정 승인'
+    WHEN h."type" = '4'  THEN '1:1문의 답변'
+    WHEN h."type" = '5'  THEN '청구서 처리'
+    ELSE ''
+    END AS type_name,
+    h.type,
+    h.franchise_id,
+    h.charge_id,
+    h.type_pk,
+    h.created_at,
+    u.name as charge_name
+
+    FROM hq_process_history h
+    LEFT JOIN franchise f ON f.franchise_id = h.franchise_id
+    LEFT JOIN "user" u on h.charge_id = u.user_id
+    <where>
+      <if test="fromDate != null and fromDate != ''">
+        AND h.created_at::date <![CDATA[>=]]> #{fromDate}::date
+      </if>
+      <if test="toDate != null and toDate != ''">
+        AND h.created_at::date <![CDATA[<=]]> #{toDate}::date
+      </if>
+
+      <if test="franchiseId != null and franchiseId != -1">
+        AND h.franchise_id = #{franchiseId}
+      </if>
+      <if test='type != null and type != "" and type != "0"'>
+        AND h.type = #{type}
+      </if>
+      <if test="chargeId != null">
+        AND h.charge_id = #{chargeId}
+      </if>
+    </where>
+    ORDER BY
+    <choose>
+      <when test="orderBy != null and orderBy != ''">
+        ${orderBy}
+      </when>
+      <otherwise>
+        h.created_at DESC, h.hq_process_history_id DESC
+      </otherwise>
+    </choose>
+    <if test="limit != null and offset != null">
+      LIMIT #{limit} OFFSET #{offset}
+    </if>
+  </select>
+
+  <select id="getHqProcessHistoryListCount">
+    SELECT
+        count(*)
+    FROM hq_process_history h
+    LEFT JOIN franchise f ON f.franchise_id = h.franchise_id
+    <where>
+      <if test="fromDate != null and fromDate != ''">
+        AND h.created_at::date <![CDATA[>=]]> #{fromDate}::date
+      </if>
+      <if test="toDate != null and toDate != ''">
+        AND h.created_at::date <![CDATA[<=]]> #{toDate}::date
+      </if>
+
+      <if test="franchiseId != null and franchiseId != -1">
+        AND h.franchise_id = #{franchiseId}
+      </if>
+      <if test='type != null and type != "" and type != "0"'>
+        AND h.type = #{type}
+      </if>
+      <if test="chargeId != null">
+        AND h.charge_id = #{chargeId}
+      </if>
+    </where>
+  </select>
+
+
+
+
+  <!-- 본부처리내역 등록 -->
+  <insert id="insertHqProcessHistory"
+    useGeneratedKeys="true"
+    keyProperty="hqProcessHistoryId">
+    INSERT INTO hq_process_history
+      (franchise_id, type, charge_id, type_pk, created_at)
+    VALUES
+      (#{franchiseId}, #{type}, #{chargeId}, #{typePk}, COALESCE(#{createdAt}, now()))
+  </insert>
+
+
+
+</mapper>

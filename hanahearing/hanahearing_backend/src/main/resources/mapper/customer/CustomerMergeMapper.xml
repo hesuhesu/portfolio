@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.customer.mapper.CustomerMergeMapper">
+
+
+	<select id="selectDuplicateCustomers">
+
+		WITH def_phone AS (
+		SELECT customer_id, number
+		FROM (
+		SELECT
+		customer_id,
+		number,
+		default_flag,
+		customer_phone_number_id,
+		ROW_NUMBER() OVER (
+		PARTITION BY customer_id
+		ORDER BY default_flag DESC NULLS LAST,
+		customer_phone_number_id ASC
+		) AS rn
+		FROM customer_phone_number
+		WHERE is_deleted = false
+		) t
+		WHERE rn = 1
+		),
+		-- 표시명: alias(TRIM 후 비어 있지 않으면) 우선, 아니면 name
+		dup_name AS (
+		SELECT display_name
+		FROM (
+		SELECT NULLIF(TRIM(COALESCE(NULLIF(TRIM(alias), ''), name)), '') AS display_name
+		FROM customer
+		WHERE is_active = true
+		AND franchise_id = #{franchiseId}
+		) t
+		-- 표시명 미입력(NULL/공백)은 이름 중복 판정에서 제외
+		WHERE display_name IS NOT NULL
+		GROUP BY display_name
+		HAVING COUNT(*) > 1
+		)
+
+		<!-- 이름 중복 그룹 (표시명 기준) -->
+		SELECT
+		c.customer_id,
+		c.name AS customer_name,
+		c.alias AS customer_alias,
+		dp.number AS phone_number,               -- 대표번호(없으면 첫 번호)
+		c.created_at,
+		c.birth,
+		(SELECT name FROM "user" u WHERE u.user_id = c.charge_user_id) AS charge_name,
+		NULLIF(TRIM(COALESCE(NULLIF(TRIM(c.alias), ''), c.name)), '') AS group_key
+		FROM customer c
+		LEFT JOIN def_phone dp ON dp.customer_id = c.customer_id
+		WHERE c.is_active = true
+		AND c.franchise_id = #{franchiseId}
+		AND NULLIF(TRIM(COALESCE(NULLIF(TRIM(c.alias), ''), c.name)), '') IS NOT NULL
+		<if test="keyword != null and keyword != ''">
+			AND (
+			c.name ILIKE ('%' || #{keyword} || '%')
+			OR c.alias ILIKE ('%' || #{keyword} || '%')
+			OR EXISTS (
+			SELECT 1
+			FROM customer_phone_number kp
+			WHERE kp.customer_id = c.customer_id
+			AND kp.is_deleted = false
+			AND kp.number ILIKE ('%' || #{keyword} || '%')
+			)
+			)
+		</if>
+		AND NULLIF(TRIM(COALESCE(NULLIF(TRIM(c.alias), ''), c.name)), '') IN (SELECT display_name FROM dup_name)
+
+		UNION ALL
+
+		<!-- 번호 중복 그룹 (표시명 기준 이름 중복 제외) -->
+		SELECT
+		c.customer_id,
+		c.name AS customer_name,
+		c.alias AS customer_alias,
+		dp.number AS phone_number,               -- 대표번호(없으면 첫 번호)
+		c.created_at,
+		c.birth,
+		(SELECT name FROM "user" u WHERE u.user_id = c.charge_user_id) AS charge_name,
+		p.number AS group_key                    -- 그룹키는 매칭된 번호 유지
+		FROM customer c
+		JOIN customer_phone_number p
+		ON p.customer_id = c.customer_id
+		AND p.is_deleted = false
+		LEFT JOIN def_phone dp
+		ON dp.customer_id = c.customer_id
+		WHERE c.is_active = true
+		AND c.franchise_id = #{franchiseId}
+		AND p.number IS NOT NULL
+		AND <![CDATA[ TRIM(p.number) <> '' ]]>
+		<if test="keyword != null and keyword != ''">
+			AND (c.name ILIKE ('%' || #{keyword} || '%') OR c.alias ILIKE ('%' || #{keyword} || '%') OR p.number ILIKE ('%' || #{keyword} || '%'))
+		</if>
+		-- 동일 번호를 여러 고객이 공유하는 경우만
+		AND EXISTS (
+		SELECT 1
+		FROM customer_phone_number p2
+		JOIN customer c2 ON c2.customer_id = p2.customer_id
+		WHERE p2.is_deleted = false
+		AND p2.number = p.number
+		AND p2.number IS NOT NULL
+		AND <![CDATA[ TRIM(p2.number) <> '' ]]>
+		AND c2.is_active = true
+		AND c2.franchise_id = #{franchiseId}
+		AND  c2.customer_id <![CDATA[<> ]]> c.customer_id
+		)
+		-- 표시명 기준 이름 중복은 위 SELECT에서 처리했으니 제외 (표시명 없으면 번호그룹 허용)
+		AND NOT EXISTS (
+		SELECT 1 FROM dup_name d
+		WHERE d.display_name = NULLIF(TRIM(COALESCE(NULLIF(TRIM(c.alias), ''), c.name)), '')
+		)
+
+		ORDER BY group_key, customer_name
+	</select>
+
+
+
+		<!-- 고객 보청기	-->
+
+	<update id="deactivateCustomer">
+		UPDATE customer
+		SET is_active = false
+		WHERE customer_id = #{customerId}
+	</update>
+
+	<update id="updateRemarks">
+		UPDATE customer
+		SET remarks = #{remarks}
+		WHERE customer_id = #{customerId}
+	</update>
+
+	<select id="selectById" >
+
+			SELECT
+				c.customer_id ,
+				c.franchise_id ,
+				c.code,
+				c.name,
+				c.alias,
+				c.type ,
+				c.email,
+				c.birth,
+				c.gender,
+				c.disability,
+				c.is_beneficiary ,
+				c.remarks,
+				c.referral_source ,
+				c.referral_source_detail ,
+				c.is_active AS isActive,
+				c.charge_user_id,
+				(select name from franchise f where f.franchise_id = c.franchise_id )as franchise_name,
+				(select name from "user" u where u.user_id = charge_user_id ) as charge_name
+			FROM customer c
+			WHERE customer_id = #{customerId}
+	</select>
+
+<!--	병합 시 FK 테이블 customer 변경 -->
+
+	<update id="updateAssistiveDeviceClaimFileCustomerIdByMerge">
+		UPDATE assistive_device_claim_file
+		SET customer_id = #{newCustomerId}
+		WHERE customer_id = #{oldCustomerId}
+	</update>
+
+
+	<update id="updateAudiogramCustomerIdByMerge">
+		UPDATE audiogram
+		SET customer_id = #{newCustomerId}
+		WHERE customer_id = #{oldCustomerId}
+	</update>
+
+
+	<update id="updateCallHistoryCustomerCustomerIdByMerge">
+		UPDATE call_history_customer_phone_number
+		SET customer_id = #{newCustomerId}
+		WHERE customer_id = #{oldCustomerId} AND
+		 call_history_customer_phone_number_id = #{callHistoryCustomerPhoneNumberId}
+	</update>
+
+
+	<update id="updateConsultationCustomerIdByMerge">
+		UPDATE consultation
+		SET customer_id = #{newCustomerId}
+		WHERE customer_id = #{oldCustomerId}
+	</update>
+
+
+	<update id="updateCustomerAddressCustomerIdByMerge">
+		UPDATE customer_address
+		SET customer_id = #{newCustomerId},
+		    default_flag = false
+		WHERE customer_id = #{oldCustomerId}
+	</update>
+
+
+	<update id="updateCustomerExtraInfoCustomerIdByMerge">
+		UPDATE customer_extra_info
+		SET customer_id = #{newCustomerId}
+		WHERE customer_id = #{oldCustomerId}
+	</update>
+
+
+	<update id="updateCustomerFileCustomerIdByMerge">
+		UPDATE customer_file
+		SET customer_id = #{newCustomerId}
+		WHERE customer_id = #{oldCustomerId}
+			AND file_type != '1'
+	</update>
+
+
+	<update id="updateCustomerHearingAidCustomerIdByMerge">
+		UPDATE customer_hearing_aid
+		SET customer_id = #{newCustomerId}
+		WHERE customer_id = #{oldCustomerId}
+	</update>
+
+
+	<update id="updateCustomerPhoneNumberCustomerIdByMerge">
+		UPDATE customer_phone_number
+		SET customer_id = #{newCustomerId},
+		    default_flag = false
+		WHERE customer_id = #{oldCustomerId}
+	</update>
+
+
+	<update id="updateCustomerTermsAgreementCustomerIdByMerge">
+		UPDATE customer_terms_agreement
+		SET customer_id = #{newCustomerId}
+		WHERE customer_id = #{oldCustomerId}
+	</update>
+
+
+	<update id="updateExperienceCustomerIdByMerge">
+		UPDATE experience
+		SET customer_id = #{newCustomerId}
+		WHERE customer_id = #{oldCustomerId}
+	</update>
+
+
+	<update id="updateHearingAidFittingBenefitClaimFileCustomerIdByMerge">
+		UPDATE hearing_aid_fitting_benefit_claim_file
+		SET customer_id = #{newCustomerId}
+		WHERE customer_id = #{oldCustomerId}
+	</update>
+
+
+	<update id="updateInsuranceAccessoryCustomerIdByMerge">
+		UPDATE insurance_accessory
+		SET customer_id = #{newCustomerId}
+		WHERE customer_id = #{oldCustomerId}
+	</update>
+
+
+	<update id="updateInsuranceDeviceCustomerIdByMerge">
+		UPDATE insurance_device
+		SET customer_id = #{newCustomerId}
+		WHERE customer_id = #{oldCustomerId}
+	</update>
+
+
+	<update id="updateRepairCustomerIdByMerge">
+		UPDATE repair
+		SET customer_id = #{newCustomerId}
+		WHERE customer_id = #{oldCustomerId}
+	</update>
+
+
+	<update id="updateReserveCustomerIdByMerge">
+		UPDATE reserve
+		SET customer_id = #{newCustomerId}
+		WHERE customer_id = #{oldCustomerId}
+	</update>
+
+
+	<update id="updateSaleCustomerIdByMerge">
+		UPDATE sale
+		SET customer_id = #{newCustomerId}
+		WHERE customer_id = #{oldCustomerId}
+	</update>
+
+
+</mapper>

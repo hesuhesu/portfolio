@@ -1,0 +1,28 @@
+---
+description: "일정 모듈에서 참조하는 DB 테이블 목록"
+globs: "hanahearing_backend/**/schedule/**/*.java","hanahearing_backend/**/resources/mapper/schedule/**/*.xml"
+alwaysApply: false
+---
+
+# 일정 — 테이블 참조
+
+본 모듈의 Mapper XML에서 참조하는 DB 테이블 목록입니다. (모듈 내 영향 범위 파악용)
+
+## 테이블 목록
+
+| 테이블명 | 참조 위치 | 용도(한 줄) |
+|----------|-----------|-------------|
+| call_history | ScheduleMapper.xml (getScheduleCalendar) | 일정 캘린더 콜 건수 |
+| franchise | ScheduleMapper.xml (getScheduleCalendar) | 콜 가맹점 필터 |
+| consultation | ScheduleMapper.xml (getScheduleCalendar) | 상담 일정 |
+| reserve | ScheduleMapper.xml (getScheduleCalendar) | 예약 일정 |
+| sale | ScheduleMapper.xml (getScheduleCalendar) | 판매 일정 |
+| repair | ScheduleMapper.xml (getScheduleCalendar) | 수리 일정 |
+| experience | ScheduleMapper.xml (getScheduleCalendar) | 체험 확정 판매일(`sale_at`, 집계상 `sale` 버킷) |
+
+### Mapper XML 검증 근거
+
+- **`getScheduleCalendar`**: 외곽 `FROM` 은 UNION 서브쿼리 → `GROUP BY date`·`COUNT(*) FILTER (WHERE source = …)`.
+  - **`call_history`**: `JOIN franchise`; 기간·가맹만 — **담당자(`userId` → `manager_id`) 필터 없음**.
+  - **`consultation` / `reserve` / `sale` / `repair` / `experience`**: 각각 `consultation_date`·`reserve_at`·`sale_date`·`repair_date`·`sale_at` + `getScheduleCalendarWhereFragment` (기간, 선택 `franchise_id`, 선택 `manager_id IN userId`).
+  - **`experience`**: 추가 **`sale_at IS NOT NULL`**; `source` 는 **`'sale'`** (판매 테이블과 동일 버킷).

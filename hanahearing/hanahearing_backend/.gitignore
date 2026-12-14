@@ -1,0 +1,44 @@
+HELP.md
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+### 로컬 일회성 코드 생성 스크립트 ###
+tmp_gen_*.mjs
+
+### prod 시크릿 암호화 스크립트 (평문/마스터키가 담길 수 있음) ###
+scripts/encrypt-prod-secrets.sh
+
+### Resources ###
+src/main/resources/static/
+/src/main/resources/mtls/client.crt
+/src/main/resources/mtls/client.key

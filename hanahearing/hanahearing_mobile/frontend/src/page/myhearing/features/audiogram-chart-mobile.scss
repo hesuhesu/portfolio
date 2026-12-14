@@ -1,0 +1,106 @@
+.audiogram-chart-mobile {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  &__canvas {
+    width: 100%;
+    height: 220px;
+  }
+
+  &__empty {
+    padding: 32px 12px;
+  }
+
+  &__legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 10px 18px;
+  }
+
+  &__legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #222;
+    line-height: 1.4;
+  }
+
+  &__symbol {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+
+    &--right-air {
+      border: 2.5px solid #ff5d5d;
+      border-radius: 50%;
+      background: #fff;
+      box-sizing: border-box;
+    }
+
+    &--left-air {
+      position: relative;
+
+      &::before,
+      &::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 14px;
+        height: 2.5px;
+        background: #42a5f5;
+        border-radius: 1px;
+      }
+
+      &::before {
+        transform: translate(-50%, -50%) rotate(45deg);
+      }
+
+      &::after {
+        transform: translate(-50%, -50%) rotate(-45deg);
+      }
+    }
+
+    &--right-bone {
+      width: 0;
+      height: 0;
+      border-top: 5px solid transparent;
+      border-bottom: 5px solid transparent;
+      border-right: 9px solid #ff5d5d;
+      background: transparent;
+    }
+
+    &--left-bone {
+      width: 0;
+      height: 0;
+      border-top: 5px solid transparent;
+      border-bottom: 5px solid transparent;
+      border-left: 9px solid #42a5f5;
+      background: transparent;
+    }
+
+    &--ff-s {
+      border: 2.5px solid #42a5f5;
+      border-radius: 50%;
+      background: #fff;
+      box-sizing: border-box;
+    }
+
+    &--ff-a {
+      border: 2.5px solid #ff5d5d;
+      border-radius: 50%;
+      background: #fff;
+      box-sizing: border-box;
+    }
+  }
+
+  &__hint {
+    margin: 0;
+  }
+}

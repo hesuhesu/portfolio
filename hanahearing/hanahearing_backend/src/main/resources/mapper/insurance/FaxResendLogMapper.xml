@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hanahearing.insurance.mapper.FaxResendLogMapper">
+
+    <resultMap id="FaxResendLogResultMap" type="com.hanahearing.domain.FaxResendLog">
+        <id property="faxResendLogId" column="fax_resend_log_id"/>
+        <result property="insuranceDocumentId" column="insurance_document_id"/>
+        <result property="franchiseId" column="franchise_id"/>
+        <result property="sendKey" column="send_key"/>
+        <result property="fileKeys" column="file_keys"/>
+        <result property="fileCount" column="file_count"/>
+        <result property="senderNumber" column="sender_number"/>
+        <result property="receiverNumber" column="receiver_number"/>
+        <result property="status" column="status"/>
+        <result property="transmittedAt" column="transmitted_at"/>
+        <result property="completedAt" column="completed_at"/>
+        <result property="errorMessage" column="error_message"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <!-- 재전송 로그 등록 -->
+    <insert id="insertLog" parameterType="com.hanahearing.domain.FaxResendLog">
+        INSERT INTO fax_resend_log (
+            insurance_document_id,
+            franchise_id,
+            send_key,
+            file_keys,
+            file_count,
+            sender_number,
+            receiver_number,
+            status,
+            transmitted_at,
+            created_by
+        ) VALUES (
+            #{insuranceDocumentId},
+            #{franchiseId},
+            #{sendKey},
+            #{fileKeys},
+            #{fileCount},
+            #{senderNumber},
+            #{receiverNumber},
+            #{status},
+            #{transmittedAt},
+            #{createdBy}
+        )
+          ON CONFLICT (send_key) DO UPDATE
+                                      SET file_keys = EXCLUDED.file_keys,
+                                      file_count = EXCLUDED.file_count,
+                                      sender_number = EXCLUDED.sender_number,
+                                      receiver_number = EXCLUDED.receiver_number,
+                                      status = EXCLUDED.status,
+                                      transmitted_at = EXCLUDED.transmitted_at,
+                                      completed_at = CASE
+                                      WHEN EXCLUDED.status IN ('COMPLETED', 'FAILED') THEN CURRENT_TIMESTAMP
+                                      ELSE fax_resend_log.completed_at
+        END
+    </insert>
+
+    <!-- 전송 상태 업데이트 -->
+    <update id="updateStatus">
+        UPDATE fax_resend_log
+        SET status = #{status},
+            completed_at = CASE 
+                WHEN #{status} IN ('COMPLETED', 'FAILED') THEN CURRENT_TIMESTAMP 
+                ELSE completed_at 
+            END,
+            error_message = #{errorMessage}
+        WHERE send_key = #{sendKey}
+    </update>
+
+    <!-- sendKey로 로그 조회 -->
+    <select id="findBySendKey" resultMap="FaxResendLogResultMap">
+        SELECT * FROM fax_resend_log
+        WHERE send_key = #{sendKey}
+    </select>
+
+    <!-- 보조기기 ID로 재전송 이력 조회 -->
+    <select id="findByinsuranceDocumentId" resultMap="FaxResendLogResultMap">
+        SELECT * FROM fax_resend_log
+        WHERE insurance_document_id = #{insuranceDocumentId}
+        ORDER BY transmitted_at DESC
+    </select>
+
+    <!-- 가맹점 ID로 재전송 이력 조회 -->
+    <select id="findByFranchiseId" resultMap="FaxResendLogResultMap">
+        SELECT * FROM fax_resend_log
+        WHERE franchise_id = #{franchiseId}
+        ORDER BY transmitted_at DESC
+    </select>
+
+    <!-- 최근 재전송 이력 조회 -->
+    <select id="findRecentLogs" resultMap="FaxResendLogResultMap">
+        SELECT * FROM fax_resend_log
+        ORDER BY transmitted_at DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- SENDING 상태 로그 조회 (전송 시점 5분 경과 건만, 스케줄러 동기화용) -->
+    <select id="findSendingLogsForSync" resultMap="FaxResendLogResultMap">
+        SELECT * FROM fax_resend_log
+        WHERE status = 'SENDING'
+          AND transmitted_at &lt; NOW() - INTERVAL '5 minutes'
+        ORDER BY transmitted_at ASC
+        LIMIT #{limit}
+    </select>
+
+</mapper>

@@ -1,0 +1,31 @@
+---
+description: 목록 테이블 컬럼 정렬 — 페이지네이션은 BE, 전량 조회는 FE
+globs: "hanahearing_frontend/src/page/**/list/**/*.tsx","hanahearing_frontend/src/page/**/management/**/*.tsx","hanahearing_frontend/src/common/component/table/**/*.tsx","hanahearing_frontend/src/common/utils/listSort.ts"
+alwaysApply: false
+---
+
+# 목록 테이블 정렬
+
+## 원칙
+
+| 목록 유형 | 정렬 |
+| --- | --- |
+| 페이지네이션 (`pageNo`/`limit`/`totalCount`) | BE `sortBy` + `sortDir` |
+| 전량 조회 | FE `clientSortRows` |
+
+## FE
+
+- 헤더: `common/component/table/SortableTh.tsx`
+- 유틸: `common/utils/listSort.ts` — `cycleListSortDir`, `parseListSortFromSearchParams`, `applyListSortToSearchParams`, `clientSortRows`
+- URL/검색파라미터 키: `sortBy`, `sortDir` (`asc`|`desc`). 정렬 변경 시 `pageNo=1`
+
+## BE
+
+- `PaginationReq`: `sortBy`, `sortDir`, hidden `orderBy`
+- `ListSortUtils.resolveOrderBy(sortBy, sortDir, whitelist, defaultOrderBy)`
+- Mapper: `ORDER BY ${orderBy}` — **화이트리스트만** Service에서 `orderBy` 세팅
+
+## 적용됨 (초기)
+
+- 고객 관리 `customer/management`
+- 판매 조회 `sales/management`

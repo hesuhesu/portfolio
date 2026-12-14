@@ -1,0 +1,35 @@
+---
+description: callManager 규칙 인덱스 (모듈별 mdc 진입점)
+globs:
+  - "callManager/callManager/**/*.cs"
+  - "callManager/callManager/**/*.json"
+  - "callManager/callManager/**/*.csproj"
+alwaysApply: false
+---
+
+# callManager 규칙 인덱스
+
+`callManager`는 WinForms + ASP.NET Core WebServer + KT COM + 서명패드 DLL이 결합된 구조다.
+작업 시 아래 모듈 규칙을 우선 적용한다.
+
+## 모듈별 규칙 파일
+
+- `boot-lifecycle.mdc`  
+  - `Program`, `LoginForm`, `LoginFormServices` 생명주기/공유 인스턴스 규칙
+- `ktcombridge.mdc`  
+  - `KTComBridge*` STA/COM 게이트 및 이벤트 처리 규칙
+- `event-manager.mdc`  
+  - `EventManager*` 이벤트 ID/활성 통화/정리 파이프라인 규칙
+- `web-api-hub.mdc`  
+  - `CallsController`, `SignatureController`, `CallEventHub` API/SignalR 계약
+- `local-recording-boundary.mdc`
+  - 로컬 녹음/AI 텍스트 파일 경계, 브라우저 접근 한계, 백엔드 업로드 책임
+- `signature-pad.mdc`  
+  - `SignaturePadBridge`, 이미지 변환, 임시파일 정리 규칙
+
+## 공통 금지 사항
+
+- `LoginForm`/WebServer 간 브리지 인스턴스 분리 금지
+- COM 메서드의 Controller 직접 호출 금지
+- 이벤트 타입 추가 시 EventManager/Hub/DTO 중 일부만 수정하는 부분 반영 금지
+- 민감정보(API Key, Password) 하드코딩/로그 원문 노출 금지

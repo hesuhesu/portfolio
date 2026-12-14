@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.healingsam.angeljournal.user.mytreatment.mapper.MyTreatmentMapper">
+
+    <select id="selectByOid">
+        SELECT *
+        FROM mytreatment
+        WHERE idx = #{oid}
+    </select>
+
+    <select id="selectByOidAndTreatmentNumber">
+        SELECT *
+        FROM mytreatment
+        WHERE idx = #{oid}
+          AND treat_no = #{treatmentNumber}
+    </select>
+
+    <select id="selectByTreatmentNumber">
+        SELECT *
+        FROM mytreatment
+        WHERE school_oid = #{schoolOid}
+          AND treat_no = #{treatmentNumber}
+    </select>
+
+    <!-- 최신 나의 처방 번호 조회 -->
+    <select id="selectMaxTreatNo"
+        resultType="com.healingsam.angeljournal.user.mytreatment.dto.res.MyTreatmentListNumRes">
+        SELECT MAX(treat_no) AS listnum
+        FROM ilg1004.mytreatment
+        WHERE school_oid = #{schoolOid}
+          AND dbsts = 'A'
+    </select>
+
+    <resultMap id="listMap"
+        type="com.healingsam.angeljournal.user.mytreatment.dto.res.MyTreatmentListRes"
+        autoMapping="true">
+        <id column="treat_no" property="treatNo"/>
+        <collection property="list"
+            ofType="com.healingsam.angeljournal.user.mytreatment.dto.res.MyTreatmentListRes$Info"
+            autoMapping="true">
+            <id column="oid" property="oid"/>
+        </collection>
+    </resultMap>
+
+    <!-- 나의 처방 리스트 조회 -->
+    <select id="selectMyTreatmentList" resultMap="listMap">
+	    SELECT m.idx AS oid,
+	           m.school_oid,
+	           m.treat_no,
+	           CASE
+	               WHEN m.symp_catcode IS NULL THEN (
+	                   SELECT c.code_value
+	                   FROM symptom s
+	                   JOIN commcode c ON c.category = 'SC' AND c.code = s.symp_catecode
+	                   WHERE s.school_oid = #{schoolOid}
+	                     AND s.dbsts = 'A'
+	                     AND s.symptom = m.symptom
+	                   LIMIT 1
+	               )
+	               ELSE (
+	                   SELECT code_value
+	                   FROM commcode
+	                   WHERE category = 'SC'
+	                     AND code = m.symp_catcode
+	               )
+	           END AS symptom_category,
+	           m.symp_catcode AS symptom_category_code,
+	           m.symptom AS symptom,
+	           m.treatment,
+	           m.treat_cd AS treatment_code,
+	           CASE WHEN m.medicine_oid IS NOT NULL THEN m.medicine_oid END AS medicine_oid
+	    FROM mytreatment m
+	    WHERE m.school_oid = #{schoolOid}
+	      AND m.dbsts = 'A'
+	      AND m.treat_no IN (
+	          SELECT treat_no
+	          FROM mytreatment
+	          WHERE school_oid = #{schoolOid}
+	            AND dbsts = 'A'
+	          <if test='treatmentNumber != null'>
+	              AND treat_no = #{treatmentNumber}
+	          </if>
+	          GROUP BY treat_no
+	          HAVING 1=1
+	          <if test='symptom != null and symptom != ""'>
+	              AND (
+	                  SUM(CASE WHEN symptom LIKE CONCAT('%', #{symptom}, '%') THEN 1 ELSE 0 END) > 0
+	                  OR
+	                  SUM(CASE WHEN treatment LIKE CONCAT('%', #{symptom}, '%') THEN 1 ELSE 0 END) > 0
+	              )
+	          </if>
+	          <if test='symptomCategoryCodeList != null and symptomCategoryCodeList.size > 0'>
+	              AND SUM(
+	                  CASE WHEN symp_catcode IN
+	                      <foreach collection="symptomCategoryCodeList" item="code" open="(" separator="," close=")">
+	                          #{code}
+	                      </foreach>
+	                  THEN 1 ELSE 0 END
+	              ) > 0
+	          </if>
+	      )
+	      AND (
+	          m.symp_catcode IS NOT NULL
+	          OR (m.treat_cd IS NOT NULL AND m.treatment IS NOT NULL)
+	          OR (m.medicine_oid IS NOT NULL AND m.treatment IS NOT NULL)
+	          OR m.symptom IS NOT NULL
+	      )
+	    ORDER BY treat_no, idx
+	</select>
+
+    <!-- 다음 treat_no 조회 -->
+    <select id="selectNextTreatNo" resultType="int">
+        SELECT IFNULL(MAX(treat_no) + 1, 1)
+        FROM ilg1004.mytreatment
+        WHERE school_oid = #{schoolOid}
+          AND dbsts = 'A'
+    </select>
+
+    <!-- 증상 code로 기초 저장 -->
+    <insert id="insertSymptomCode">
+        INSERT INTO ilg1004.mytreatment (school_oid, treat_no, symp_catcode)
+        SELECT #{schoolOid}, #{treatNo}, t.symp_catcode
+        FROM (
+            <foreach collection="list" item="i" separator="UNION ALL">
+                SELECT #{i} AS symp_catcode
+            </foreach>
+        ) t
+    </insert>
+
+    <!--  증상 oid 저장 -->
+    <insert id="insertSymptomOid">
+        INSERT INTO ilg1004.mytreatment (school_oid, treat_no, symptom_oid)
+        VALUES
+        <foreach collection="list" item="i" separator=",">
+            (#{schoolOid}, #{treatNo}, #{i})
+        </foreach>
+    </insert>
+
+    <insert id="insertSymptom">
+        INSERT INTO ilg1004.mytreatment (school_oid, treat_no, symptom)
+        VALUES (#{schoolOid}, #{treatNo}, #{symptom})
+
+    </insert>
+
+    <!--  약품 insert -->
+    <insert id="insertMedicine">
+        INSERT INTO ilg1004.mytreatment (school_oid, treat_no, medicine_oid, treatment)
+        VALUES (#{schoolOid}, #{treatNo}, #{medicineOid}, #{treatment})
+    </insert>
+
+    <!-- 치료코드 insert -->
+    <insert id="insertTreatmentCode">
+        INSERT INTO ilg1004.mytreatment (school_oid, treat_no, treat_cd, treatment)
+        VALUES (#{schoolOid}, #{treatNo}, #{treatCd}, #{treatment})
+    </insert>
+
+    <select id="checkSymptomCategoryValid" resultType="Boolean">
+        SELECT (SELECT GROUP_CONCAT(DISTINCT symp_catcode ORDER BY symp_catcode)
+                FROM mytreatment
+                WHERE school_oid = #{schoolOid}
+                  AND treat_no = #{treatNo}) =
+               (SELECT GROUP_CONCAT(DISTINCT s.symp_catecode ORDER BY s.symp_catecode)
+                FROM mytreatment m
+                         JOIN symptom s
+                              ON m.symptom = s.symptom
+                                  AND s.school_oid = #{schoolOid}
+                WHERE m.school_oid = #{schoolOid}
+                  AND m.treat_no = #{treatNo}) AS is_equal
+    </select>
+
+    <insert id="insertMyTreatment" keyProperty="idx" useGeneratedKeys="true">
+        INSERT INTO mytreatment(school_oid, treat_no, symp_catcode, symptom, treat_cd, medicine_oid,
+                                treatment, regist_dt, update_dt, dbsts)
+        VALUES (#{schoolOid}, #{treatNo}, #{sympCatcode}, #{symptom}, #{treatCd}, #{medicineOid},
+                #{treatment}, NOW(), NOW(), 'A')
+    </insert>
+
+    <update id="updateTreatNo">
+        UPDATE mytreatment
+        SET treat_no = #{treatNo}
+        WHERE idx IN
+        <foreach collection="list" item="i" open="(" close=")" separator=",">
+            #{i}
+        </foreach>
+    </update>
+
+    <delete id="deleteMyTreatmentSchool">
+        DELETE
+        FROM ilg1004.mytreatment
+        WHERE school_oid = #{schoolOid}
+          AND treat_no = #{treatmentNumber}
+--           AND symp_catcode IS NULL
+    </delete>
+
+    <delete id="deleteMyTreatment">
+        DELETE
+        FROM ilg1004.mytreatment
+        WHERE idx = #{oid}
+          AND treat_no = #{treatmentNumber}
+    </delete>
+
+    <delete id="deleteList">
+        DELETE
+        FROM ilg1004.mytreatment
+        WHERE school_oid = #{schoolOid} AND treat_no IN
+        (
+        <foreach collection="list" item="i" separator=",">
+            #{i}
+        </foreach>
+        )
+    </delete>
+
+    <delete id="deleteSymptomCategory">
+        DELETE
+        FROM mytreatment
+        WHERE treat_no = #{treatNo}
+          AND school_oid = #{schoolOid}
+          AND symp_catcode = #{symptomCategoryCode}
+    </delete>
+
+</mapper>

@@ -1,0 +1,45 @@
+{
+  "projectName": "씨티엘",
+  "frontendDir": "straumann_frontend",
+  "backendDir": "straumann_backend",
+  "deployDir": "deploy",
+  "frontendBuildScript": "build:prod",
+  "outDir": "산출물",
+  "specUrl": "http://localhost:9744/ctl/v3/api-docs",
+  "providers": [
+    { "id": "api", "enabled": true },
+    {
+      "id": "erd",
+      "enabled": true,
+      "options": { "schemaSource": "auto" }
+    },
+    {
+      "id": "table",
+      "enabled": true,
+      "options": { "schemaSource": "auto" }
+    },
+    { "id": "stack", "enabled": true },
+    { "id": "error", "enabled": true },
+    { "id": "portal", "enabled": true },
+    {
+      "id": "tech",
+      "enabled": false,
+      "options": {
+        "sources": [
+          "{frontendDir}/src/CODEBASE-GUIDE.md",
+          "{frontendDir}/src/scripts/generate-api-layer-manual.md",
+          "{frontendDir}/src/scripts/README.md",
+          ".github/copilot-instructions.md",
+          ".cursor/rules/*.mdc"
+        ]
+      }
+    },
+    { "id": "screen", "enabled": false },
+    { "id": "api-diff", "enabled": false },
+    { "id": "api-coverage", "enabled": false },
+    { "id": "mapper-spec", "enabled": false },
+    { "id": "env", "enabled": false },
+    { "id": "deploy", "enabled": false },
+    { "id": "hooks", "enabled": false }
+  ]
+}

@@ -1,0 +1,69 @@
+/* AI 미체크 사유 — 체크리스트 행 옆 알약 버튼 + 넓은 사유 팝오버 */
+
+/* 전역 button 규칙(15px, radius 5px)을 덮어 스크린샷처럼 납작한 필 형태를 만든다. */
+button.sj-ai-fail-reason-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 10px 0 8px;
+  margin: 0;
+  flex-shrink: 0;
+  border: 1px solid #d0d5dd;
+  border-radius: 16px;
+  background-color: #fff;
+  color: #475467;
+  font-size: 12px;
+  line-height: 1;
+  font-family: 'Pretendard-Medium', sans-serif;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  box-shadow: none;
+  cursor: default;
+}
+
+button.sj-ai-fail-reason-btn:hover,
+button.sj-ai-fail-reason-btn:focus {
+  background-color: #f9fafb;
+  border-color: #c5cbd4;
+  color: #344054;
+}
+
+button.sj-ai-fail-reason-btn:focus-visible {
+  outline: 2px solid #98a2b3;
+  outline-offset: 1px;
+}
+
+.sj-ai-fail-reason-btn__icon {
+  display: block;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: #667085;
+}
+
+/* body에 붙는 팝오버 기본 max-width(276px)를 풀어 사유 문장이 한눈에 보이게 한다. */
+.popover.sj-ai-fail-reason-popover {
+  --bs-popover-max-width: 560px;
+  max-width: 560px;
+  min-width: 480px;
+}
+
+.popover.sj-ai-fail-reason-popover .popover-body {
+  max-width: 560px;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #344054;
+  white-space: pre-wrap;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.sj-ai-fail-reason-popover__time {
+  color: #667085;
+  font-size: 12px;
+  line-height: 1.4;
+}

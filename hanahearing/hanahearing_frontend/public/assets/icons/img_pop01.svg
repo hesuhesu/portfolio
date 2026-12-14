@@ -1,0 +1,10 @@
+<svg id="img_pop01" xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28">
+  <g id="타원_3" data-name="타원 3" fill="#fffcf5" stroke="#ffefc2" stroke-width="1">
+    <circle cx="14" cy="14" r="14" stroke="none"/>
+    <circle cx="14" cy="14" r="13.5" fill="none"/>
+  </g>
+  <g id="그룹_8500" data-name="그룹 8500" transform="translate(13 8)">
+    <circle id="타원_4" data-name="타원 4" cx="1" cy="1" r="1" transform="translate(0 11)" fill="#ffbf00"/>
+    <rect id="사각형_17202" data-name="사각형 17202" width="2" height="9" rx="1" fill="#ffbf00"/>
+  </g>
+</svg>

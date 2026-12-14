@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.healingsam.angeljournal.user.symptom.mapper.SymptomMapper">
+
+    <!--  특정 증상계통에 속한 증상 종류 조회(학교별)  -->
+    <select id="selectBySchoolAndSC">
+        SELECT oid,
+               (SELECT idx
+                FROM commcode
+                WHERE code = #{symptomCategoryCode}
+                  AND category = 'SC') AS commcode_oid,
+               school_oid,
+               symp_catecode           AS symptom_category_code,
+               symptom,
+               order_num
+        FROM symptom
+        WHERE school_oid = #{schoolOid}
+          AND symp_catecode = #{symptomCategoryCode}
+          AND dbsts = 'A'
+        ORDER BY order_num
+    </select>
+
+    <select id="selectListByOid">
+        SELECT * from symptom
+        WHERE oid IN
+        <foreach collection="list" item="i" open="(" close=")" separator=",">
+            #{i}
+        </foreach>
+    </select>
+
+    <select id="selectByOidAndSchool">
+        SELECT *
+        FROM symptom
+        WHERE school_oid = #{schoolOid}
+          AND oid = #{oid}
+          AND dbsts = 'A'
+    </select>
+
+    <select id="selectBySchool">
+        SELECT *
+        FROM symptom
+        WHERE school_oid = #{schoolOid}
+          AND dbsts = 'A'
+    </select>
+
+    <select id="selectBaseSymptom">
+        SELECT *
+        FROM symptom
+        WHERE school_oid = 0
+          AND oid = #{oid}
+          AND symp_catecode = #{symptomCategoryCode}
+          AND dbsts = 'A'
+    </select>
+
+    <select id="selectByAll">
+        SELECT oid,
+               (SELECT idx
+                FROM commcode
+                WHERE code = #{symptomCategoryCode}
+                  AND category = 'SC') AS commcode_oid,
+               school_oid,
+               symp_catecode           AS symptom_category_code,
+               symptom
+        FROM symptom
+        WHERE symp_catecode = #{symptomCategoryCode}
+          AND oid = #{oid}
+          AND symptom = #{symptom}
+          AND dbsts = 'A'
+    </select>
+
+    <select id="selectBySchoolOidAndCateCode">
+        SELECT *
+        FROM symptom
+        WHERE school_oid = #{schoolOid}
+          ANd symp_catecode = #{symptomCategoryCode}
+    </select>
+
+    <resultMap id="listMap" type="com.healingsam.angeljournal.user.symptom.dto.res.SymptomListRes">
+        <id column="symp_catecode" property="symptomCategoryCode"/>
+        <result column="symptom_category" property="symptomCategory"/>
+        <result column="school_oid" property="schoolOid"/>
+        <collection
+            ofType="com.healingsam.angeljournal.user.symptom.dto.res.SymptomListRes$SymptomList"
+            property="list">
+            <id column="oid" property="oid"/>
+            <result column="symptom" property="symptom"/>
+            <result column="order_num" property="orderNum"/>
+        </collection>
+    </resultMap>
+
+    <select id="selectSchoolSymptomList" resultMap="listMap">
+        SELECT c.code       AS symp_catecode,
+               c.code_value AS symptom_category,
+               s.oid,
+               s.school_oid AS school_oid,
+               s.order_num,
+               s.symptom
+        FROM commcode c
+                 LEFT JOIN symptom s
+                           ON s.symp_catecode = c.code
+                               AND s.school_oid = #{listForSchoolOid}
+                               AND s.dbsts = 'A'
+        WHERE c.category = 'SC'
+        ORDER BY c.code, s.order_num
+    </select>
+
+    <select id="existsBaseSymptom" resultType="boolean">
+        SELECT COUNT(*) > 0
+        FROM symptom
+        WHERE school_oid = #{schoolOid}
+          AND dbsts = 'A'
+    </select>
+
+    <select id="noSymptomSchoolList">
+        select s.oid
+        from school s
+                 left join symptom m on
+            s.oid = m.school_oid and m.dbsts = 'A'
+        group by s.oid
+        having count(m.oid) = 0;
+    </select>
+
+    <!--  기본 증상 복사  -->
+    <insert id="insertBaseSymptom">
+        INSERT INTO symptom(school_oid, symp_catecode, order_num, symptom, dbsts)
+        SELECT #{schoolOid}, symp_catecode, order_num, symptom, dbsts
+        FROM symptom
+        WHERE school_oid = 0
+          AND dbsts = 'A'
+    </insert>
+
+    <insert id="insertSymptomDetail" useGeneratedKeys="true" keyProperty="oid">
+        INSERT INTO symptom(school_oid, symp_catecode, order_num, symptom, dbsts)
+        VALUES (#{schoolOid}, #{sympCatecode}, #{orderNum}, #{symptom}, 'A')
+    </insert>
+
+    <insert id="insertSymptomDetailBatch" useGeneratedKeys="true" keyProperty="oid">
+        INSERT INTO symptom(school_oid, symp_catecode, order_num, symptom, dbsts)
+        VALUES
+        <foreach collection="list" item="i" separator=",">
+            (#{i.schoolOid}, #{i.sympCatecode}, #{i.orderNum}, #{i.symptom}, 'A')
+        </foreach>
+    </insert>
+
+    <update id="updateSymptomDetail">
+        UPDATE symptom
+        SET order_num = #{orderNum},
+            symptom   = #{symptom}
+        WHERE school_oid = #{schoolOid}
+          AND oid = #{oid}
+    </update>
+
+    <delete id="deleteByOidAndSchool">
+        DELETE
+        FROM symptom
+        WHERE oid = #{oid}
+          AND school_oid = #{schoolOid}
+    </delete>
+
+    <delete id="deleteAnotherSymptom">
+        DELETE FROM symptom
+        WHERE school_oid = #{schoolOid} AND symp_catecode =#{category} AND oid NOT IN
+        <foreach collection="list" item="i" open="(" separator="," close=")">
+            #{i}
+        </foreach>
+    </delete>
+
+    <delete id="deleteBySC">
+        DELETE
+        FROM symptom
+        WHERE school_oid = #{schoolOid}
+          AND symp_catecode = #{symptomCategoryCode}
+    </delete>
+
+</mapper>

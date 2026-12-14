@@ -1,0 +1,151 @@
+---
+description: Flyway V202604* 서비스여정·인접 마이그레이션 파일 인덱스(경로 정본, 삭제 버전 안내)
+alwaysApply: false
+---
+
+# Flyway 메모 — `V202604*` (서비스 여정 블록)
+
+## 정본 디렉터리
+
+`hanahearing_backend/src/main/resources/db/migration/`
+
+## 현재 저장소에 있는 파일 (에이전트·검색 인덱싱용)
+
+| 파일                                                              | 역할                                                                                                                                                                                                                                                                   |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `V202604100001__create_service_journey_core_tables.sql`           | 서비스 여정 코어 DDL 한 번에 정의. `journey_step.started_at`·`force_complete_reason`, `service_journey_file`+백필, `rule_type`·`rule_param_int`( `rule_json` 없음 ), `customer_journey_focus.focus_experience_id/focus_sale_id` 이중 대표 포함. **ALTER/UPDATE 없음.** |
+| `V202604100002__seed_service_journey_checklist_template.sql`      | 체크리스트 템플릿 시드 + **`customer_k_ioi_ha` DDL**(구 230001+240001) + 스텝12·스텝8 `journey_step_item` 보정. K-APHAB **부록=step8**·**post=step12** 로 직접 시드(신규 설치). 시드는 `ON CONFLICT DO NOTHING`, 이후 블록은 업그레이드용. **기존 DB 이관은 `V202607020002`(부록)·`V202607020003`(post).**                                                |
+| `V202604120002__customer_k_aphab_form_a_sms.sql`                  | `customer_k_aphab_form_a` 테이블 생성.                                                                                                                                                                                                                                 |
+| `V202604210001__update_step10_wearing_fit_checklist_template.sql` | 스텝10 「착용검사」 체크리스트 5항목 교체(구 템플릿 soft-delete, 활성 `journey_step_item` 시드).                                                                                                                                                                       |
+| `V202604250001__customer_k_aphab_benefit_profile_step2.sql`       | `customer_k_aphab_benefit_profile` DDL만(q Wo/W + `early_consult_json` / `early_consult_complete` + PDF 메타). 체크리스트 시드는 `V202604100002`에 통합.                                                                                                               |
+| `V202604260001__customer_k_aphab_benefit_early_consult.sql`       | 구 환경(초기 `V202604250001`에 early 컬럼 없이 적용된 DB)용: `early_consult_json` / `early_consult_complete` **`ADD COLUMN IF NOT EXISTS`** (최신 통합 DDL이면 no-op).                                                                                                 |
+| `V202607020002__move_kaphab_benefit_profile_step2_to_step8.sql`   | **기존 DB용**: K-APHAB 청각편익 부록(24문항) 템플릿 `step2→8`(rule `..._STEP2_COMPLETE→..._STEP8_COMPLETE`, `sort_order=6`) UPDATE + 구 step2 `journey_step_item` 삭제 + step8 재삽입. 신규 설치에선 no-op.                                                                          |
+| `V202607020003__move_k_aphab_post_step10_to_step12.sql`           | **기존 DB용**: K-APHAB post(48칸) 템플릿 `step10→12`(rule `..._STEP10_POST_COMPLETE→..._STEP12_POST_COMPLETE`, `sort_order=15`) UPDATE + 구 step10 `journey_step_item` 삭제 + step12 재삽입. 신규 설치에선 no-op.                                                                     |
+
+## 통합·삭제됨 (저장소에 없음 — 인덱싱 금지)
+
+아래 버전은 **`V202604100001` / `V202604100002`에 흡수**되었거나 대체됨. 문서·규칙·플랜에 남아 있으면 **현재 경로로 교정**할 것.
+
+- `V202604160001__step5_step6_checklist_template_realign.sql`
+- `V202604170001__service_journey_allow_dual_anchors.sql`
+- `V202604180001__add_journey_step_force_complete_reason.sql`
+- `V202604180002__update_step7_checklist_template.sql`
+- `V202604180003__update_step8_wearing_checklist_template.sql`
+- `V202604190001__update_step9_record_consult_checklist_template.sql`
+- `V202604200001__service_journey_file_for_common_file_mapper.sql`
+- `V202604210001__update_step10_wearing_fit_checklist_template.sql`
+- `V202604100003__service_journey_common_anchor.sql`
+- `V202604110001__journey_step_started_at.sql`
+- `V202604110002__step1_journey_checklist_realign.sql`
+- `V202604120001__step2_kaphab_checklist_realign.sql`
+- `V202604140001__step3_step4_audiogram_checklist_realign.sql`
+- `V202604150001__journey_checklist_rule_type_columns.sql`
+- `V202604150002__journey_checklist_rule_type_seed_convention.sql`
+- `V202604230001__update_step12_long_term_care_checklist_template.sql` — 내용 `V202604100002`로 통합.
+- `V202604240001__add_pdf_meta_customer_k_ioi_ha.sql` — 컬럼은 `customer_k_ioi_ha` CREATE에 포함되어 삭제.
+- `V202604260002__k_aphab_post_checklist_step10.sql` — 내용 `V202604100002`로 통합.
+
+## 상세 API·reconcile·rule_type 계약
+
+- `.cursor/rules/patient-journey/service-journey-implementation.mdc` (§5 프론트 도메인 저장 → `serviceJourney` 쿼리 무효화, §8 오디오그램·rule_type)
+- `.cursor/rules/rules-index.mdc` — patient-journey 행
+- Frontend Jest 단위 테스트(invalidateQueries·CRA): `.cursor/rules/memory/session-memory-frontend-jest.mdc`
+
+## 여정 포커스 이중 대표 + 구간 복원 규칙 (2026-04-23 반영)
+
+- 저장 스키마: `customer_journey_focus`는 `focus_experience_id`, `focus_sale_id`를 각각 저장(둘 다 nullable).
+- 제약:
+  - 판매 대표 단독(`saleId != null && experienceId == null`)은 서버에서 `E000049(INVALID_REQUEST)`로 차단.
+  - 체험 대표 단독은 허용.
+- 복원 원칙(`ServiceJourneyFocusTransitionUseCase.putJourneyFocus`):
+  - 체험 단독(A): 스텝 6~12를 **체험 단독 헤더** 이력(`selectLatestJourneyHistoryExperienceOnly` — `sale_id IS NULL` 아카이브만)으로 복원. (`selectLatestJourneyHistoryByExperience`는 동일 `experience_id`의 AA 스냅샷이 최신이 되어 판매 진행이 남는 버그가 있었음)
+  - 판매 포함(AA/BA): 스텝6은 위와 동일 **체험 단독** 이력, 스텝7~12는 판매 이력(`selectLatestJourneyHistoryBySale`)으로 분리 복원.
+  - 진행률 재계산은 최종 앵커(sale_id, experience_id) 기준으로 `rebuildJourneyProgress` 수행.
+- 참고: 포커스 이중화 전환용 별도 마이그레이션(`...customer_journey_focus_dual_anchor.sql`)은 삭제되고 코어 DDL로 통합됨.
+
+## 스텝7 체크리스트 계약(2026-04-14 반영)
+
+- 템플릿(시드/업그레이드 기준):
+  - 1번 `결제 완료` → `PAYMENT_COMPLETED_BY_CONTEXT`, `required_yn=true`, `allow_manual_yn=false`, `points=1`
+  - 2번 `판매계약서, 인도완료증 서명` → `STEP7_SIGNED_DOCS_BY_CONTEXT`, `allow_manual_yn=false`, `points=1`
+  - 3번 `판매계약서, 인도완료증 전달` → `MANUAL_ONLY`, `allow_manual_yn=true`, `points=3`
+- 자동판정:
+  - 1번 결제 완료: `SALE=sale_status='PAID'`, `EXPERIENCE=sale_at IS NOT NULL`
+  - 2번 서명: `SALE=(계약서 서명 + DELIVERY_SIGNATURE)`, `EXPERIENCE=(sale_at + DELIVER 파일)`
+- API 응답 체크리스트 item DTO는 `allowManualYn`, `ruleType`를 포함해 프론트에서 자동/수동 토글 정책을 직접 분기한다.
+
+## 스텝8 착용 체크리스트 계약(2026-04-14 반영)
+
+- 마이그레이션:
+  - `V202604100002__seed_service_journey_checklist_template.sql` STEP 8 구간(12개 항목).
+  - (구버전) 기존 `step_no=8` 활성 템플릿 soft-delete 후 insert 하던 별도 파일은 `V202604100002` 최종 시드에 통합됨.
+- 정책:
+  - 전 항목 `rule_type='MANUAL_ONLY'`, `allow_manual_yn=true`로 수동 체크.
+  - `기록상담 예약`은 스텝9 의미를 갖더라도 현재 정책상 수동체크 항목으로 유지.
+  - `하나케어(본인/보호자) 앱 활성화 및 Trial(EMA, 첫 착용 가이드) 인증`만 `required_yn=true`.
+  - 해당 항목은 점수 미부여 케이스로 `points=0` 사용(DB `points NOT NULL` 제약 대응).
+- 시드 동기화:
+  - `V202604100002__seed_service_journey_checklist_template.sql`의 STEP 8 구간을 동일 12개 구성으로 갱신.
+- 프론트 표시명:
+  - `hanahearing_frontend/src/page/customer/detail/middle/features/serviceJourney/serviceJourneyStepMeta.ts`
+  - Step 8 제목 `초기피팅` → `착용`.
+
+## 오디오그램 default 조회 계약(현재 코드 기준)
+
+- `GET /api/customer/{customerId}/audiogram/default` 의 "default"는 `audiogram.default_flag`가 아니라 **`inspect_dt DESC LIMIT 1`**(최신 검사일 1건) 의미다.
+- 서비스여정 reconcile(스텝 3·4)도 `CustomerAudiogramMapper.getDefaultAudiogram`을 통해 동일한 최신 1건을 사용한다.
+- 현재 저장소 기준으로 `audiogram.default_flag` 스키마/CRUD 반영은 확인되지 않는다. 컬럼 기준으로 변경하려면 마이그레이션 + Mapper CRUD + API 계약 동시 정리가 필요하다.
+
+## 스텝4 WRS·SRS 자동판정(Audiogram, 2026-04-23 반영)
+
+- 구현: `hanahearing_backend/src/main/java/com/hanahearing/customer/service/servicejourney/reconcile/ServiceJourneyAudiogramRuleSupport.java` — `wrsRuleSatisfied` / `srsRuleSatisfied`. Evaluator 분기: `ServiceJourneyAutoRuleEvaluator`의 `AUDIOGRAM_WRS_RULE`, `AUDIOGRAM_SRS_RULE`(대상 오디오그램은 위 default 조회와 동일).
+- `AUDIOGRAM_WRS_RULE` (`rule_param_int` = 어음 speech 임계, 기본 20):
+  - 필수 입력(각 값 **0 초과**): `rWrsSpeechScore`, `lWrsSpeechScore`, `rWrsNoiseScore`, `lWrsNoiseScore` (좌우 어음인지도 score + 좌우 소음 중 어음 noise score 네 필드).
+  - 추가: 한 귀의 어음 speech가 **0 초과이면서 임계 미만**이면, 같은 귀의 SRS 문장인지도(**`rSrs` / `lSrs`** 각각) **0 초과** 필요.
+- `AUDIOGRAM_SRS_RULE`:
+  - 여섯 값 모두 **0 초과**일 때만 통과: `rSrs`, `lSrs`, `rSrsNoiseScore`, `lSrsNoiseScore`, `rSrsNoiseLv`, `lSrsNoiseLv`.
+  - `rule_param_int`는 시드·Evaluator 시그니처 호환용으로만 넘기며, **SRS 규칙 본문 판정에는 사용하지 않음**.
+- 단위 테스트: `hanahearing_backend/src/test/java/com/hanahearing/customer/service/servicejourney/reconcile/ServiceJourneyAudiogramRuleSupportTest.java`.
+
+## 스텝12 정기관리 체크리스트 계약(2026-04-16 반영)
+
+- 마이그레이션:
+  - `V202604100002__seed_service_journey_checklist_template.sql` — `customer_k_ioi_ha` DDL + `step_no=12` 템플릿 soft-delete 후 6항목 upsert + 활성 `journey_step_item` 시드.
+- 시드 동기화:
+  - 동일 파일에서 스텝 1~11 VALUES 시드 후 스텝12는 UPDATE/INSERT 블록으로 정본 반영.
+- 규칙:
+  - 1번 `K-IOI-HA (최종 만족도·사용결과)`:
+    - `rule_type='K_IOI_HA_STEP12_COMPLETE'`, `required_yn=true`, `points=0`, `allow_manual_yn=true`
+    - step2 K-APHAB와 동일하게 “설문 완료 시 AUTO 체크”, 단 데이터는 분리(`customer_k_ioi_ha`).
+  - 4번 `연 2회 순음+어음 검사`:
+    - `rule_type='AUDIOGRAM_AT_LEAST_TWO_WITHIN_ONE_YEAR_FROM_LATEST'`, `allow_manual_yn=true`
+    - 판정: 오디오그램 최소 2건 + 최신 검사일 기준 과거 1년 내 다른 검사 존재.
+  - 2/3/5/6번: `MANUAL_ONLY` 수동체크.
+- reconcile 컨텍스트:
+  - `ServiceJourneyReconcileContextLoader`가 `CustomerKIoiHaMapper.selectStep12CompleteFlag`와 오디오그램 목록 기반의 `audiogramAtLeastTwoWithinOneYear` 등을 로드.
+  - `ServiceJourneyReconcileDomainContext`에는 `kIoiHaStep12Complete`, `audiogramAtLeastTwoWithinOneYear`, `kAphabFormAStep2Complete`, `kAphabBenefitProfileStep8Complete`(스텝8: 초기상담 완료+Wo 24), `kAphabBenefitProfileStep12PostComplete`(스텝12 post: Wo+W 48) 등 rule 평가용 boolean·스냅샷이 들어간다.
+- 예정일:
+  - `ServiceJourneyProgressDomainService.seedPostWearingScheduledDates`에서 step12 예정일을 `step8 completedAt + 6개월`로 시드.
+
+## K-APHAB 청각편익 부록(스텝8) + 초기상담 + 스텝12 post(2026-04-25~26 도입, 2026-07-02 스텝 이동)
+
+- 마이그레이션:
+  - `V202604250001__customer_k_aphab_benefit_profile_step2.sql` — `customer_k_aphab_benefit_profile` 테이블만(파일명은 구 스텝2 표기 유지). early 컬럼은 본 파일 CREATE에 포함.
+  - `V202604260001__…early_consult…` — 구 DB만 보완.
+  - `V202604100002__seed_service_journey_checklist_template.sql` — 신규 설치용: 부록=**step8**, post=**step12** 직접 시드 + `journey_step_item` 시드.
+  - 기존 DB 이관: `V202607020002`(부록 step2→8), `V202607020003`(post step10→12).
+  - post 템플릿 정본: **`step_no=12`**, `rule_type='K_APHAB_BENEFIT_PROFILE_STEP12_POST_COMPLETE'`.
+- 스텝8 체크리스트 항목:
+  - `item_label` = **`K-APHAB 청각편익 프로파일 (24문항 부록)`** — 프론트 `K_APHAB_BENEFIT_PROFILE_ITEM_LABEL`(`hanahearing_frontend/src/api/customer/kAphabBenefitProfile.ts`)과 **문자열 100% 동일**해야 `resolveSurveyType`·모달 분기가 동작한다.
+  - `rule_type='K_APHAB_BENEFIT_PROFILE_STEP8_COMPLETE'`.
+- 스텝12 post 항목:
+  - `item_label` = **`K-APHAB post (보청기 사용 시)`** — 아코디언 `resolveSurveyType`의 로컬 상수( `useServiceJourneyStepAccordionLogic.ts` )와 **문자열 동일**해야 한다.
+  - `rule_type='K_APHAB_BENEFIT_PROFILE_STEP12_POST_COMPLETE'`.
+- 자동판정(SQL):
+  - 스텝8: `early_consult_complete = TRUE` 이고 **`q1_wo`~`q24_wo`만** `가|나|다|라|마|바|사` — `selectStep8BenefitProfileCompleteFlag`.
+  - 스텝12 post: **`q1_wo`~`q24_wo` + `q1_w`~`q24_w`** 모두 유효 — `selectStep12BenefitProfilePostCompleteFlag`.
+- reconcile: `ServiceJourneyReconcileDomainContext`에 `kAphabBenefitProfileStep8Complete`, `kAphabBenefitProfileStep12PostComplete` — `ServiceJourneyAutoRuleEvaluator`에 `K_APHAB_BENEFIT_PROFILE_STEP8_COMPLETE` / `K_APHAB_BENEFIT_PROFILE_STEP12_POST_COMPLETE` 분기. 단위 테스트 `ServiceJourneyAutoRuleEvaluatorTest`.
+- PDF(Jasper `CustomerKAphabBenefitProfilePdfPipeline`, 저장·여정 트리거 `CustomerKAphabBenefitProfileService`):
+  - 저장·렌더: **`q1_w`~`q24_w`가 모두 유효하면** 합본 **2페이지**(`k_aphab_appendix1_page1.jrxml` + `k_aphab_appendix1_page2.jrxml`만). 그 전(스텝8만 완료 등)에는 **3페이지**( `early_consult_questionnaire.jrxml` + 위 2개 ).
+  - `GET …/pdf`, `GET …/preview-print`에 선택 쿼리 **`layout=STEP8_BUNDLE|KAPHAB_ONLY`** — 스텝8 보기는 BUNDLE, 스텝12 post 보기는 KAPHAB_ONLY(미리보기는 DB 기준 즉시 렌더 경로 우선).
+- 프론트: 모달 `mode='step8'|'step12'`(`useKAphabBenefitProfileState`), 오프너·아코디언(`serviceJourneyModalOpeners.tsx`, `useServiceJourneyStepAccordionLogic.ts`), 초기상담 UI `EarlyConsultBenefitFormSection.tsx`. 부록 GET 캐시는 `benefitProfileQueryKey` + `fetchBenefitProfileSurveyResult` 공유(`BENEFIT_PROFILE_SURVEY_STALE_MS`).

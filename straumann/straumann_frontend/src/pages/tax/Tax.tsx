@@ -1,0 +1,22 @@
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import Main from './main/Main';
+
+const Tax = () => {
+  const URL = import.meta.env.VITE_URL_PATH ?? '';
+  const { key } = useLocation();
+
+  return (
+    <Routes>
+      {/* 세금계산서 내역 조회 메인*/}
+      <Route key={key} path={'/'} element={<Main />} />
+
+      <Route
+        key={key}
+        path={'*'}
+        element={<Navigate to={`${URL}/not_found`} />}
+      />
+    </Routes>
+  );
+};
+
+export default Tax;

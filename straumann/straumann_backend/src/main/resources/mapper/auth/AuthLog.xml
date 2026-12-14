@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.straumann.user.auth.mapper.AuthLogMapper">
+    <insert id="insertLog">
+        INSERT INTO auth_log(
+                             uid,
+                             login_time,
+                             login_date
+        ) VALUES (
+                  #{req.uid},
+                  NOW(),
+                  CURDATE()
+        )
+        ON DUPLICATE KEY UPDATE
+                         login_time = NOW()
+    </insert>
+
+    <select id="getTodaySessionList">
+        SELECT
+            al.login_time AS loginTime,
+            ua.role AS role,
+            al.uid AS uid,
+            CASE
+                WHEN ua.role = 1 THEN ua.uid
+                WHEN ua.role IN (2, 4, 5) THEN su.name
+                WHEN ua.role = 3 THEN v.name
+                END AS name
+        FROM auth_log al
+                 INNER JOIN user_account ua
+                            ON ua.uid = al.uid
+                 LEFT JOIN sales_user su
+                           ON ua.role IN (2, 4, 5)
+                               AND su.sgrp_code = al.uid
+                 LEFT JOIN vendor v
+                           ON ua.role = 3
+                               AND v.code = al.uid
+        WHERE al.login_date = CURDATE()
+        ORDER BY al.login_time DESC
+    </select>
+
+    <select id="getMonthlySession">
+        SELECT
+            m.month AS month,
+        COUNT(DISTINCT al.uid) AS userCount
+        FROM (
+            SELECT 1 AS month
+            UNION ALL SELECT 2
+            UNION ALL SELECT 3
+            UNION ALL SELECT 4
+            UNION ALL SELECT 5
+            UNION ALL SELECT 6
+            UNION ALL SELECT 7
+            UNION ALL SELECT 8
+            UNION ALL SELECT 9
+            UNION ALL SELECT 10
+            UNION ALL SELECT 11
+            UNION ALL SELECT 12
+            ) m
+            LEFT JOIN auth_log al
+        ON MONTH(al.login_date) = m.month
+            AND YEAR(al.login_date) = YEAR(CURDATE())
+        GROUP BY m.month
+        ORDER BY m.month
+    </select>
+</mapper>

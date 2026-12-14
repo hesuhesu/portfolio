@@ -1,0 +1,33 @@
+import { useMutation } from '@tanstack/react-query';
+import { PostCustomerApiForm } from '../interface';
+import { useModal } from '../../../../../../common/hooks/useModal';
+import useGoToNavigation from '../../../../../../common/hooks/useGoNavigation';
+import { postCustomerApi } from '../../../../../../api/customer';
+
+export const usePostCustomer = () => {
+  const { handleModal } = useModal();
+  const { goToNavigation } = useGoToNavigation();
+  return useMutation({
+    mutationFn: (data: PostCustomerApiForm) => postCustomerApi(data),
+    onSuccess: (res) => {
+      if (res?.data?.code === '0000') {
+        goToNavigation('customer/management', {}, true);
+        return;
+      }
+      handleModal({
+        isOpen: true,
+        title: '고객 등록',
+        contents: res?.data?.message ?? '고객 등록에 실패했습니다.',
+        type: 'error',
+      });
+    },
+    onError: () => {
+      handleModal({
+        isOpen: true,
+        title: '고객 등록',
+        contents: '고객 등록에 실패했습니다.',
+        type: 'error',
+      });
+    },
+  });
+};

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ctl.auth.mapper.AuthMapper">
+
+    <resultMap id="memberMap" type="com.ctl.common.model.Member">
+        <id property="id" column="id"/>
+        <result property="loginId" column="login_id"/>
+        <result property="password" column="password"/>
+        <result property="authCode" column="auth_code"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+        <result property="memberInfoId" column="member_info_id"/>
+        <result property="role" column="role"
+                typeHandler="com.ctl.common.mybatis.typehandler.MemberRoleTypeHandler"/>
+        <result property="identifyKey" column="identify_key"/>
+        <result property="status" column="status" typeHandler="com.ctl.common.mybatis.typehandler.MemberStatusTypeHandler"/>
+        <result property="lastLoginTime" column="last_login_time"/>
+        <result property="name" column="member_name"/>
+        <result property="email" column="member_email"/>
+    </resultMap>
+
+    <sql id="memberSelectColumns">
+        m.*,
+        mi.name AS member_name,
+        mi.email AS member_email
+    </sql>
+
+    <select id="signIn" resultMap="memberMap">
+        SELECT
+            <include refid="memberSelectColumns"/>
+        FROM member m
+        INNER JOIN member_info mi ON m.member_info_id = mi.id
+        WHERE m.login_id = #{loginId}
+    </select>
+
+    <select id="findByLoginIdAndEmail" resultMap="memberMap">
+        SELECT
+            <include refid="memberSelectColumns"/>
+        FROM member m
+        INNER JOIN member_info mi ON m.member_info_id = mi.id
+        WHERE m.login_id = #{loginId}
+          AND LOWER(TRIM(mi.email)) = LOWER(TRIM(#{email}))
+    </select>
+
+    <update id="updateLastLoginTime">
+        UPDATE member
+        SET last_login_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <update id="updatePassword">
+        UPDATE member
+        SET password = #{password},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+          AND identify_key = #{identifyKey}
+    </update>
+</mapper>

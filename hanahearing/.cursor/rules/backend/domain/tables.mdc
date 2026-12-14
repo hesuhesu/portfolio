@@ -1,0 +1,22 @@
+---
+description: "Java 패키지 com.hanahearing.domain — Mapper XML 없음(L0)·테이블 추적은 기능 모듈 tables.mdc"
+globs: "hanahearing_backend/src/main/java/com/hanahearing/domain/**/*.java"
+alwaysApply: false
+---
+
+# domain 패키지 — 테이블 참조
+
+**본 패키지에는 `resources/mapper/**` 가 없다.** DB 테이블과의 대응은 **기능 모듈별 Mapper XML**(`mapper/<모듈>/`)과 해당 모듈 폴더의 `tables.mdc` 에서 추적한다.
+
+엔티티 클래스 하나가 **여러 Mapper·여러 테이블**과 연결될 수 있으므로, 이 폴더에 테이블 목록을 중복 나열하지 않는다. (`module-tables-spec` 작성법: [`module-tables-spec.mdc`](../core/module-tables-spec.mdc))
+
+---
+
+## 요약
+
+| 항목 | 내용 |
+|------|------|
+| Mapper XML | 없음 |
+| 테이블 문서 정본 | `backend/{sale,customer,orders,...}/tables.mdc` 등 기능 모듈별 |
+
+상위 개요는 [`guide.mdc`](guide.mdc) 를 본다.

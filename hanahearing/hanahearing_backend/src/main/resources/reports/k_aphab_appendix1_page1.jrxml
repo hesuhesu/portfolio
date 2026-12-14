@@ -1,0 +1,2242 @@
+<!-- Created with Jaspersoft Studio version 7.0.6.final using JasperReports Library version 7.0.6-5d2a603fdc6b3db8f842a83383e594f41891534d  -->
+<jasperReport name="asr_page_170_kaphab" language="java" pageWidth="595" pageHeight="842" whenNoDataType="AllSectionsNoDetail" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="aabbccdd-eeff-4aaa-9bbb-000000000170">
+	<parameter name="Q1_WO" class="java.lang.String"/>
+	<parameter name="Q1_W" class="java.lang.String"/>
+	<parameter name="Q2_WO" class="java.lang.String"/>
+	<parameter name="Q2_W" class="java.lang.String"/>
+	<parameter name="Q3_WO" class="java.lang.String"/>
+	<parameter name="Q3_W" class="java.lang.String"/>
+	<parameter name="Q4_WO" class="java.lang.String"/>
+	<parameter name="Q4_W" class="java.lang.String"/>
+	<parameter name="Q5_WO" class="java.lang.String"/>
+	<parameter name="Q5_W" class="java.lang.String"/>
+	<parameter name="Q6_WO" class="java.lang.String"/>
+	<parameter name="Q6_W" class="java.lang.String"/>
+	<parameter name="Q7_WO" class="java.lang.String"/>
+	<parameter name="Q7_W" class="java.lang.String"/>
+	<parameter name="Q8_WO" class="java.lang.String"/>
+	<parameter name="Q8_W" class="java.lang.String"/>
+	<parameter name="Q9_WO" class="java.lang.String"/>
+	<parameter name="Q9_W" class="java.lang.String"/>
+	<parameter name="Q10_WO" class="java.lang.String"/>
+	<parameter name="Q10_W" class="java.lang.String"/>
+	<parameter name="Q11_WO" class="java.lang.String"/>
+	<parameter name="Q11_W" class="java.lang.String"/>
+	<parameter name="Q12_WO" class="java.lang.String"/>
+	<parameter name="Q12_W" class="java.lang.String"/>
+	<parameter name="Q13_WO" class="java.lang.String"/>
+	<parameter name="Q13_W" class="java.lang.String"/>
+	<parameter name="Q14_WO" class="java.lang.String"/>
+	<parameter name="Q14_W" class="java.lang.String"/>
+	<parameter name="Q15_WO" class="java.lang.String"/>
+	<parameter name="Q15_W" class="java.lang.String"/>
+	<parameter name="Q16_WO" class="java.lang.String"/>
+	<parameter name="Q16_W" class="java.lang.String"/>
+	<parameter name="Q17_WO" class="java.lang.String"/>
+	<parameter name="Q17_W" class="java.lang.String"/>
+	<parameter name="Q18_WO" class="java.lang.String"/>
+	<parameter name="Q18_W" class="java.lang.String"/>
+	<parameter name="Q19_WO" class="java.lang.String"/>
+	<parameter name="Q19_W" class="java.lang.String"/>
+	<parameter name="Q20_WO" class="java.lang.String"/>
+	<parameter name="Q20_W" class="java.lang.String"/>
+	<detail>
+		<band height="802">
+			<element kind="rectangle" uuid="ecabfc83-890e-47e7-aaf8-332ef1f3fbc3" mode="Opaque" x="428" y="206" width="130" height="543" forecolor="#FFFFFF" backcolor="#D2D2D2">
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<pen lineWidth="0.0"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000003" x="4" y="22" width="555" height="20" fontName="맑은 고딕" fontSize="13.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[□ APPENDIX □]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000004" x="4" y="62" width="555" height="18" fontName="맑은 고딕" fontSize="11.0" bold="true" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[Appendix 1. Korean Version of Abbreviated Profile of Hearing Aid Benefit]]></text>
+			</element>
+			<element kind="line" uuid="aabbccdd-eeff-4aaa-9bbb-000000000006" x="4" y="109" width="555" height="1">
+				<pen lineWidth="0.5" lineStyle="Solid"/>
+			</element>
+			<element kind="rectangle" uuid="aabbccdd-eeff-4aaa-9bbb-000000000007" x="4" y="116" width="555" height="82">
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000008" x="10" y="120" width="380" height="74" fontName="맑은 고딕" fontSize="8.0" hTextAlign="Left" vTextAlign="Top">
+				<text><![CDATA[설명: 귀하의 일상 경험과 가장 가까운 대답에 동그라미를 하십시오. 각각의 보기는 빈도를 표시합니다. 빈도를 보고 대답을 결정하십시오. 예를 들어, 귀하의 경험이 약 75% 문항에 해당하면 ‘다’에 동그라미를 하십시오. 만약 문항에서 설명한 상황을 경험한 적이 없다면 귀하가 경험해 본 유사한 상황을 생각해 보고 그 상황에 맞게 대답하십시오. 모르는 내용은 빈칸으로 남겨두십시오.]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000009" x="399" y="120" width="155" height="11" fontName="맑은 고딕" fontSize="8.0" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[가. 항상 (99%)]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000000a" x="399" y="131" width="155" height="11" fontName="맑은 고딕" fontSize="8.0" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[나. 거의 항상 (87%)]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000000b" x="399" y="142" width="155" height="11" fontName="맑은 고딕" fontSize="8.0" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[다. 대체로 (75%)]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000000c" x="399" y="153" width="155" height="11" fontName="맑은 고딕" fontSize="8.0" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[라. 절반 정도 (50%)]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000000d" x="399" y="164" width="155" height="11" fontName="맑은 고딕" fontSize="8.0" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[마. 가끔 (25%)]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000000e" x="399" y="175" width="155" height="11" fontName="맑은 고딕" fontSize="8.0" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[바. 드물게 (12%)]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000000f" x="399" y="186" width="155" height="11" fontName="맑은 고딕" fontSize="8.0" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[사. 전혀 아니다 (1%)]]></text>
+			</element>
+			<element kind="line" uuid="aabbccdd-eeff-4aaa-9bbb-000000000010" x="4" y="206" width="555" height="1">
+				<pen lineWidth="0.5" lineStyle="Solid"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000011" x="26" y="209" width="275" height="18" fontName="맑은 고딕" fontSize="8.5" bold="true" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[문항]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000012" x="309" y="209" width="119" height="18" fontName="맑은 고딕" fontSize="8.5" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[보청기 미사용 시]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000013" mode="Opaque" x="434" y="209" width="119" height="18" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="8.5" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[보청기 사용 시]]></text>
+			</element>
+			<element kind="line" uuid="aabbccdd-eeff-4aaa-9bbb-000000000014" x="4" y="228" width="555" height="1">
+				<pen lineWidth="0.5" lineStyle="Solid"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000015" x="4" y="229" width="20" height="26" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Right" vTextAlign="Top">
+				<text><![CDATA[01.]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000016" x="26" y="229" width="275" height="26" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Left" vTextAlign="Top">
+				<text><![CDATA[나는 혼잡한 식품 매장에서 계산을 할 때 잘 알아들을 수 있습니다.]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000017" x="307" y="231" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q1_WO} != null && $P{Q1_WO}.equals("가")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000018" x="309" y="233" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[가]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000019" x="324" y="231" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q1_WO} != null && $P{Q1_WO}.equals("나")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000001a" x="326" y="233" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[나]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000001b" x="341" y="231" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q1_WO} != null && $P{Q1_WO}.equals("다")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000001c" x="343" y="233" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[다]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000001d" x="358" y="231" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q1_WO} != null && $P{Q1_WO}.equals("라")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000001e" x="360" y="233" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[라]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000001f" x="375" y="231" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q1_WO} != null && $P{Q1_WO}.equals("마")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000020" x="377" y="233" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[마]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000021" x="392" y="231" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q1_WO} != null && $P{Q1_WO}.equals("바")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000022" x="394" y="233" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[바]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000023" x="409" y="231" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q1_WO} != null && $P{Q1_WO}.equals("사")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000024" x="411" y="233" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[사]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000025" x="432" y="231" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q1_W} != null && $P{Q1_W}.equals("가")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000026" x="434" y="233" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[가]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000027" x="449" y="231" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q1_W} != null && $P{Q1_W}.equals("나")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000028" x="451" y="233" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[나]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000029" x="466" y="231" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q1_W} != null && $P{Q1_W}.equals("다")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000002a" x="468" y="233" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[다]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000002b" x="483" y="231" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q1_W} != null && $P{Q1_W}.equals("라")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000002c" x="485" y="233" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[라]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000002d" x="500" y="231" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q1_W} != null && $P{Q1_W}.equals("마")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000002e" x="502" y="233" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[마]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000002f" x="517" y="231" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q1_W} != null && $P{Q1_W}.equals("바")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000030" x="519" y="233" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[바]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000031" x="534" y="231" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q1_W} != null && $P{Q1_W}.equals("사")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000032" x="536" y="233" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[사]]></text>
+			</element>
+			<element kind="line" uuid="aabbccdd-eeff-4aaa-9bbb-000000000033" x="4" y="254" width="555" height="1" backcolor="#D2D2D2">
+				<pen lineWidth="0.5" lineStyle="Solid"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000034" x="4" y="255" width="20" height="26" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Right" vTextAlign="Top">
+				<text><![CDATA[02.]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000035" x="26" y="255" width="275" height="26" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Left" vTextAlign="Top">
+				<text><![CDATA[나는 강의나 수업을 들을 때 많은 내용을 놓칩니다.]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000036" x="307" y="257" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q2_WO} != null && $P{Q2_WO}.equals("가")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000037" x="309" y="259" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[가]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000038" x="324" y="257" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q2_WO} != null && $P{Q2_WO}.equals("나")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000039" x="326" y="259" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[나]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000003a" x="341" y="257" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q2_WO} != null && $P{Q2_WO}.equals("다")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000003b" x="343" y="259" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[다]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000003c" x="358" y="257" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q2_WO} != null && $P{Q2_WO}.equals("라")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000003d" x="360" y="259" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[라]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000003e" x="375" y="257" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q2_WO} != null && $P{Q2_WO}.equals("마")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000003f" x="377" y="259" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[마]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000040" x="392" y="257" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q2_WO} != null && $P{Q2_WO}.equals("바")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000041" x="394" y="259" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[바]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000042" x="409" y="257" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q2_WO} != null && $P{Q2_WO}.equals("사")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000043" x="411" y="259" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[사]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000044" x="432" y="257" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q2_W} != null && $P{Q2_W}.equals("가")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000045" x="434" y="259" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[가]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000046" x="449" y="257" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q2_W} != null && $P{Q2_W}.equals("나")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000047" x="451" y="259" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[나]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000048" x="466" y="257" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q2_W} != null && $P{Q2_W}.equals("다")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000049" x="468" y="259" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[다]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000004a" x="483" y="257" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q2_W} != null && $P{Q2_W}.equals("라")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000004b" x="485" y="259" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[라]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000004c" x="500" y="257" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q2_W} != null && $P{Q2_W}.equals("마")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000004d" x="502" y="259" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[마]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000004e" x="517" y="257" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q2_W} != null && $P{Q2_W}.equals("바")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000004f" x="519" y="259" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[바]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000050" x="534" y="257" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q2_W} != null && $P{Q2_W}.equals("사")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000051" x="536" y="259" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[사]]></text>
+			</element>
+			<element kind="line" uuid="aabbccdd-eeff-4aaa-9bbb-000000000052" x="4" y="280" width="555" height="1" backcolor="#D2D2D2">
+				<pen lineWidth="0.5" lineStyle="Solid"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000053" x="4" y="281" width="20" height="26" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Right" vTextAlign="Top">
+				<text><![CDATA[03.]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000054" x="26" y="281" width="275" height="26" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Left" vTextAlign="Top">
+				<text><![CDATA[화재 경보기나 또는 자명종과 같은 갑작스러운 소리가 불쾌합니다.]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000055" x="307" y="283" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q3_WO} != null && $P{Q3_WO}.equals("가")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000056" x="309" y="285" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[가]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000057" x="324" y="283" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q3_WO} != null && $P{Q3_WO}.equals("나")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000058" x="326" y="285" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[나]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000059" x="341" y="283" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q3_WO} != null && $P{Q3_WO}.equals("다")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000005a" x="343" y="285" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[다]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000005b" x="358" y="283" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q3_WO} != null && $P{Q3_WO}.equals("라")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000005c" x="360" y="285" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[라]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000005d" x="375" y="283" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q3_WO} != null && $P{Q3_WO}.equals("마")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000005e" x="377" y="285" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[마]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000005f" x="392" y="283" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q3_WO} != null && $P{Q3_WO}.equals("바")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000060" x="394" y="285" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[바]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000061" x="409" y="283" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q3_WO} != null && $P{Q3_WO}.equals("사")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000062" x="411" y="285" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[사]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000063" x="432" y="283" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q3_W} != null && $P{Q3_W}.equals("가")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000064" x="434" y="285" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[가]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000065" x="449" y="283" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q3_W} != null && $P{Q3_W}.equals("나")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000066" x="451" y="285" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[나]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000067" x="466" y="283" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q3_W} != null && $P{Q3_W}.equals("다")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000068" x="468" y="285" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[다]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000069" x="483" y="283" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q3_W} != null && $P{Q3_W}.equals("라")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000006a" x="485" y="285" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[라]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000006b" x="500" y="283" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q3_W} != null && $P{Q3_W}.equals("마")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000006c" x="502" y="285" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[마]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000006d" x="517" y="283" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q3_W} != null && $P{Q3_W}.equals("바")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000006e" x="519" y="285" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[바]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000006f" x="534" y="283" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q3_W} != null && $P{Q3_W}.equals("사")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000070" x="536" y="285" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[사]]></text>
+			</element>
+			<element kind="line" uuid="aabbccdd-eeff-4aaa-9bbb-000000000071" x="4" y="306" width="555" height="1" backcolor="#D2D2D2">
+				<pen lineWidth="0.5" lineStyle="Solid"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000072" x="4" y="307" width="20" height="26" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Right" vTextAlign="Top">
+				<text><![CDATA[04.]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000073" x="26" y="307" width="275" height="26" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Left" vTextAlign="Top">
+				<text><![CDATA[나는 집에서 가족 중 한 명과 대화할 때 어려움이 있습니다.]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000074" x="307" y="309" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q4_WO} != null && $P{Q4_WO}.equals("가")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000075" x="309" y="311" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[가]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000076" x="324" y="309" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q4_WO} != null && $P{Q4_WO}.equals("나")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000077" x="326" y="311" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[나]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000078" x="341" y="309" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q4_WO} != null && $P{Q4_WO}.equals("다")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000079" x="343" y="311" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[다]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000007a" x="358" y="309" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q4_WO} != null && $P{Q4_WO}.equals("라")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000007b" x="360" y="311" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[라]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000007c" x="375" y="309" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q4_WO} != null && $P{Q4_WO}.equals("마")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000007d" x="377" y="311" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[마]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000007e" x="392" y="309" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q4_WO} != null && $P{Q4_WO}.equals("바")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000007f" x="394" y="311" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[바]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000080" x="409" y="309" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q4_WO} != null && $P{Q4_WO}.equals("사")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000081" x="411" y="311" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[사]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000082" x="432" y="309" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q4_W} != null && $P{Q4_W}.equals("가")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000083" x="434" y="311" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[가]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000084" x="449" y="309" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q4_W} != null && $P{Q4_W}.equals("나")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000085" x="451" y="311" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[나]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000086" x="466" y="309" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q4_W} != null && $P{Q4_W}.equals("다")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000087" x="468" y="311" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[다]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000088" x="483" y="309" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q4_W} != null && $P{Q4_W}.equals("라")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000089" x="485" y="311" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[라]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000008a" x="500" y="309" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q4_W} != null && $P{Q4_W}.equals("마")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000008b" x="502" y="311" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[마]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000008c" x="517" y="309" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q4_W} != null && $P{Q4_W}.equals("바")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000008d" x="519" y="311" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[바]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000008e" x="534" y="309" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q4_W} != null && $P{Q4_W}.equals("사")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000008f" x="536" y="311" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[사]]></text>
+			</element>
+			<element kind="line" uuid="aabbccdd-eeff-4aaa-9bbb-000000000090" x="4" y="332" width="555" height="1" backcolor="#D2D2D2">
+				<pen lineWidth="0.5" lineStyle="Solid"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000091" x="4" y="333" width="20" height="26" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Right" vTextAlign="Top">
+				<text><![CDATA[05.]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000092" x="26" y="333" width="275" height="26" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Left" vTextAlign="Top">
+				<text><![CDATA[나는 영화관이나 공연장에서 대사를 이해하는 데 어려움이 있습니다.]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000093" x="307" y="335" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q5_WO} != null && $P{Q5_WO}.equals("가")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000094" x="309" y="337" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[가]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000095" x="324" y="335" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q5_WO} != null && $P{Q5_WO}.equals("나")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000096" x="326" y="337" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[나]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000097" x="341" y="335" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q5_WO} != null && $P{Q5_WO}.equals("다")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000098" x="343" y="337" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[다]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000099" x="358" y="335" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q5_WO} != null && $P{Q5_WO}.equals("라")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000009a" x="360" y="337" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[라]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000009b" x="375" y="335" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q5_WO} != null && $P{Q5_WO}.equals("마")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000009c" x="377" y="337" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[마]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000009d" x="392" y="335" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q5_WO} != null && $P{Q5_WO}.equals("바")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000009e" x="394" y="337" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[바]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000009f" x="409" y="335" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q5_WO} != null && $P{Q5_WO}.equals("사")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000a0" x="411" y="337" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[사]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000a1" x="432" y="335" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q5_W} != null && $P{Q5_W}.equals("가")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000a2" x="434" y="337" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[가]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000a3" x="449" y="335" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q5_W} != null && $P{Q5_W}.equals("나")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000a4" x="451" y="337" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[나]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000a5" x="466" y="335" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q5_W} != null && $P{Q5_W}.equals("다")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000a6" x="468" y="337" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[다]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000a7" x="483" y="335" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q5_W} != null && $P{Q5_W}.equals("라")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000a8" x="485" y="337" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[라]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000a9" x="500" y="335" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q5_W} != null && $P{Q5_W}.equals("마")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000aa" x="502" y="337" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[마]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000ab" x="517" y="335" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q5_W} != null && $P{Q5_W}.equals("바")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000ac" x="519" y="337" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[바]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000ad" x="534" y="335" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q5_W} != null && $P{Q5_W}.equals("사")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000ae" x="536" y="337" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[사]]></text>
+			</element>
+			<element kind="line" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000af" x="4" y="358" width="555" height="1" backcolor="#D2D2D2">
+				<pen lineWidth="0.5" lineStyle="Solid"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000b0" x="4" y="359" width="20" height="26" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Right" vTextAlign="Top">
+				<text><![CDATA[06.]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000b1" x="26" y="359" width="275" height="26" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Left" vTextAlign="Top">
+				<text><![CDATA[나는 차 안에서 뉴스를 들을 때 식구들이 말을 하면, 라디오의 뉴스를 듣기가 어렵습니다.]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000b2" x="307" y="361" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q6_WO} != null && $P{Q6_WO}.equals("가")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000b3" x="309" y="363" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[가]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000b4" x="324" y="361" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q6_WO} != null && $P{Q6_WO}.equals("나")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000b5" x="326" y="363" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[나]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000b6" x="341" y="361" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q6_WO} != null && $P{Q6_WO}.equals("다")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000b7" x="343" y="363" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[다]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000b8" x="358" y="361" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q6_WO} != null && $P{Q6_WO}.equals("라")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000b9" x="360" y="363" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[라]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000ba" x="375" y="361" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q6_WO} != null && $P{Q6_WO}.equals("마")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000bb" x="377" y="363" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[마]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000bc" x="392" y="361" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q6_WO} != null && $P{Q6_WO}.equals("바")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000bd" x="394" y="363" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[바]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000be" x="409" y="361" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q6_WO} != null && $P{Q6_WO}.equals("사")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000bf" x="411" y="363" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[사]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000c0" x="432" y="361" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q6_W} != null && $P{Q6_W}.equals("가")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000c1" x="434" y="363" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[가]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000c2" x="449" y="361" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q6_W} != null && $P{Q6_W}.equals("나")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000c3" x="451" y="363" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[나]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000c4" x="466" y="361" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q6_W} != null && $P{Q6_W}.equals("다")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000c5" x="468" y="363" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[다]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000c6" x="483" y="361" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q6_W} != null && $P{Q6_W}.equals("라")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000c7" x="485" y="363" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[라]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000c8" x="500" y="361" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q6_W} != null && $P{Q6_W}.equals("마")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000c9" x="502" y="363" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[마]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000ca" x="517" y="361" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q6_W} != null && $P{Q6_W}.equals("바")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000cb" x="519" y="363" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[바]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000cc" x="534" y="361" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q6_W} != null && $P{Q6_W}.equals("사")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000cd" x="536" y="363" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[사]]></text>
+			</element>
+			<element kind="line" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000ce" x="4" y="384" width="555" height="1" backcolor="#D2D2D2">
+				<pen lineWidth="0.5" lineStyle="Solid"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000cf" x="4" y="385" width="20" height="26" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Right" vTextAlign="Top">
+				<text><![CDATA[07.]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000d0" x="26" y="385" width="275" height="26" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Left" vTextAlign="Top">
+				<text><![CDATA[나는 여러 사람과의 저녁식사 중 한 사람과 이야기를 할 때 어려움이 있습니다.]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000d1" x="307" y="387" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q7_WO} != null && $P{Q7_WO}.equals("가")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000d2" x="309" y="389" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[가]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000d3" x="324" y="387" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q7_WO} != null && $P{Q7_WO}.equals("나")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000d4" x="326" y="389" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[나]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000d5" x="341" y="387" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q7_WO} != null && $P{Q7_WO}.equals("다")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000d6" x="343" y="389" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[다]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000d7" x="358" y="387" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q7_WO} != null && $P{Q7_WO}.equals("라")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000d8" x="360" y="389" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[라]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000d9" x="375" y="387" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q7_WO} != null && $P{Q7_WO}.equals("마")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000da" x="377" y="389" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[마]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000db" x="392" y="387" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q7_WO} != null && $P{Q7_WO}.equals("바")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000dc" x="394" y="389" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[바]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000dd" x="409" y="387" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q7_WO} != null && $P{Q7_WO}.equals("사")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000de" x="411" y="389" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[사]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000df" x="432" y="387" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q7_W} != null && $P{Q7_W}.equals("가")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000e0" x="434" y="389" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[가]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000e1" x="449" y="387" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q7_W} != null && $P{Q7_W}.equals("나")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000e2" x="451" y="389" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[나]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000e3" x="466" y="387" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q7_W} != null && $P{Q7_W}.equals("다")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000e4" x="468" y="389" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[다]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000e5" x="483" y="387" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q7_W} != null && $P{Q7_W}.equals("라")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000e6" x="485" y="389" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[라]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000e7" x="500" y="387" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q7_W} != null && $P{Q7_W}.equals("마")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000e8" x="502" y="389" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[마]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000e9" x="517" y="387" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q7_W} != null && $P{Q7_W}.equals("바")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000ea" x="519" y="389" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[바]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000eb" x="534" y="387" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q7_W} != null && $P{Q7_W}.equals("사")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000ec" x="536" y="389" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[사]]></text>
+			</element>
+			<element kind="line" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000ed" x="4" y="410" width="555" height="1" backcolor="#D2D2D2">
+				<pen lineWidth="0.5" lineStyle="Solid"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000ee" x="4" y="411" width="20" height="26" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Right" vTextAlign="Top">
+				<text><![CDATA[08.]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000ef" x="26" y="411" width="275" height="26" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Left" vTextAlign="Top">
+				<text><![CDATA[거리의 교통 소음이 너무 시끄럽습니다.]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000f0" x="307" y="413" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q8_WO} != null && $P{Q8_WO}.equals("가")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000f1" x="309" y="415" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[가]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000f2" x="324" y="413" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q8_WO} != null && $P{Q8_WO}.equals("나")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000f3" x="326" y="415" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[나]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000f4" x="341" y="413" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q8_WO} != null && $P{Q8_WO}.equals("다")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000f5" x="343" y="415" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[다]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000f6" x="358" y="413" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q8_WO} != null && $P{Q8_WO}.equals("라")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000f7" x="360" y="415" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[라]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000f8" x="375" y="413" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q8_WO} != null && $P{Q8_WO}.equals("마")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000f9" x="377" y="415" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[마]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000fa" x="392" y="413" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q8_WO} != null && $P{Q8_WO}.equals("바")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000fb" x="394" y="415" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[바]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000fc" x="409" y="413" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q8_WO} != null && $P{Q8_WO}.equals("사")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000fd" x="411" y="415" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[사]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000fe" x="432" y="413" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q8_W} != null && $P{Q8_W}.equals("가")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000000ff" x="434" y="415" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[가]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000100" x="449" y="413" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q8_W} != null && $P{Q8_W}.equals("나")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000101" x="451" y="415" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[나]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000102" x="466" y="413" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q8_W} != null && $P{Q8_W}.equals("다")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000103" x="468" y="415" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[다]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000104" x="483" y="413" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q8_W} != null && $P{Q8_W}.equals("라")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000105" x="485" y="415" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[라]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000106" x="500" y="413" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q8_W} != null && $P{Q8_W}.equals("마")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000107" x="502" y="415" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[마]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000108" x="517" y="413" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q8_W} != null && $P{Q8_W}.equals("바")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000109" x="519" y="415" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[바]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000010a" x="534" y="413" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q8_W} != null && $P{Q8_W}.equals("사")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000010b" x="536" y="415" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[사]]></text>
+			</element>
+			<element kind="line" uuid="aabbccdd-eeff-4aaa-9bbb-00000000010c" x="4" y="436" width="555" height="1" backcolor="#D2D2D2">
+				<pen lineWidth="0.5" lineStyle="Solid"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000010d" x="4" y="437" width="20" height="26" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Right" vTextAlign="Top">
+				<text><![CDATA[09.]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000010e" x="26" y="437" width="275" height="26" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Left" vTextAlign="Top">
+				<text><![CDATA[나는 커다란 빈 방안에서 건너편 누군가와 이야기를 할 때 그 말을 이해할 수 있습니다.]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000010f" x="307" y="439" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q9_WO} != null && $P{Q9_WO}.equals("가")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000110" x="309" y="441" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[가]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000111" x="324" y="439" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q9_WO} != null && $P{Q9_WO}.equals("나")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000112" x="326" y="441" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[나]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000113" x="341" y="439" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q9_WO} != null && $P{Q9_WO}.equals("다")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000114" x="343" y="441" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[다]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000115" x="358" y="439" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q9_WO} != null && $P{Q9_WO}.equals("라")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000116" x="360" y="441" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[라]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000117" x="375" y="439" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q9_WO} != null && $P{Q9_WO}.equals("마")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000118" x="377" y="441" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[마]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000119" x="392" y="439" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q9_WO} != null && $P{Q9_WO}.equals("바")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000011a" x="394" y="441" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[바]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000011b" x="409" y="439" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q9_WO} != null && $P{Q9_WO}.equals("사")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000011c" x="411" y="441" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[사]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000011d" x="432" y="439" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q9_W} != null && $P{Q9_W}.equals("가")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000011e" x="434" y="441" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[가]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000011f" x="449" y="439" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q9_W} != null && $P{Q9_W}.equals("나")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000120" x="451" y="441" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[나]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000121" x="466" y="439" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q9_W} != null && $P{Q9_W}.equals("다")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000122" x="468" y="441" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[다]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000123" x="483" y="439" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q9_W} != null && $P{Q9_W}.equals("라")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000124" x="485" y="441" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[라]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000125" x="500" y="439" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q9_W} != null && $P{Q9_W}.equals("마")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000126" x="502" y="441" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[마]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000127" x="517" y="439" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q9_W} != null && $P{Q9_W}.equals("바")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000128" x="519" y="441" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[바]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000129" x="534" y="439" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q9_W} != null && $P{Q9_W}.equals("사")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000012a" x="536" y="441" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[사]]></text>
+			</element>
+			<element kind="line" uuid="aabbccdd-eeff-4aaa-9bbb-00000000012b" x="4" y="462" width="555" height="1" backcolor="#D2D2D2">
+				<pen lineWidth="0.5" lineStyle="Solid"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000012c" x="4" y="463" width="20" height="26" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Right" vTextAlign="Top">
+				<text><![CDATA[10.]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000012d" x="26" y="463" width="275" height="26" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Left" vTextAlign="Top">
+				<text><![CDATA[나는 작은 사무실 안에서 면접을 보거나 질문에 대답할 때 대화를 이해하는 것이 어렵습니다.]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000012e" x="307" y="465" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q10_WO} != null && $P{Q10_WO}.equals("가")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000012f" x="309" y="467" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[가]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000130" x="324" y="465" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q10_WO} != null && $P{Q10_WO}.equals("나")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000131" x="326" y="467" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[나]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000132" x="341" y="465" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q10_WO} != null && $P{Q10_WO}.equals("다")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000133" x="343" y="467" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[다]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000134" x="358" y="465" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q10_WO} != null && $P{Q10_WO}.equals("라")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000135" x="360" y="467" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[라]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000136" x="375" y="465" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q10_WO} != null && $P{Q10_WO}.equals("마")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000137" x="377" y="467" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[마]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000138" x="392" y="465" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q10_WO} != null && $P{Q10_WO}.equals("바")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000139" x="394" y="467" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[바]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000013a" x="409" y="465" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q10_WO} != null && $P{Q10_WO}.equals("사")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000013b" x="411" y="467" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[사]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000013c" x="432" y="465" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q10_W} != null && $P{Q10_W}.equals("가")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000013d" x="434" y="467" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[가]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000013e" x="449" y="465" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q10_W} != null && $P{Q10_W}.equals("나")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000013f" x="451" y="467" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[나]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000140" x="466" y="465" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q10_W} != null && $P{Q10_W}.equals("다")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000141" x="468" y="467" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[다]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000142" x="483" y="465" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q10_W} != null && $P{Q10_W}.equals("라")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000143" x="485" y="467" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[라]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000144" x="500" y="465" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q10_W} != null && $P{Q10_W}.equals("마")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000145" x="502" y="467" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[마]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000146" x="517" y="465" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q10_W} != null && $P{Q10_W}.equals("바")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000147" x="519" y="467" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[바]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000148" x="534" y="465" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q10_W} != null && $P{Q10_W}.equals("사")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000149" x="536" y="467" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[사]]></text>
+			</element>
+			<element kind="line" uuid="aabbccdd-eeff-4aaa-9bbb-00000000014a" x="4" y="488" width="555" height="1" backcolor="#D2D2D2">
+				<pen lineWidth="0.5" lineStyle="Solid"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000014b" x="4" y="489" width="20" height="26" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Right" vTextAlign="Top">
+				<text><![CDATA[11.]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000014c" x="26" y="489" width="275" height="26" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Left" vTextAlign="Top">
+				<text><![CDATA[나는 극장에서 영화나 연극을 볼 때 주변에서 속삭이거나 바스락거리는 소리가 나도 대사를 이해할 수 있습니다.]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000014d" x="307" y="491" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q11_WO} != null && $P{Q11_WO}.equals("가")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000014e" x="309" y="493" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[가]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000014f" x="324" y="491" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q11_WO} != null && $P{Q11_WO}.equals("나")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000150" x="326" y="493" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[나]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000151" x="341" y="491" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q11_WO} != null && $P{Q11_WO}.equals("다")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000152" x="343" y="493" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[다]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000153" x="358" y="491" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q11_WO} != null && $P{Q11_WO}.equals("라")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000154" x="360" y="493" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[라]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000155" x="375" y="491" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q11_WO} != null && $P{Q11_WO}.equals("마")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000156" x="377" y="493" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[마]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000157" x="392" y="491" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q11_WO} != null && $P{Q11_WO}.equals("바")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000158" x="394" y="493" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[바]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000159" x="409" y="491" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q11_WO} != null && $P{Q11_WO}.equals("사")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000015a" x="411" y="493" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[사]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000015b" x="432" y="491" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q11_W} != null && $P{Q11_W}.equals("가")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000015c" x="434" y="493" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[가]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000015d" x="449" y="491" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q11_W} != null && $P{Q11_W}.equals("나")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000015e" x="451" y="493" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[나]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000015f" x="466" y="491" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q11_W} != null && $P{Q11_W}.equals("다")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000160" x="468" y="493" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[다]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000161" x="483" y="491" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q11_W} != null && $P{Q11_W}.equals("라")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000162" x="485" y="493" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[라]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000163" x="500" y="491" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q11_W} != null && $P{Q11_W}.equals("마")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000164" x="502" y="493" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[마]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000165" x="517" y="491" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q11_W} != null && $P{Q11_W}.equals("바")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000166" x="519" y="493" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[바]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000167" x="534" y="491" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q11_W} != null && $P{Q11_W}.equals("사")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000168" x="536" y="493" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[사]]></text>
+			</element>
+			<element kind="line" uuid="aabbccdd-eeff-4aaa-9bbb-000000000169" x="4" y="514" width="555" height="1" backcolor="#D2D2D2">
+				<pen lineWidth="0.5" lineStyle="Solid"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000016a" x="4" y="515" width="20" height="26" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Right" vTextAlign="Top">
+				<text><![CDATA[12.]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000016b" x="26" y="515" width="275" height="26" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Left" vTextAlign="Top">
+				<text><![CDATA[나는 친구와 조용히 이야기를 할 때 알아듣기가 어렵습니다.]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000016c" x="307" y="517" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q12_WO} != null && $P{Q12_WO}.equals("가")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000016d" x="309" y="519" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[가]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000016e" x="324" y="517" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q12_WO} != null && $P{Q12_WO}.equals("나")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000016f" x="326" y="519" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[나]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000170" x="341" y="517" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q12_WO} != null && $P{Q12_WO}.equals("다")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000171" x="343" y="519" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[다]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000172" x="358" y="517" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q12_WO} != null && $P{Q12_WO}.equals("라")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000173" x="360" y="519" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[라]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000174" x="375" y="517" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q12_WO} != null && $P{Q12_WO}.equals("마")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000175" x="377" y="519" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[마]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000176" x="392" y="517" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q12_WO} != null && $P{Q12_WO}.equals("바")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000177" x="394" y="519" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[바]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000178" x="409" y="517" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q12_WO} != null && $P{Q12_WO}.equals("사")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000179" x="411" y="519" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[사]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000017a" x="432" y="517" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q12_W} != null && $P{Q12_W}.equals("가")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000017b" x="434" y="519" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[가]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000017c" x="449" y="517" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q12_W} != null && $P{Q12_W}.equals("나")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000017d" x="451" y="519" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[나]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000017e" x="466" y="517" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q12_W} != null && $P{Q12_W}.equals("다")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000017f" x="468" y="519" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[다]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000180" x="483" y="517" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q12_W} != null && $P{Q12_W}.equals("라")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000181" x="485" y="519" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[라]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000182" x="500" y="517" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q12_W} != null && $P{Q12_W}.equals("마")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000183" x="502" y="519" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[마]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000184" x="517" y="517" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q12_W} != null && $P{Q12_W}.equals("바")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000185" x="519" y="519" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[바]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000186" x="534" y="517" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q12_W} != null && $P{Q12_W}.equals("사")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000187" x="536" y="519" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[사]]></text>
+			</element>
+			<element kind="line" uuid="aabbccdd-eeff-4aaa-9bbb-000000000188" x="4" y="540" width="555" height="1" backcolor="#D2D2D2">
+				<pen lineWidth="0.5" lineStyle="Solid"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000189" x="4" y="541" width="20" height="26" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Right" vTextAlign="Top">
+				<text><![CDATA[13.]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000018a" x="26" y="541" width="275" height="26" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Left" vTextAlign="Top">
+				<text><![CDATA[샤워기 또는 변기의 물을 내릴 때 나는 소리는 불쾌하게 시끄럽습니다.]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000018b" x="307" y="543" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q13_WO} != null && $P{Q13_WO}.equals("가")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000018c" x="309" y="545" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[가]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000018d" x="324" y="543" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q13_WO} != null && $P{Q13_WO}.equals("나")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000018e" x="326" y="545" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[나]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000018f" x="341" y="543" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q13_WO} != null && $P{Q13_WO}.equals("다")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000190" x="343" y="545" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[다]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000191" x="358" y="543" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q13_WO} != null && $P{Q13_WO}.equals("라")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000192" x="360" y="545" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[라]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000193" x="375" y="543" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q13_WO} != null && $P{Q13_WO}.equals("마")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000194" x="377" y="545" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[마]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000195" x="392" y="543" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q13_WO} != null && $P{Q13_WO}.equals("바")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000196" x="394" y="545" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[바]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000197" x="409" y="543" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q13_WO} != null && $P{Q13_WO}.equals("사")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000198" x="411" y="545" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[사]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000199" x="432" y="543" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q13_W} != null && $P{Q13_W}.equals("가")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000019a" x="434" y="545" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[가]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000019b" x="449" y="543" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q13_W} != null && $P{Q13_W}.equals("나")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000019c" x="451" y="545" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[나]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000019d" x="466" y="543" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q13_W} != null && $P{Q13_W}.equals("다")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000019e" x="468" y="545" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[다]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000019f" x="483" y="543" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q13_W} != null && $P{Q13_W}.equals("라")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001a0" x="485" y="545" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[라]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001a1" x="500" y="543" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q13_W} != null && $P{Q13_W}.equals("마")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001a2" x="502" y="545" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[마]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001a3" x="517" y="543" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q13_W} != null && $P{Q13_W}.equals("바")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001a4" x="519" y="545" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[바]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001a5" x="534" y="543" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q13_W} != null && $P{Q13_W}.equals("사")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001a6" x="536" y="545" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[사]]></text>
+			</element>
+			<element kind="line" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001a7" x="4" y="566" width="555" height="1">
+				<pen lineWidth="0.5" lineStyle="Solid"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001a8" x="4" y="567" width="20" height="26" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Right" vTextAlign="Top">
+				<text><![CDATA[14.]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001a9" x="26" y="567" width="275" height="26" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Left" vTextAlign="Top">
+				<text><![CDATA[누군가 작은 모임에서 말을 하고 청중이 조용히 듣고 있을 때에도 나는 내용을 알아들으려면 애써야 합니다.]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001aa" x="307" y="569" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q14_WO} != null && $P{Q14_WO}.equals("가")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001ab" x="309" y="571" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[가]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001ac" x="324" y="569" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q14_WO} != null && $P{Q14_WO}.equals("나")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001ad" x="326" y="571" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[나]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001ae" x="341" y="569" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q14_WO} != null && $P{Q14_WO}.equals("다")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001af" x="343" y="571" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[다]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001b0" x="358" y="569" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q14_WO} != null && $P{Q14_WO}.equals("라")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001b1" x="360" y="571" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[라]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001b2" x="375" y="569" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q14_WO} != null && $P{Q14_WO}.equals("마")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001b3" x="377" y="571" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[마]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001b4" x="392" y="569" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q14_WO} != null && $P{Q14_WO}.equals("바")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001b5" x="394" y="571" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[바]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001b6" x="409" y="569" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q14_WO} != null && $P{Q14_WO}.equals("사")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001b7" x="411" y="571" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[사]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001b8" x="432" y="569" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q14_W} != null && $P{Q14_W}.equals("가")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001b9" x="434" y="571" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[가]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001ba" x="449" y="569" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q14_W} != null && $P{Q14_W}.equals("나")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001bb" x="451" y="571" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[나]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001bc" x="466" y="569" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q14_W} != null && $P{Q14_W}.equals("다")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001bd" x="468" y="571" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[다]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001be" x="483" y="569" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q14_W} != null && $P{Q14_W}.equals("라")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001bf" x="485" y="571" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[라]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001c0" x="500" y="569" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q14_W} != null && $P{Q14_W}.equals("마")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001c1" x="502" y="571" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[마]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001c2" x="517" y="569" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q14_W} != null && $P{Q14_W}.equals("바")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001c3" x="519" y="571" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[바]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001c4" x="534" y="569" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q14_W} != null && $P{Q14_W}.equals("사")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001c5" x="536" y="571" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[사]]></text>
+			</element>
+			<element kind="line" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001c6" x="4" y="592" width="555" height="1">
+				<pen lineWidth="0.5" lineStyle="Solid"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001c7" x="4" y="593" width="20" height="26" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Right" vTextAlign="Top">
+				<text><![CDATA[15.]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001c8" x="26" y="593" width="275" height="26" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Left" vTextAlign="Top">
+				<text><![CDATA[나는 진찰실에서 담당 의사와 조용히 대화할 때 알아듣기가 어렵습니다.]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001c9" x="307" y="595" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q15_WO} != null && $P{Q15_WO}.equals("가")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001ca" x="309" y="597" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[가]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001cb" x="324" y="595" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q15_WO} != null && $P{Q15_WO}.equals("나")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001cc" x="326" y="597" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[나]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001cd" x="341" y="595" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q15_WO} != null && $P{Q15_WO}.equals("다")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001ce" x="343" y="597" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[다]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001cf" x="358" y="595" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q15_WO} != null && $P{Q15_WO}.equals("라")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001d0" x="360" y="597" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[라]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001d1" x="375" y="595" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q15_WO} != null && $P{Q15_WO}.equals("마")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001d2" x="377" y="597" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[마]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001d3" x="392" y="595" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q15_WO} != null && $P{Q15_WO}.equals("바")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001d4" x="394" y="597" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[바]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001d5" x="409" y="595" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q15_WO} != null && $P{Q15_WO}.equals("사")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001d6" x="411" y="597" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[사]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001d7" x="432" y="595" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q15_W} != null && $P{Q15_W}.equals("가")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001d8" x="434" y="597" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[가]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001d9" x="449" y="595" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q15_W} != null && $P{Q15_W}.equals("나")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001da" x="451" y="597" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[나]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001db" x="466" y="595" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q15_W} != null && $P{Q15_W}.equals("다")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001dc" x="468" y="597" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[다]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001dd" x="483" y="595" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q15_W} != null && $P{Q15_W}.equals("라")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001de" x="485" y="597" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[라]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001df" x="500" y="595" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q15_W} != null && $P{Q15_W}.equals("마")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001e0" x="502" y="597" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[마]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001e1" x="517" y="595" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q15_W} != null && $P{Q15_W}.equals("바")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001e2" x="519" y="597" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[바]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001e3" x="534" y="595" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q15_W} != null && $P{Q15_W}.equals("사")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001e4" x="536" y="597" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[사]]></text>
+			</element>
+			<element kind="line" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001e5" x="4" y="618" width="555" height="1">
+				<pen lineWidth="0.5" lineStyle="Solid"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001e6" x="4" y="619" width="20" height="26" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Right" vTextAlign="Top">
+				<text><![CDATA[16.]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001e7" x="26" y="619" width="275" height="26" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Left" vTextAlign="Top">
+				<text><![CDATA[나는 여러 사람이 이야기를 하고 있을 때에도 그 대화들을 알아들을 수 있습니다.]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001e8" x="307" y="621" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q16_WO} != null && $P{Q16_WO}.equals("가")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001e9" x="309" y="623" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[가]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001ea" x="324" y="621" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q16_WO} != null && $P{Q16_WO}.equals("나")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001eb" x="326" y="623" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[나]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001ec" x="341" y="621" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q16_WO} != null && $P{Q16_WO}.equals("다")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001ed" x="343" y="623" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[다]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001ee" x="358" y="621" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q16_WO} != null && $P{Q16_WO}.equals("라")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001ef" x="360" y="623" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[라]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001f0" x="375" y="621" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q16_WO} != null && $P{Q16_WO}.equals("마")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001f1" x="377" y="623" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[마]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001f2" x="392" y="621" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q16_WO} != null && $P{Q16_WO}.equals("바")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001f3" x="394" y="623" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[바]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001f4" x="409" y="621" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q16_WO} != null && $P{Q16_WO}.equals("사")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001f5" x="411" y="623" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[사]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001f6" x="432" y="621" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q16_W} != null && $P{Q16_W}.equals("가")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001f7" x="434" y="623" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[가]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001f8" x="449" y="621" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q16_W} != null && $P{Q16_W}.equals("나")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001f9" x="451" y="623" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[나]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001fa" x="466" y="621" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q16_W} != null && $P{Q16_W}.equals("다")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001fb" x="468" y="623" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[다]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001fc" x="483" y="621" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q16_W} != null && $P{Q16_W}.equals("라")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001fd" x="485" y="623" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[라]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001fe" x="500" y="621" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q16_W} != null && $P{Q16_W}.equals("마")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-0000000001ff" x="502" y="623" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[마]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000200" x="517" y="621" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q16_W} != null && $P{Q16_W}.equals("바")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000201" x="519" y="623" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[바]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000202" x="534" y="621" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q16_W} != null && $P{Q16_W}.equals("사")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000203" x="536" y="623" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[사]]></text>
+			</element>
+			<element kind="line" uuid="aabbccdd-eeff-4aaa-9bbb-000000000204" x="4" y="644" width="555" height="1">
+				<pen lineWidth="0.5" lineStyle="Solid"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000205" x="4" y="645" width="20" height="26" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Right" vTextAlign="Top">
+				<text><![CDATA[17.]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000206" x="26" y="645" width="275" height="26" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Left" vTextAlign="Top">
+				<text><![CDATA[공사장의 소음은 불쾌하게 시끄럽습니다.]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000207" x="307" y="647" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q17_WO} != null && $P{Q17_WO}.equals("가")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000208" x="309" y="649" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[가]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000209" x="324" y="647" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q17_WO} != null && $P{Q17_WO}.equals("나")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000020a" x="326" y="649" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[나]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000020b" x="341" y="647" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q17_WO} != null && $P{Q17_WO}.equals("다")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000020c" x="343" y="649" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[다]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000020d" x="358" y="647" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q17_WO} != null && $P{Q17_WO}.equals("라")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000020e" x="360" y="649" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[라]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000020f" x="375" y="647" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q17_WO} != null && $P{Q17_WO}.equals("마")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000210" x="377" y="649" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[마]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000211" x="392" y="647" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q17_WO} != null && $P{Q17_WO}.equals("바")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000212" x="394" y="649" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[바]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000213" x="409" y="647" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q17_WO} != null && $P{Q17_WO}.equals("사")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000214" x="411" y="649" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[사]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000215" x="432" y="647" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q17_W} != null && $P{Q17_W}.equals("가")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000216" x="434" y="649" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[가]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000217" x="449" y="647" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q17_W} != null && $P{Q17_W}.equals("나")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000218" x="451" y="649" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[나]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000219" x="466" y="647" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q17_W} != null && $P{Q17_W}.equals("다")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000021a" x="468" y="649" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[다]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000021b" x="483" y="647" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q17_W} != null && $P{Q17_W}.equals("라")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000021c" x="485" y="649" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[라]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000021d" x="500" y="647" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q17_W} != null && $P{Q17_W}.equals("마")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000021e" x="502" y="649" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[마]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000021f" x="517" y="647" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q17_W} != null && $P{Q17_W}.equals("바")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000220" x="519" y="649" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[바]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000221" x="534" y="647" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q17_W} != null && $P{Q17_W}.equals("사")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000222" x="536" y="649" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[사]]></text>
+			</element>
+			<element kind="line" uuid="aabbccdd-eeff-4aaa-9bbb-000000000223" x="4" y="670" width="555" height="1">
+				<pen lineWidth="0.5" lineStyle="Solid"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000224" x="4" y="671" width="20" height="26" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Right" vTextAlign="Top">
+				<text><![CDATA[18.]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000225" x="26" y="671" width="275" height="26" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Left" vTextAlign="Top">
+				<text><![CDATA[나는 강의 또는 예배에서 하는 말을 알아듣기 어렵습니다.]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000226" x="307" y="673" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q18_WO} != null && $P{Q18_WO}.equals("가")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000227" x="309" y="675" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[가]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000228" x="324" y="673" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q18_WO} != null && $P{Q18_WO}.equals("나")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000229" x="326" y="675" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[나]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000022a" x="341" y="673" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q18_WO} != null && $P{Q18_WO}.equals("다")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000022b" x="343" y="675" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[다]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000022c" x="358" y="673" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q18_WO} != null && $P{Q18_WO}.equals("라")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000022d" x="360" y="675" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[라]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000022e" x="375" y="673" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q18_WO} != null && $P{Q18_WO}.equals("마")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000022f" x="377" y="675" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[마]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000230" x="392" y="673" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q18_WO} != null && $P{Q18_WO}.equals("바")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000231" x="394" y="675" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[바]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000232" x="409" y="673" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q18_WO} != null && $P{Q18_WO}.equals("사")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000233" x="411" y="675" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[사]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000234" x="432" y="673" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q18_W} != null && $P{Q18_W}.equals("가")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000235" x="434" y="675" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[가]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000236" x="449" y="673" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q18_W} != null && $P{Q18_W}.equals("나")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000237" x="451" y="675" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[나]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000238" x="466" y="673" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q18_W} != null && $P{Q18_W}.equals("다")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000239" x="468" y="675" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[다]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000023a" x="483" y="673" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q18_W} != null && $P{Q18_W}.equals("라")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000023b" x="485" y="675" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[라]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000023c" x="500" y="673" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q18_W} != null && $P{Q18_W}.equals("마")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000023d" x="502" y="675" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[마]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000023e" x="517" y="673" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q18_W} != null && $P{Q18_W}.equals("바")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000023f" x="519" y="675" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[바]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000240" x="534" y="673" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q18_W} != null && $P{Q18_W}.equals("사")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000241" x="536" y="675" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[사]]></text>
+			</element>
+			<element kind="line" uuid="aabbccdd-eeff-4aaa-9bbb-000000000242" x="4" y="696" width="555" height="1">
+				<pen lineWidth="0.5" lineStyle="Solid"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000243" x="4" y="697" width="20" height="26" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Right" vTextAlign="Top">
+				<text><![CDATA[19.]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000244" x="26" y="697" width="275" height="26" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Left" vTextAlign="Top">
+				<text><![CDATA[나는 군중 속에 있을 때 다른 사람들과 대화를 나눌 수 있습니다.]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000245" x="307" y="699" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q19_WO} != null && $P{Q19_WO}.equals("가")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000246" x="309" y="701" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[가]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000247" x="324" y="699" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q19_WO} != null && $P{Q19_WO}.equals("나")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000248" x="326" y="701" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[나]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000249" x="341" y="699" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q19_WO} != null && $P{Q19_WO}.equals("다")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000024a" x="343" y="701" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[다]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000024b" x="358" y="699" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q19_WO} != null && $P{Q19_WO}.equals("라")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000024c" x="360" y="701" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[라]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000024d" x="375" y="699" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q19_WO} != null && $P{Q19_WO}.equals("마")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000024e" x="377" y="701" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[마]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000024f" x="392" y="699" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q19_WO} != null && $P{Q19_WO}.equals("바")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000250" x="394" y="701" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[바]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000251" x="409" y="699" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q19_WO} != null && $P{Q19_WO}.equals("사")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000252" x="411" y="701" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[사]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000253" x="432" y="699" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q19_W} != null && $P{Q19_W}.equals("가")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000254" x="434" y="701" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[가]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000255" x="449" y="699" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q19_W} != null && $P{Q19_W}.equals("나")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000256" x="451" y="701" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[나]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000257" x="466" y="699" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q19_W} != null && $P{Q19_W}.equals("다")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000258" x="468" y="701" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[다]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000259" x="483" y="699" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q19_W} != null && $P{Q19_W}.equals("라")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000025a" x="485" y="701" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[라]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000025b" x="500" y="699" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q19_W} != null && $P{Q19_W}.equals("마")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000025c" x="502" y="701" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[마]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000025d" x="517" y="699" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q19_W} != null && $P{Q19_W}.equals("바")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000025e" x="519" y="701" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[바]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000025f" x="534" y="699" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q19_W} != null && $P{Q19_W}.equals("사")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000260" x="536" y="701" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[사]]></text>
+			</element>
+			<element kind="line" uuid="aabbccdd-eeff-4aaa-9bbb-000000000261" x="4" y="722" width="555" height="1">
+				<pen lineWidth="0.5" lineStyle="Solid"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000262" x="4" y="723" width="20" height="26" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Right" vTextAlign="Top">
+				<text><![CDATA[20.]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000263" x="26" y="723" width="275" height="26" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Left" vTextAlign="Top">
+				<text><![CDATA[가까이에서 소방차 사이렌 소리가 나면 너무 시끄러워서 귀를 막아야 합니다.]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000264" x="307" y="725" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q20_WO} != null && $P{Q20_WO}.equals("가")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000265" x="309" y="727" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[가]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000266" x="324" y="725" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q20_WO} != null && $P{Q20_WO}.equals("나")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000267" x="326" y="727" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[나]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000268" x="341" y="725" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q20_WO} != null && $P{Q20_WO}.equals("다")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000269" x="343" y="727" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[다]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000026a" x="358" y="725" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q20_WO} != null && $P{Q20_WO}.equals("라")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000026b" x="360" y="727" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[라]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000026c" x="375" y="725" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q20_WO} != null && $P{Q20_WO}.equals("마")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000026d" x="377" y="727" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[마]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000026e" x="392" y="725" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q20_WO} != null && $P{Q20_WO}.equals("바")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000026f" x="394" y="727" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[바]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000270" x="409" y="725" width="18" height="18">
+				<printWhenExpression><![CDATA[$P{Q20_WO} != null && $P{Q20_WO}.equals("사")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000271" x="411" y="727" width="14" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[사]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000272" x="432" y="725" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q20_W} != null && $P{Q20_W}.equals("가")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000273" x="434" y="727" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[가]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000274" x="449" y="725" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q20_W} != null && $P{Q20_W}.equals("나")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000275" x="451" y="727" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[나]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000276" x="466" y="725" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q20_W} != null && $P{Q20_W}.equals("다")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000277" x="468" y="727" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[다]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-000000000278" x="483" y="725" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q20_W} != null && $P{Q20_W}.equals("라")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000279" x="485" y="727" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[라]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000027a" x="500" y="725" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q20_W} != null && $P{Q20_W}.equals("마")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000027b" x="502" y="727" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[마]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000027c" x="517" y="725" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q20_W} != null && $P{Q20_W}.equals("바")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000027d" x="519" y="727" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[바]]></text>
+			</element>
+			<element kind="ellipse" uuid="aabbccdd-eeff-4aaa-9bbb-00000000027e" x="534" y="725" width="18" height="18" backcolor="#D2D2D2">
+				<printWhenExpression><![CDATA[$P{Q20_W} != null && $P{Q20_W}.equals("사")]]></printWhenExpression>
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000027f" x="536" y="727" width="14" height="14" backcolor="#D2D2D2" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[사]]></text>
+			</element>
+			<element kind="line" uuid="aabbccdd-eeff-4aaa-9bbb-000000000280" x="4" y="748" width="555" height="1">
+				<pen lineWidth="0.5" lineStyle="Solid"/>
+			</element>
+		</band>
+	</detail>
+</jasperReport>

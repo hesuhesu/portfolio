@@ -1,0 +1,115 @@
+.container {
+  position: relative;
+  width: 1077px;
+  height: 799px;
+  background: #FFFFFF;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 15px 0 15px;
+}
+
+.title {
+  font-family: 'Pretendard';
+  font-style: normal;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 19px;
+  color: #000000;
+}
+
+.icon {
+  width: 15px;
+  height: 15px;
+  border: 1px solid #CCCCCC;
+}
+
+.divider {
+  width: 1077px;
+  height: 0px;
+  border-top: 1px solid #D5D5D5;
+  margin-top: 50px;
+}
+
+.searchResult {
+  margin: 15px 0 15px 15px;
+}
+
+.searchResult span {
+  font-family: 'Pretendard';
+  font-style: normal;
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 18px;
+}
+
+.bottomDivider {
+  width: 1047px;
+  height: 0px;
+  border-top: 1px solid #D5D5D5;
+  margin-left: 15px;
+}
+
+.tableContainer {
+  margin: 15px;
+}
+
+.paginationContainer {
+  display: flex;
+  justify-content: center;
+  margin-top: 25px;
+}
+
+.paginationContainer ul {
+  display: flex;
+  list-style: none;
+  padding: 0;
+}
+
+.paginationContainer li {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0 5px;
+  cursor: pointer;
+  border: 1px solid #E4E4E4;
+  border-radius: 4px;
+}
+
+.paginationContainer li.active {
+  background: #007AC2;
+  color: #007AC2;
+  border: 1px solid #007AC2;
+}
+
+.selectButtonContainer {
+  position: absolute;
+  right: 15px;
+  bottom: 15px;
+}
+
+.selectButton {
+  width: 60px;
+  height: 34px;
+  background: #004EC2;
+  border: 1px solid #004EC2;
+  border-radius: 4px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+}
+
+.selectButton span {
+  font-family: 'Pretendard';
+  font-style: normal;
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 18px;
+  color: #FFFFFF;
+}

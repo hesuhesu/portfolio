@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.healingsam.angeljournal.owner.adminsettings.banner.mapper.BannerMapper">
+
+    <!--  메인배너 전체 정보 조회  -->
+    <select id="selectMainBanners">
+        SELECT *
+        FROM adminsettings
+    </select>
+
+    <!--  특정 메인배너 데이터 조회  -->
+    <select id="selectMainBannerData">
+        SELECT *
+        FROM adminsettings
+        WHERE attr_name = #{attrName}
+    </select>
+
+    <!--  메인배너 데이터 수정  -->
+    <update id="updateMainBanners">
+        UPDATE adminsettings
+        SET attr_value = #{attrValue}
+        WHERE attr_name = #{attrName}
+    </update>
+</mapper>

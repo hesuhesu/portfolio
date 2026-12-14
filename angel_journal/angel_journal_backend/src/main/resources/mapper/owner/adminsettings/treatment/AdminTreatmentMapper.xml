@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.healingsam.angeljournal.owner.adminsettings.treatment.mapper.AdminTreatmentMapper">
+
+    <!-- 학교급별 방문자수 조회 -->
+    <select id="selectVisitorsBySchoolSub" resultType="com.healingsam.angeljournal.owner.adminsettings.treatment.dto.res.VisitorCountDto">
+        -- 학생 방문자수 (학교급별)
+        SELECT
+            CASE WHEN di.school_sub = '' OR di.school_sub IS NULL
+                 THEN sc.type
+                 ELSE di.school_sub
+            END AS schoolSub,
+            COUNT(DISTINCT dl.oid) AS visitCnt
+        FROM diary di
+        INNER JOIN diary_log dl ON di.oid = dl.diary_oid
+        INNER JOIN school sc ON di.school_oid = sc.oid
+        WHERE di.ddate >= STR_TO_DATE(#{startDate}, '%Y-%m-%d')
+          AND di.ddate <![CDATA[ <= ]]> STR_TO_DATE(#{endDate}, '%Y-%m-%d')
+          AND dl.flag = 'S'
+          AND dl.dbsts = 'A'
+          AND sc.type &lt;&gt; 'C'
+        GROUP BY schoolSub
+
+        UNION ALL
+
+        -- 교직원 방문자수
+        SELECT
+            'W' AS schoolSub,
+            COUNT(DISTINCT dl.oid) AS visitCnt
+        FROM diary di
+        INNER JOIN diary_log dl ON di.oid = dl.diary_oid
+        INNER JOIN school sc ON di.school_oid = sc.oid
+        WHERE di.ddate >= STR_TO_DATE(#{startDate}, '%Y-%m-%d')
+          AND di.ddate <![CDATA[ <= ]]> STR_TO_DATE(#{endDate}, '%Y-%m-%d')
+          AND dl.flag = 'W'
+          AND dl.dbsts = 'A'
+          AND sc.type &lt;&gt; 'C'
+        GROUP BY schoolSub
+    </select>
+
+    <!-- 기본 처치 통계 조회 -->
+    <select id="selectBasicTreatmentStats" resultType="com.healingsam.angeljournal.owner.adminsettings.treatment.dto.res.BasicTreatmentStatDto">
+        -- 학생 기본 처치 통계
+        SELECT
+            CASE WHEN di.school_sub = '' OR di.school_sub IS NULL
+                 THEN sc.type
+                 ELSE di.school_sub
+            END AS schoolSub,
+            tl.treat_cd AS treatCd,
+            COUNT(*) AS count
+        FROM diary di
+        INNER JOIN diary_log dl ON di.oid = dl.diary_oid
+        INNER JOIN treatment_log tl ON dl.oid = tl.diarylog_oid
+        INNER JOIN school sc ON di.school_oid = sc.oid
+        WHERE di.ddate >= STR_TO_DATE(#{startDate}, '%Y-%m-%d')
+          AND di.ddate <![CDATA[ <= ]]> STR_TO_DATE(#{endDate}, '%Y-%m-%d')
+          AND dl.flag = 'S'
+          AND dl.dbsts = 'A'
+          AND sc.type &lt;&gt; 'C'
+          AND tl.treat_cd IN ('A','B','C','D','E','F','G','J','N')
+          AND tl.treat_cd IS NOT NULL
+          AND tl.treat_cd &lt;&gt; ''
+        GROUP BY schoolSub, tl.treat_cd
+
+        UNION ALL
+
+        -- 교직원 기본 처치 통계
+        SELECT
+            'W' AS schoolSub,
+            tl.treat_cd AS treatCd,
+            COUNT(*) AS count
+        FROM diary di
+        INNER JOIN diary_log dl ON di.oid = dl.diary_oid
+        INNER JOIN treatment_log tl ON dl.oid = tl.diarylog_oid
+        INNER JOIN school sc ON di.school_oid = sc.oid
+        WHERE di.ddate >= STR_TO_DATE(#{startDate}, '%Y-%m-%d')
+          AND di.ddate <![CDATA[ <= ]]> STR_TO_DATE(#{endDate}, '%Y-%m-%d')
+          AND dl.flag = 'W'
+          AND dl.dbsts = 'A'
+          AND sc.type &lt;&gt; 'C'
+          AND tl.treat_cd IN ('A','B','C','D','E','F','G','J','N')
+          AND tl.treat_cd IS NOT NULL
+          AND tl.treat_cd &lt;&gt; ''
+        GROUP BY tl.treat_cd
+    </select>
+
+    <!-- 의약품 목록 조회 -->
+    <select id="selectMedicineList" resultType="com.healingsam.angeljournal.owner.adminsettings.treatment.dto.res.MedicineInfoDto">
+        SELECT
+            m.oid,
+            m.drug_code AS drugCode,
+            m.drug_name AS drugName,
+            m.type,
+            m.unit_dose AS unitDose
+        FROM medicine m
+        INNER JOIN treatment_log tl ON m.oid = tl.medicine_oid
+        INNER JOIN diary_log dl ON tl.diarylog_oid = dl.oid
+        INNER JOIN diary di ON dl.diary_oid = di.oid
+        INNER JOIN school sc ON di.school_oid = sc.oid
+        WHERE di.ddate >= STR_TO_DATE(#{startDate}, '%Y-%m-%d')
+          AND di.ddate <![CDATA[ <= ]]> STR_TO_DATE(#{endDate}, '%Y-%m-%d')
+          AND dl.dbsts = 'A'
+          AND m.dbsts = 'A'
+          AND sc.type &lt;&gt; 'C'
+          <if test='category != null and category != "" and category != "ALL"'>
+            AND m.type = #{category}
+          </if>
+        GROUP BY m.oid, m.drug_code, m.drug_name, m.type
+        ORDER BY m.drug_name ASC
+    </select>
+
+    <!-- 의약품 처치 통계 조회 -->
+    <select id="selectMedicineStats" resultType="com.healingsam.angeljournal.owner.adminsettings.treatment.dto.res.MedicineStatDto">
+        -- 학생 의약품 처치 통계
+        SELECT
+            CASE WHEN di.school_sub = '' OR di.school_sub IS NULL
+                 THEN sc.type
+                 ELSE di.school_sub
+            END AS schoolSub,
+            m.oid AS medicineOid,
+            COUNT(*) AS count
+        FROM diary di
+        INNER JOIN diary_log dl ON di.oid = dl.diary_oid
+        INNER JOIN treatment_log tl ON dl.oid = tl.diarylog_oid
+        INNER JOIN medicine m ON tl.medicine_oid = m.oid
+        INNER JOIN school sc ON di.school_oid = sc.oid
+        WHERE di.ddate >= STR_TO_DATE(#{startDate}, '%Y-%m-%d')
+          AND di.ddate <![CDATA[ <= ]]> STR_TO_DATE(#{endDate}, '%Y-%m-%d')
+          AND dl.flag = 'S'
+          AND dl.dbsts = 'A'
+          AND m.dbsts = 'A'
+          AND sc.type &lt;&gt; 'C'
+          <if test='category != null and category != "" and category != "ALL"'>
+            AND m.type = #{category}
+          </if>
+        GROUP BY schoolSub, m.oid
+
+        UNION ALL
+
+        -- 교직원 의약품 처치 통계
+        SELECT
+            'W' AS schoolSub,
+            m.oid AS medicineOid,
+            COUNT(*) AS count
+        FROM diary di
+        INNER JOIN diary_log dl ON di.oid = dl.diary_oid
+        INNER JOIN treatment_log tl ON dl.oid = tl.diarylog_oid
+        INNER JOIN medicine m ON tl.medicine_oid = m.oid
+        INNER JOIN school sc ON di.school_oid = sc.oid
+        WHERE di.ddate >= STR_TO_DATE(#{startDate}, '%Y-%m-%d')
+          AND di.ddate <![CDATA[ <= ]]> STR_TO_DATE(#{endDate}, '%Y-%m-%d')
+          AND dl.flag = 'W'
+          AND dl.dbsts = 'A'
+          AND m.dbsts = 'A'
+          AND sc.type &lt;&gt; 'C'
+          <if test='category != null and category != "" and category != "ALL"'>
+            AND m.type = #{category}
+          </if>
+        GROUP BY m.oid
+    </select>
+
+</mapper>

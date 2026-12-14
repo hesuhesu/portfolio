@@ -1,0 +1,37 @@
+---
+description: "설문 모듈에서 참조하는 DB 테이블 목록"
+globs: "hanahearing_backend/**/survey/**/*.java","hanahearing_backend/**/resources/mapper/survey/**/*.xml"
+alwaysApply: false
+---
+
+# 설문 — 테이블 참조
+
+본 모듈의 Mapper XML에서 참조하는 DB 테이블 목록입니다. (모듈 내 영향 범위 파악용)
+
+## 테이블 목록
+
+| 테이블명 | 참조 위치 | 용도(한 줄) |
+|----------|-----------|-------------|
+| survey | SurveyMapper.xml (getSurveyList, selectSurveyWithQuestions, insertSurvey, updateSurvey 등) | 설문 마스터 CRUD·목록·상태 |
+| survey_question | SurveyMapper.xml (selectSurveyWithQuestions, insertSurveyQuestion, deleteSurveyQuestion 등) | 설문 질문 CRUD·옵션 조인 |
+| survey_option | SurveyMapper.xml (selectOptionsBySurveyId, insertSurveyOption, deleteOptionsByQuestionId) | 설문 선택지 CRUD |
+| survey_answer | SurveyMapper.xml (getSurveyList 서브쿼리, insertSurveyAnswer, selectAnswersBySurveyAndUser 등) | 설문 답변 저장·조회·삭제 |
+| alert | SurveyMapper.xml (getSurveyList, findParticipatedFranchiseListBySurveyId 등 서브쿼리) | 설문 조회 알림으로 참여 가맹점 집계 |
+| user | SurveyMapper.xml (getSurveyList, findParticipatedFranchiseListBySurveyId 등 - "user") | 조회자·참여자 정보 조인 |
+| user_franchise | SurveyMapper.xml (getSurveyList, findParticipatedFranchiseListBySurveyId 등) | 가맹점별 참여자·미참여 가맹점 조회 |
+| franchise | SurveyMapper.xml (getSurveyList, findUnparticipatedFranchiseListBySurveyId 등) | 가맹점 목록·미참여 가맹점 조회 |
+
+### Mapper·SQL 검증 근거
+
+- **목록** — `getSurveyList` / `getSurveyListCount`: 메인 `survey`; 참여 여부 서브쿼리 `survey_answer`; 조회수·미조회수 서브쿼리 `alert`·`user`·`user_franchise`; 전체 가맹 수 `franchise`.
+- **상세·옵션** — `selectSurveyWithQuestions`: `survey` LEFT JOIN `survey_question`; `selectOptionsBySurveyId`: `survey_option` JOIN `survey_question`.
+- **CRUD** — `insertSurvey` / `updateSurvey` / `updateSurveyStatus` / `selectSurveyById` / `selectSurveyIdsExpiredAndNotCompleted`: `survey`.
+- **질문·옵션** — `insertSurveyQuestion`, `updateSurveyQuestion`, `selectQuestionsBySurveyId`, `deleteSurveyQuestion`: `survey_question`; `insertSurveyOption`, `deleteOptionsByQuestionId`: `survey_option`.
+- **답변** — `insertSurveyAnswer`, `selectAnswersBySurveyAndUser`, `deleteAnswersBySurveyAndUser`, `getAnswersBySurveyId`: `survey_answer` (+ 통계 조인 `survey_question`).
+- **통계 보조** — `getSurveyStatus`: `survey`; 가맹 참여·미참여·참여자 — `findParticipatedFranchiseListBySurveyId`, `findUnparticipatedFranchiseListBySurveyId`, `findAllParticipantsBySurveyId`: `alert`, `user`, `user_franchise`, `franchise`.
+
+**타 모듈 Mapper**: 설문 조회 알림 INSERT/존재 여부는 `alert` 패키지 `AlertMapper`·`mapper/alert/*.xml` — 상세는 [`../alert/tables.mdc`](../alert/tables.mdc).
+
+---
+
+**검증일**: 2026-04-18 — `SurveyMapper.xml` 전체 열람 기준.

@@ -1,0 +1,260 @@
+---
+description: 서비스 여정 프론트엔드 훅·React Query 네임스페이스·무효화 규칙 레퍼런스
+globs:
+  - "hanahearing_frontend/src/page/customer/detail/middle/hooks/serviceJourney/*.ts"
+  - "hanahearing_frontend/src/page/customer/detail/middle/features/serviceJourney/**/*.ts"
+  - "hanahearing_frontend/src/page/customer/detail/middle/features/serviceJourney/**/*.tsx"
+  - "hanahearing_frontend/src/page/customer/detail/middle/features/modal/serviceJourney/**/*.ts"
+  - "hanahearing_frontend/src/page/customer/detail/middle/features/modal/serviceJourney/**/*.tsx"
+  - "hanahearing_frontend/src/api/customer/serviceJourney.ts"
+  - "hanahearing_frontend/src/api/customer/kAphabBenefitProfile.ts"
+alwaysApply: false
+---
+
+# 서비스 여정 프론트엔드 훅 & React Query 레퍼런스
+
+**역할**: 서비스 여정 관련 훅·API·쿼리 네임스페이스를 한 곳에 정리한다. UI 삽입·컴포넌트 구조는 [service-journey.mdc (frontend)](./service-journey.mdc) 참조.
+
+## 1. 파일 맵
+
+### API 레이어
+
+| 파일                                       | 역할                                                         |
+| ------------------------------------------ | ------------------------------------------------------------ |
+| `src/api/customer/serviceJourney.ts`       | 모든 서비스 여정 API 함수 (axios `baseApi` 사용)             |
+| `src/api/customer/kAphabBenefitProfile.ts` | K-APHAB Benefit Profile(스텝8 부록) GET/PUT/PDF/미리보기 API |
+
+### 훅 레이어 (hooks/serviceJourney/)
+
+| 파일                                          | 훅 이름                                    | 유형                                                               |
+| --------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------ |
+| `useGetServiceJourney.ts`                     | `useGetServiceJourney`                     | `useQuery`                                                         |
+| `usePatchServiceJourneyChecklist.ts`          | `usePatchServiceJourneyChecklist`          | `useMutation`                                                      |
+| `usePutServiceJourneyFocus.ts`                | `usePutServiceJourneyFocus`                | `useMutation`                                                      |
+| `usePatchServiceJourneyForceComplete.ts`      | `usePatchServiceJourneyForceComplete`      | `useMutation`                                                      |
+| `usePatchServiceJourneyStepMemo.ts`           | `usePatchServiceJourneyStepMemo`           | `useMutation`                                                      |
+| `useServiceJourneyStepAttachmentsMutation.ts` | `useServiceJourneyStepAttachmentsMutation` | `useMutation` (upload + delete)                                    |
+| `usePutCustomerKAphabBenefitProfile.ts`       | `usePutCustomerKAphabBenefitProfile`       | `useMutation` — Benefit Profile 저장 후 여정·부록 쿼리 이중 무효화 |
+
+### 패널 내부 훅 (features/serviceJourney/hooks/)
+
+| 파일                               | 훅 이름                         | 역할                                     |
+| ---------------------------------- | ------------------------------- | ---------------------------------------- |
+| `useServiceJourneyPanelState.ts`   | `useServiceJourneyPanelState`   | 패널 상태 조립 (열림/닫힘, 현재 스텝 등) |
+| `useServiceJourneyPanelActions.ts` | `useServiceJourneyPanelActions` | 패널 액션 조립 (체크, 강제완료, 첨부 등) |
+
+### 정책·뷰 모델 (features/serviceJourney/)
+
+| 폴더/파일                                     | 역할                                          |
+| --------------------------------------------- | --------------------------------------------- |
+| `policy/serviceJourneyAnchorUi.ts`            | 앵커(체험/판매) UI 가시성·경고 정책           |
+| `policy/serviceJourneyStepAccordionPolicy.ts` | 스텝 아코디언 열림/닫힘 정책                  |
+| `model/serviceJourneyStepMeta.ts`             | 스텝 번호→화면 표기 매핑 (예: 5=상담, 6=청음) |
+| `view/serviceJourneyPanelView.ts`             | 패널 표시 데이터 변환                         |
+| `view/serviceJourneyAttachmentView.ts`        | 첨부 표시·URL 변환                            |
+
+## 2. React Query 네임스페이스
+
+### 쿼리 키 구조
+
+```typescript
+// 여정 전용 — 고객별 단일 네임스페이스
+['serviceJourney', customerId: number]
+```
+
+- `customerId`는 `useParams().id`에서 추출 → `Number()` 변환
+- `enabled: idNumber > 0` — 유효한 고객 ID일 때만 fetch
+
+### 기존 프로젝트 키와의 관계
+
+| 키                                     | 용도                                     | 여정과의 관계                                                                  |
+| -------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------ |
+| `['serviceJourney', customerId]`       | 여정 전용                                | 여정 mutation 성공 시 무효화 대상                                              |
+| `['kAphabBenefitProfile', customerId]` | K-APHAB Benefit Profile(스텝8 부록) 단건 | 입력 모달 `useQuery`·PUT mutation과 동일 키로 정합 — PUT 성공 시 반드시 무효화 |
+| `['getCustomerMiddleCard']`            | 고객 미들 카드                           | 앵커 후보 조회용 — 여정에서 무효화하지 않음                                    |
+
+### 2.1 `['getCustomerCustomerId', customerId]` 공유 시 (여정 설문 모달 등)
+
+- **정본**: 고객 상세 `useGetCustomerCustomerId` (`page/customer/detail/left/default/hooks/useGetCustomerCustomerId.ts`)는 `queryFn: () => getCustomerCustomerIdApi(customerId)` 로 **axios 전체 응답**을 캐시에 두고, `select: (data) => data?.data?.result ?? []` 로 상세 폼을 꺼낸다.
+- **금지**: 동일 `queryKey`로 `queryFn`에서 `res?.data`만 반환하는 등 **캐시에 넣는 원본 형태가 다른** `useQuery`를 여정 설문 모달 훅(`features/modal/serviceJourney/hooks/*.ts` 등)에 두는 것.
+- **이유**: 원본이 바뀌면 상세 쪽 `select`가 `data?.data?.result`를 못 찾아 `[]`가 되고, `DetailLeft`의 `useEffect`가 `franchiseIdAtom`을 비우거나 고객 소속으로 덮어 **헤더 가맹점 셀렉트가 초기화·점프**하는 부작용이 난다.
+- **수칙**: 동일 키를 쓰려면 상세 훅과 **동일한 `queryFn`·`select`** 를 맞춘다. 모달만의 스냅샷이 필요하면 **별도 `queryKey`** 로 분리한다.
+
+## 3. useGetServiceJourney — 핵심 쿼리
+
+### 동작 흐름
+
+```
+queryFn 진입
+  → POST reconcile (AUTO 체크 반영, 실패해도 진행)
+  → GET /api/customer/{customerId}/service-journey
+  → select: res.data.result as ServiceJourneyGetRes
+```
+
+### 핵심 설계
+
+- **reconcile + GET 번들링**: `queryFn` 내에서 reconcile을 먼저 호출하여 AUTO 체크 최신 상태를 보장
+- **reconcile 실패 허용**: `try-catch`로 reconcile 실패 시에도 GET 진행 (기존 스냅샷 반환)
+- **자동 refetch**: 다른 mutation 성공 시 `invalidateQueries` → 이 쿼리 재실행 → reconcile + GET 자동 실행
+
+### 응답 타입
+
+```typescript
+interface ServiceJourneyGetRes {
+  focus: ServiceJourneyFocusRes | null; // 고객 포커스 (experienceId + saleId, 각 null 가능)
+  journey: ServiceJourneyRes | null; // 활성 여정 헤더 + steps[]
+}
+
+interface ServiceJourneyRes {
+  serviceJourneyId: number;
+  customerId: number;
+  saleId: number | null;
+  experienceId: number | null;
+  currentStepNo: number;
+  completedAt: string | null;
+  steps: ServiceJourneyStepRes[]; // 스텝 1~12 + items[] + attachments[]
+}
+```
+
+## 4. Mutation 훅 상세
+
+### 4.1 usePatchServiceJourneyChecklist
+
+| 항목            | 값                                                                  |
+| --------------- | ------------------------------------------------------------------- |
+| HTTP            | `PATCH /api/customer/{id}/service-journey/steps/{stepNo}/checklist` |
+| Payload         | `{ items: [{ journeyStepItemId, checked }] }`                       |
+| customerId 소스 | `useParams().id`                                                    |
+| 성공            | `invalidateQueries(['serviceJourney', id])`                         |
+| 실패            | `handleModal` 알림 + 동일 무효화                                    |
+| 코드 검증       | `data.code !== '0000'` → `throw Error`                              |
+
+### 4.2 usePutServiceJourneyFocus
+
+| 항목            | 값                                                                                         |
+| --------------- | ------------------------------------------------------------------------------------------ |
+| HTTP            | `PUT /api/customer/{id}/service-journey/focus`                                             |
+| Payload         | `{ experienceId: number \| null, saleId: number \| null }` — 한 축만 바꿀 때 다른 축은 현재 GET 포커스 값 유지; `null` 또는 둘 다 null이면 포커스 행 삭제 |
+| customerId 소스 | `useParams().id`                                                                           |
+| 성공            | `invalidateQueries(['serviceJourney', id])`                                              |
+| UI 호출 위치    | (구) 카드 대표설정 — **UI 제거**. PUT focus API만 유지                                      |
+
+### 4.3 usePatchServiceJourneyForceComplete
+
+| 항목            | 값                                                                       |
+| --------------- | ------------------------------------------------------------------------ |
+| HTTP            | `PATCH /api/customer/{id}/service-journey/steps/{stepNo}/force-complete` |
+| Payload         | `{ reason: string }`                                                     |
+| customerId 소스 | **인자 전달** `usePatchServiceJourneyForceComplete(customerId)`          |
+| 성공/실패       | 양쪽 모두 `invalidateQueries`                                            |
+| UI              | `ServiceJourneyForceCompleteModalInner.tsx` 모달에서 호출                |
+
+### 4.4 usePatchServiceJourneyStepMemo
+
+| 항목            | 값                                                             |
+| --------------- | -------------------------------------------------------------- | ------- |
+| HTTP            | `PATCH /api/customer/{id}/service-journey/steps/{stepNo}/memo` |
+| Payload         | `{ memo: string                                                | null }` |
+| customerId 소스 | `useParams().id`                                               |
+| UI 트리거       | 포커스 아웃(blur) 자동 저장                                    |
+
+### 4.5 useServiceJourneyStepAttachmentsMutation
+
+| 항목        | 값                                                                                    |
+| ----------- | ------------------------------------------------------------------------------------- |
+| 업로드 HTTP | `POST /api/customer/{id}/service-journey/steps/{stepNo}/attachments?templateItemId=N` |
+| 삭제 HTTP   | `DELETE /api/customer/{id}/service-journey/attachments/{attachmentId}`                |
+| 반환        | `{ postAttachment, deleteAttachment, isAttachmentPending }`                           |
+| 파일 전송   | `FormData` (`formData.append('file', file)`)                                          |
+| 성공/실패   | 양쪽 모두 `invalidateQueries` + 실패 시 `handleModal`                                 |
+
+### 4.6 usePutCustomerKAphabBenefitProfile
+
+| 항목            | 값                                                                                                                                                                     |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| HTTP            | `PUT /api/customer/{id}/k-aphab/benefit-profile`                                                                                                                       |
+| Payload         | `CustomerKAphabBenefitProfilePayload` (q1Wo~q24W 등 부분 필드)                                                                                                         |
+| customerId 소스 | **인자 전달** `usePutCustomerKAphabBenefitProfile(customerIdOverride)` — 모달 등에서 URL `useParams`보다 우선 가능 (`usePatchServiceJourneyForceComplete`와 동일 계열) |
+| 성공            | `invalidateQueries(['serviceJourney', id])` + `invalidateQueries(['kAphabBenefitProfile', id])` — reconcile 반영과 부록 폼 캐시 갱신을 한 번에 보장                    |
+| 실패            | 구현상 `invalidateQueries(['serviceJourney', id])`만 호출 — DB 미반영 시 부록 쿼리는 불필요한 refetch를 줄이는 선택                                                    |
+| 코드 검증       | `data.code !== '0000'` → `throw Error`                                                                                                                                 |
+
+## 5. 무효화 규칙
+
+### 5.1 여정 내부 mutation → 여정 쿼리 자동 갱신
+
+```
+checklist PATCH → invalidate(['serviceJourney', id]) → reconcile + GET
+focus PUT      → invalidate(['serviceJourney', id]) → reconcile + GET
+forceComplete  → invalidate(['serviceJourney', id]) → reconcile + GET
+memo PATCH     → invalidate(['serviceJourney', id]) → reconcile + GET
+attachment     → invalidate(['serviceJourney', id]) → reconcile + GET
+```
+
+모든 여정 mutation은 성공·실패 양쪽에서 무효화를 실행한다.
+
+### 5.2 외부 도메인 mutation → 여정 간접 갱신
+
+- **소스 데이터를 DB에 쓰는 mutation**(오디오그램 저장, 고객 정보 수정, 예약 생성 등)은 `invalidateQueries({ queryKey: ['serviceJourney', customerId] })` 추가 필요
+- 이로써 reconcile이 재실행되어 AUTO 체크 최신 반영
+- **K-APHAB Benefit Profile PUT**: 부록 본문은 여정 GET 응답에 포함되지 않으므로 `['kAphabBenefitProfile', customerId]`도 함께 무효화한다. 성공 시 `['serviceJourney', customerId]`와 **이중 무효화**로 AUTO 체크·모달 재오픈 데이터를 동시에 맞춘다.
+
+### 5.3 무효화 하지 않는 경우
+
+- **고객 여정과 무관한 전사 단위 쓰기** — 여정 invalidate 금지
+- **모바일 고객 상세** — 여정 UI 미포함이므로 무효화 불필요
+
+### 5.4 외부 도메인 무효화 테스트
+
+| 테스트 파일                                              | 검증 대상                                                                                                                                             |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `serviceJourneyInvalidation.middleReserve.test.tsx`      | 예약 mutation → 여정 쿼리 무효화                                                                                                                      |
+| `serviceJourneyInvalidation.audiogramPutDelete.test.tsx` | 오디오그램 저장/삭제 → 여정 쿼리 무효화                                                                                                               |
+| (선택) Benefit Profile 전용                              | PUT 성공 시 `['serviceJourney', id]`·`['kAphabBenefitProfile', id]` 모두 stale 처리 — 기존 `serviceJourneyInvalidation.*.test.tsx` 패턴으로 추가 가능 |
+
+## 6. API 함수 레퍼런스
+
+**파일**: `src/api/customer/serviceJourney.ts`
+
+| 함수                                          | HTTP   | 경로                                                               |
+| --------------------------------------------- | ------ | ------------------------------------------------------------------ |
+| `getCustomerServiceJourneyApi`                | GET    | `/api/customer/{id}/service-journey`                               |
+| `putCustomerServiceJourneyFocusApi`           | PUT    | `/api/customer/{id}/service-journey/focus`                         |
+| `postCustomerServiceJourneyReconcileApi`      | POST   | `/api/customer/{id}/service-journey/reconcile`                     |
+| `patchCustomerServiceJourneyChecklistApi`     | PATCH  | `/api/customer/{id}/service-journey/steps/{stepNo}/checklist`      |
+| `patchCustomerServiceJourneyForceCompleteApi` | PATCH  | `/api/customer/{id}/service-journey/steps/{stepNo}/force-complete` |
+| `patchCustomerServiceJourneyStepMemoApi`      | PATCH  | `/api/customer/{id}/service-journey/steps/{stepNo}/memo`           |
+| `patchCustomerServiceJourneyScheduledDateApi` | PATCH  | `/api/customer/{id}/service-journey/steps/{stepNo}/scheduled-date` |
+| `postCustomerServiceJourneyStepAttachmentApi` | POST   | `/api/customer/{id}/service-journey/steps/{stepNo}/attachments`    |
+| `deleteCustomerServiceJourneyAttachmentApi`   | DELETE | `/api/customer/{id}/service-journey/attachments/{attachmentId}`    |
+
+- 모든 함수: `try-catch` + `err?.response` 반환 패턴
+- 첨부 업로드: `FormData` + `params: { templateItemId }` 쿼리 파라미터
+
+## 7. 컴포넌트 구조 요약
+
+```
+ServiceJourneyPanel.tsx              ← 패널 루트 (useServiceJourneyPanelState + Actions)
+├── ServiceJourneyTimeline.tsx       ← 스텝 타임라인 (좌측 진행도)
+├── ServiceJourneyStepAccordion.tsx  ← 현재 스텝 아코디언 (체크리스트 + 첨부)
+│   ├── ServiceJourneyChecklistItemRow.tsx  ← 체크 항목 행
+│   └── ServiceJourneyChecklistAttachmentBlock.tsx  ← 항목별 첨부 블록
+└── (modal/)
+    └── ServiceJourneyForceCompleteModalInner.tsx  ← 강제완료 모달
+```
+
+## 8. 구현 시 주의사항
+
+- **고객 상세 쿼리 키 공유**: `['getCustomerCustomerId', id]` 를 여정 설문 모달 등에서 쓸 때는 §2.1 — 캐시 원본을 상세 훅과 동일하게 유지할 것
+- **새 mutation 추가 시** 반드시 `onSuccess`에 `invalidateQueries(['serviceJourney', customerId])` 포함
+- **외부 도메인 mutation**에 여정 무효화 추가 시 **테스트 파일도 함께** 작성 (기존 패턴: `serviceJourneyInvalidation.*.test.tsx`)
+- **customerId 소스 혼용 금지**: 대부분 `useParams().id` 사용하되, `usePatchServiceJourneyForceComplete`만 인자로 전달 — 통일하거나 기존 패턴 유지
+- **코드 검증**: mutation 함수 내 `data.code !== '0000'` → `throw Error` — axios 4xx가 catch로 빠져도 성공 오인 방지
+- **첨부 URL 변환**: `fileUrl`은 저장 경로, 브라우저 표시는 `/hanahearingFile/service_journey/{fileKey}` 사용 — `serviceJourneyAttachmentView.ts` 참조
+
+## 9. Cross-ref
+
+- [service-journey.mdc (frontend)](./service-journey.mdc) — UI 삽입·컴포넌트·스타일링·API 계약 정본
+- [service-journey.mdc (backend)](../backend/customer/service-journey.mdc) — 백엔드 API 계약·아키텍처
+- [service-journey-steps.mdc](../backend/customer/service-journey-steps.mdc) — 스텝별 상태 전환·검증 규칙
+- [service-journey-rules.mdc](../backend/customer/service-journey-rules.mdc) — rule_type 상세·AUTO 평가 로직

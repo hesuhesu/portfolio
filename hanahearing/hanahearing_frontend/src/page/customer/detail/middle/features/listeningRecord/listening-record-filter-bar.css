@@ -1,0 +1,179 @@
+/* 청취기록 탭 필터 — 하늘색 테마 + 세그먼트 칩 */
+.listening-record-filter-bar {
+  margin-top: 20px;
+  padding: 14px 18px;
+  border: 1px solid #d6e8ff;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #f7fbff 0%, #eef6ff 100%);
+}
+
+.listening-record-filter-bar__main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  flex-wrap: wrap;
+}
+
+.listening-record-filter-bar__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.listening-record-filter-bar__brand-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #59b4f7;
+  box-shadow: 0 2px 8px rgba(89, 180, 247, 0.28);
+}
+
+.listening-record-filter-bar__brand-icon img {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+.listening-record-filter-bar__title {
+  color: #1e3a5f;
+  font-size: 14px;
+  font-family: 'Pretendard-SemiBold', sans-serif;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.listening-record-filter-bar__subtitle {
+  margin-top: 2px;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.listening-record-filter-bar__controls {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.listening-record-filter-bar__group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.listening-record-filter-bar__label {
+  flex-shrink: 0;
+  min-width: 52px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid #dbeafe;
+  color: #475569;
+  font-size: 12px;
+  font-family: 'Pretendard-SemiBold', sans-serif;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1;
+}
+
+.listening-record-filter-bar__segment {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border: 1px solid #cfe3fb;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.listening-record-filter-bar__option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 58px;
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #64748b;
+  font-size: 13px;
+  font-family: 'Pretendard-SemiBold', sans-serif;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.listening-record-filter-bar__option:hover:not(
+    .listening-record-filter-bar__option--active
+  ) {
+  background: #f0f7ff;
+  color: #2563eb;
+}
+
+.listening-record-filter-bar__option--active {
+  background: #59b4f7;
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(89, 180, 247, 0.35);
+}
+
+.listening-record-filter-bar__divider {
+  display: none;
+  flex-shrink: 0;
+  width: 1px;
+  height: 28px;
+  background: #cfe3fb;
+}
+
+@media (min-width: 992px) {
+  .listening-record-filter-bar__divider {
+    display: block;
+  }
+}
+
+@media (max-width: 991px) {
+  .listening-record-filter-bar__main {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .listening-record-filter-bar__controls {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .listening-record-filter-bar__group {
+    justify-content: space-between;
+  }
+
+  .listening-record-filter-bar__segment {
+    flex: 1;
+    justify-content: stretch;
+  }
+
+  .listening-record-filter-bar__option {
+    flex: 1;
+    min-width: 0;
+    padding: 0 10px;
+  }
+}
+
+@media (max-width: 575px) {
+  .listening-record-filter-bar {
+    padding: 12px 14px;
+  }
+}

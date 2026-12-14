@@ -1,0 +1,10 @@
+---
+description: Existing ESLint and Prettier first, React Web templates and validation
+globs: "**/*.{ts,tsx,js,jsx,mjs,cjs,json}"
+alwaysApply: false
+---
+
+## ESLint / Prettier
+기존 설정, package manager, lockfile, Node/ESLint/TypeScript 버전과 scripts를 먼저 확인한다. 기존 ESLint/Prettier를 덮어쓰거나 legacy 설정과 flat config를 중복 적용하지 않는다. RN은 기존 RN preset을 우선하며 Web 템플릿으로 덮어쓰지 않는다.
+설정이 없는 신규 React TypeScript Web에는 templates/react-web-quality/의 실제 설정을 복사하고 docs/code-quality.md를 따라 호환 의존성과 scripts를 병합한다. 템플릿 설정은 바로 프로젝트 전체에 강제 적용하지 않는다. eslint-config-prettier를 마지막에 적용하고 코드 검사는 ESLint, 서식은 Prettier로 분리한다.
+관련 TypeCheck/Build/Lint와 format:check를 실행한다. 기존 오류와 새 오류를 구분하고 변경 범위만 수정한다. 전체 저장소 --fix/format으로 기존 사용자 코드를 무관하게 바꾸지 않는다. 읽기 전용 /reviewer에서는 자동 수정을 실행하지 않는다. 실제 명령/결과/미실행 이유는 quality-report.md에 기록한다.

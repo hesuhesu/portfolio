@@ -1,0 +1,95 @@
+---
+description: 매출입관리 — revenues 라우트·매출입 현황(api/stat)·매입관리(api/purchase)·statistics/purchase 백엔드 교차
+globs: "hanahearing_frontend/src/page/revenues/**/*.tsx","hanahearing_frontend/src/page/revenues/**/*.ts","hanahearing_frontend/src/api/revenues/**/*.ts","hanahearing_frontend/src/page/statistics/interface/sales_revenue.ts"
+alwaysApply: false
+---
+
+# revenues — 프론트엔드 가이드
+
+**라우트**: `RouterConfig.tsx` → `PrivateLayout` 하위 `revenues/*` → `page/revenues/Revenues.tsx`.
+
+| 하위 경로         | 컴포넌트                 | 요약                                |
+| ----------------- | ------------------------ | ----------------------------------- |
+| `sales_revenue/*` | `SalesRevenue.tsx`       | 매출입 **통계·상세**(매출입 현황)   |
+| `management`      | `RevenuesManagement.tsx` | **매입** CRUD·목록 (`api/purchase`) |
+| `*`               | `Navigate` `not_found`   | 정의 외 경로                        |
+
+**백엔드 교차**: 매출입 집계·차트는 [`backend/statistics/guide.mdc`](../../backend/statistics/guide.mdc) (`StatisticsController` `/api/stat/*`). 매입 등록·목록은 [`backend/purchase/guide.mdc`](../../backend/purchase/guide.mdc) (`PurchaseController` `/api/purchase/*`).
+
+**통계 페이지와의 관계**: 동일 `api/statistics/index.ts` 훅·`page/statistics/interface/sales_revenue` 타입을 `page/statistics/`(통계 메뉴)과 **공유**한다. 라우트만 `revenues/sales_revenue/...` vs `statistics/sales_revenue/...` 로 나뉜다.
+
+---
+
+## 1. `SalesRevenue` — `sales_revenue/SalesRevenue.tsx`
+
+| Route              | 화면                                | 주요 데이터                                                                                    |
+| ------------------ | ----------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `/tab1`            | `tab1/Tab1.tsx`                     | 가맹점별 월 매출입 요약 → 행 클릭 시 상세(col)로 쿼리스트링(`franchiseId`, `startAt`, `endAt`) |
+| `/tab1/detail/col` | `tab1_detail_col/Tab1DetailCol.tsx` | 월별 **통합** 상세 `getStatTurnoverMergedApi`                                                  |
+| `/tab1/detail/row` | `tab1_detail_row/Tab1DetailRow.tsx` | 매입/매출 **분리** 상세 `getStatTurnoverDualApi` · `pageNoPurchase` / `pageNoSale` 로컬 페이지 |
+
+- **상태**: `franchiseIdAtom` + `useDynamicSearchParams`. `franchiseId` 변경 시 `searchParamsNavigation` 으로 URL 동기화.
+- **목록 훅** `useGetStatTurnover`: `queryKey` `['getStatTurnover', data]` · **`enabled: !!data?.franchiseId`** — 가맹이 선택되지 않으면 통계 조회 안 함.
+- **차트**: `tab1/features/List.tsx` → `sales_revenue/chart/BarChart` 등(테이블 위 요약 차트).
+
+`Tab1`/`Tab1DetailCol` 에 `handleMoveTab`·`Tabs` 잔여가 있으나 `SalesRevenue`에는 `tab2` 라우트가 없어 **미구현 네비**로 볼 수 있음.
+
+---
+
+## 2. API — `src/api/revenues/` vs 공용 `src/api/statistics`
+
+### 2.1 매입관리 전용 — `management.ts` (`basePath` `api/purchase`)
+
+| 함수                                   | HTTP | 경로                  | 사용 훅                                |
+| -------------------------------------- | ---- | --------------------- | -------------------------------------- |
+| `getRevenuesManagementListFilteredApi` | GET  | `/filtered`           | `useGetRevenuesManagementListFiltered` |
+| `getRevenuesManagementDetailApi`       | GET  | `/{purchaseId}`       | `useGetRevenuesManagementDetail`       |
+| `postRevenuesManagementApi`            | POST | ``                    | `usePostRevenuesManagement`            |
+| `putRevenuesManagementApi`             | PUT  | `/{purchaseId}`       | `usePutRevenuesManagement`             |
+| `deleteRevenuesManagementApi`          | PUT  | ``+ query`purchaseId` | `useDeleteRevenuesManagement`          |
+
+목록 훅: `queryKey` `['getRevenuesManagementListFiltered', param, pageNo]` · **`enabled: param.franchiseId !== 0`** (`page` 는 URL 쿼리에서 읽음).
+
+### 2.2 매출입 통계 — `src/api/statistics/index.ts` (`basePath` `api/stat`)
+
+`sales_revenue/hooks/` 에서 사용하는 함수들(실제 HTTP는 백엔드 [`statistics/guide`](../../backend/statistics/guide.mdc) 표와 동일):
+
+| 프론트 훅(파일)                              | API 함수                               | 비고                   |
+| -------------------------------------------- | -------------------------------------- | ---------------------- |
+| `useGetStatTurnover`                         | `getStatTurnover`                      | `/turnover`            |
+| `useGetStatTurnoverMerged`                   | `getStatTurnoverMerged`                | `/turnover/merged`     |
+| `useGetStatTurnoverDual`                     | `getStatTurnoverDual`                  | `/turnover/dual`       |
+| `useGetStatTurnoverChart`                    | `getStatTurnoverChart`                 | `/turnover/chart`      |
+| `useGetStatMarginManufacturer`               | `getStatMarginManufacturer`            | `/margin/manufacturer` |
+| `useGetStatMarginManufacturerChart`          | `getStatMarginManufacturerChart`       | …/chart                |
+| `useGetStatMarginFranchise`                  | `getStatMarginFranchise`               | `/margin/franchise`    |
+| `useGetStatMarginFranchiseChart`             | `getStatMarginFranchiseChart`          | …/chart                |
+| `useGetStatProfit` / `useGetStatProfitChart` | `getStatProfit` / `getStatProfitChart` | `/profit` 시리즈       |
+
+날짜 파라미터는 훅에서 `dayjs` 로 `YYYY-MM` 등으로 맞춤.
+
+### 2.3 정의만 존재(페이지 미연결) — `list.ts`, `month.ts`
+
+- `api/statics/inout` — `monthly-summary`, `filtered`. **현재 레포 내 import 없음**(사용처 없음).
+
+---
+
+## 3. `RevenuesManagement` — 매입관리
+
+- **필터·검색**: `interface/management.ts`(Zod) · `useDynamicSearchParams` · `franchiseIdAtom` 과 동기화(가맹 로그인 시 `franchiseId` 주입).
+- **UI**: `features/Filter`, `List`, `Detail`, `DetailCreate`, `DetailModify` — 매입 종류 `purchaseType` 1~9(상세는 [`backend/purchase/guide`](../../backend/purchase/guide.mdc) `PurchaseType`).
+
+---
+
+## 4. 메뉴·라우트 접근
+
+- **`menuList.ts`**: `revenues/sales_revenue/tab1` 부모 — 자식 「매출입 현황」「매입관리」·`activeUrls` 에 `detail/col`, `detail/row`, `management` 포함. `excludeRoles: ['3']`.
+- **`routeAccess/menuPrefixes.ts`** (`getExtraPrefixesForRole`): role `1`(본부) 에 `revenues` 직접 URL 보정용 `extra` prefix. **권한의 정본은 백엔드** 주석과 동일.
+- **`pageInfoList`**: `revenues`·`revenues/management` 브레드크럼.
+
+---
+
+## 5. 타입 공유
+
+- 매출입 탭 검색·응답 타입: **`page/statistics/interface/sales_revenue`** (`GetStatTurnoverApiForm`, `GetStatTurnoverMergedApiForm`, …).
+- 매입: **`page/revenues/interface/management`**.

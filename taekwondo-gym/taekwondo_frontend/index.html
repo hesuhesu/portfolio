@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/assets/images/logo_new.svg" />
+    <!-- select 커스텀을 위한 제이쿼리 추가 -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link rel="stylesheet" href="./src/nice-select.css" />
+    <script
+      src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCD1gekpE6DU36N2aJJ9o3bhDuGsxyP6iQ&libraries=places"
+      async
+      defer
+      ></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>T-NECT</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+    <!-- Nice Select 초기화 스크립트 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-nice-select/1.1.0/js/jquery.nice-select.min.js"></script>
+    <script>
+    //  $(document).ready(function () {
+    //     // 초기 실행
+    //     $('.form-select.formSelectField').niceSelect();
+    //     // $('.inputWithIcon > select').niceSelect();
+        
+    //     // 성능 최적화된 MutationObserver
+    //     const observer = new MutationObserver(function (mutations) {
+    //       mutations.forEach(function (mutation) {
+    //         if (mutation.addedNodes.length) {
+    //           $(mutation.addedNodes).find('.form-select.formSelectField').niceSelect();
+    //           // $(mutation.addedNodes).find('.inputWithIcon > select').niceSelect();
+    //         }
+    //       });
+    //     });
+    //     observer.observe(document.body, { childList: true, subtree: true });
+    //   });
+    $('.form-select.formSelectField').niceSelect();
+    </script>
+  </body>
+</html>

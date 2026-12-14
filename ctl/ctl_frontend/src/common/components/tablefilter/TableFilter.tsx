@@ -1,0 +1,280 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import TotalBtn from '../button/TotalBtn';
+
+const EMPTY_VALUE = '__EMPTY__' as const;
+
+interface TableFilterProps {
+  isOpen: boolean;
+  position: { top: number; left: number };
+  columnKey: keyof any; // 일단 안 쓰는 중
+  columnLabel?: string;
+  values: (string | number)[];
+  selectedValues: (string | number)[];
+  onChange: (values: (string | number)[]) => void;
+  onClose: () => void;
+}
+const TableFilter: React.FC<TableFilterProps> = ({
+  isOpen,
+  onClose,
+  position,
+  columnKey,
+  columnLabel,
+  values,
+  selectedValues,
+  onChange,
+}) => {
+  const [keyword, setKeyword] = useState('');
+  const [isDragging, setIsDragging] = useState(false);
+  const [adjustedPosition, setAdjustedPosition] = useState(position);
+
+  const [draftValues, setDraftValues] = useState<(string | number)[]>([]);
+  const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
+  const popupRef = useRef<HTMLDivElement>(null);
+
+  const visibleValues = values;
+
+  const filteredValues = useMemo(() => {
+    if (!keyword.trim()) return visibleValues;
+
+    return visibleValues.filter((value) =>
+      String(value).toLowerCase().includes(keyword.toLowerCase()),
+    );
+  }, [visibleValues, keyword]);
+
+  // useEffect(() => {
+  //   const trimmed = keyword.trim().toLowerCase();
+
+  //   // 검색어 없음 → 전체 선택 복구 (숨김 제외)
+  //   if (!trimmed) {
+  //     onChange(visibleValues);
+  //     return;
+  //   }
+
+  //   // 검색어 있음 → 검색 결과만 선택
+  //   const matched = visibleValues.filter((v) =>
+  //     String(v).toLowerCase().includes(trimmed),
+  //   );
+
+  //   onChange(matched);
+  // }, [keyword, visibleValues]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setDraftValues(selectedValues);
+    setKeyword('');
+  }, [isOpen, columnKey]);
+
+  useEffect(() => {
+    if (!isOpen || !popupRef.current) return;
+
+    const rect = popupRef.current.getBoundingClientRect();
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+
+    let newLeft = position.left;
+    let newTop = position.top;
+
+    // 👉 오른쪽이 잘리는 경우
+    if (rect.right > viewportWidth) {
+      newLeft = Math.max(8, viewportWidth - rect.width - 8);
+    }
+
+    // 👉 왼쪽이 잘리는 경우 (안전 처리)
+    if (newLeft < 0) {
+      newLeft = 8;
+    }
+
+    // 👉 아래가 잘리는 경우 (선택)
+    if (rect.bottom > viewportHeight) {
+      newTop = Math.max(8, viewportHeight - rect.height - 8);
+    }
+
+    setAdjustedPosition({ top: newTop, left: newLeft });
+  }, [isOpen, position]);
+
+  // 드래그 시작
+  const handleMouseDown = (e: React.MouseEvent) => {
+    setIsDragging(true);
+    if (popupRef.current) {
+      const rect = popupRef.current.getBoundingClientRect();
+      setDragOffset({
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top,
+      });
+    }
+  };
+
+  // 드래그 중
+  const handleMouseMove = (e: MouseEvent) => {
+    if (isDragging && popupRef.current) {
+      const newX = e.clientX - dragOffset.x;
+      const newY = e.clientY - dragOffset.y;
+
+      popupRef.current.style.left = `${newX}px`;
+      popupRef.current.style.top = `${newY}px`;
+    }
+  };
+
+  // 드래그 종료
+  const handleMouseUp = () => {
+    setIsDragging(false);
+  };
+
+  useEffect(() => {
+    if (isDragging) {
+      document.addEventListener('mousemove', handleMouseMove);
+      document.addEventListener('mouseup', handleMouseUp);
+    }
+
+    return () => {
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
+    };
+  }, [isDragging, dragOffset]);
+
+  // const handleItemToggle = (value: string | number, checked: boolean) => {
+  //   if (checked) {
+  //     onChange([...selectedValues, value]);
+  //   } else {
+  //     onChange(selectedValues.filter((v) => v !== value));
+  //   }
+  // };
+  const handleItemToggle = (value: string | number, checked: boolean) => {
+    if (checked) {
+      setDraftValues((prev) => [...prev, value]);
+    } else {
+      setDraftValues((prev) => prev.filter((v) => v !== value));
+    }
+  };
+
+  // 숫자 포맷팅
+  const formatDisplayValue = (value: string | number) => {
+    if (value === EMPTY_VALUE) return '값 없음';
+
+    const str = String(value).trim();
+
+    // 숫자 형태인지 검사 (정수 / 소수 포함)
+    if (!isNaN(Number(str)) && str !== '') {
+      return Number(str).toLocaleString();
+    }
+
+    return str;
+  };
+
+  if (!isOpen) return null;
+
+  const isAllChecked =
+    filteredValues.length > 0 &&
+    filteredValues.every((v) => draftValues.includes(v));
+
+  return (
+    <div
+      className='table_filter_wrap'
+      style={{
+        position: 'fixed',
+        top: adjustedPosition.top,
+        left: adjustedPosition.left,
+      }}
+      ref={popupRef}
+      onMouseDown={handleMouseDown}
+    >
+      <header className='filter_header'>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div className='filter_icon' />
+          <strong style={{ fontWeight: 'bold' }}>{columnLabel}</strong>
+        </div>
+        <button className='closed' onClick={onClose} />
+      </header>
+      <main className='filter_contents'>
+        <div className='sc_input_wrap mb-16px'>
+          <input
+            type='text'
+            className='my_input search_input'
+            placeholder='검색어'
+            value={keyword}
+            onChange={(e) => setKeyword(e.target.value)}
+          />
+          <button className='search-btn-icon' />
+        </div>
+        <label htmlFor='total_check' className='checkbox_wrap mb-20px'>
+          <input
+            type='checkbox'
+            className='my_checkbox'
+            id='total_check'
+            // onChange={(e) => {
+            //   if (e.target.checked) {
+            //     onChange(values); // ⭐ 진짜 전체 선택
+            //   } else {
+            //     onChange([]); // ⭐ 완전 해제 (0건)
+            //   }
+            // }}
+            checked={isAllChecked}
+            onChange={(e) => {
+              if (e.target.checked) {
+                setDraftValues((prev) =>
+                  Array.from(new Set([...prev, ...filteredValues])),
+                );
+              } else {
+                setDraftValues((prev) =>
+                  prev.filter((v) => !filteredValues.includes(v)),
+                );
+              }
+            }}
+          />
+          <b>전체</b>
+        </label>
+
+        {/* <strong>{columnLabel}</strong> */}
+
+        <ul className='filter_check_list_wrap'>
+          {filteredValues.map((value) => {
+            const checked = draftValues.includes(value);
+
+            return (
+              <li key={String(value)}>
+                <label className='checkbox_wrap mr-7px'>
+                  <input
+                    type='checkbox'
+                    className='my_checkbox'
+                    checked={checked}
+                    onChange={(e) => handleItemToggle(value, e.target.checked)}
+                  />
+                  <span>
+                    {value === EMPTY_VALUE
+                      ? '값 없음'
+                      : formatDisplayValue(value)}
+                  </span>
+                </label>
+              </li>
+            );
+          })}
+        </ul>
+        <footer className='flex_end mt-16px'>
+          <TotalBtn
+            btnText='취소'
+            className='color2'
+            onClick={() => {
+              setDraftValues(selectedValues);
+              onClose();
+            }}
+          />
+          <TotalBtn
+            btnText='적용'
+            className='color1 ml-8px'
+            disabled={draftValues.length === 0}
+            onClick={() => {
+              const applied = draftValues.filter((v) =>
+                filteredValues.includes(v),
+              );
+
+              onChange(applied);
+              onClose();
+            }}
+          />
+        </footer>
+      </main>
+    </div>
+  );
+};
+
+export default TableFilter;

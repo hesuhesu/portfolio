@@ -1,0 +1,17 @@
+{
+  "projectName": "MyProject",
+  "frontendDir": "my_frontend",
+  "backendDir": "my_backend",
+  "deployDir": "deploy",
+  "frontendBuildScript": "build:prod",
+  "outDir": "산출물",
+  "specUrl": "http://localhost:8080/v3/api-docs",
+  "providers": [
+    { "id": "api", "enabled": true },
+    { "id": "erd", "enabled": true, "options": { "schemaSource": "auto" } },
+    { "id": "table", "enabled": true, "options": { "schemaSource": "auto" } },
+    { "id": "stack", "enabled": true },
+    { "id": "error", "enabled": true },
+    { "id": "portal", "enabled": true }
+  ]
+}

@@ -1,0 +1,326 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.hqinvoice.mapper.HqInvoiceMapper">
+
+	<!-- 검색 -->
+	<select id="getHqInvoiceList">
+		SELECT
+		h.hq_invoice_id,
+		f.center_name,
+		CASE
+		WHEN h."type" IN ('1','ORDER') THEN '주문'
+		WHEN h."type" IN ('2','REPAIR') THEN '수리'
+		ELSE '기타'
+		END AS type_name,
+		h.brand,
+		h.content,
+		h.quantity,
+		h.amount,
+		h.invoice_date,
+		h.issued_flag,
+		h.paid_flag,
+		h.remark,
+		h.pay_available_flag
+		FROM public.hq_invoice h
+		LEFT JOIN public.franchise f ON f.franchise_id = h.franchise_id
+		<where>
+			<!-- 기간: invoice_date 포함 범위 -->
+			<if test="fromDate != null and fromDate != ''">
+				AND h.invoice_date <![CDATA[>=]]> #{fromDate}::date
+			</if>
+			<if test="toDate != null and toDate != ''">
+				AND h.invoice_date <![CDATA[<=]]> #{toDate}::date
+			</if>
+
+			<if test="franchiseId != null and franchiseId != -1">
+				AND h.franchise_id = #{franchiseId}
+			</if>
+			<if test='type != null and type != "" and type != "0"'>
+				and h.type = #{type}
+			</if>
+
+			<!-- 키워드: 브랜드/내용 -->
+			<if test="keyword != null and keyword != ''">
+				AND (
+				h.brand ILIKE '%' || #{keyword} || '%'
+				OR h.content ILIKE '%' || #{keyword} || '%'
+				)
+			</if>
+
+			<!-- 납부 여부: paid_flag -->
+			<if test="isActive != null and isActive != true">
+				AND h.paid_flag = #{isActive}
+			</if>
+			and h.delete_flag = false
+		</where>
+		ORDER BY
+		<choose>
+			<when test="orderBy != null and orderBy != ''">${orderBy}</when>
+			<otherwise>h.invoice_date DESC, h.hq_invoice_id DESC</otherwise>
+		</choose>
+		<if test="limit != null and offset != null">
+			LIMIT #{limit} OFFSET #{offset}
+		</if>
+	</select>
+
+	<select id="getHqInvoiceListCount">
+		SELECT
+		count(*)
+		FROM public.hq_invoice h
+		LEFT JOIN public.franchise f ON f.franchise_id = h.franchise_id
+		<where>
+			<!-- 기간: invoice_date 포함 범위 -->
+			<if test="fromDate != null and fromDate != ''">
+				AND h.invoice_date <![CDATA[>=]]> #{fromDate}::date
+			</if>
+			<if test="toDate != null and toDate != ''">
+				AND h.invoice_date <![CDATA[<=]]> #{toDate}::date
+			</if>
+
+			<if test="franchiseId != null and franchiseId != -1">
+				AND h.franchise_id = #{franchiseId}
+			</if>
+			<if test='type != null and type != "" and type != "0"'>
+				and h.type = #{type}
+			</if>
+
+			<!-- 키워드: 브랜드/내용 -->
+			<if test="keyword != null and keyword != ''">
+				AND (
+				h.brand ILIKE '%' || #{keyword} || '%'
+				OR h.content ILIKE '%' || #{keyword} || '%'
+				)
+			</if>
+
+			<!-- 납부 여부: paid_flag -->
+			<if test="isActive != null and isActive != true">
+				AND h.paid_flag = #{isActive}
+			</if>
+			and h.delete_flag = false
+		</where>
+	</select>
+
+
+	<!-- 상세 조회 -->
+	<select id="getHqInvoiceDetail">
+		SELECT h.hq_invoice_id,
+					 h.franchise_id,
+					 f.center_name,
+					 h.type,
+					 CASE
+						 WHEN h."type" IN ('1', 'ORDER') THEN '주문'
+						 WHEN h."type" IN ('2', 'REPAIR') THEN '수리'
+						 ELSE '기타'
+						 END AS type_name,
+					 h.brand,
+					 h.content,
+					 h.quantity,
+					 h.amount,
+					 h.invoice_date,
+					 h.issued_flag,
+					 h.paid_flag,
+					 h.issued_at,
+					 h.paid_at,
+					 h.remark,
+					 h.orders_id,
+					 h.repair_id,
+					 h.mgt_key,
+					 h.tax_type,
+					 h.pay_available_flag
+		FROM hq_invoice h
+					 LEFT JOIN franchise f ON f.franchise_id = h.franchise_id
+		WHERE hq_invoice_id = #{hqInvoiceId}
+	</select>
+
+
+	<!-- 신규 등록 -->
+	<insert id="insertHqInvoice" useGeneratedKeys="true" keyProperty="hqInvoiceId">
+		INSERT INTO hq_invoice (franchise_id,
+														type,
+														brand,
+														content,
+														quantity,
+														amount,
+														invoice_date,
+														issued_flag,
+														paid_flag,
+														issued_at,
+														paid_at,
+														remark,
+														orders_id,
+														repair_id,
+														mgt_key,
+														tax_type,
+														manager_id,
+														orders_item_id,
+														pay_available_flag)
+		VALUES (#{franchiseId},
+						#{type},
+						#{brand},
+						#{content},
+						#{quantity},
+						#{amount},
+						#{invoiceDate},
+						#{issuedFlag},
+						#{paidFlag},
+						#{issuedAt},
+						#{paidAt},
+						#{remark},
+						#{ordersId},
+						#{repairId},
+						#{mgtKey},
+						#{taxType},
+						#{managerId},
+						#{ordersItemId},
+						#{payAvailableFlag});
+
+	</insert>
+
+
+	<!-- 발행 성공 시: mgt_key + issued_flag + issued_at 동시 업데이트 -->
+	<update id="markIssuedWithKey">
+		UPDATE public.hq_invoice
+		SET mgt_key     = #{mgtKey},
+				issued_flag = TRUE,
+				issued_at   = now(),
+				updated_at  = now()
+		WHERE hq_invoice_id = #{hqInvoiceId}
+	</update>
+
+	<!--  기본 정보 수정 -->
+	<update id="updateHqInvoice">
+		UPDATE hq_invoice
+		SET type         = #{type},
+				brand        = #{brand},
+				content      = #{content},
+				quantity     = #{quantity},
+				amount       = #{amount},
+				invoice_date = #{invoiceDate},
+				remark       = #{remark},
+				tax_type     = #{taxType},
+				updated_at   = now()
+		WHERE hq_invoice_id = #{hqInvoiceId}
+	</update>
+
+
+	<!-- 상품 정보 가져오기 -->
+	<select id="getChargeProductInfoByHearingAidId">
+		select p.product_name,
+					 pf.platform_name
+
+		from customer_hearing_aid cha
+					 left join product p on cha.product_id = p.product_id
+					 left join platform pf on p.platform_id = pf.platform_id
+		where cha.customer_hearing_aid_id = #{customerHearingAidId}
+	</select>
+
+	<!--  수리 id로 청구서 조회 -->
+	<select id="getHqInvoiceInfoByRepairId">
+		select *
+		from hq_invoice
+		where repair_id = #{repairId}
+			and delete_flag = false
+	</select>
+
+	<select id="findHqInvoiceByOrdersId">
+		select *
+		from hq_invoice
+		where orders_id = #{ordersId}
+			and delete_flag = false
+		order by created_at asc
+	</select>
+
+
+	<!--  삭제 -->
+	<update id="deleteHqInvoice">
+		update
+			hq_invoice
+		set delete_flag = true
+		where hq_invoice_id = #{hqInvoiceId}
+	</update>
+
+
+	<!--  ids로 Invoice list 조회 -->
+	<select id="selectInvoicesByIds">
+		SELECT
+		hq_invoice_id AS hqInvoiceId,
+		franchise_id AS franchiseId,
+		type,
+		brand,
+		content,
+		quantity,
+		amount,
+		invoice_date AS invoiceDate,
+		issued_flag AS issuedFlag,
+		paid_flag AS paidFlag,
+		issued_at AS issuedAt,
+		paid_at AS paidAt,
+		remark,
+		orders_id AS ordersId,
+		repair_id AS repairId,
+		created_at AS createdAt,
+		updated_at AS updatedAt,
+		mgt_key AS mgtKey,
+		tax_type AS taxType,
+		CASE
+		WHEN "type" IN ('1','ORDER') THEN '주문'
+		WHEN "type" IN ('2','REPAIR') THEN '수리'
+		ELSE '기타'
+		END AS type_name
+		FROM hq_invoice
+		WHERE hq_invoice_id IN
+		<foreach collection="ids" item="id" open="(" separator="," close=")">
+			#{id}
+		</foreach>
+	</select>
+
+
+	<!--  청구서 지불 처리 -->
+	<update id="batchMarkInvoicesPaid">
+		UPDATE hq_invoice
+		SET paid_flag = TRUE,
+		paid_at = NOW()
+		WHERE hq_invoice_id IN
+		<foreach collection="ids" item="id" open="(" separator="," close=")">
+			#{id}
+		</foreach>
+		AND (paid_flag IS DISTINCT FROM TRUE)
+	</update>
+
+	<update id="batchMarkIssued">
+		UPDATE hq_invoice
+		SET
+		issued_flag = TRUE,
+		issued_at = #{issueAt},
+		updated_at = CURRENT_TIMESTAMP
+		WHERE hq_invoice_id IN
+		<foreach collection="hqInvoiceIds" item="id" open="(" close=")" separator=",">
+			#{id}
+		</foreach>
+	</update>
+
+	<update id="batchCancelMarkIssued">
+		UPDATE hq_invoice
+		SET
+		issued_flag = FALSE,
+		issued_at = NULL,
+		updated_at = CURRENT_TIMESTAMP
+		WHERE hq_invoice_id IN
+		<foreach collection="hqInvoiceIds" item="id" open="(" close=")" separator=",">
+			#{id}
+		</foreach>
+	</update>
+
+	<update id="updateHqInvoicePayAvailableFlag">
+		UPDATE hq_invoice
+		SET pay_available_flag = true
+		WHERE hq_invoice_id IN
+		<foreach collection="hqInvoiceIdList" item="id" open="(" close=")" separator=",">
+			#{id}
+		</foreach>
+	</update>
+
+</mapper>

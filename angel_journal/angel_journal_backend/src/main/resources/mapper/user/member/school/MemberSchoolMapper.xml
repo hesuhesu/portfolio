@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.healingsam.angeljournal.user.member.school.mapper.MemberSchoolMapper">
+
+    <select id="selectByMember">
+        SELECT *
+        FROM member_school
+        WHERE member_oid = #{memberOid}
+    </select>
+
+    <select id="selectBySchool">
+        SELECT *
+        FROM member_school
+        WHERE school_oid = #{schoolOid}
+    </select>
+
+    <select id="selectByMemberAndSchool">
+        SELECT *
+        FROM member_school
+        WHERE member_oid = #{memberOid}
+        AND school_oid = #{schoolOid}
+        <if test='approvedYn != null'>
+            AND approved_yn = #{approvedYn}
+        </if>
+    </select>
+
+    <select id="selectSchoolOidsByMemberOid" resultType="integer">
+        SELECT school_oid
+        FROM member_school
+        WHERE member_oid = #{memberOid}
+        AND approved_yn = 'Y'
+    </select>
+
+    <select id="existsAdmin" resultType="boolean">
+        SELECT COUNT(*) >= 1
+        FROM member_school
+        WHERE school_oid = #{schoolOid}
+          AND admin_yn = 'Y'
+          AND approved_yn = 'Y'
+          AND member_oid != #{memberOid}
+    </select>
+
+    <select id="existsSchoolAdmin">
+        SELECT COUNT(*) > 0
+        FROM member_school
+        WHERE school_oid = #{schoolOid}
+          AND admin_yn = 'Y'
+          AND approved_yn = 'Y'
+    </select>
+
+    <select id="existsOriginSchoolUser">
+        SELECT COUNT(*) > 0
+        FROM member
+        WHERE school_oid = #{schoolOid}
+          AND integrate_yn = 'N'
+    </select>
+
+    <select id="hasAdmin" resultType="boolean">
+        SELECT COUNT(*) >= 1
+        FROM member_school
+        WHERE member_oid = #{memberOid}
+          AND admin_yn = 'Y'
+          AND approved_yn = 'Y'
+    </select>
+
+    <select id="isSchoolAdmin" resultType="boolean">
+        SELECT COUNT(*) = 1
+        FROM member_school
+        WHERE member_oid = #{memberOid}
+          AND school_oid = #{schoolOid}
+          AND admin_yn = 'Y'
+          AND approved_yn = 'Y'
+    </select>
+
+    <select id="hasSchool" resultType="boolean">
+        SELECT COUNT(*) > 0
+        FROM member_school
+        WHERE member_oid = #{memberOid}
+    </select>
+
+    <select id="hasSchoolAllCase" resultType="boolean">
+        SELECT COUNT(*) > 0
+        FROM
+            (SELECT oid
+            FROM member_school
+            WHERE member_oid = #{memberOid}
+            <if test="schoolOid != null">
+                AND school_oid = #{schoolOid}
+            </if>
+
+            UNION ALL
+
+            SELECT oid
+            FROM member_school_waiting
+            WHERE member_oid = #{memberOid}
+            <if test="schoolOid != null">
+                AND school_oid = #{schoolOid}
+            </if>
+            ) r
+    </select>
+
+    <select id="selectBelongWithList">
+        SELECT school_oid,
+               count(*) AS count
+        FROM member_school
+        where (
+            member_oid = #{memberOid1}
+                OR member_oid = #{memberOid2}
+            )
+          AND approved_yn = 'Y'
+        GROUP BY school_oid
+    </select>
+
+    <select id="selectSchoolAdminName">
+        SELECT CONVERT(
+                   AES_DECRYPT(
+                       UNHEX(m.member_name),
+                       '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+                   )
+                   USING utf8mb4) AS name
+        FROM member_school ms
+                 JOIN member m ON m.oid = ms.member_oid
+        WHERE ms.school_oid = #{schoolOid}
+          AND ms.admin_yn = 'Y'
+    </select>
+
+    <insert id="insertMemberSchool">
+        INSERT INTO member_school(school_oid, member_oid, school_sub, regist_dt, update_dt,
+                                  room_tel, zip, addr1, addr2, admin_yn, approved_yn)
+        VALUES (#{schoolOid}, #{memberOid}, #{schoolSub}, NOW(), NOW(), #{roomTel}, #{zip},
+                #{addr1}, #{addr2}, #{adminYn}, #{approvedYn})
+    </insert>
+
+    <update id="updateByMemberAndSchool">
+        UPDATE ilg1004.member_school
+        SET update_dt   = NOW(),
+            school_sub  = #{schoolSub},
+            zip         = #{zip},
+            addr1       = #{addr1},
+            addr2       = #{addr2},
+            room_tel    = #{roomTel},
+            admin_yn    = #{adminYn},
+            approved_yn = #{approvedYn}
+        WHERE member_oid = #{memberOid}
+          AND school_oid = ${schoolOid}
+    </update>
+
+    <delete id="deleteByMemberAndSchool">
+        DELETE
+        FROM member_school
+        WHERE member_oid = #{memberOid}
+          AND school_oid = #{schoolOid}
+    </delete>
+
+    <delete id="deleteByMemberOid">
+        DELETE
+        FROM member_school
+        WHERE member_oid = #{memberOid}
+    </delete>
+</mapper>

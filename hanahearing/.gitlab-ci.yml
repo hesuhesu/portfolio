@@ -1,0 +1,112 @@
+stages:
+  - build
+  - notify-start
+  - deploy
+  - health-check
+  - notify-result
+
+variables:
+  DEPLOY_DIR: "/data/hanahearing"
+
+# ---------- BUILD ----------
+build:
+  stage: build
+  tags: [deploy-runner]
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "schedule"'
+      variables:
+        JAR_NAME: "hanahearing.jar"
+    - if: '$CI_COMMIT_BRANCH == "staging" && $CI_PIPELINE_SOURCE == "web"'
+      variables:
+        JAR_NAME: "hanahearing-test.jar"
+  before_script:
+    - export PATH=$JAVA_HOME/bin:$PATH
+    - java -version
+    - mvn -version
+  script:
+    - cd hanahearing_frontend && npm ci && npm run build
+    - rm -rf ../hanahearing_backend/src/main/resources/static/*
+    - cp -r build/* ../hanahearing_backend/src/main/resources/static/
+    - cd ../hanahearing_backend && mvn clean package -DskipTests
+    - mv target/*.jar target/${JAR_NAME}
+  artifacts:
+    paths:
+      - hanahearing_backend/target/*.jar
+    expire_in: 1 hour
+
+# ---------- 배포 시작 알림 ----------
+notify_start:
+  stage: notify-start
+  tags: [deploy-runner]
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "schedule"'
+    - if: '$CI_COMMIT_BRANCH == "staging" && $CI_PIPELINE_SOURCE == "web"'
+  script:
+    - >
+      curl -s -X POST "$MATTERMOST_WEBHOOK_URL"
+      -H 'Content-Type: application/json'
+      -d "{\"text\":\":rocket: [$CI_COMMIT_BRANCH] hanahearing 배포 시작 - commit: $CI_COMMIT_SHORT_SHA by $GITLAB_USER_NAME\"}"
+
+# ---------- 배포 ----------
+deploy:
+  stage: deploy
+  tags: [deploy-runner]
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "schedule"'
+      variables:
+        JAR_NAME: "hanahearing.jar"
+        SERVICE_NAME: "hanahearing.service"
+    - if: '$CI_COMMIT_BRANCH == "staging" && $CI_PIPELINE_SOURCE == "web"'
+      variables:
+        JAR_NAME: "hanahearing-test.jar"
+        SERVICE_NAME: "hanahearing-test.service"
+  script:
+    - bash scripts/deploy.sh "$DEPLOY_DIR" "$JAR_NAME" "$SERVICE_NAME"
+
+# ---------- 헬스체크 (실패시 스크립트 내부에서 자동 롤백) ----------
+health_check:
+  stage: health-check
+  tags: [deploy-runner]
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "schedule"'
+      variables:
+        JAR_NAME: "hanahearing.jar"
+        SERVICE_NAME: "hanahearing.service"
+        HEALTH_URL: "https://anos.io/actuator/health"
+        FRONT_URL: "https://anos.io/"
+    - if: '$CI_COMMIT_BRANCH == "staging" && $CI_PIPELINE_SOURCE == "web"'
+      variables:
+        JAR_NAME: "hanahearing-test.jar"
+        SERVICE_NAME: "hanahearing-test.service"
+        HEALTH_URL: "https://anos.io:8081/actuator/health"
+        FRONT_URL: "https://anos.io:8081/"
+  script:
+    - bash scripts/healthcheck.sh "$DEPLOY_DIR" "$JAR_NAME" "$SERVICE_NAME" "$HEALTH_URL" "$FRONT_URL"
+
+# ---------- 결과 알림 (성공) ----------
+notify_success:
+  stage: notify-result
+  tags: [deploy-runner]
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "schedule"'
+    - if: '$CI_COMMIT_BRANCH == "staging" && $CI_PIPELINE_SOURCE == "web"'
+  script:
+    - >
+      curl -s -X POST "$MATTERMOST_WEBHOOK_URL"
+      -H 'Content-Type: application/json'
+      -d "{\"text\":\":white_check_mark: [$CI_COMMIT_BRANCH] hanahearing 배포 성공 - commit: $CI_COMMIT_SHORT_SHA\"}"
+
+# ---------- 결과 알림 (실패, 이전 stage 실패시에도 실행) ----------
+notify_failure:
+  stage: notify-result
+  tags: [deploy-runner]
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "schedule"'
+      when: on_failure
+    - if: '$CI_COMMIT_BRANCH == "staging" && $CI_PIPELINE_SOURCE == "web"'
+      when: on_failure
+  script:
+    - >
+      curl -s -X POST "$MATTERMOST_WEBHOOK_URL"
+      -H 'Content-Type: application/json'
+      -d "{\"text\":\":x: [$CI_COMMIT_BRANCH] hanahearing 배포 실패 - 이전 버전으로 롤백 처리됨 - commit: $CI_COMMIT_SHORT_SHA - 파이프라인: $CI_PIPELINE_URL\"}"

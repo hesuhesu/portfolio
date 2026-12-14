@@ -1,0 +1,1 @@
+year=$(date +%Y) && openssl pkcs12 -export -in "hanahearing-prod-${year}.crt" -inkey shinhanBankApiKey-prod.key -out "hanahearing_prd.p12" -name "hanahearing-prod-${year}" -passout pass:hanahearing13h

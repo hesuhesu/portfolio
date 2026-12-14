@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.healingsam.angeljournal.user.admin.member.mapper.AdminMemberMapper">
+
+    <resultMap id="usingListMap"
+        type="com.healingsam.angeljournal.user.admin.member.dto.res.MemberUsingListRes">
+        <id column="school_oid" property="schoolOid"/>
+        <result column="school_name" property="schoolName"/>
+
+        <collection property="memberList"
+            ofType="com.healingsam.angeljournal.user.admin.member.dto.res.MemberUsingListRes$MemberInfo"
+            select="selectApprovedList"
+            column="school_oid"
+        >
+            <id column="oid" property="oid"/>
+        </collection>
+
+        <collection property="waitingList"
+            ofType="com.healingsam.angeljournal.user.admin.member.dto.res.MemberUsingListRes$WaitingMemberInfo"
+            select="selectWaitingList"
+            column="school_oid">
+            <id column="oid" property="oid"/>
+        </collection>
+    </resultMap>
+
+    <select id="selectMemberUsingList" resultMap="usingListMap">
+        SELECT s.oid AS school_oid, s.school_name
+        FROM school s
+        WHERE s.oid = #{schoolOid}
+    </select>
+
+    <select id="selectApprovedList"
+        resultType="com.healingsam.angeljournal.user.admin.member.dto.res.MemberUsingListRes$MemberInfo">
+        SELECT m.oid,
+               AES_DECRYPT(UNHEX(m.member_name), '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}') AS name,
+               ms.admin_yn,
+               SUBSTRING(m.member_id, 5)                    AS id,
+               ms.room_tel,
+               ms.member_oid,
+               m.bang_1004_member_oid
+        FROM member_school ms
+                 JOIN member m ON m.oid = ms.member_oid AND dbsts ='A'
+                 JOIN school s ON s.oid = ms.school_oid
+        WHERE ms.approved_yn = 'Y'
+          AND ms.school_oid = #{schoolOid}
+    </select>
+
+    <select id="selectWaitingList"
+        resultType="com.healingsam.angeljournal.user.admin.member.dto.res.MemberUsingListRes$WaitingMemberInfo">
+        SELECT m.oid,
+               AES_DECRYPT(UNHEX(m.member_name),
+                           '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}') AS name,
+               SUBSTRING(m.member_id, 5)                                                AS id,
+               ms.member_oid,
+               ms.admin_yn,
+               m.bang_1004_member_oid
+        FROM member_school ms
+                 JOIN member m ON m.oid = ms.member_oid AND dbsts = 'A'
+                 JOIN school s ON s.oid = ms.school_oid
+        WHERE ms.approved_yn = 'N'
+          AND ms.school_oid = #{schoolOid}
+    </select>
+
+    <delete id="deleteByMemberAndSchool">
+        DELETE
+        FROM member_school
+        WHERE member_oid = #{memberOid}
+          AND school_oid = #{schoolOid}
+          AND admin_yn != 'Y'
+    </delete>
+
+</mapper>

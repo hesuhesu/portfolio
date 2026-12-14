@@ -1,0 +1,50 @@
+---
+alwaysApply: true
+---
+
+# 한글 주석으로 LLM 이해 힌트
+
+**목적**: AI(LLM)와 리뷰어가 파일·흐름을 빠르게 파악하도록, **필요한 곳에만** 간결한 **한글** 주석을 단다.
+
+## 적용 원칙
+
+- **클래스/컴포넌트**: 파일 상단 또는 선언 위에 **역할·목적** 한 줄.
+- **메서드/함수**: 비즈니스 의미·부작용이 있으면 **무엇을 하는지** 한 줄 요약.
+- **블록/분기**: 의도가 한눈에 안 들어오면 **왜 이렇게 했는지** 짧게.
+- **과하지 않게**: 줄마다 번역하지 않는다. 중복·자명한 설명은 쓰지 않는다.
+
+## 클린코드 (범용, 이 규칙과 함께)
+
+- 동일 로직이 두 곳에 있으면 **하나로 합치거나** 공통 유틸로 뺀다.
+- 한 줄짜리 **무의미 래퍼** 공개 API는 두지 않는다. 코드 enum의 표시명 getter(`getExperienceTypeName` 등)는 [`backend/core/enum-label.mdc`](backend/core/enum-label.mdc) — 호출부에서 `ExperienceTypeEnum.labelOf` · `InventoryTypeEnum.getDescriptionSafe`를 직접 쓴다.
+- 파일이 **수백 줄·여러 API 계열 혼재**면 책임별로 분리한다.
+- 공개 이름은 **무엇을 하는지** 드러나게 짓는다.
+
+## 예시 (Java)
+
+```java
+/** SSO 서버 진입점. Spring Boot 기동만 담당. */
+@SpringBootApplication
+public class SsoServerApplication { ... }
+
+/** 인증 코드를 액세스/리프레시 토큰으로 교환 (BFF용). */
+@PostMapping("/exchange")
+public Map<String, Object> exchange(...) { ... }
+```
+
+## 예시 (TS/React)
+
+```ts
+// 고객 상세 진입 시 reconcile 후 GET — GET은 멱등 읽기만 유지(§13)
+```
+
+## 요약
+
+| 대상            | 주석            |
+| --------------- | --------------- |
+| 클래스/컴포넌트 | 역할·목적 한 줄 |
+| 비즈니스 메서드 | 한 줄 요약      |
+| 애매한 분기     | 이유 한 줄      |
+| 언어            | 한글, 간결      |
+
+도메인·보안 세부는 각 모듈 `*.mdc`·코드가 우선한다.

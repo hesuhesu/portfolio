@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper
+    namespace="com.healingsam.angeljournal.user.admin.health.management.method.mapper.AdminHealthManagementMethodMapper">
+
+    <select id="selectByOid">
+        SELECT h.oid,
+               h.title,
+               h.content,
+               h.member_oid,
+               CONVERT(
+				    AES_DECRYPT(
+				        UNHEX(m.member_name),
+				        '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+				    )
+				USING utf8mb4) AS member_name,
+               h.regist_dt,
+               h.update_dt,
+               h.school_oid,
+               h.main_symptom
+        FROM admin_health_management_method h
+                 JOIN member m ON h.member_oid = m.oid
+        WHERE h.oid = #{oid}
+    </select>
+
+    <select id="selectAll">
+        SELECT h.oid,
+               h.title,
+               h.content,
+               h.member_oid,
+--                CONVERT(
+-- 				    AES_DECRYPT(
+-- 				        UNHEX(m.member_name),
+-- 				        '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+-- 				    )
+-- 				USING utf8mb4) AS member_name,
+               h.regist_dt,
+               h.update_dt,
+               h.school_oid,
+               h.main_symptom
+        FROM admin_health_management_method h
+--                  JOIN member m ON h.member_oid = m.oid
+        WHERE h.school_oid = #{schoolOid}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="oid">
+        INSERT INTO admin_health_management_method (main_symptom,
+                                                    title,
+                                                    content,
+                                                    member_oid,
+                                                    regist_dt,
+                                                    update_dt,
+                                                    school_oid)
+        VALUES (#{mainSymptom},
+                #{title},
+                #{content},
+                #{memberOid},
+                NOW(),
+                NOW(),
+                #{schoolOid})
+    </insert>
+
+    <update id="update">
+        UPDATE admin_health_management_method
+        SET main_symptom = #{mainSymptom},
+            title        = #{title},
+            content      = #{content},
+            member_oid   = #{memberOid},
+            update_dt    = NOW(),
+            school_oid   = #{schoolOid}
+        WHERE oid = #{oid}
+    </update>
+
+    <delete id="deleteByOid">
+        DELETE
+        FROM admin_health_management_method
+        WHERE oid = #{oid}
+    </delete>
+</mapper>

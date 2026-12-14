@@ -1,0 +1,30 @@
+---
+description: "가맹점 모듈에서 참조하는 DB 테이블 목록"
+globs: "hanahearing_backend/**/franchise/**/*.java","hanahearing_backend/**/resources/mapper/franchise/**/*.xml"
+alwaysApply: false
+---
+
+# 가맹점 — 테이블 참조
+
+본 모듈의 Mapper XML에서 참조하는 DB 테이블 목록입니다. (모듈 내 영향 범위 파악용)
+
+## 테이블 목록
+
+| 테이블명 | 참조 위치 | 용도(한 줄) |
+|----------|-----------|-------------|
+| franchise | FranchiseMapper.xml (insert, update, select, updateFranchiseStatus 등) | 가맹점 마스터 |
+| "user" | FranchiseMapper.xml (getUserByFranchiseId, updateUser, deleteUser 등) | 가맹점 소속 직원 |
+| user_franchise | FranchiseMapper.xml (getUserFranchise, saveUserFranchise, deleteUserFranchiseByUserId 등) | 사용자–가맹점 매핑 |
+| franchise_barobill | FranchiseMapper.xml (saveFranchiseBarobillData) | 바로빌 연동 정보 |
+| bank_code | FranchiseMapper.xml (getFranchiseBankCode, getBankCodeList) | 은행 코드 |
+| transaction_statement_basic | FranchiseMapper.xml (updateTransactionStatementBasic) | 거래명세서 기본 정보 |
+| franchise_aligo_info | FranchiseMapper.xml (upsertFranchiseAligoInfo, getFranchiseAligoInfo) | 알리고 SMS 연동 정보 |
+| sms_franchise_templates | FranchiseMapper.xml (upsertTemplates) | 가맹점별 SMS 템플릿 |
+
+## 검증 근거 (`FranchiseMapper.xml`)
+
+- **수집 방법**: `FROM` / `JOIN` / `INSERT INTO` / `UPDATE` 절 기준 (2026-04-18, `hanahearing_backend/src/main/resources/mapper/franchise/FranchiseMapper.xml`).
+- **테이블**: `franchise`, `"user"`, `user_franchise`, `franchise_barobill`, `bank_code`, `transaction_statement_basic`, `franchise_aligo_info`, `sms_franchise_templates`.
+- **보조**: `public.franchise_barobill`은 `INSERT`에 스키마 한정자 사용.
+
+비즈니스 로직·API·타 모듈(`TaxInvoiceMapper`, `TradeStatementMapper` 등) 경로는 [`guide.mdc`](guide.mdc).

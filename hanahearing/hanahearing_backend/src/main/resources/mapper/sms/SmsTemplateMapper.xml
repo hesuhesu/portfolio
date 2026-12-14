@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.sms.template.mapper.SmsTemplateMapper">
+	<insert id="createSmsTemplates" useGeneratedKeys="true" keyProperty="smsTemplatesId">
+		INSERT INTO sms_templates(sms_type, content, franchise_id, title)
+		VALUES (#{smsType}, #{content}, #{franchiseId}, #{title}) returning sms_templates_id
+	</insert>
+
+	<select id="findSmsTemplatesList">
+		SELECT sms_templates_id,
+					 title,
+					 sms_type,
+					 content,
+					 franchise_id,
+					 created_at,
+					 updated_at,
+					 is_deleted,
+					 deleted_at
+		FROM sms_templates
+		WHERE is_deleted = false
+			AND franchise_id = #{franchiseId}
+			AND sms_type = #{smsType}
+			AND (
+				#{keyword} = ''
+					OR content LIKE CONCAT('%', #{keyword}, '%')
+					OR title LIKE CONCAT('%', #{keyword}, '%')
+				)
+		order by created_at desc
+	</select>
+
+	<select id="getSmsTemplates">
+		SELECT sms_templates_id,
+					 title,
+					 sms_type,
+					 content,
+					 franchise_id,
+					 created_at,
+					 updated_at,
+					 is_deleted,
+					 deleted_at
+		FROM sms_templates
+		WHERE is_deleted = false
+			AND sms_templates_id = #{smsTemplatesId}
+	</select>
+
+	<update id="updateSmsTemplates">
+		UPDATE sms_templates
+		SET content = #{content},
+				title   = #{title}
+		WHERE sms_templates_id = #{smsTemplatesId}
+	</update>
+
+	<update id="deleteSmsTemplates">
+		UPDATE sms_templates
+		SET is_deleted = true,
+				deleted_at = NOW()
+		WHERE sms_templates_id = #{smsTemplatesId}
+	</update>
+</mapper>

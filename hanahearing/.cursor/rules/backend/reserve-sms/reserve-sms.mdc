@@ -1,0 +1,14 @@
+---
+description: "예약 문자 백엔드 — 정본은 guide.mdc (이 파일은 문서 위치 안내)"
+globs: "hanahearing_backend/**/sms/**/*.java","hanahearing_backend/**/reserve/**/*.java","hanahearing_backend/**/consultation/**/*.java","hanahearing_backend/**/sale/**/*.java","hanahearing_backend/**/experience/**/*.java","hanahearing_backend/**/scheduler/**/*.java"
+alwaysApply: false
+---
+
+# 예약 문자 — 문서 위치
+
+백엔드 로직·API·타 모듈 트리거의 **정본(L1)** 은 동일 폴더 [`guide.mdc`](guide.mdc) 이다.
+
+| 산출물 | 파일 |
+|--------|------|
+| DB 테이블(L0) | [`tables.mdc`](tables.mdc) |
+| FE·BE 공통 플로우 | [`reserve-sms-workflow.mdc`](reserve-sms-workflow.mdc) |

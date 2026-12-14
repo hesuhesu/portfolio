@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.healingsam.angeljournal.owner.community.mapper.OwnerCommunityMapper">
+
+    <!-- 공개/비공개 상태 변경 (Owner 전용) -->
+    <update id="updateFlag">
+        UPDATE community
+        SET flag = #{flag},
+            update_dt = NOW()
+        WHERE oid = #{oid}
+    </update>
+
+    <!-- 공지사항 생성 -->
+    <insert id="insertNotice" useGeneratedKeys="true" keyProperty="oid">
+        INSERT INTO community (
+            category,
+            name,
+            id,
+            title,
+            content,
+            content_temp,
+            video,
+            ipaddress,
+            flag,
+            fname, fsize, down, img_width, img_height,
+            fname2, fsize2, down2, img_width2, img_height2,
+            fname3, fsize3, down3, img_width3, img_height3,
+            fname4, fsize4, down4, img_width4, img_height4,
+            fname5, fsize5, down5, img_width5, img_height5,
+            regist_dt,
+            regist_memoid,
+            hit
+        ) VALUES (
+            1,
+            #{name},
+            #{id},
+            #{title},
+            #{content},
+            #{contentTemp},
+            #{video},
+            #{ipaddress},
+            #{flag},
+            #{fname}, #{fsize}, COALESCE(#{down}, 0), COALESCE(#{imgWidth}, 0), COALESCE(#{imgHeight}, 0),
+            #{fname2}, #{fsize2}, COALESCE(#{down2}, 0), COALESCE(#{imgWidth2}, 0), COALESCE(#{imgHeight2}, 0),
+            #{fname3}, #{fsize3}, COALESCE(#{down3}, 0), COALESCE(#{imgWidth3}, 0), COALESCE(#{imgHeight3}, 0),
+            #{fname4}, #{fsize4}, COALESCE(#{down4}, 0), COALESCE(#{imgWidth4}, 0), COALESCE(#{imgHeight4}, 0),
+            #{fname5}, #{fsize5}, COALESCE(#{down5}, 0), COALESCE(#{imgWidth5}, 0), COALESCE(#{imgHeight5}, 0),
+            NOW(),
+            #{registMemoid},
+            COALESCE(#{hit}, 0)
+        )
+    </insert>
+
+    <!-- 공지사항 수정 -->
+    <update id="updateNotice">
+        UPDATE community
+        SET
+            update_dt = NOW(),
+            update_memoid = #{updateMemoid}
+            <if test='title != null and title != ""'>
+                , title = #{title}
+            </if>
+            <if test='content != null and content != ""'>
+                , content = #{content}
+            </if>
+            <if test='contentTemp != null'>
+                , content_temp = #{contentTemp}
+            </if>
+            <if test='video != null'>
+                , video = #{video}
+            </if>
+            <if test='flag != null and flag != ""'>
+                , flag = #{flag}
+            </if>
+            <if test='fname != null'>
+                , fname = #{fname}, fsize = #{fsize}, down = COALESCE(#{down}, 0), img_width = COALESCE(#{imgWidth}, 0), img_height = COALESCE(#{imgHeight}, 0)
+            </if>
+            <if test='fname2 != null'>
+                , fname2 = #{fname2}, fsize2 = #{fsize2}, down2 = COALESCE(#{down2}, 0), img_width2 = COALESCE(#{imgWidth2}, 0), img_height2 = COALESCE(#{imgHeight2}, 0)
+            </if>
+            <if test='fname3 != null'>
+                , fname3 = #{fname3}, fsize3 = #{fsize3}, down3 = COALESCE(#{down3}, 0), img_width3 = COALESCE(#{imgWidth3}, 0), img_height3 = COALESCE(#{imgHeight3}, 0)
+            </if>
+            <if test='fname4 != null'>
+                , fname4 = #{fname4}, fsize4 = #{fsize4}, down4 = COALESCE(#{down4}, 0), img_width4 = COALESCE(#{imgWidth4}, 0), img_height4 = COALESCE(#{imgHeight4}, 0)
+            </if>
+            <if test='fname5 != null'>
+                , fname5 = #{fname5}, fsize5 = #{fsize5}, down5 = COALESCE(#{down5}, 0), img_width5 = COALESCE(#{imgWidth5}, 0), img_height5 = COALESCE(#{imgHeight5}, 0)
+            </if>
+        WHERE oid = #{oid} AND category = 1
+    </update>
+
+    <!-- 공지사항 삭제 (category=1만) -->
+    <delete id="deleteNotice">
+        DELETE FROM community
+        WHERE oid = #{oid} AND category = 1
+    </delete>
+
+    <!-- 공지사항 다중 삭제 (category=1만) -->
+    <delete id="deleteNoticesByOids">
+        DELETE FROM community
+        WHERE oid IN
+        <foreach collection="oids" item="oid" open="(" separator="," close=")">
+            #{oid}
+        </foreach>
+        AND category = 1
+    </delete>
+
+    <!-- QNA 삭제 (category=2만) -->
+    <delete id="deleteQna">
+        DELETE FROM community
+        WHERE oid = #{oid} AND category = 2
+    </delete>
+
+    <!-- QNA 다중 삭제 (category=2만) -->
+    <delete id="deleteQnasByOids">
+        DELETE FROM community
+        WHERE oid IN
+        <foreach collection="oids" item="oid" open="(" separator="," close=")">
+            #{oid}
+        </foreach>
+        AND category = 2
+    </delete>
+
+    <!-- 모든 게시글 수정 (Owner 권한, category 상관없음) -->
+    <update id="updateAnyCommunity">
+        UPDATE community
+        SET
+            update_dt = NOW(),
+            update_memoid = #{updateMemoid}
+            <if test='title != null and title != ""'>
+                , title = #{title}
+            </if>
+            <if test='content != null and content != ""'>
+                , content = #{content}
+            </if>
+            <if test='contentTemp != null'>
+                , content_temp = #{contentTemp}
+            </if>
+            <if test='video != null'>
+                , video = #{video}
+            </if>
+            <if test='flag != null and flag != ""'>
+                , flag = #{flag}
+            </if>
+            <if test='fname != null'>
+                , fname = #{fname}, fsize = #{fsize}, down = COALESCE(#{down}, 0), img_width = COALESCE(#{imgWidth}, 0), img_height = COALESCE(#{imgHeight}, 0)
+            </if>
+            <if test='fname2 != null'>
+                , fname2 = #{fname2}, fsize2 = #{fsize2}, down2 = COALESCE(#{down2}, 0), img_width2 = COALESCE(#{imgWidth2}, 0), img_height2 = COALESCE(#{imgHeight2}, 0)
+            </if>
+            <if test='fname3 != null'>
+                , fname3 = #{fname3}, fsize3 = #{fsize3}, down3 = COALESCE(#{down3}, 0), img_width3 = COALESCE(#{imgWidth3}, 0), img_height3 = COALESCE(#{imgHeight3}, 0)
+            </if>
+            <if test='fname4 != null'>
+                , fname4 = #{fname4}, fsize4 = #{fsize4}, down4 = COALESCE(#{down4}, 0), img_width4 = COALESCE(#{imgWidth4}, 0), img_height4 = COALESCE(#{imgHeight4}, 0)
+            </if>
+            <if test='fname5 != null'>
+                , fname5 = #{fname5}, fsize5 = #{fsize5}, down5 = COALESCE(#{down5}, 0), img_width5 = COALESCE(#{imgWidth5}, 0), img_height5 = COALESCE(#{imgHeight5}, 0)
+            </if>
+        WHERE oid = #{oid}
+    </update>
+
+    <!-- OID로 커뮤니티 게시글 조회 (공통 쿼리) -->
+    <select id="selectByOid" resultType="com.healingsam.angeljournal.user.domain.Community">
+        SELECT *
+        FROM community
+        WHERE oid = #{oid}
+    </select>
+
+    <!-- 게시글의 댓글 개수 조회 -->
+    <select id="selectReplyCountByComId" resultType="Integer">
+        SELECT COUNT(*)
+        FROM reply
+        WHERE com_id = #{comId}
+    </select>
+
+</mapper>

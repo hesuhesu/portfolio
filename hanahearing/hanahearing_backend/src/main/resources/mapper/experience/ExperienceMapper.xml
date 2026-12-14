@@ -1,0 +1,628 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.experience.mapper.ExperienceMapper">
+
+	<select id="getExperienceCalendar">
+		SELECT e.experience_id,
+		e.experience_start_at,
+		e.experience_end_at,
+		ed.inventory_id,
+		ed.product_id AS product_id,
+		ed.side,
+		e.experience_type,
+		e.customer_id,
+		c.name AS customer_name,
+		c.alias AS customer_alias,
+		e.canceled_at
+		FROM experience e
+		LEFT JOIN LATERAL (
+		SELECT inventory_id, product_id, side
+		FROM experience_detail
+		WHERE experience_id = e.experience_id
+		ORDER BY experience_detail_id
+		LIMIT 1
+		) ed ON true
+		LEFT JOIN product p ON p.product_id = ed.product_id
+		LEFT JOIN customer c ON c.customer_id = e.customer_id
+		<where>
+			AND e.experience_start_at <![CDATA[ <= ]]> #{endAt}
+			AND e.experience_end_at <![CDATA[ >= ]]> #{startAt}
+			<if test="franchiseId != null and franchiseId != 0">
+				AND e.franchise_id = #{franchiseId}
+			</if>
+		</where>
+	</select>
+
+	<select id="getExperienceDetail">
+		SELECT e.experience_id,
+		       e.receipt_at,
+		       e.experience_start_at,
+		       e.experience_end_at,
+		       e.paid_at,
+		       e.canceled_at,
+		       e.retrieve_at,
+		       e.created_at,
+		       e.sale_at,
+		       e.sale_amount,
+		       e.remark,
+		       e.price,
+		       e.is_delivered,
+		       e.delivered_at,
+		       ed.inventory_id,
+		       ed.product_id   AS product_id,
+		       i.serial_number AS serial_number,
+		       ed.side         AS side,
+		       i.inventory_type,
+		       e.experience_type,
+		       e.manager_id,
+		       u.name          AS manager_name,
+		       e.franchise_id,
+		       f.center_name   AS franchise_name,
+		       e.customer_id,
+		       c.name          AS customer_name,
+		       c.alias AS customer_alias
+		FROM experience e
+					 LEFT JOIN LATERAL (
+			SELECT inventory_id, product_id, side
+			FROM experience_detail
+			WHERE experience_id = e.experience_id
+			ORDER BY experience_detail_id
+				LIMIT 1
+					 ) ed
+		ON true
+			LEFT JOIN inventory i ON i.inventory_id = ed.inventory_id
+			LEFT JOIN "user" u ON u.user_id = e.manager_id
+			LEFT JOIN franchise f ON f.franchise_id = e.franchise_id
+			LEFT JOIN customer c ON c.customer_id = e.customer_id
+		WHERE e.experience_id = #{experienceId}
+	</select>
+
+	<select id="getExperienceForCustomerMiddleCard">
+		SELECT e.experience_id,
+		e.receipt_at,
+		e.experience_start_at,
+		e.experience_end_at,
+		e.paid_at,
+		e.canceled_at,
+		e.retrieve_at,
+		e.created_at,
+		e.sale_at,
+		e.sale_amount,
+		e.remark,
+		e.price,
+		e.is_delivered,
+		e.delivered_at,
+		ed.inventory_id,
+		ed.product_id AS product_id,
+		i.serial_number AS serial_number,
+		ed.side AS side,
+		i.inventory_type,
+		e.experience_type,
+		e.manager_id,
+		u.name AS manager_name,
+		e.franchise_id,
+		f.center_name AS franchise_name,
+		e.customer_id,
+		c.name AS customer_name,
+		c.alias AS customer_alias
+		FROM experience e
+		LEFT JOIN LATERAL (
+		SELECT inventory_id, product_id, side
+		FROM experience_detail
+		WHERE experience_id = e.experience_id
+		ORDER BY experience_detail_id
+		LIMIT 1
+		) ed ON true
+		LEFT JOIN inventory i ON i.inventory_id = ed.inventory_id
+		LEFT JOIN "user" u ON u.user_id = e.manager_id
+		LEFT JOIN franchise f ON f.franchise_id = e.franchise_id
+		LEFT JOIN customer c ON c.customer_id = e.customer_id
+		<where>
+			<!-- 일정관리(7/8)·고객관리 판매탭(3): 판매 확정된 체험만 -->
+			<if test="tab.equals('7') or tab.equals('8') or tab.equals('3')">
+				AND e.sale_at IS NOT NULL
+			</if>
+			<if test="date != null and date != ''">
+				AND e.sale_at IS NOT NULL
+				AND e.sale_at::date = #{date}::date
+			</if>
+			<if test="customerId != null and customerId != 0">
+				AND e.customer_id = #{customerId}
+			</if>
+			<if test="franchiseId != null and franchiseId != 0">
+				AND e.franchise_id = #{franchiseId}
+			</if>
+			<if test="userId != null and userId != 0">
+				AND e.manager_id = #{userId}
+			</if>
+			<if test="keyword != null and keyword != ''">
+				AND (u.name ILIKE CONCAT('%', #{keyword}, '%')
+				OR e.remark ILIKE CONCAT('%', #{keyword}, '%'))
+			</if>
+		</where>
+	</select>
+
+	<select id="getExperiencePaymentItemByExperienceId">
+		SELECT sph.sales_purchase_history_id,
+		       sph.details                                         AS pay_type,
+		       sph.content                                         AS pay_method,
+		       sph.total_amount                                    AS pay_amount,
+		       COALESCE(sph.modified_occurred_at, sph.occurred_at) AS pay_date,
+		       sph.cancelled_at                                    AS cancellation_date,
+		       sph.payment_type,
+		       sph.is_deleted                                      AS pay_status,
+		       sph.installment_month                               AS pay_installment_month,
+		       sph.approval_no                                     AS pay_approval_no,
+		       sph.unique_no                                       AS pay_unique_no,
+		       sph.no_tax_amount                                   AS paid_amount_no_tax,
+		       sph.tax_amount                                      AS paid_amount_tax
+		FROM sales_purchase_history sph
+					 LEFT JOIN experience e ON e.experience_id = sph.ref_table_pk
+		WHERE sph.ref_table_name = 'experience'
+			AND e.experience_id = #{experienceId}
+			AND sph.type = 4
+		order by COALESCE(sph.modified_occurred_at, sph.occurred_at)
+	</select>
+
+	<select id="getExperienceFile">
+		SELECT *
+		FROM experience_file
+		WHERE experience_id = #{experienceId}
+	</select>
+
+	<insert id="insertExperience" useGeneratedKeys="true" keyProperty="experienceId">
+		INSERT INTO experience(customer_id,
+		                       manager_id,
+		                       franchise_id,
+		                       receipt_at,
+		                       experience_start_at,
+		                       experience_end_at,
+		                       experience_type,
+		                       remark,
+		                       price)
+		VALUES (#{customerId},
+		        #{managerId},
+		        #{franchiseId},
+		        #{receiptAt},
+		        #{experienceStartAt},
+		        #{experienceEndAt},
+		        #{experienceType},
+		        #{remark},
+		        COALESCE(#{price}, 0))
+	</insert>
+
+	<insert id="insertExperienceAcceptance" useGeneratedKeys="true"
+		keyProperty="experienceAcceptanceId">
+		INSERT INTO experience_acceptance(experience_id,
+		                                  name,
+		                                  gender,
+		                                  birth,
+		                                  user_tel,
+		                                  address,
+		                                  family_tel,
+		                                  family_type,
+		                                  experience_start_at,
+		                                  experience_end_at,
+		                                  hearing_aid_model_left,
+		                                  hearing_aid_model_left_serial,
+		                                  hearing_aid_model_right,
+		                                  hearing_aid_model_right_serial,
+		                                  agent_name,
+		                                  agent_tel,
+		                                  agent_type,
+		                                  consenter,
+		                                  written_at)
+		VALUES (#{experienceId},
+		        #{name},
+		        #{gender},
+		        #{birth},
+		        #{userTel},
+		        #{address},
+		        #{familyTel},
+		        #{familyType},
+		        #{experienceStartAt},
+		        #{experienceEndAt},
+		        #{hearingAidModelLeft},
+		        #{hearingAidModelLeftSerial},
+		        #{hearingAidModelRight},
+		        #{hearingAidModelRightSerial},
+		        #{agentName},
+		        #{agentTel},
+		        #{agentType},
+		        #{consenter},
+		        #{writtenAt})
+	</insert>
+
+	<update id="updateExperience">
+		UPDATE experience
+		SET receipt_at          = #{req.receiptAt},
+		    experience_start_at = #{req.experienceStartAt},
+		    experience_end_at   = #{req.experienceEndAt},
+		    experience_type     = #{req.experienceType},
+		    remark              = #{req.remark}
+		WHERE experience_id = #{req.experienceId}
+	</update>
+
+	<update id="updateExperienceAcceptance">
+		UPDATE experience_acceptance
+		SET name                           = #{name},
+		    gender                         = #{gender},
+		    birth                          = #{birth},
+		    user_tel                       = #{userTel},
+		    address                        = #{address},
+		    family_tel                     = #{familyTel},
+		    family_type                    = #{familyType},
+		    experience_start_at            = #{experienceStartAt},
+		    experience_end_at              = #{experienceEndAt},
+		    hearing_aid_model_left         = #{hearingAidModelLeft},
+		    hearing_aid_model_left_serial  = #{hearingAidModelLeftSerial},
+		    hearing_aid_model_right        = #{hearingAidModelRight},
+		    hearing_aid_model_right_serial = #{hearingAidModelRightSerial},
+		    agent_name                     = #{agentName},
+		    agent_tel                      = #{agentTel},
+		    agent_type                     = #{agentType},
+		    consenter                      = #{consenter},
+		    written_at                     = #{writtenAt}
+		WHERE experience_acceptance_id = #{experienceAcceptanceId}
+	</update>
+
+	<update id="updateExperienceAcceptancePartial">
+		UPDATE experience_acceptance
+		SET name        = #{name},
+		    gender      = #{gender},
+		    birth       = #{birth},
+		    user_tel    = #{userTel},
+		    address     = #{address},
+		    family_tel  = #{familyTel},
+		    family_type = #{familyType}
+		WHERE experience_acceptance_id IN (SELECT experience_acceptance_id
+		                                   FROM experience_acceptance ea
+																							JOIN experience e ON e.experience_id = ea.experience_id
+		                                   WHERE e.customer_id = #{customerId})
+	</update>
+
+	<insert id="insertExperienceFile">
+		INSERT INTO experience_file(experience_id,
+		                            file_key,
+		                            file_url,
+		                            file_orgname,
+		                            file_type)
+		VALUES (#{experienceId},
+		        #{key},
+		        #{url},
+		        #{orgName},
+		        #{fileType})
+	</insert>
+
+	<delete id="deleteExperienceFile">
+		DELETE
+		FROM experience_file
+		WHERE experience_file_id = #{experienceFileId}
+	</delete>
+
+	<update id="updateExperiencePaidStatus">
+		UPDATE experience
+		SET paid_at = #{now}
+		WHERE experience_id = #{experienceId}
+	</update>
+
+	<update id="updateExperienceCanceledStatus">
+		UPDATE experience
+		SET canceled_at = #{now}
+		WHERE experience_id = #{experienceId}
+	</update>
+
+	<update id="updateExperienceRetrieveStatus">
+		UPDATE experience
+		SET retrieve_at = #{now}
+		WHERE experience_id = #{experienceId}
+	</update>
+
+	<update id="updateExperienceSaleStatus">
+		UPDATE experience
+		SET sale_at = #{now}
+		WHERE experience_id = #{experienceId}
+	</update>
+
+	<!-- experience_detail 관련 쿼리 -->
+	<insert id="insertExperienceDetailList">
+		INSERT INTO experience_detail (
+		experience_id, inventory_id, product_id,
+		side, color, pay_amount,
+		warranty_period, tax_type
+		) VALUES
+		<foreach collection="itemDataList" item="item" separator=",">
+			(
+			#{item.experienceId}, #{item.inventoryId}, #{item.productId},
+			#{item.side}, #{item.color}, #{item.payAmount},
+			#{item.warrantyPeriod}, #{item.taxType}
+			)
+		</foreach>
+	</insert>
+
+	<insert id="insertExperienceDetailItem" useGeneratedKeys="true"
+		keyProperty="experienceDetailId">
+		INSERT INTO experience_detail (
+			experience_id, inventory_id, product_id,
+			side, color, pay_amount,
+			warranty_period, tax_type
+		) VALUES (
+			#{experienceId}, #{inventoryId}, #{productId},
+			#{side}, #{color}, #{payAmount},
+			#{warrantyPeriod}, #{taxType}
+		)
+	</insert>
+
+	<update id="updateExperienceDetailItem">
+		UPDATE experience_detail
+		SET side            = #{side},
+		    warranty_period = #{warrantyPeriod},
+		    color           = #{color},
+		    pay_amount      = #{payAmount}
+		WHERE experience_detail_id = #{experienceDetailId}
+	</update>
+
+	<delete id="deleteExperienceDetailItemByExperienceDetailId">
+		DELETE
+		FROM experience_detail
+		WHERE experience_detail_id = #{experienceDetailId}
+	</delete>
+
+	<delete id="deleteExperienceDetails">
+		DELETE
+		FROM experience_detail
+		WHERE experience_id = #{experienceId}
+	</delete>
+
+	<select id="getExperienceDetailsByExperienceId"
+		resultType="com.hanahearing.experience.dto.model.ExperienceDetailItemData">
+		SELECT ed.experience_detail_id,
+		       ed.experience_id,
+		       ed.inventory_id,
+		       ed.product_id,
+		       COALESCE(
+			       NULLIF(TRIM(ed.side), ''),
+			       CASE
+				       WHEN i.ear_side IN ('R', 'Rt') THEN 'Rt'
+				       WHEN i.ear_side IN ('L', 'Lt') THEN 'Lt'
+				       ELSE NULLIF(TRIM(i.ear_side), '')
+			       END,
+			       ''
+		       )             AS side,
+		       ed.color,
+		       ed.pay_amount,
+		       i.serial_number,
+		       ed.warranty_period,
+		       ed.tax_type,
+		       p.product_name,
+		       i.inventory_type,
+		       CASE
+			       WHEN op.payment_at IS NULL OR p.returnable_months IS NULL THEN NULL
+			       ELSE (op.payment_at::date + (p.returnable_months * INTERVAL '1 month'))::date - CURRENT_DATE
+		       END AS return_dday
+		FROM experience_detail ed
+					 LEFT JOIN product p ON ed.product_id = p.product_id
+			     LEFT JOIN inventory i ON ed.inventory_id = i.inventory_id
+			     LEFT JOIN orders_item oi ON oi.orders_item_id = i.orders_item_id
+			     LEFT JOIN orders_payment op ON op.orders_id = oi.orders_id AND op.is_deleted = false
+		WHERE ed.experience_id = #{experienceId}
+	</select>
+
+	<update id="updateExperienceSaleAmount">
+		UPDATE experience
+		SET sale_amount = #{saleAmount}
+		WHERE experience_id = #{experienceId}
+	</update>
+
+	<update id="updateExperienceDeliverStatus">
+		UPDATE experience
+		SET is_delivered = #{deliverFlag},
+		    delivered_at = #{deliveredAt}
+		WHERE experience_id = #{experienceId}
+	</update>
+
+	<select id="getExperienceDeliverByExperienceId"
+		resultType="com.hanahearing.experience.dto.model.ExperienceFileData">
+		SELECT experience_file_id AS experienceFileId,
+		       experience_id      AS experienceId,
+		       file_key           AS fileKey,
+		       file_url           AS fileUrl,
+		       file_orgname       AS fileOrgName,
+		       file_type          AS fileType
+		FROM experience_file
+		WHERE experience_id = #{experienceId}
+			AND file_type = 'DELIVER' LIMIT 1
+	</select>
+
+	<delete id="deleteExperienceDeliver">
+		DELETE
+		FROM experience_file
+		WHERE experience_id = #{experienceId}
+			AND file_type = 'DELIVER'
+	</delete>
+
+	<select id="getExperienceAcceptanceDataOne">
+		SELECT *
+		FROM experience_acceptance
+		WHERE experience_id = #{experienceId}
+	</select>
+
+	<update id="markExperienceContractPdfPrinted">
+		UPDATE experience
+		SET contract_pdf_printed_at = COALESCE(contract_pdf_printed_at, NOW())
+		WHERE experience_id = #{experienceId}
+	</update>
+
+	<update id="markExperienceDeliverPdfPrinted">
+		UPDATE experience
+		SET deliver_pdf_printed_at = COALESCE(deliver_pdf_printed_at, NOW())
+		WHERE experience_id = #{experienceId}
+	</update>
+
+	<select id="selectCustomerIdByExperienceId" resultType="java.lang.Long">
+		SELECT customer_id
+		FROM experience
+		WHERE experience_id = #{experienceId}
+	</select>
+
+	<!-- 체험 선결제상품 목록 조회 -->
+	<select id="getExperiencePresaleList"
+		resultType="com.hanahearing.experience.dto.model.ExperiencePresaleItemData">
+		SELECT e.experience_id,
+		       e.receipt_at,
+		       e.experience_start_at,
+		       c.customer_id,
+		       c.name AS customer_name,
+		       c.alias AS customer_alias,
+		       cp.number AS customer_phone,
+		       ed.experience_detail_id,
+		       ed.product_id,
+		       p.product_name,
+		       m.manufacturer_name,
+		       ed.side,
+		       e.price AS deposit_price,
+		       ed.pay_amount AS sale_price,
+		       p.product_code,
+		       phad.hearing_aid_type_kor,
+		       phad.hearing_aid_type,
+		       p.hq_price,
+		       p.franchise_price,
+		       p.new_franchise_price,
+		       p.special_price1,
+		       p.special_price2,
+		       p.ph_price,
+		       p.promotion_price,
+		       p.is_promotion AS is_promotion,
+		       p.promotion_start_date AS promotionStartDate,
+		       p.promotion_end_date AS promotionEndDate,
+		       p.is_manufacturer_promotion AS is_manufacturer_promotion,
+		       p.manufacturer_promotion_price,
+		       p.manufacturer_promotion_start_date AS manufacturerPromotionStartDate,
+		       p.manufacturer_promotion_end_date AS manufacturerPromotionEndDate,
+		       p.hq_price AS product_price,
+		       pc.category_name AS product_category_name,
+		       pc.product_category_id AS product_category_id,
+		       m.manufacturer_id,
+		       CASE WHEN pc.product_category_id IN (1, 5) THEN true ELSE false END AS is_order_document_needed,
+		       p.platform_id,
+		       plt.platform_name
+		FROM experience e
+			     INNER JOIN experience_detail ed ON e.experience_id = ed.experience_id
+			     LEFT JOIN customer c ON e.customer_id = c.customer_id
+			     LEFT JOIN customer_phone_number cp ON c.customer_id = cp.customer_id AND cp.default_flag = true
+			     LEFT JOIN product p ON ed.product_id = p.product_id
+			     LEFT JOIN platform plt ON plt.platform_id = p.platform_id
+			     LEFT JOIN manufacturer m ON p.manufacturer_id = m.manufacturer_id
+			     LEFT JOIN product_category pc ON p.category_id = pc.product_category_id
+			     LEFT JOIN product_hearing_aid_detail phad ON phad.product_id = p.product_id
+			     LEFT JOIN orders_item oi ON ed.experience_detail_id = oi.experience_detail_id
+		WHERE e.franchise_id = #{franchiseId}
+		  AND e.canceled_at IS NULL
+		  AND ed.inventory_id IS NULL
+		  AND oi.orders_item_id IS NULL
+		  <!-- 현장청음(ONSITE)은 재고 없이 카드만 등록 — 주문 선결제 후보에서 제외 -->
+		  AND e.experience_type IN ('EXP', 'RENT')
+		  AND COALESCE(p.order_required, TRUE) = TRUE
+		<if test='customerName != null and customerName != ""'>
+			AND c.name LIKE CONCAT('%', #{customerName}, '%')
+		</if>
+		<if test='productName != null and productName != ""'>
+			AND (
+			REPLACE(p.product_name, ' ', '') ILIKE CONCAT('%', REPLACE(#{productName}, ' ', ''), '%')
+			OR EXISTS (
+			SELECT 1 FROM unnest(string_to_array(p.alias, CHR(28))) AS kw
+			WHERE REPLACE(kw, ' ', '') ILIKE CONCAT('%', REPLACE(#{productName}, ' ', ''), '%')
+			)
+			OR REPLACE(p.product_name_kor, ' ', '') ILIKE CONCAT('%', REPLACE(#{productName}, ' ', ''), '%')
+			)
+		</if>
+		<if test="excludeExperienceDetailIds != null and excludeExperienceDetailIds.size() > 0">
+			AND ed.experience_detail_id NOT IN
+			<foreach item="id" collection="excludeExperienceDetailIds" open="(" separator="," close=")">
+				#{id}
+			</foreach>
+		</if>
+		ORDER BY e.receipt_at DESC
+		LIMIT #{limit} OFFSET #{offset}
+	</select>
+
+	<select id="getExperiencePresaleCount" resultType="Integer">
+		SELECT COUNT(*)
+		FROM experience e
+			     INNER JOIN experience_detail ed ON e.experience_id = ed.experience_id
+			     LEFT JOIN customer c ON e.customer_id = c.customer_id
+			     LEFT JOIN product p ON ed.product_id = p.product_id
+			     LEFT JOIN orders_item oi ON ed.experience_detail_id = oi.experience_detail_id
+		WHERE e.franchise_id = #{franchiseId}
+		  AND e.canceled_at IS NULL
+		  AND ed.inventory_id IS NULL
+		  AND oi.orders_item_id IS NULL
+		  AND e.experience_type IN ('EXP', 'RENT')
+		  AND COALESCE(p.order_required, TRUE) = TRUE
+		<if test='customerName != null and customerName != ""'>
+			AND c.name LIKE CONCAT('%', #{customerName}, '%')
+		</if>
+		<if test='productName != null and productName != ""'>
+			AND (
+			REPLACE(p.product_name, ' ', '') ILIKE CONCAT('%', REPLACE(#{productName}, ' ', ''), '%')
+			OR EXISTS (
+			SELECT 1 FROM unnest(string_to_array(p.alias, CHR(28))) AS kw
+			WHERE REPLACE(kw, ' ', '') ILIKE CONCAT('%', REPLACE(#{productName}, ' ', ''), '%')
+			)
+			OR REPLACE(p.product_name_kor, ' ', '') ILIKE CONCAT('%', REPLACE(#{productName}, ' ', ''), '%')
+			)
+		</if>
+		<if test="excludeExperienceDetailIds != null and excludeExperienceDetailIds.size() > 0">
+			AND ed.experience_detail_id NOT IN
+			<foreach item="id" collection="excludeExperienceDetailIds" open="(" separator="," close=")">
+				#{id}
+			</foreach>
+		</if>
+	</select>
+
+	<select id="getExperienceDetailItemData"
+		resultType="com.hanahearing.experience.dto.model.ExperienceDetailItemData">
+		SELECT *
+		FROM experience_detail
+		WHERE experience_detail_id = #{experienceDetailId}
+	</select>
+
+	<update id="updateExperienceDetailInventoryId">
+		UPDATE experience_detail
+		SET inventory_id = #{inventoryId}
+		WHERE experience_detail_id = #{experienceDetailId}
+	</update>
+
+	<update id="updateExperienceDetailSide">
+		UPDATE experience_detail
+		SET side = #{side}
+		WHERE experience_detail_id = #{experienceDetailId}
+	</update>
+
+	<update id="clearExperienceDetailInventoryId">
+		UPDATE experience_detail
+		SET inventory_id = NULL
+		WHERE experience_detail_id = #{experienceDetailId}
+	</update>
+
+	<update id="clearExperienceDetailInventoryIdByExperienceId">
+		UPDATE experience_detail
+		SET inventory_id = NULL
+		WHERE experience_id = #{experienceId}
+		  AND inventory_id IS NOT NULL
+	</update>
+
+	<select id="findExperienceDetailIdByInventoryId" resultType="Long">
+		SELECT experience_detail_id
+		FROM experience_detail
+		WHERE inventory_id = #{inventoryId}
+	</select>
+
+	<select id="getExperienceIdByExperienceDetailId" resultType="Long">
+		SELECT experience_id
+		FROM experience_detail
+		WHERE experience_detail_id = #{experienceDetailId}
+	</select>
+</mapper>

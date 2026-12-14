@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.account.deposit.mapper.DepositMapper">
+
+	<resultMap id="DepositResponseMap" type="com.hanahearing.account.deposit.dto.DepositListData">
+		<result column="deposit_transaction_id" property="depositTransactionId"/>
+		<result column="franchise_id" property="franchiseId"/>
+		<result column="franchise_name" property="franchiseName"/>
+		<result column="type" property="type"/>
+		<result column="amount" property="amount"/>
+		<result column="balance" property="balance"/>
+		<result column="name" property="name"/>
+		<result column="occurred_at" property="occurredAt"/>
+		<result column="tax_invoice_issued" property="taxInvoiceIssued"/>
+		<result column="remarks" property="remarks"/>
+	</resultMap>
+
+	<!-- 3. 입출금 이력 저장 -->
+	<insert id="insertDepositTransaction" useGeneratedKeys="true" keyProperty="depositTransactionId">
+		INSERT INTO deposit_transaction (franchise_id, type, amount, balance,
+																		 user_id, occurred_at, created_at, updated_at,
+																		 ref_table_name, ref_table_pk, tax_invoice_issued)
+		VALUES (#{franchiseId}, #{type}, #{amount},
+						#{balance}, #{userId}, NOW(), NOW(), NOW(), #{refTableName}, #{refTablePk},
+						#{taxInvoiceIssued}) RETURNING deposit_transaction_id
+	</insert>
+
+	<update id="updateDepositTransactionRefundInquiryCode">
+		UPDATE deposit_transaction
+		SET refund_inquiry_code = #{bankTransferInquiryCode}
+		WHERE deposit_transaction_id = #{depositTransactionId}
+	</update>
+
+	<delete id="deleteDepositTransaction">
+		DELETE
+		FROM deposit_transaction
+		WHERE deposit_transaction_id = #{depositTransactionId}
+	</delete>
+
+	<!-- 4. 잔액 테이블 삽입 또는 갱신 -->
+	<insert id="upsertDepositBalance">
+		INSERT INTO deposit_balance (franchise_id, balance, updated_at)
+		VALUES (#{franchiseId}, #{amount}, NOW()) ON CONFLICT (franchise_id)
+        DO
+		UPDATE SET balance = EXCLUDED.balance,
+			updated_at = NOW()
+	</insert>
+
+	<update id="increaseDepositBalance">
+		UPDATE deposit_balance
+		SET balance    = (CAST(balance AS bigint) + #{amount}),
+				updated_at = NOW()
+		WHERE franchise_id = #{franchiseId}
+	</update>
+
+	<select id="findDepositHistoryFiltered" resultMap="DepositResponseMap">
+		SELECT
+		t.deposit_transaction_id AS deposit_transaction_id,
+		t.franchise_id AS franchise_id,
+		f.center_name AS franchise_name,
+		t.type AS type,
+		t.amount AS amount,
+		t.balance as balance,
+		COALESCE(u.name, t."name") AS name,
+		t.occurred_at as occurred_at,
+		t.tax_invoice_issued,
+		t.remarks,
+		t.ref_table_pk
+		FROM deposit_transaction t
+		LEFT JOIN franchise f ON t.franchise_id = f.franchise_id
+		LEFT JOIN "user" u ON u.user_id = t.user_id
+		WHERE 1=1
+		<if test="startDate != null">
+			AND t.occurred_at &gt;= #{startDate}
+		</if>
+		<if test="endDate != null">
+			AND t.occurred_at &lt; #{endDate}
+		</if>
+		<if test="franchiseId != null and franchiseId != -1">
+			AND t.franchise_id = #{franchiseId}
+		</if>
+		<if test="type != null and type != ''">
+			AND t.type = #{type}
+		</if>
+		ORDER BY
+		<choose>
+			<when test="orderBy != null and orderBy != ''">${orderBy}</when>
+			<otherwise>t.occurred_at DESC</otherwise>
+		</choose>
+		<if test="excel != true">
+			LIMIT #{size} OFFSET #{offset}
+		</if>
+	</select>
+
+
+	<select id="countDepositList" resultType="Long">
+		SELECT COUNT(*)
+		FROM deposit_transaction t
+		LEFT JOIN franchise f ON t.franchise_id = f.franchise_id
+		WHERE 1=1
+		<if test="startDate != null">
+			AND t.occurred_at &gt;= #{startDate}
+		</if>
+		<if test="endDate != null">
+			AND t.occurred_at &lt; #{endDate}
+		</if>
+		<if test="franchiseId != null and franchiseId != -1">
+			AND t.franchise_id = #{franchiseId}
+		</if>
+		<if test="type != null and type != ''">
+			AND t.type = #{type}
+		</if>
+	</select>
+
+	<select id="findDepositBalance">
+		SELECT balance
+		FROM deposit_balance
+		WHERE franchise_id = #{franchiseId}
+	</select>
+
+	<select id="findDepositDetail" resultType="com.hanahearing.domain.DepositTransaction">
+		SELECT deposit_transaction_id,
+					 franchise_id,
+					 type,
+					 amount,
+					 user_id,
+					 balance,
+					 ref_table_name,
+					 ref_table_pk,
+					 tax_invoice_issued,
+					 remarks
+		FROM deposit_transaction
+		WHERE deposit_transaction_id = #{depositTransactionId}
+	</select>
+
+	<select id="getDepositPaymentInfoByOrdersId" resultMap="DepositResponseMap">
+		SELECT t.deposit_transaction_id AS deposit_transaction_id,
+					 t.franchise_id           AS franchise_id,
+					 f.center_name            AS franchise_name,
+					 t.type                   AS type,
+					 t.amount                 AS amount,
+					 t.balance                as balance,
+					 u.name                   as name,
+					 t.occurred_at            as occurred_at,
+					 t.tax_invoice_issued,
+					 t.remarks
+		FROM deposit_transaction t
+					 LEFT JOIN franchise f ON t.franchise_id = f.franchise_id
+					 LEFT JOIN "user" u ON u.user_id = t.user_id
+		WHERE ref_table_name ILIKE 'orders'
+        AND ref_table_pk = CAST(#{ordersId} AS VARCHAR)
+	</select>
+
+	<update id="updateDepositRemarks">
+		UPDATE deposit_transaction
+		SET remarks = #{remarks}
+		WHERE deposit_transaction_id = #{depositTransactionId}
+	</update>
+
+	<select id="findSumDepositHistoryFiltered">
+		SELECT SUM(
+		CASE
+		WHEN t.type = 'SPEND' THEN -CAST(t.amount AS numeric)
+		WHEN t.type = 'DEPOSIT' THEN CAST(t.amount AS numeric)
+		WHEN t.type = 'CANCEL_DEPOSIT' THEN -CAST(t.amount AS numeric)
+		WHEN t.type = 'REFUND' THEN CAST(t.amount AS numeric)
+		ELSE 0
+		END
+		) AS "sum"
+		FROM deposit_transaction t
+		LEFT JOIN franchise f ON t.franchise_id = f.franchise_id
+		LEFT JOIN "user" u ON u.user_id = t.user_id
+		<where>
+			<if test="startDate != null">
+				AND t.occurred_at <![CDATA[ >= ]]> #{startDate}
+			</if>
+			<if test="endDate != null">
+				AND t.occurred_at <![CDATA[ < ]]> #{endDate}
+			</if>
+			<if test="franchiseId != null and franchiseId != -1">
+				AND t.franchise_id = #{franchiseId}
+			</if>
+			<if test="type != null and type != ''">
+				AND t.type = #{type}
+			</if>
+		</where>
+	</select>
+</mapper>

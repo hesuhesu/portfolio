@@ -1,0 +1,37 @@
+---
+description: callManager 부팅/종료/공유 인스턴스 규칙 (Program, LoginForm, LoginFormServices)
+globs:
+  - "callManager/callManager/Program.cs"
+  - "callManager/callManager/LoginForm.cs"
+  - "callManager/callManager/LoginFormServices.cs"
+  - "callManager/callManager/appsettings*.json"
+alwaysApply: false
+---
+
+# callManager 부팅/생명주기 규칙
+
+## 역할 분리
+
+- `Program`: WinForms 메시지 루프 + WebServer 시작/중지 오케스트레이션만 담당
+- `LoginForm`: 사용자 로그인 UX + 트레이 + 종료 시 정리 트리거 담당
+- `LoginFormServices`: Form/Web DI 사이 공유 인스턴스 레지스트리 담당
+
+## 필수 계약
+
+- `IKTComBridge`, `IEventManager`, `ISignaturePadBridge`는 Form과 Web DI가 **동일 인스턴스**를 공유한다.
+- `LoginForm`의 hidden panel(ActiveX container) 전달 경로를 제거/우회하지 않는다.
+- 앱 종료 시 `CleanupOnExit()` → `Program.StopWebServer()` 순서의 정리 경로를 유지한다.
+
+## 변경 시 주의
+
+- WebServer 시작을 로그인 성공 여부에 결합하지 않는다(`AutoStartWebServer` 독립 동작 유지).
+- `ApplicationExit`, `FormClosing`(트레이 숨김), `Dispose` 사이 중복 종료/누락을 만들지 않는다.
+- auto-login/수동 로그인 플래그(`_userRequestedLogout`)의 재로그인 방지 흐름을 훼손하지 않는다.
+
+## 설정 규칙
+
+- **배포용** `appsettings*.json`(EXE 옆): 포트·백엔드 URL·기본값 등 배포 시 덮어쓰기 가능.
+- **사용자 오버라이드** `%AppData%\CallManager\user-settings.json`: `Signature:ComPort`/`BaudRate`, `CallManager:AutoLogin`/`AutoStartWebServer`/`EnableAiRecordingUpload`, `RecordingCatchUp`(녹음 캐치업 커서). SettingsForm·트레이 메뉴는 여기만 저장한다.
+- Configuration 병합 순서: EXE `appsettings` → `appsettings.{env}` → 환경변수 → **user-settings.json(마지막)**.
+- **자격증명**은 같은 폴더의 `credentials.dat`(DPAPI)만 사용. 평문 JSON에 비밀번호를 넣지 않는다.
+- 자동시작·자동로그인은 Configuration의 `CallManager` 섹션을 읽되, 사용자 변경분은 AppData가 우선한다.

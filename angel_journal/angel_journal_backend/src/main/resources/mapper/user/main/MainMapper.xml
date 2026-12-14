@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.healingsam.angeljournal.user.main.mapper.MainMapper">
+
+    <!--  메인페이지 - 교직원/학생 검색 검색  -->
+    <select id="selectUserInMain">
+	    SELECT 'W' AS type,
+	           oid,
+	           school_oid,
+	           department AS classroom,
+	           CONVERT(
+	               AES_DECRYPT(
+	                   UNHEX(name),
+	                   '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+	               )
+	           USING utf8mb4) AS name,
+	           gender
+	    FROM worker
+	    WHERE CONVERT(
+	              AES_DECRYPT(
+	                  UNHEX(name),
+	                  '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+	              )
+	          USING utf8mb4) LIKE CONCAT('%', #{name}, '%')
+	      AND school_oid = #{schoolOid}
+	      AND year = #{year}
+	
+	    UNION
+	
+	    SELECT 'S' AS type,
+	           oid,
+	           school_oid,
+	           CONCAT(grade, '-', class) AS classroom,
+	           CONVERT(
+	               AES_DECRYPT(
+	                   UNHEX(name),
+	                   '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+	               )
+	           USING utf8mb4) AS name,
+	           gender
+	    FROM student
+	    WHERE CONVERT(
+	              AES_DECRYPT(
+	                  UNHEX(name),
+	                  '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+	              )
+	          USING utf8mb4) LIKE CONCAT('%', #{name}, '%')
+	      AND school_oid = #{schoolOid}
+	      AND year = #{year}
+	      <if test='schoolSub != null'>
+	          AND school_sub = #{schoolSub}
+	      </if>
+	</select>
+
+
+</mapper>

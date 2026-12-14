@@ -1,0 +1,200 @@
+---
+description: 서비스 여정(service_journey) 스텝 1~12 로직 요약 — 활성화 조건·상태 전환·검증·자동 평가
+globs:
+  - "hanahearing_backend/src/main/java/com/hanahearing/customer/**/*Journey*.java"
+  - "hanahearing_backend/src/main/java/com/hanahearing/customer/service/servicejourney/**/*.java"
+  - "hanahearing_backend/src/main/resources/mapper/customer/*Journey*.xml"
+alwaysApply: false
+---
+
+# 서비스 여정 스텝 1~12 로직 요약
+
+**역할**: 스텝별 상태 전환·검증·자동 평가 규칙을 한 눈에 확인한다. 상세 구현·정본 문서는 [service-journey.mdc](./service-journey.mdc)·`docs/patient-journey/implementation-plan-detailed.md` 참조.
+
+## 1. 공통 규약
+
+### 스텝 번호 범위 & context_type 정책
+
+| 스텝 번호 | context_type 정책                | 앵커 요구                                   |
+| --------- | -------------------------------- | ------------------------------------------- |
+| 1~5       | `COMMON`                         | 없음 (고객 범용)                            |
+| 6         | `EXPERIENCE`                     | 없음 (체험대표설정 불필요)                  |
+| 7         | `SALE` 또는 `EXPERIENCE`         | `sale_id` 또는 `experience_id` (둘 중 하나) |
+| 8~12      | `SALE` 우선, 없으면 `EXPERIENCE` | `experience_id` **필수**                    |
+
+- 정책 구현: [ServiceJourneyProgressDomainService.java](../../../hanahearing_backend/src/main/java/com/hanahearing/customer/service/servicejourney/domain/ServiceJourneyProgressDomainService.java)#`resolveContextTypeForStep`·`resolveContextIdForStep`
+- 검증: `requireExperienceAnchorForStep(head, stepNo)` — 위반 시 `ExceptionCode.INVALID_REQUEST`(HTTP 400)
+
+### 공통 상태 전환 트리거
+
+| 트리거               | 호출 경로                                                               | 효과                                                                           |
+| -------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| 체크리스트 전부 완료 | `ServiceJourneyService.patchStepChecklist` → `applyChecklistStepResult` | `completed_at=NOW`, 다음 스텝 `current_step_no+1`, 다음 스텝 `started_at` 세팅 |
+| 체크리스트 미완      | 동                                                                      | 현재 스텝 `completed_at=NULL`로 리셋                                           |
+| 강제 완료            | `patchStepForceComplete` → `applyForceComplete`                         | `force_complete_reason` 저장 + 다음 스텝 전진                                  |
+| 스텝 12 완료         | 체크리스트/강제 완료 공통                                               | `service_journey.completed_at=NOW` (헤더 완료)                                 |
+| 스텝 8 완료          | `seedPostWearingScheduledDates`                                         | 스텝 9(+1M) / 10(+2M) / 11(+3M) / 12(+6M) 예정일 자동 시드                     |
+
+## 2. 스텝별 상세
+
+### 스텝 1 「신규상담 접수」 — context_type=COMMON
+
+| 템플릿 라벨                                    | rule_type                          | 자동 평가 조건                       |
+| ---------------------------------------------- | ---------------------------------- | ------------------------------------ |
+| CID 선별 및 전화상담 기록                      | `MANUAL_ONLY`                      | 없음 (수동 체크만)                   |
+| 신규상담 수동/자동 문자 발송                   | `NEW_CONSULT_RESERVE_SMS_RECORDED` | `ctx.newConsultReserveSmsRecorded()` |
+| 전화/앱 예약 접수                              | `RESERVE_EXISTS`                   | `reserves.status != 4` 하나라도 존재 |
+| 내원 확인(방문확인)                            | `RESERVE_VISIT_CONFIRMED`          | `reserves.status == 2` 하나라도 존재 |
+
+### 스텝 2 「고객정보·동의·K-APHAB」 — context_type=COMMON
+
+| 라벨             | rule_type                       | 조건                                                    |
+| ---------------- | ------------------------------- | ------------------------------------------------------- |
+| 개인정보동의     | `CUSTOMER_TERMS_AGREED`         | `terms.agreedAt != null`                                |
+| 성함             | `CUSTOMER_NAME_PRESENT`         | `customer.name` 비어있지 않음                           |
+| 구분             | `CUSTOMER_TYPE_PRESENT`         | `customer.type`                                         |
+| 생년월일         | `CUSTOMER_BIRTH_PRESENT`        | `customer.birth != null`                                |
+| 성별             | `CUSTOMER_GENDER_PRESENT`       | `customer.gender`                                       |
+| 장애정도         | `CUSTOMER_DISABILITY_PRESENT`   | `customer.disability`                                   |
+| 담당자           | `CUSTOMER_CHARGE_USER_PRESENT`  | `customer.chargeUserId != null`                         |
+| 연락처           | `CUSTOMER_PHONE_SMS_READY`      | `ctx.customerPhoneSmsReady()` (대표 휴대폰 + 포맷 확인) |
+| K-APHAB baseline | `K_APHAB_FORM_A_STEP2_COMPLETE` | Form A 응답 완료                                        |
+
+### 스텝 3 「기도·골도 청력검사」 — context_type=COMMON
+
+| 라벨           | rule_type                        | 조건                                                      |
+| -------------- | -------------------------------- | --------------------------------------------------------- |
+| 기도 청력검사  | `AUDIOGRAM_EXISTS`               | 좌·우 각 기도(rClick/lClick) 숫자 포인트 **≥3**           |
+| 골도 청력검사  | `AUDIOGRAM_BC_PRESENT`           | 좌·우 각 골도(rShiftClick/lShiftClick) 포인트 **≥3**      |
+| 기도 차폐+참고 | `AUDIOGRAM_AC_MASKING_PTA_GAP`   | PTA 좌·우 차이 ≥ `PTA_INTER_EAR_GAP_DB` 일 때 마스킹 충족 |
+| 골도 차폐      | `AUDIOGRAM_BC_MASKING_OR_REMARK` | BC 마스킹 기록 또는 비고 입력                             |
+
+- 데이터 소스: `getDefaultAudiogram` (inspect_dt DESC 1건)
+- 상수: `MIN_AC_POINTS_PER_SIDE = 3`, `MIN_BC_POINTS_PER_SIDE = 3`
+
+### 스텝 4 「어음 검사」 — context_type=COMMON
+
+| 라벨 | rule_type            | 조건                               |
+| ---- | -------------------- | ---------------------------------- |
+| SRT  | `AUDIOGRAM_SRT_BOTH` | `rSrt > 0 && lSrt > 0`             |
+| MCL  | `AUDIOGRAM_MCL_BOTH` | `rMcl > 0 && lMcl > 0`             |
+| UCL  | `AUDIOGRAM_UCL_BOTH` | `rUcl > 0 && lUcl > 0`             |
+| WRS  | `AUDIOGRAM_WRS_RULE` | `rule_param_int`=임계 dB (기본 20) |
+| SRS  | `AUDIOGRAM_SRS_RULE` | 동일                               |
+
+### 스텝 5 「상담/CARP」 — context_type=COMMON, 화면: "상담"
+
+| 라벨                      | rule_type                                                                                  |
+| ------------------------- | ------------------------------------------------------------------------------------------ |
+| 12단계 임상 프로토콜 안내 | `MANUAL_ONLY`                                                                              |
+| 전국 8대 무상수리 안내    | `MANUAL_ONLY`                                                                              |
+| 하나케어 앱 안내          | `MANUAL_ONLY`                                                                              |
+| CARP 입력                 | `CONSULTATION_CARP_PRESENT` — Complain/Action/Record/Plan 4개 필드 모두 비어있지 않아야 함 |
+
+### 스텝 6 「청음/체험」 — context_type=EXPERIENCE 필수, 화면: "청음"
+
+| 라벨                           | rule_type                                 |
+| ------------------------------ | ----------------------------------------- |
+| HAF360 가상음향환경 시뮬레이션 | `MANUAL_ONLY` (시드 1번째 = 이 라벨 고정) |
+| 현장청음(카드생성)            | `ONSITE_EXPERIENCE_EXISTS`                             |
+
+- **활성화 전제**: 없음 — 스텝 6(청음)은 체험대표설정 없이 체크리스트/첨부 진행 가능
+- 스텝 7+에서 앵커 미충족 시 체크리스트/첨부/예정일 변경 **400 INVALID_REQUEST** (스텝7: 체험·판매 중 하나, 스텝8+: 체험)
+- `EXPERIENCE_EXISTS`(예: 청음 완료 판정): `ctx.journey.experienceId` 우선, 없으면 스텝 6 context_id → `existsExperienceForCustomer`, 마지막으로 `anyExperience`
+
+### 스텝 7 「구매/판매」 — 판매카드 집계(대표설정·체험 AUTO 제외)
+
+| 라벨           | rule_type                         | 조건 |
+| -------------- | --------------------------------- | ---- |
+| 체험 개시      | `EXPERIENCE_START_READY`          | 체험 기간+계약금(없으면 해당없음). Flyway `V202610271200` |
+| 결제 완료      | `PAYMENT_COMPLETED_BY_CONTEXT`    | **판매만** PAID 1건+ |
+| 계약·인도 서명 | `STEP7_SIGNED_DOCS_BY_CONTEXT`    | **판매만** 서명 1건+ |
+| 계약·인도 전달 | `STEP7_DOCS_DELIVERED_BY_CONTEXT` | **판매만** PDF 둘 다. FE `docsPreviewSales` 셀렉트 |
+
+- 판매 제품 변경 시(스텝8+): `POST .../restart-from-step`
+- 시드: 체험 개시·결제·서명·전달 `allow_manual_yn=FALSE`
+
+### 스텝 8 「착용」 — context_type=SALE 우선, allow_manual_yn 전부 TRUE
+
+- **완료 직후 예정일 시드**: `seedPostWearingScheduledDates` (스텝 9/+1M, 10/+2M, 11/+3M, 12/+6M)
+- **K-APHAB 청각편익 프로파일 (24문항 부록)**(`sort_order=6`): `K_APHAB_BENEFIT_PROFILE_STEP8_COMPLETE` — 초기상담 완료 + 미착용(Wo) 24문항. (시드 `V202604100002`, 기존 DB 이관 `V202607020002`)
+- 대표 항목: 착용방법/배터리/초기이득/피드백매니저/하나케어 앱 Trial/EMA/12단계 케어 프로세스 안내 등
+- **기록상담 예약**: `RESERVE_PURPOSE_EXISTS` (`rule_param_int=8`, purpose 일반-기록상담)
+
+### 스텝 9 「기록상담」
+
+| 라벨                             | rule_type                             |
+| -------------------------------- | ------------------------------------- |
+| 하나케어 앱 사용 기록         | `MANUAL_ONLY` (수동 on/off · 이벤트 자동 발동) |
+| EMA 기반 불편사항 체크·이득 조절 | `MANUAL_ONLY`                         |
+| 착용 데이터 로깅 확인            | `FILE_MIN_COUNT` (`rule_param_int=1`) |
+| ~~앱 사용 현황 확인~~ | 삭제 (Flyway `V202610281600`) |
+| 청각보조기기 안내                | `MANUAL_ONLY`                         |
+| 착용검사 예약                    | `RESERVE_PURPOSE_EXISTS` (`rule_param_int=4`) |
+
+### 스텝 10 「착용검사」 — FF만 `required_yn=TRUE`, 실이측정·소리조절 연동 AUTO
+
+- EMA 피드백 반영, 소리 세팅 미세 조절, FF(착용 전후)
+- **착용 후 평가 결과 설명(순음, 어음)**: `RESERVE_PURPOSE_EXISTS` (`rule_param_int=11`, 소리조절 예약 1건 이상)
+- **실이측정 예약**: `RESERVE_PURPOSE_EXISTS` (`rule_param_int=9`)
+
+### 스텝 11 「실이측정」
+
+| 라벨                           | rule_type                             |
+| ------------------------------ | ------------------------------------- |
+| REM 타겟 매치                  | `FILE_MIN_COUNT` (`rule_param_int=1`) |
+| REM 원리 및 검사 결과 설명     | `MANUAL_ONLY`                         |
+| EMA·청력 변화 기반 피팅 재조정 | `MANUAL_ONLY`                         |
+| 정기관리                       | `RESERVE_PURPOSE_EXISTS` (`rule_param_int=10`) |
+
+### 스텝 12 「정기관리」
+
+| 라벨                           | rule_type                                                                                      |
+| ------------------------------ | ---------------------------------------------------------------------------------------------- |
+| K-IOI-HA                       | `K_IOI_HA_STEP12_COMPLETE`                                                                     |
+| K-APHAB post                   | `K_APHAB_BENEFIT_PROFILE_STEP12_POST_COMPLETE` — 미착용(Wo)+착용(W) 48칸 모두 유효             |
+| EMA·청력 변화 기반 피팅 재조정 | `MANUAL_ONLY`                                                                                  |
+| 6개월 주기 SMS 발송            | `MANUAL_ONLY`                                                                                  |
+| 연 2회 순음+어음 검사          | `AUDIOGRAM_AT_LEAST_TWO_WITHIN_ONE_YEAR_FROM_LATEST` — 최신 검사 기준 과거 1년 내 **2건 이상** |
+| 피팅 재조정                    | `MANUAL_ONLY`                                                                                  |
+| 전국 8대 무상수리 안내         | `MANUAL_ONLY`                                                                                  |
+
+## 3. 검증 규칙
+
+### 체크리스트 PATCH (`patchStepChecklist`)
+
+- **대상 스텝** = `current_step_no` 만 허용 — 다른 스텝 전달 시 `INVALID_REQUEST`
+- `rule_type != MANUAL_ONLY` 이면서 reconcile이 `true`를 요구하는 항목은 **해제 불가**
+  - 검증: `ServiceJourneyReconcileService.itemRulesDemandChecked` → 해제 시도 시 `SERVICE_JOURNEY_CHECKLIST_UNCHECK_FORBIDDEN` (400)
+- `checked=true` → `checked_by='USER'`, `checked=false` → `checked_by=NULL`
+
+### 예정일 PATCH (`patchStepScheduledDate`)
+
+- 스텝 번호 **8~12만 허용**; 1~7은 `INVALID_REQUEST`
+- 스텝 7+ 체험/판매 앵커 검증 적용
+
+### 강제 완료 PATCH (`patchStepForceComplete`)
+
+- `reason` 필수, 길이 **1~1000**; 초과/공백 → `INVALID_REQUEST`
+- 체크리스트와 무관하게 다음 스텝 전진; 스텝 12 완료 시 헤더 완료 세팅
+- 스텝 8 강제 완료 시에도 `seedPostWearingScheduledDates` 실행
+
+### 첨부 POST (`postStepAttachment`)
+
+- `templateItemId` **필수** (해당 스텝 템플릿에 속해야 함)
+- 업로드 후 `reconcileJourney` 자동 호출 → `FILE_MIN_COUNT` 자동 체크 반영
+
+## 4. 구현 시 주의사항
+
+- **GET 에 부작용 금지** — reconcile/PATCH/POST/DELETE 경로로만 DB 변경
+- **스텝 6~12는 context_id 누락 금지** — `rebuildJourneyProgress` 이후 현재 스텝 context 정렬됨
+- **FILE_MIN_COUNT** 의 `key` 형식: `"{journey_step_id}:{template_item_id}"` — [ServiceJourneyAutoRuleEvaluator.java](../../../hanahearing_backend/src/main/java/com/hanahearing/customer/service/servicejourney/reconcile/ServiceJourneyAutoRuleEvaluator.java)#`fileMinCount`
+- **예외 타입 추가 금지** — 기존 `ExceptionCode` 계열만 사용. 신규 타입 필요 시 먼저 문서 개정
+- **reconcile 은 저장 없는 AUTO 판단만** — `evaluateItem`에서 DB 쓰기 시도 시 규칙 위반
+
+## 5. Cross-ref
+
+- [service-journey.mdc](./service-journey.mdc) — API 계약·아키텍처 정본
+- [service-journey-rules.mdc](./service-journey-rules.mdc) — `rule_type` 상세·평가 로직
+- [service-journey-flyway.mdc](./service-journey-flyway.mdc) — 마이그레이션 체크리스트
+- [tables.mdc](./tables.mdc) — 테이블 스키마

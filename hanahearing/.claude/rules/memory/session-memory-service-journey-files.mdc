@@ -1,0 +1,64 @@
+---
+description: 서비스여정 첨부·파일 URL·CommonFile·service_journey_file (교차 세션 고정)
+alwaysApply: false
+---
+
+# 서비스 여정 첨부·파일 (세션 간 고정)
+
+## API `fileUrl` 의미
+
+- `GET .../service-journey` 의 `steps[].attachments[].fileUrl` 은 **브라우저용 URL이 아니라** `CommonFileManager.getFileUrl(...)` 로 만든 **디스크 상대 디렉터리**이다 (예: `/service_journey/{journeyId}/YYYYMMDD/`).
+- `<img src>`·새 탭 링크에는 **`fileUrl` 단독 사용 금지**. 미리보기/다운로드는 아래 **공개 파일 URL** 패턴을 쓴다.
+
+## 공개 파일 URL (`/hanahearingFile/…`)
+
+- `SecurityConfig` 에 **`/hanahearingFile/**`화이트리스트** — JWT 없이`<img>`에서 로드 가능.
+- 패턴: **`{REACT_APP_SERVER_URL}/hanahearingFile/service_journey/{fileKey}`** (주문 `orders_item_document` 등과 동일 계열).
+- 프론트 조립 시 **context path** 포함된 `REACT_APP_SERVER_URL` 기준 (`/api` 는 붙이지 않음).
+
+## 백엔드: CommonFileMapper 공통 경로
+
+- `CommonFileMapper.getCommonFiles(domain + "_file", key)` → 테이블 **`service_journey_file`** (`service_journey` + `_file`).
+- **`CommonFileService`에 `service_journey` 전용 `if (domain)` 분기 두지 않음** — 다른 도메인과 동일하게 `serveFile` 한 경로.
+- 컬럼명: `CommonFiles.fileOrgName` 매핑을 위해 **`file_org_name`** 사용 (`file_orgname` 단일 언더는 camelCase 매핑 깨질 수 있음).
+- **업로드** (`postStepAttachment`): `journey_step_attachment` INSERT 직후 **`insertServiceJourneyFile`** (`ON CONFLICT DO NOTHING` — 재트래킹 복사 시 동일 `file_key` 중복 삽입 방지).
+- **삭제** (`deleteStepAttachment`): 동일 `file_key`를 가진 **활성** `journey_step_attachment` 가 **1건일 때만** 물리 파일 삭제 + `service_journey_file` DELETE (복사로 행이 여러 개면 디스크 유지).
+- Flyway: `V202604100001__create_service_journey_core_tables.sql` — `service_journey_file` 테이블 생성 + 기존 활성 첨부 백필 `INSERT`.
+
+## 프론트엔드 함정
+
+- **`mw-620px`** (`common.css`): 의미는 **`min-width: 620px !important`** — “최대 620”이 아님. 첨부 영역에는 `style={{ maxWidth: 620 }}` 등으로 **max** 를 명시.
+- 이미지 판별: 파일명+URL을 한 문자열로 붙일 때 **`.png` 뒤 공백**이 오면 `\.ext(?|$)` 만으로는 실패할 수 있음 → 파일명 끝 `$` / URL 별도 검사 등.
+
+## 관련 코드 (정본)
+
+- BE: `ServiceJourneyStepCommandFacade` (업로드·삭제 명령), `JourneyStepCommandContextResolver` (스텝/앵커 공통 검증), `ServiceJourneyMapper` (`insertServiceJourneyFile` 등), `CommonFileService` (분기 없음).
+- FE: `ServiceJourneyStepAccordion` — `serviceJourneyAttachmentPublicUrl(fileKey)` 등 `fileKey` 기반 URL.
+
+## 리팩토링 후 orchestration 경계(2026-04-23)
+
+- `ServiceJourneyService`는 조립/흐름 제어 중심으로 축소되고, 스텝 명령은 `ServiceJourneyStepCommandFacade`, 포커스 전환은 `ServiceJourneyFocusTransitionUseCase`로 위임된다.
+- 스텝 명령 공통 선행 검증(스텝 범위, 활성 헤더, 앵커, 스텝 행 조회)은 `JourneyStepCommandContextResolver`가 담당하며, 결과는 `JourneyStepCommandContext`로 전달된다.
+- reconcile 규칙 평가 컨텍스트(`ServiceJourneyReconcileDomainContext`)와 스텝 명령 컨텍스트(`JourneyStepCommandContext`)는 목적이 다르므로 분리 유지한다.
+
+## 참고: K-APHAB 설문 PDF 디스크 (`file.uploadPath` 하위)
+
+- **Form A**: `customer/{customerId}/kaphab/form_a/{fileKey}.pdf` — `CustomerKAphabFormAService` — Jasper `classpath:reports/k_phab_q_appendix2_form_a.jrxml`.
+- **24문항 부록(합본)**: `customer/{customerId}/kaphab/benefit_profile/{fileKey}.pdf` — `CustomerKAphabBenefitProfilePdfPipeline`(쓰기)·`CustomerKAphabBenefitProfileService`(조율·읽기) — Jasper `early_consult_questionnaire.jrxml`, `k_aphab_appendix1_page1.jrxml`, `k_aphab_appendix1_page2.jrxml`(`classpath:reports/`).
+- 위 경로는 `service_journey_file` / `fileUrl` 계약과 별도이며, 설문 저장 시 Jasper PDF 생성·미리보기(`preview-print`)용으로만 쓴다.
+- 부록 **저장 파일 페이지 수**는 서버가 `q1_w`~`q24_w` 완료 여부에 따라 3p(초기상담 JR + 부록 2장) / 2p(부록 2장만)로 갱신한다. **미리보기/다운로드**는 API에서 **`?layout=STEP8_BUNDLE|KAPHAB_ONLY`** 로 의도한 구성을 강제할 수 있다(스텝8 보기=BUNDLE, 스텝12 post=KAPHAB_ONLY).
+
+## K-APHAB Benefit Profile 프론트 캐시(React Query)
+
+- **쿼리 키 팩토리**: `hanahearing_frontend/src/api/customer/kAphabBenefitProfile.ts`의 `benefitProfileQueryKey(customerId)` — 문자열 `['kAphabBenefitProfile', id]`와 동일 의미. `usePutCustomerKAphabBenefitProfile` 무효화에도 동일 사용.
+- **GET 검증 공통**: 같은 파일의 `fetchBenefitProfileSurveyResult` — `useKAphabBenefitProfileState`의 `useQuery`와 `useKAphabBenefitProfilePdfPreview`의 `queryClient.fetchQuery`가 공유한다.
+- **staleTime**: `BENEFIT_PROFILE_SURVEY_STALE_MS`(60초) — 입력 모달 직후 PDF 미리보기 열 때 중복 GET 완화.
+- **미리보기 훅**(`useKAphabBenefitProfilePdfPreview`): `layout` 쿼리로 `preview-print`/`pdf` 호출. Form A와 달리 **`pdfFileKey` 부재 시 사전 PUT으로 PDF를 먼저 만들지 않는다**(서버가 DB 스냅샷으로 렌더). 저장(PUT) 성공 후 캐시는 mutation 훅이 `invalidateQueries`로 갱신.
+- **규칙 문서**: `.cursor/rules/frontend/customer/service-journey-hooks.mdc`, `service-journey-survey-checklist-pdf.mdc`에 키·무효화·PDF 경로 반영됨.
+
+## 판매·인도·판매 저장 후 `serviceJourney` 쿼리 무효화(프론트)
+
+- **조회(React Query) 키**: `['serviceJourney', customerId]` — `useGetServiceJourney` 전용. **무효화**는 `invalidateQueries({ queryKey: ['serviceJourney'] })` 한 줄(프리픽스만)으로 동일 고객·타 고객 캐시까지 한꺼번에 무효화한다(고객 ID를 훅에서 꺼내지 않아도 됨).
+- **이미 무효화 있음**: `useSalePaymentRequest`(결제 성공), `usePostCustomerSignCustomerId`(개인정보 동의 서명), 상담/예약/청력도/SMS 등 기존 훅.
+- **추가 정리(2026-04-24)**: `usePostSaleDeliver` / `usePostSaleDeliverCancel`, `usePostExperienceDeliver` / `usePostExperienceDeliverCancel`, `usePostCustomerMiddleSale` / `usePutCustomerMiddleSale`(데스크톱·모바일), `CardSale`의 `saveDraftSalePrices`(결제 전 `putSaleApi` 초안 저장) 성공 시에도 동일 무효화를 붙여 체크리스트 UI가 stale 되지 않게 한다.
+- **타이밍(2026-04-24)**: 위 인도·체험 인도·판매 등록/수정 훅은 `serviceJourney` 무효화를 **`onSuccess`에서 즉시** 호출한다(확인 모달 `closeAction`에만 두면 사용자가 확인을 누르기 전까지 여정 UI가 갱신되지 않음). 검증: `serviceJourneyInvalidation.experienceDeliver.test.tsx`.

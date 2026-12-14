@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hanahearing_mobile.auth.mapper.MoAppCodeAuthMapper">
+
+	<select id="selectValidOtpByOtp" resultType="com.hanahearing_mobile.auth.dto.MoAppCodeOtpLoginRow">
+		SELECT h.app_code_otp_history_id AS appCodeOtpHistoryId,
+		       h.app_code_id             AS appCodeId,
+		       h.otp                     AS otp,
+		       c.customer_id             AS customerId,
+		       c.code                    AS code,
+		       c.tutorial_ema_completed_at   AS tutorialEmaCompletedAt,
+		       c.tutorial_guide_completed_at AS tutorialGuideCompletedAt,
+		       c.terms_agreed_at             AS termsAgreedAt
+		FROM mo_app_code_otp_history h
+		JOIN mo_app_code c ON c.app_code_id = h.app_code_id
+		WHERE h.otp = #{otp}
+		  AND h.used_at IS NULL
+		  AND h.created_at >= now() - (#{expiryMinutes} || ' minutes')::interval
+		ORDER BY h.created_at DESC
+		LIMIT 1
+	</select>
+
+	<!-- 테스트용 백도어 로그인 — customer_id로 앱코드 행 직접 조회 -->
+	<select id="selectOtpLoginRowByCustomerId" resultType="com.hanahearing_mobile.auth.dto.MoAppCodeOtpLoginRow">
+		SELECT NULL::bigint            AS appCodeOtpHistoryId,
+		       c.app_code_id           AS appCodeId,
+		       NULL                    AS otp,
+		       c.customer_id           AS customerId,
+		       c.code                  AS code,
+		       c.tutorial_ema_completed_at   AS tutorialEmaCompletedAt,
+		       c.tutorial_guide_completed_at AS tutorialGuideCompletedAt,
+		       c.terms_agreed_at             AS termsAgreedAt
+		FROM mo_app_code c
+		WHERE c.customer_id = #{customerId}
+		ORDER BY c.app_code_id DESC
+		LIMIT 1
+	</select>
+
+	<update id="markOtpUsed">
+		UPDATE mo_app_code_otp_history
+		SET used_at = now()
+		WHERE app_code_otp_history_id = #{appCodeOtpHistoryId}
+		  AND used_at IS NULL
+	</update>
+
+	<select id="selectAppCodeIdByCode" resultType="long">
+		SELECT app_code_id
+		FROM mo_app_code
+		WHERE code = #{code}
+		LIMIT 1
+	</select>
+
+	<select id="selectCodeByAppCodeId" resultType="string">
+		SELECT code
+		FROM mo_app_code
+		WHERE app_code_id = #{appCodeId}
+		LIMIT 1
+	</select>
+
+	<select id="selectCustomerIdByCode" resultType="long">
+		SELECT customer_id
+		FROM mo_app_code
+		WHERE code = #{code}
+		LIMIT 1
+	</select>
+
+	<select id="selectAccountSummariesByCodes"
+	        resultType="com.hanahearing_mobile.auth.dto.MoAppCodeAccountSummaryRow">
+		SELECT ac.code              AS code,
+		       c.name               AS customerName,
+		       f.center_name        AS centerName,
+		       f.franchise_tel      AS franchiseTel,
+		       (ac.tutorial_ema_completed_at IS NOT NULL)   AS tutorialEmaCompleted,
+		       (ac.tutorial_guide_completed_at IS NOT NULL) AS tutorialGuideCompleted,
+		       (ac.terms_agreed_at IS NOT NULL)             AS termsAgreed
+		FROM mo_app_code ac
+		JOIN customer c ON c.customer_id = ac.customer_id
+		JOIN franchise f ON f.franchise_id = c.franchise_id
+		WHERE ac.code IN
+		<foreach collection="codes" item="code" open="(" separator="," close=")">
+			#{code}
+		</foreach>
+	</select>
+
+	<update id="markTermsAgreedAt">
+		UPDATE mo_app_code
+		SET terms_agreed_at = now(),
+		    updated_at = now()
+		WHERE code = #{code}
+		  AND terms_agreed_at IS NULL
+	</update>
+
+	<update id="markTutorialEmaCompletedAt">
+		UPDATE mo_app_code
+		SET tutorial_ema_completed_at = now(),
+		    updated_at = now()
+		WHERE code = #{code}
+		  AND tutorial_ema_completed_at IS NULL
+	</update>
+
+	<update id="markTutorialGuideCompletedAt">
+		UPDATE mo_app_code
+		SET tutorial_guide_completed_at = now(),
+		    updated_at = now()
+		WHERE code = #{code}
+		  AND tutorial_guide_completed_at IS NULL
+	</update>
+
+	<update id="updateFcmTokenBatch">
+		UPDATE mo_app_code
+		SET fcm_token = #{fcmToken},
+		    updated_at = now()
+		WHERE code IN
+		<foreach collection="codes" item="code" open="(" separator="," close=")">
+			#{code}
+		</foreach>
+		  AND tutorial_ema_completed_at IS NOT NULL
+		  AND tutorial_guide_completed_at IS NOT NULL
+		  AND terms_agreed_at IS NOT NULL
+	</update>
+
+	<select id="selectFcmTokenByAppCodeId" resultType="string">
+		SELECT fcm_token
+		FROM mo_app_code
+		WHERE app_code_id = #{appCodeId}
+		LIMIT 1
+	</select>
+
+	<select id="selectActiveFcmTokens" resultType="java.lang.String">
+		SELECT DISTINCT fcm_token
+		FROM mo_app_code
+		WHERE fcm_token IS NOT NULL
+		  AND tutorial_ema_completed_at IS NOT NULL
+		  AND tutorial_guide_completed_at IS NOT NULL
+		  AND terms_agreed_at IS NOT NULL
+	</select>
+
+</mapper>

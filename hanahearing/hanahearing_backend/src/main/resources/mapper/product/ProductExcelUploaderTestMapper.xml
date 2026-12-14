@@ -1,0 +1,357 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.product.mapper.ProductExcelUploaderTestMapper">
+
+    <!-- Lookup queries for ID conversion (using test tables) -->
+    <select id="findCategoryIdByName" parameterType="string" resultType="java.lang.Integer">
+        SELECT product_category_id 
+        FROM product_category_test 
+        WHERE category_name = #{categoryName} 
+        AND (is_deleted = false OR is_deleted IS NULL)
+        LIMIT 1
+    </select>
+
+    <select id="findManufacturerIdByName" parameterType="string" resultType="java.lang.Integer">
+        SELECT manufacturer_id 
+        FROM manufacturer_test 
+        WHERE manufacturer_name = #{manufacturerName} 
+        AND (is_deleted = false OR is_deleted IS NULL)
+        LIMIT 1
+    </select>
+
+    <select id="findPlatformIdByName" parameterType="string" resultType="java.lang.Integer">
+        SELECT platform_id 
+        FROM platform_test 
+        WHERE platform_name = #{platformName} 
+        AND (is_deleted = false OR is_deleted IS NULL)
+        LIMIT 1
+    </select>
+
+    <!-- Existence checks (using test tables) -->
+    <select id="existsProductById" parameterType="long" resultType="boolean">
+        SELECT COUNT(*) > 0 
+        FROM product_test 
+        WHERE product_id = #{productId}
+    </select>
+
+    <select id="existsProductHearingAidDetailByProductId" parameterType="long" resultType="boolean">
+        SELECT COUNT(*) > 0 
+        FROM product_hearing_aid_detail_test 
+        WHERE product_id = #{productId}
+    </select>
+
+    <!-- Product insert (using test table) -->
+    <insert id="insertProduct" parameterType="com.hanahearing.domain.Product" useGeneratedKeys="true" keyProperty="productId">
+        INSERT INTO product_test (
+            category_id,
+            manufacturer_id,
+            platform_id,
+            product_name,
+            product_code,
+            margin_rate,
+            margin_amount,
+            is_own_brand,
+            remarks,
+            tax_type,
+            registration_date,
+            is_available,
+            is_deleted,
+            is_promotion,
+            hq_price,
+            ph_price,
+            franchise_price,
+            new_franchise_price,
+            special_price1,
+            special_price2,
+            promotion_price,
+            updated_at,
+            can_subsidy,
+            std_code,
+            alias
+        ) VALUES (
+            #{categoryId},
+            #{manufacturerId},
+            #{platformId},
+            #{productName},
+            #{productCode},
+            #{marginRate},
+            #{marginAmount},
+            #{ownBrand},
+            #{remarks},
+            #{taxType},
+            #{registrationDate},
+            #{available},
+            #{deleted},
+            #{promotion},
+            #{hqPrice},
+            #{phPrice},
+            #{franchisePrice},
+            #{newFranchisePrice},
+            #{specialPrice1},
+            #{specialPrice2},
+            #{promotionPrice},
+            #{updatedAt},
+            #{canSubsidy},
+            #{stdCode},
+            #{alias}
+        )
+    </insert>
+
+    <!-- Product update (using test table) -->
+    <update id="updateProduct" parameterType="com.hanahearing.domain.Product">
+        UPDATE product_test 
+        SET category_id = #{categoryId},
+            manufacturer_id = #{manufacturerId},
+            platform_id = #{platformId},
+            product_name = #{productName},
+            product_code = #{productCode},
+            margin_rate = #{marginRate},
+            margin_amount = #{marginAmount},
+            is_own_brand = #{ownBrand},
+            remarks = #{remarks},
+            tax_type = #{taxType},
+            is_available = #{available},
+            is_deleted = #{deleted},
+            is_promotion = #{promotion},
+            hq_price = #{hqPrice},
+            ph_price = #{phPrice},
+            franchise_price = #{franchisePrice},
+            new_franchise_price = #{newFranchisePrice},
+            special_price1 = #{specialPrice1},
+            special_price2 = #{specialPrice2},
+            promotion_price = #{promotionPrice},
+            updated_at = #{updatedAt},
+            can_subsidy = #{canSubsidy},
+            std_code = #{stdCode},
+            alias = #{alias}
+        WHERE product_id = #{productId}
+    </update>
+
+    <!-- Product hearing aid detail insert (using test table) -->
+    <insert id="insertProductHearingAidDetail" parameterType="com.hanahearing.domain.ProductHearingAidDetail" useGeneratedKeys="true" keyProperty="productDetailId">
+        INSERT INTO product_hearing_aid_detail_test (
+            product_id,
+            standard_name,
+            product_unit,
+            hearing_aid_output,
+            hearing_aid_type,
+            hearing_aid_type_kor,
+            battery,
+            charging_type,
+            warranty_period,
+            description,
+            spec,
+            manual,
+            channel
+        ) VALUES (
+            #{productId},
+            #{standardName},
+            #{productUnit},
+            #{hearingAidOutput},
+            #{hearingAidType},
+            #{hearingAidTypeKor},
+            #{battery},
+            #{chargingType},
+            #{warrantyPeriod},
+            #{description},
+            #{spec},
+            #{manual},
+            #{channel}
+        )
+    </insert>
+
+    <!-- Product hearing aid detail update (using test table) -->
+    <update id="updateProductHearingAidDetail" parameterType="com.hanahearing.domain.ProductHearingAidDetail">
+        UPDATE product_hearing_aid_detail_test 
+        SET standard_name = #{standardName},
+            product_unit = #{productUnit},
+            hearing_aid_output = #{hearingAidOutput},
+            hearing_aid_type = #{hearingAidType},
+            hearing_aid_type_kor = #{hearingAidTypeKor},
+            battery = #{battery},
+            charging_type = #{chargingType},
+            warranty_period = #{warrantyPeriod},
+            description = #{description},
+            spec = #{spec},
+            manual = #{manual},
+            channel = #{channel}
+        WHERE product_id = #{productId}
+    </update>
+    
+    <!-- Hearing aid battery lookup (using test table) -->
+    <select id="findHearingAidBatteryIdByValue" resultType="java.lang.Long">
+        SELECT hearing_aid_battery_id 
+        FROM hearing_aid_battery_test 
+        WHERE battery_value = #{batteryValue} 
+        AND manufacturer_id = #{manufacturerId}
+        AND (is_deleted = false OR is_deleted IS NULL)
+        LIMIT 1
+    </select>
+    
+    <!-- Hearing aid battery insert (using test table) -->
+    <insert id="insertHearingAidBattery" parameterType="com.hanahearing.domain.HearingAidBattery" useGeneratedKeys="true" keyProperty="hearingAidBatteryId">
+        INSERT INTO hearing_aid_battery_test (
+            manufacturer_id,
+            battery_value,
+            category_code,
+            is_deleted,
+            created_at,
+            updated_at
+        ) VALUES (
+            #{manufacturerId},
+            #{batteryValue},
+            #{categoryCode},
+            #{isDeleted},
+            #{createdAt},
+            #{updatedAt}
+        )
+    </insert>
+
+    <!-- Test data verification methods -->
+    <select id="findProductById" parameterType="long" resultType="com.hanahearing.domain.Product">
+        SELECT 
+            product_id as productId,
+            category_id as categoryId,
+            product_name as productName,
+            product_code as productCode,
+            manufacturer_id as manufacturerId,
+            platform_id as platformId,
+            margin_rate as marginRate,
+            margin_amount as marginAmount,
+            is_own_brand as ownBrand,
+            remarks,
+            tax_type as taxType,
+            registration_date as registrationDate,
+            is_available as available,
+            is_deleted as deleted,
+            is_promotion as promotion,
+            hq_price as hqPrice,
+            ph_price as phPrice,
+            franchise_price as franchisePrice,
+            new_franchise_price as newFranchisePrice,
+            special_price1 as specialPrice1,
+            special_price2 as specialPrice2,
+            promotion_price as promotionPrice,
+            updated_at as updatedAt,
+            can_subsidy as canSubsidy,
+            std_code as stdCode,
+            alias
+        FROM product_test 
+        WHERE product_id = #{productId}
+    </select>
+
+    <select id="findProductHearingAidDetailByProductId" parameterType="long" resultType="com.hanahearing.domain.ProductHearingAidDetail">
+        SELECT 
+            product_detail_id as productDetailId,
+            product_id as productId,
+            standard_name as standardName,
+            product_unit as productUnit,
+            hearing_aid_output as hearingAidOutput,
+            hearing_aid_type as hearingAidType,
+            hearing_aid_type_kor as hearingAidTypeKor,
+            battery,
+            charging_type as chargingType,
+            warranty_period as warrantyPeriod,
+            description,
+            spec,
+            manual,
+            channel
+        FROM product_hearing_aid_detail_test 
+        WHERE product_id = #{productId}
+    </select>
+
+    <select id="countAllProducts" resultType="int">
+        SELECT COUNT(*) FROM product_test
+    </select>
+
+    <select id="countAllProductHearingAidDetails" resultType="int">
+        SELECT COUNT(*) FROM product_hearing_aid_detail_test
+    </select>
+
+    <!-- Reference data creation (using test tables, following existing patterns) -->
+    <insert id="insertProductCategory" parameterType="com.hanahearing.domain.ProductCategory" useGeneratedKeys="true" keyProperty="productCategoryId">
+        INSERT INTO product_category_test (category_name, category_code, created_at)
+        VALUES (#{categoryName}, #{categoryCode}, NOW())
+        RETURNING product_category_id
+    </insert>
+
+    <insert id="insertManufacturer" parameterType="com.hanahearing.domain.Manufacturer" useGeneratedKeys="true" keyProperty="manufacturerId">
+        INSERT INTO manufacturer_test (manufacturer_name, category_code, created_at, can_subsidy)
+        VALUES (#{manufacturerName}, #{categoryCode}, NOW(), #{canSubsidy})
+        RETURNING manufacturer_id
+    </insert>
+
+    <insert id="insertPlatform" parameterType="com.hanahearing.domain.Platform" useGeneratedKeys="true" keyProperty="platformId">
+        INSERT INTO platform_test (manufacturer_id, platform_name, category_code, created_at, can_subsidy)
+        VALUES (#{manufacturerId}, #{platformName}, #{categoryCode}, NOW(), #{canSubsidy})
+        RETURNING platform_id
+    </insert>
+
+    <!-- Hearing aid type operations (using test tables) -->
+    <select id="findHearingAidTypeIdByValue" resultType="java.lang.Long">
+        SELECT hearing_aid_type_id 
+        FROM hearing_aid_type_test 
+        WHERE type_value = #{typeValue} 
+        AND manufacturer_id = #{manufacturerId}
+        AND (is_deleted = false OR is_deleted IS NULL)
+        LIMIT 1
+    </select>
+
+    <insert id="insertHearingAidType" parameterType="com.hanahearing.domain.HearingAidType" useGeneratedKeys="true" keyProperty="hearingAidTypeId">
+        INSERT INTO hearing_aid_type_test (
+            manufacturer_id,
+            type_value,
+            category_code,
+            is_deleted,
+            created_at,
+            updated_at
+        ) VALUES (
+            #{manufacturerId},
+            #{typeValue},
+            #{categoryCode},
+            #{isDeleted},
+            #{createdAt},
+            #{updatedAt}
+        )
+    </insert>
+
+    <!-- Hearing aid output operations (using test tables) -->
+    <select id="findHearingAidOutputIdByValue" resultType="java.lang.Long">
+        SELECT hearing_aid_output_id 
+        FROM hearing_aid_output_test 
+        WHERE output_value = #{outputValue} 
+        AND manufacturer_id = #{manufacturerId}
+        AND (is_deleted = false OR is_deleted IS NULL)
+        LIMIT 1
+    </select>
+
+    <insert id="insertHearingAidOutput" parameterType="com.hanahearing.domain.HearingAidOutput" useGeneratedKeys="true" keyProperty="hearingAidOutputId">
+        INSERT INTO hearing_aid_output_test (
+            manufacturer_id,
+            output_value,
+            category_code,
+            is_deleted,
+            created_at,
+            updated_at
+        ) VALUES (
+            #{manufacturerId},
+            #{outputValue},
+            #{categoryCode},
+            #{isDeleted},
+            #{createdAt},
+            #{updatedAt}
+        )
+    </insert>
+
+    <!-- Clean up methods for testing -->
+    <delete id="deleteAllProductHearingAidDetails">
+        DELETE FROM product_hearing_aid_detail_test
+    </delete>
+
+    <delete id="deleteAllProducts">
+        DELETE FROM product_test
+    </delete>
+
+</mapper>

@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hanahearing.customer.mapper.CustomerKAphabBenefitProfileMapper">
+
+	<resultMap id="BenefitProfileResult" type="com.hanahearing.customer.dto.kaphab.benefitprofile.CustomerKAphabBenefitProfileDto">
+		<id property="customerId" column="customer_id"/>
+		<result property="recordDate" column="record_date"/>
+		<result property="q1Wo" column="q1_wo"/>
+		<result property="q1W" column="q1_w"/>
+		<result property="q2Wo" column="q2_wo"/>
+		<result property="q2W" column="q2_w"/>
+		<result property="q3Wo" column="q3_wo"/>
+		<result property="q3W" column="q3_w"/>
+		<result property="q4Wo" column="q4_wo"/>
+		<result property="q4W" column="q4_w"/>
+		<result property="q5Wo" column="q5_wo"/>
+		<result property="q5W" column="q5_w"/>
+		<result property="q6Wo" column="q6_wo"/>
+		<result property="q6W" column="q6_w"/>
+		<result property="q7Wo" column="q7_wo"/>
+		<result property="q7W" column="q7_w"/>
+		<result property="q8Wo" column="q8_wo"/>
+		<result property="q8W" column="q8_w"/>
+		<result property="q9Wo" column="q9_wo"/>
+		<result property="q9W" column="q9_w"/>
+		<result property="q10Wo" column="q10_wo"/>
+		<result property="q10W" column="q10_w"/>
+		<result property="q11Wo" column="q11_wo"/>
+		<result property="q11W" column="q11_w"/>
+		<result property="q12Wo" column="q12_wo"/>
+		<result property="q12W" column="q12_w"/>
+		<result property="q13Wo" column="q13_wo"/>
+		<result property="q13W" column="q13_w"/>
+		<result property="q14Wo" column="q14_wo"/>
+		<result property="q14W" column="q14_w"/>
+		<result property="q15Wo" column="q15_wo"/>
+		<result property="q15W" column="q15_w"/>
+		<result property="q16Wo" column="q16_wo"/>
+		<result property="q16W" column="q16_w"/>
+		<result property="q17Wo" column="q17_wo"/>
+		<result property="q17W" column="q17_w"/>
+		<result property="q18Wo" column="q18_wo"/>
+		<result property="q18W" column="q18_w"/>
+		<result property="q19Wo" column="q19_wo"/>
+		<result property="q19W" column="q19_w"/>
+		<result property="q20Wo" column="q20_wo"/>
+		<result property="q20W" column="q20_w"/>
+		<result property="q21Wo" column="q21_wo"/>
+		<result property="q21W" column="q21_w"/>
+		<result property="q22Wo" column="q22_wo"/>
+		<result property="q22W" column="q22_w"/>
+		<result property="q23Wo" column="q23_wo"/>
+		<result property="q23W" column="q23_w"/>
+		<result property="q24Wo" column="q24_wo"/>
+		<result property="q24W" column="q24_w"/>
+		<result property="earlyConsultJson" column="early_consult_json"/>
+		<result property="earlyConsultComplete" column="early_consult_complete"/>
+		<result property="pdfFileKey" column="pdf_file_key"/>
+		<result property="pdfGeneratedAt" column="pdf_generated_at"/>
+	</resultMap>
+
+	<select id="selectByCustomerId" resultMap="BenefitProfileResult">
+		SELECT customer_id,
+					 record_date,
+					 q1_wo, q1_w, q2_wo, q2_w, q3_wo, q3_w, q4_wo, q4_w, q5_wo, q5_w,
+					 q6_wo, q6_w, q7_wo, q7_w, q8_wo, q8_w, q9_wo, q9_w, q10_wo, q10_w,
+					 q11_wo, q11_w, q12_wo, q12_w, q13_wo, q13_w, q14_wo, q14_w, q15_wo, q15_w,
+					 q16_wo, q16_w, q17_wo, q17_w, q18_wo, q18_w, q19_wo, q19_w, q20_wo, q20_w,
+					 q21_wo, q21_w, q22_wo, q22_w, q23_wo, q23_w, q24_wo, q24_w,
+					 early_consult_json::text AS early_consult_json,
+					 early_consult_complete,
+					 pdf_file_key,
+					 pdf_generated_at
+		FROM customer_k_aphab_benefit_profile
+		WHERE customer_id = #{customerId}
+	</select>
+
+	<insert id="insertRow">
+		INSERT INTO customer_k_aphab_benefit_profile (customer_id, record_date,
+																									q1_wo, q1_w, q2_wo, q2_w, q3_wo, q3_w, q4_wo, q4_w, q5_wo, q5_w,
+																									q6_wo, q6_w, q7_wo, q7_w, q8_wo, q8_w, q9_wo, q9_w, q10_wo, q10_w,
+																									q11_wo, q11_w, q12_wo, q12_w, q13_wo, q13_w, q14_wo, q14_w, q15_wo, q15_w,
+																									q16_wo, q16_w, q17_wo, q17_w, q18_wo, q18_w, q19_wo, q19_w, q20_wo, q20_w,
+																									q21_wo, q21_w, q22_wo, q22_w, q23_wo, q23_w, q24_wo, q24_w,
+																									early_consult_json, early_consult_complete,
+																									pdf_file_key, pdf_generated_at, created_at, updated_at)
+		VALUES (#{customerId}, #{recordDate},
+						#{q1Wo}, #{q1W}, #{q2Wo}, #{q2W}, #{q3Wo}, #{q3W}, #{q4Wo}, #{q4W}, #{q5Wo}, #{q5W},
+						#{q6Wo}, #{q6W}, #{q7Wo}, #{q7W}, #{q8Wo}, #{q8W}, #{q9Wo}, #{q9W}, #{q10Wo}, #{q10W},
+						#{q11Wo}, #{q11W}, #{q12Wo}, #{q12W}, #{q13Wo}, #{q13W}, #{q14Wo}, #{q14W}, #{q15Wo}, #{q15W},
+						#{q16Wo}, #{q16W}, #{q17Wo}, #{q17W}, #{q18Wo}, #{q18W}, #{q19Wo}, #{q19W}, #{q20Wo}, #{q20W},
+						#{q21Wo}, #{q21W}, #{q22Wo}, #{q22W}, #{q23Wo}, #{q23W}, #{q24Wo}, #{q24W},
+						CAST(#{earlyConsultJson} AS JSONB), COALESCE(#{earlyConsultComplete}, FALSE),
+						#{pdfFileKey}, #{pdfGeneratedAt}, NOW(), NOW())
+	</insert>
+
+	<update id="updateSurvey">
+		UPDATE customer_k_aphab_benefit_profile
+		SET
+		<include refid="surveySet"/>
+		WHERE customer_id = #{customerId}
+	</update>
+
+	<sql id="surveySet">
+				q1_wo = #{q1Wo},
+				q1_w = #{q1W},
+				q2_wo = #{q2Wo},
+				q2_w = #{q2W},
+				q3_wo = #{q3Wo},
+				q3_w = #{q3W},
+				q4_wo = #{q4Wo},
+				q4_w = #{q4W},
+				q5_wo = #{q5Wo},
+				q5_w = #{q5W},
+				q6_wo = #{q6Wo},
+				q6_w = #{q6W},
+				q7_wo = #{q7Wo},
+				q7_w = #{q7W},
+				q8_wo = #{q8Wo},
+				q8_w = #{q8W},
+				q9_wo = #{q9Wo},
+				q9_w = #{q9W},
+				q10_wo = #{q10Wo},
+				q10_w = #{q10W},
+				q11_wo = #{q11Wo},
+				q11_w = #{q11W},
+				q12_wo = #{q12Wo},
+				q12_w = #{q12W},
+				q13_wo = #{q13Wo},
+				q13_w = #{q13W},
+				q14_wo = #{q14Wo},
+				q14_w = #{q14W},
+				q15_wo = #{q15Wo},
+				q15_w = #{q15W},
+				q16_wo = #{q16Wo},
+				q16_w = #{q16W},
+				q17_wo = #{q17Wo},
+				q17_w = #{q17W},
+				q18_wo = #{q18Wo},
+				q18_w = #{q18W},
+				q19_wo = #{q19Wo},
+				q19_w = #{q19W},
+				q20_wo = #{q20Wo},
+				q20_w = #{q20W},
+				q21_wo = #{q21Wo},
+				q21_w = #{q21W},
+				q22_wo = #{q22Wo},
+				q22_w = #{q22W},
+				q23_wo = #{q23Wo},
+				q23_w = #{q23W},
+				q24_wo = #{q24Wo},
+				q24_w = #{q24W},
+				early_consult_json = CAST(#{earlyConsultJson} AS JSONB),
+				early_consult_complete = #{earlyConsultComplete},
+				updated_at = NOW()
+	</sql>
+
+	<update id="updatePdfMeta">
+		UPDATE customer_k_aphab_benefit_profile
+		SET pdf_file_key     = #{pdfFileKey},
+				pdf_generated_at = #{pdfGeneratedAt},
+				updated_at       = NOW()
+		WHERE customer_id = #{customerId}
+	</update>
+
+	<select id="selectStep8BenefitProfileCompleteFlag" resultType="int">
+		SELECT CASE
+							 WHEN EXISTS (SELECT 1
+														FROM customer_k_aphab_benefit_profile p
+														WHERE p.customer_id = #{customerId}
+															AND p.early_consult_complete = TRUE
+															AND p.q1_wo IN ('가','나','다','라','마','바','사')
+															AND p.q2_wo IN ('가','나','다','라','마','바','사')
+															AND p.q3_wo IN ('가','나','다','라','마','바','사')
+															AND p.q4_wo IN ('가','나','다','라','마','바','사')
+															AND p.q5_wo IN ('가','나','다','라','마','바','사')
+															AND p.q6_wo IN ('가','나','다','라','마','바','사')
+															AND p.q7_wo IN ('가','나','다','라','마','바','사')
+															AND p.q8_wo IN ('가','나','다','라','마','바','사')
+															AND p.q9_wo IN ('가','나','다','라','마','바','사')
+															AND p.q10_wo IN ('가','나','다','라','마','바','사')
+															AND p.q11_wo IN ('가','나','다','라','마','바','사')
+															AND p.q12_wo IN ('가','나','다','라','마','바','사')
+															AND p.q13_wo IN ('가','나','다','라','마','바','사')
+															AND p.q14_wo IN ('가','나','다','라','마','바','사')
+															AND p.q15_wo IN ('가','나','다','라','마','바','사')
+															AND p.q16_wo IN ('가','나','다','라','마','바','사')
+															AND p.q17_wo IN ('가','나','다','라','마','바','사')
+															AND p.q18_wo IN ('가','나','다','라','마','바','사')
+															AND p.q19_wo IN ('가','나','다','라','마','바','사')
+															AND p.q20_wo IN ('가','나','다','라','마','바','사')
+															AND p.q21_wo IN ('가','나','다','라','마','바','사')
+															AND p.q22_wo IN ('가','나','다','라','마','바','사')
+															AND p.q23_wo IN ('가','나','다','라','마','바','사')
+															AND p.q24_wo IN ('가','나','다','라','마','바','사'))
+								 THEN 1
+							 ELSE 0 END
+	</select>
+
+	<select id="selectStep11BenefitProfilePostCompleteFlag" resultType="int">
+		SELECT CASE
+							 WHEN EXISTS (SELECT 1
+														FROM customer_k_aphab_benefit_profile p
+														WHERE p.customer_id = #{customerId}
+															AND p.q1_wo IN ('가','나','다','라','마','바','사')
+															AND p.q2_wo IN ('가','나','다','라','마','바','사')
+															AND p.q3_wo IN ('가','나','다','라','마','바','사')
+															AND p.q4_wo IN ('가','나','다','라','마','바','사')
+															AND p.q5_wo IN ('가','나','다','라','마','바','사')
+															AND p.q6_wo IN ('가','나','다','라','마','바','사')
+															AND p.q7_wo IN ('가','나','다','라','마','바','사')
+															AND p.q8_wo IN ('가','나','다','라','마','바','사')
+															AND p.q9_wo IN ('가','나','다','라','마','바','사')
+															AND p.q10_wo IN ('가','나','다','라','마','바','사')
+															AND p.q11_wo IN ('가','나','다','라','마','바','사')
+															AND p.q12_wo IN ('가','나','다','라','마','바','사')
+															AND p.q13_wo IN ('가','나','다','라','마','바','사')
+															AND p.q14_wo IN ('가','나','다','라','마','바','사')
+															AND p.q15_wo IN ('가','나','다','라','마','바','사')
+															AND p.q16_wo IN ('가','나','다','라','마','바','사')
+															AND p.q17_wo IN ('가','나','다','라','마','바','사')
+															AND p.q18_wo IN ('가','나','다','라','마','바','사')
+															AND p.q19_wo IN ('가','나','다','라','마','바','사')
+															AND p.q20_wo IN ('가','나','다','라','마','바','사')
+															AND p.q21_wo IN ('가','나','다','라','마','바','사')
+															AND p.q22_wo IN ('가','나','다','라','마','바','사')
+															AND p.q23_wo IN ('가','나','다','라','마','바','사')
+															AND p.q24_wo IN ('가','나','다','라','마','바','사')
+															AND p.q1_w IN ('가','나','다','라','마','바','사')
+															AND p.q2_w IN ('가','나','다','라','마','바','사')
+															AND p.q3_w IN ('가','나','다','라','마','바','사')
+															AND p.q4_w IN ('가','나','다','라','마','바','사')
+															AND p.q5_w IN ('가','나','다','라','마','바','사')
+															AND p.q6_w IN ('가','나','다','라','마','바','사')
+															AND p.q7_w IN ('가','나','다','라','마','바','사')
+															AND p.q8_w IN ('가','나','다','라','마','바','사')
+															AND p.q9_w IN ('가','나','다','라','마','바','사')
+															AND p.q10_w IN ('가','나','다','라','마','바','사')
+															AND p.q11_w IN ('가','나','다','라','마','바','사')
+															AND p.q12_w IN ('가','나','다','라','마','바','사')
+															AND p.q13_w IN ('가','나','다','라','마','바','사')
+															AND p.q14_w IN ('가','나','다','라','마','바','사')
+															AND p.q15_w IN ('가','나','다','라','마','바','사')
+															AND p.q16_w IN ('가','나','다','라','마','바','사')
+															AND p.q17_w IN ('가','나','다','라','마','바','사')
+															AND p.q18_w IN ('가','나','다','라','마','바','사')
+															AND p.q19_w IN ('가','나','다','라','마','바','사')
+															AND p.q20_w IN ('가','나','다','라','마','바','사')
+															AND p.q21_w IN ('가','나','다','라','마','바','사')
+															AND p.q22_w IN ('가','나','다','라','마','바','사')
+															AND p.q23_w IN ('가','나','다','라','마','바','사')
+															AND p.q24_w IN ('가','나','다','라','마','바','사'))
+								 THEN 1
+							 ELSE 0 END
+	</select>
+</mapper>

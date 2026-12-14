@@ -1,0 +1,89 @@
+---
+description: "인센티브(incentive) 도메인 — API·조회 SQL·프론트 연동 요약"
+globs: "hanahearing_backend/**/incentive/**/*.java","hanahearing_backend/**/resources/mapper/incentive/**/*.xml","hanahearing_frontend/**/page/incentive/**/*","hanahearing_frontend/**/api/incentive/**/*"
+alwaysApply: false
+---
+
+# 인센티브(incentive) — 로직 요약 (L1)
+
+근거 코드: `com.hanahearing.incentive` 패키지, `mapper/incentive/Incentive.xml`, 프론트 `src/page/incentive`·`src/api/incentive`.
+
+**범위**: 가맹점·기간 필터로 **주문 품목**을 읽어, 상품의 **신규가맹가**와 **구매단가** 차이로 **인센티브 금액**을 계산하는 **조회 전용** 모듈이다. 다른 백엔드 모듈에서 `IncentiveService`를 호출하는 경로는 없다(2026-04-18 기준 `grep`).
+
+---
+
+## 1. REST API (`IncentiveController`)
+
+기본 경로: `/api/incentive` (Swagger 그룹 `SwaggerConfig.incentiveApi` → `com.hanahearing.incentive` 스캔).
+
+| 메서드 | 경로 | 역할 |
+|--------|------|------|
+| GET | `/api/incentive` | `IncentiveReq`(`@ParameterObject`) — **목록** + `totalCount` (`IncentiveRes`) |
+| GET | `/api/incentive/total` | 동일 쿼리 조건으로 **인센티브 합계** (Long, 단일 값) |
+
+- **인증**: `SecurityConfig`에서 `/api/incentive`는 화이트리스트가 아니므로 **`anyRequest().authenticated()`** 적용 → JWT 필요.
+- **요청 검증**: `IncentiveReq`에서 `fromDate`·`toDate`는 `@NotNull`; `franchiseId`는 선택. 페이징은 `PaginationReq` 상속(`limit` 기본 10, `pageNo` 기본 1, `getOffset()`으로 offset 계산).
+
+---
+
+## 2. `IncentiveService`
+
+| 메서드 | 호출 |
+|--------|------|
+| `getIncentiveList(IncentiveReq)` | `IncentiveMapper.getIncentiveList` → 리스트, `getIncentiveListCount` → 건수 → `IncentiveRes` 조립 |
+| `getIncentiveTotal(IncentiveReq)` | `IncentiveMapper.getIncentiveTotal` |
+
+비즈니스 분기·타 모듈 연동 없음.
+
+---
+
+## 3. 인센티브 산식 (`Incentive.xml`)
+
+행 단위 **인센티브**:
+
+`(COALESCE(p.new_franchise_price, 0) - oi.purchase_unit_price) * oi.quantity` → 별칭 `incentive_amount`.
+
+**합계**(`getIncentiveTotal`): 동일 식을 `SUM(...)`으로 집계.
+
+### 3.1 공통 필터 (`WHERE`)
+
+- `o.is_deleted = false`, `oi.is_deleted = false`
+- 선택: `franchise_id`, `orders_at` 일자 구간 (`fromDate`/`toDate`, 문자열을 `::date`로 비교)
+
+### 3.2 쿼리별 조인 차이
+
+| 쿼리 id | 조인 |
+|---------|------|
+| `getIncentiveList` | `orders_item` ← `orders` ← `product` ← `platform`(LEFT), `franchise`(LEFT) |
+| `getIncentiveListCount` | 목록과 동일 조인·동일 필터 |
+| `getIncentiveTotal` | `orders_item`, `orders`, **`product`만** (플랫폼·가맹점명 불필요) |
+
+목록 정렬: `orders_at DESC`, `orders_id DESC`, 이후 `LIMIT`/`OFFSET`(페이징 파라미터 있을 때).
+
+---
+
+## 4. 응답 DTO 요약
+
+- **`IncentiveListData`**: 주문·품목·가맹·상품·플랫폼명·단가·수량·구매총액·`incentiveAmount`.
+- **`IncentiveRes`**: `list`, `totalCount`.
+
+---
+
+## 5. 프론트 연동
+
+| 구분 | 위치 |
+|------|------|
+| 라우트 셸 | `page/incentive/Incentive.tsx` → `main/Main.tsx` |
+| API | `api/incentive/index.ts` — `GET api/incentive`, `GET api/incentive/total` (`baseApi`) |
+| 훅 | `useGetIncentive`, `useGetIncentiveTotal` — React Query, **`enabled: !!data?.franchiseId`** |
+| 가맹 ID | `franchiseIdAtom`; 변경 시 URL 검색 파라미터와 폼 동기화 (`Main.tsx`) |
+| UI | `Filter`(기간·총 인센티브 표시), `List` |
+
+타 도메인 재사용 훅 없이 본 페이지 전용 패턴이다.
+
+---
+
+## 6. 정본·추가 문서
+
+- 테이블·Mapper id: **`tables.mdc`**
+- 주문·상품 스키마: `orders` / `orders_item` / `product` 도메인 규칙과 교차 참고 가능.

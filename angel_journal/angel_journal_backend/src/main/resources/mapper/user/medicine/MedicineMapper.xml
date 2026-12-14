@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.healingsam.angeljournal.user.medicine.mapper.MedicineMapper">
+
+    <select id="selectByItemOid">
+        SELECT *
+        FROM medicine
+        WHERE bang_1004_item_oid = #{oid}
+          AND school_oid = #{schoolOid}
+    </select>
+
+    <select id="selectByOid">
+        SELECT DISTINCT md.oid,
+                        md.school_oid,
+                        md.drug_code,
+                        md.drug_name,
+                        md.abbr_name,
+                        md.qtty_dose,
+                        md.unit_dose,
+                        GROUP_CONCAT(cc.code_value) AS categories,
+                        (SELECT store_link
+                         FROM med_link ml
+                         WHERE ml.drug_code = md.drug_code
+                           AND ml.dbsts = 'A'
+                           AND ml.opensts = 'A'
+                                                       LIMIT 1 ) AS store_link,
+        md.bang_1004_item_oid,
+        md.symp_catcode,
+        md.symp_detail_oids,
+        md.symp_detail_names,
+        md.expire_date_1,
+        md.expire_date_2
+        FROM medicine md
+            LEFT JOIN commcode cc
+        ON cc.category = 'SC'
+            AND INSTR(md.symp_catcode, cc.code) > 0
+        WHERE md.dbsts = 'A'
+          AND oid = #{oid}
+        GROUP BY
+            md.oid, md.drug_code, md.drug_name,
+            md.abbr_name, md.qtty_dose, md.unit_dose
+        ORDER BY md.oid DESC
+    </select>
+
+    <select id="selectByOid2">
+        SELECT *
+        FROM medicine
+        WHERE oid = #{oid}
+          AND dbsts = 'A'
+          AND bang_1004_item_oid IS NOT NULL
+    </select>
+
+    <select id="findMedicinesBySchool">
+        SELECT DISTINCT md.oid,
+                        md.drug_code                AS drug_code,
+                        md.drug_name                AS drug_name,
+                        md.abbr_name                AS abbr_name,
+                        md.qtty_dose                AS qtty_dose,
+                        md.unit_dose                AS unit_dose,
+                        GROUP_CONCAT(cc.code_value) AS categories,
+                        (SELECT store_link
+                         FROM med_link ml
+                         WHERE ml.drug_code = md.drug_code
+                           AND ml.dbsts = 'A'
+                           AND ml.opensts = 'A'
+                                                       LIMIT 1 ) AS store_link,
+        md.bang_1004_item_oid,
+        md.symp_catcode,
+        md.symp_detail_oids,
+        md.symp_detail_names,
+        md.expire_date_1,
+        md.expire_date_2
+        FROM medicine md
+            LEFT JOIN commcode cc
+        ON cc.category = 'SC'
+            AND INSTR(md.symp_catcode, cc.code) > 0
+        WHERE md.dbsts = 'A' AND md.school_oid = #{schoolOid} AND md.bang_1004_item_oid IS NOT NULL
+        GROUP BY
+            md.oid, md.drug_code, md.drug_name,
+            md.abbr_name, md.qtty_dose, md.unit_dose
+        ORDER BY md.oid DESC
+    </select>
+
+    <insert id="insertMedicine" useGeneratedKeys="true" keyProperty="oid">
+        INSERT INTO ilg1004.medicine (drug_code,
+                                      firm_name,
+                                      drug_name,
+                                      abbr_name,
+                                      symp_catcode,
+                                      symp_detail_oids,
+                                      qtty_dose,
+                                      unit_dose,
+                                      regist_dt,
+                                      update_dt,
+                                      regist_memoid,
+                                      update_memoid,
+                                      school_oid,
+                                      memo,
+                                      dbsts,
+                                      qtty_dose_tmp,
+                                      bang_1004_item_oid,
+                                      expire_date_1,
+                                      expire_date_2, type, symp_detail_names)
+        VALUES (#{drugCode},
+                #{firmName},
+                #{drugName},
+                #{abbrName},
+                #{sympCatcode},
+                #{sympDetailOids},
+                #{qttyDose},
+                #{unitDose},
+                NOW(),
+                NOW(),
+                #{registMemoid},
+                #{updateMemoid},
+                #{schoolOid},
+                #{memo},
+                #{dbsts},
+                #{qttyDoseTmp},
+                #{bang1004ItemOid},
+                #{expireDate1},
+                #{expireDate2}, #{type}, #{sympDetailNames})
+    </insert>
+
+
+    <select id="existsBaseMedicine" resultType="boolean">
+        SELECT COUNT(*) > 0
+        FROM medicine
+        WHERE school_oid = #{schoolOid}
+          AND bang_1004_item_oid IS NOT NULL
+    </select>
+
+    <insert id="insertBaseMedicine">
+        INSERT INTO medicine
+        (drug_code, firm_name, drug_name, abbr_name, symp_catcode, qtty_dose, unit_dose,
+        regist_dt, update_dt, regist_memoid, update_memoid, school_oid, memo, dbsts, qtty_dose_tmp,
+        bang_1004_item_oid, expire_date_1, expire_date_2, `type`)
+        SELECT drug_code,
+            firm_name,
+            drug_name,
+            abbr_name,
+            symp_catcode,
+            qtty_dose,
+            unit_dose,
+            NOW(),
+            NOW(),
+            #{memberOid},
+            #{memberOid},
+            #{schoolOid},
+            memo,
+            dbsts,
+            qtty_dose_tmp,
+            bang_1004_item_oid,
+            expire_date_1,
+            expire_date_2,
+            `type`
+        FROM medicine_base
+        WHERE school_oid = 0
+        AND
+        <foreach collection="subList" item="i" open="(" close=")" separator=" OR ">
+            school_sub LIKE CONCAT('%', #{i}, '%')
+        </foreach>
+    </insert>
+
+    <select id="noMedicineSchoolList">
+        select s.oid
+        from school s
+                 left join medicine m on
+            s.oid = m.school_oid and m.dbsts = 'A' and m.bang_1004_item_oid IS NOT NULL
+        group by s.oid
+        having count(m.oid) = 0;
+    </select>
+
+    <update id="updateByOid">
+	    UPDATE medicine
+	    <set>
+	        update_dt = NOW(),
+	        abbr_name = #{abbrName},
+	        qtty_dose = #{qttyDose},
+	        unit_dose = #{unitDose},
+	
+	        <if test="expireDate1 != null and expireDate1 != ''">
+	            expire_date_1 = #{expireDate1},
+	        </if>
+	
+	        <if test="expireDate2 != null and expireDate2 != ''">
+	            expire_date_2 = #{expireDate2},
+	        </if>
+	
+	        symp_catcode = #{sympCatcode},
+            symp_detail_oids = #{sympDetailOids},
+            symp_detail_names = #{sympDetailNames}
+	    </set>
+	    WHERE oid = #{oid}
+	</update>
+
+    <delete id="deleteByOid">
+        DELETE
+        FROM medicine
+        WHERE oid = #{oid}
+    </delete>
+</mapper>

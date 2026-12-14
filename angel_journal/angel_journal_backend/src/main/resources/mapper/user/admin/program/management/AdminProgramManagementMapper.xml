@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper
+    namespace="com.healingsam.angeljournal.user.admin.program.management.mapper.AdminProgramManagementMapper">
+
+    <select id="selectByMemberOid">
+        SELECT *
+        FROM admin_program_management
+        WHERE member_oid = #{memberOid}
+    </select>
+
+    <insert id="insertProgramManagement" useGeneratedKeys="true" keyProperty="oid">
+        INSERT INTO ilg1004.admin_program_management(member_oid, regist_dt, update_dt)
+        VALUES (#{memberOid}, NOW(), NOW())
+    </insert>
+
+    <update id="updateProgramManagement">
+        UPDATE ilg1004.admin_program_management
+        SET member_oid           = #{memberOid},
+            body_map_yn          = #{bodyMapYn},
+            log_popup_yn         = #{logPopupYn},
+            entry_offset_min     = #{entryOffsetMin},
+            exit_offset_min      = #{exitOffsetMin},
+            exit_offset_yn       = #{exitOffsetYn},
+            student_regist_sort  = #{studentRegistSort},
+            employee_regist_sort = #{employeeRegistSort},
+            exit_time_yn         = #{exitTimeYn},
+            update_dt            = NOW()
+        WHERE oid = #{oid}
+          AND member_oid = #{memberOid}
+    </update>
+
+    <delete id="deleteByMemberOid">
+        DELETE
+        FROM admin_program_management
+        WHERE member_oid = #{memberOid}
+    </delete>
+</mapper>

@@ -1,0 +1,85 @@
+---
+description: "상담(consultation) 도메인 — API·서비스·예약 문자·타 모듈 진입점 요약"
+globs: "hanahearing_backend/**/consultation/**/*.java","hanahearing_backend/**/customer/service/CustomerMiddleService.java","hanahearing_backend/**/customer/service/callai/application/CallAiPendingReviewService.java","hanahearing_backend/**/customer/service/servicejourney/reconcile/ServiceJourneyReconcileContextLoader.java","hanahearing_frontend/**/api/customer/middleConsultation.ts","hanahearing_frontend/**/detail/middle/hooks/**/*.ts","hanahearing_frontend/**/detail/middle/**/*.tsx"
+alwaysApply: false
+---
+
+# 상담(consultation) — 로직 요약 (L1)
+
+근거 코드: `com.hanahearing.consultation` 패키지, 및 아래에서 인용한 **클래스·메서드**.
+
+---
+
+## 1. REST API (`ConsultationController`)
+
+기본 경로: `/api/consultation`.
+
+| 메서드 | 경로 | 역할 |
+|--------|------|------|
+| POST | `/api/consultation` | `InsertConsultationReq` 검증 → `ConsultationService.insertConsultation` → 생성 ID (`DefaultRes.buildCreateMsg`) |
+| PUT | `/api/consultation` | `UpdateConsultationReq` → `updateConsultation` |
+| DELETE | `/api/consultation/{consultationId}` | `deleteConsultation` |
+| GET | `/api/consultation/ownedHearingAid` | 쿼리 `customerId` — 상담 폼에서 선택할 **기존 착용 보청기** 목록 (`CustomerHearingAid` 리스트) |
+| POST | `/api/consultation/ownedHearingAid` | body `CustomerRegisterRequest.HearingAid` — 해당 고객에 **새 보청기 행** 추가 (`insertConsultationOwnedHearingAid`) |
+
+고객 중간 카드(목록)는 이 컨트롤러가 아니라 **고객 중간 카드 통합 API** (`CustomerMiddleService.getCustomerMiddleCard`)에서 `ConsultationService.getConsultationForCustomerMiddleCard`로 조합된다.
+
+---
+
+## 2. `ConsultationService`
+
+### 2.1 상담 카드 조회 (고객 상세 중간 탭)
+
+- **`getConsultationForCustomerMiddleCard(GetCustomerMiddleCardReq)`**  
+  `ConsultationMapper.getConsultationForCustomerMiddleCard` → 각 카드의 보청기 항목에 대해 **`ProductMapper.findProductInfoByProductId`** 로 상품 상세 주입.
+
+### 2.2 등록·수정·삭제
+
+| 메서드 | DB | 후속 |
+|--------|-----|------|
+| `insertConsultation` | `insertConsultation` 영향 행 1 아니면 `CONSULTATION_FAILED_INSERT` | 가맹 **알리고 설정 있음**(`FranchiseMapper.getFranchiseAligoInfo`) 이고 **`type1 == "방문상담"`** 이고 **`type2 == "착용"`** 이면 `SmsScheduledService.sendSmsByConsultation`(…, 예약 타입 **`"D"`**, `consultationDate`, `isSkipSend`) |
+| `updateConsultation` | 먼저 `getConsultationDetail`로 기존 고객·가맹 ID 확보 → `updateConsultation` → `CONSULTATION_FAILED_UPDATE` | 알리고 있으면 **기존 상담 예약 문자 취소**(`cancelConsultationSms`) 후, 위와 동일 조건이면 다시 `sendSmsByConsultation` |
+| `deleteConsultation` | 알리고 있으면 `cancelConsultationSms` → `deleteConsultation` → `CONSULTATION_FAILED_DELETE` | — |
+
+**예약 문자 취소** `cancelConsultationSms` (private): `SmsUtil.getSmsReserveMessageMsgIdOne("D", consultationId)` 로 msg_id 조회 후, **`getFranchiseIdByConsultation`** 로 얻은 `franchiseId`로 `SmsUtil.cancelSmsReserveMessage`.
+
+### 2.3 보청기 보조 API (상담 폼)
+
+- **`getConsultationOwnedHearingAid(customerId)`** — `CustomerMapper.selectCustomerHearingAidList` 후 상품이 있으면 `ProductMapper.findProductInfoByProductId`·`findProductFilesByProductId`로 `ProductDetailResponse` 조립. 상품 없으면 `PRODUCT_DETAIL_FAILED`.
+- **`insertConsultationOwnedHearingAid`** — `CustomerMapper.insertCustomerHearingAid` 행 수 1 아니면 `CONSULTATION_FAILED_INSERT_CUSTOMER_HEARING_AID`.
+
+### 2.4 내부 조회
+
+- **`getConsultationDetail`** — 수정 전 상세·보청기별 상품 정보 로드 (`getConsultationDetail` + `ProductMapper`).
+
+---
+
+## 3. `ConsultationMapper` XML 정책 요약
+
+- **`hearing_aid_info_id`**: 문자열에 **`|` 구분** 다중 ID 저장; 조회 시 `string_to_array`·`ANY` 로 `customer_hearing_aid` 와 매칭 (`getConsultationForCustomerMiddleCard`, `getConsultationDetail`).
+- **`getFranchiseIdByConsultation`**: `consultation` **LEFT JOIN** `customer` — 선택 컬럼은 **`cus.franchise_id`** (고객 소속 가맹). 예약 문자 취소·발송 시 가맹 ID는 이 경로를 탄다.
+
+전체 테이블·쿼리 id: 동일 폴더 [`tables.mdc`](tables.mdc).
+
+---
+
+## 4. 타 모듈 진입점
+
+| 호출자 | 파일(근거) | 내용 |
+|--------|------------|------|
+| 고객 중간 카드 | `customer/service/CustomerMiddleService.java` | 탭 `"0"`·`"7"`·`"2"` 일 때 `getConsultationForCustomerMiddleCard` 결과를 카드 목록에 병합 |
+| 통화 AI pending 확정 | `customer/service/callai/application/CallAiPendingReviewService.java` · `confirm` | `saveConsultation` 이면 `consultationService.insertConsultation(confirmAssembler.buildInsertConsultationReq(...))` — 예약과 독립적으로 상담만 저장 가능 |
+| 서비스 여정 reconcile | `customer/service/servicejourney/reconcile/ServiceJourneyReconcileContextLoader.java` · `buildDomainContext` | **Mapper 직접** `consultationMapper.getConsultationForCustomerMiddleCard`(tab `"0"` 고정) — 자동 규칙 평가용 도메인 스냅샷 |
+
+**예약 문자 상세 플로우**: `backend/reserve-sms/reserve-sms-workflow.mdc` 및 `SmsScheduledService` 와 연계 (타입 `D` = 상담 후속 발송).
+
+---
+
+## 5. 프론트 (요약)
+
+- API 래퍼: `hanahearing_frontend/src/api/customer/middleConsultation.ts` — `api/consultation` 에 POST/PUT/DELETE, `ownedHearingAid` GET/POST.
+- UI: 고객 상세·모바일 고객 상세 중간 영역 `DetailMiddle.tsx`, 훅 `useConsultation` 등 — 상담 카드 타입 `dataType === 'consultation'`.
+
+---
+
+**검증일**: 2026-04-18 — `ConsultationController`, `ConsultationService`, `ConsultationMapper.xml`, 타 모듈 grep·파일 열람 기준.

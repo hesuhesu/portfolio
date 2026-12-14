@@ -1,0 +1,1 @@
+year=$(date +%Y) && openssl pkcs12 -legacy -export -in "hanahearing-prod-${year}.crt" -inkey shinhanBankApiKey-prod.key -out "hanahearing-prod-${year}.p12" -name "hanahearing-prod-${year}" && echo "✓ p12 생성 완료" || echo "✗ 오류 발생: $?" && read -p "아무 키나 누르면 종료..."

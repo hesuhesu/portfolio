@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.taxinvoice.mapper.TaxInvoiceMapper">
+
+
+
+
+
+	<update id="updateCorpNoFromFranchise">
+
+		update franchise_barobill
+		set
+		    barobill_corp_num = #{barobillCorpNum}
+		where franchise_id = #{franchiseId}
+
+	</update>
+
+	<select id="getBrobillInfoFromFranchise">
+		select *
+		from franchise_barobill
+		where franchise_id = #{franchiseId}
+
+	</select>
+
+	<select id="selectAllBarobillFranchises" resultType="com.hanahearing.domain.FranchiseBarobill">
+		SELECT *
+		FROM franchise_barobill
+		ORDER BY franchise_id
+	</select>
+
+	<select id="findOrdersBetweenDates">
+
+	SELECT * FROM orders
+	WHERE orders_at BETWEEN #{fromDate} AND #{toDate}
+	AND is_deleted = false;
+	</select>
+
+	<select id="getTaxIssueDate">
+		select
+		    tax_invoice_issue_day
+		    from system_setting
+		where is_deleted = false
+	</select>
+
+	<!-- barobill_tax_invoice_list 캐시 -->
+	<!-- 날짜 제외 전체 건수 (API 전체 건수와 sync 비교용) -->
+	<select id="countTaxInvoiceListCacheTotal" resultType="int">
+		SELECT COUNT(*)
+		FROM barobill_tax_invoice_list
+		WHERE barobill_corp_num = #{barobillCorpNum}
+		  AND list_type = #{listType}
+		<if test="invoiceeCorpName != null and invoiceeCorpName != ''">
+		  AND invoicee_corp_name LIKE '%' || #{invoiceeCorpName}
+		</if>
+	</select>
+
+	<!-- 기간별 건수 (UI 표시용) -->
+	<select id="countTaxInvoiceListCache" resultType="int">
+		SELECT COUNT(*)
+		FROM barobill_tax_invoice_list
+		WHERE barobill_corp_num = #{barobillCorpNum}
+		  AND list_type = #{listType}
+		  AND LEFT(COALESCE(issue_dt, ''), 8) <![CDATA[>=]]> #{startDt}
+		  AND LEFT(COALESCE(issue_dt, ''), 8) <![CDATA[<=]]> #{endDt}
+		<if test="invoiceeCorpName != null and invoiceeCorpName != ''">
+		  AND invoicee_corp_name LIKE '%' || #{invoiceeCorpName}
+		</if>
+	</select>
+
+	<select id="selectTaxInvoiceListCache" resultType="com.hanahearing.domain.BarobillTaxInvoiceList">
+		SELECT id, barobill_corp_num AS barobillCorpNum, list_type AS listType,
+		       mgt_key AS mgtKey, issue_dt AS issueDt, write_date AS writeDate,
+		       invoicee_corp_name AS invoiceeCorpName, payload
+		FROM barobill_tax_invoice_list
+		WHERE barobill_corp_num = #{barobillCorpNum}
+		  AND list_type = #{listType}
+		  AND LEFT(COALESCE(issue_dt, ''), 8) <![CDATA[>=]]> #{startDt}
+		  AND LEFT(COALESCE(issue_dt, ''), 8) <![CDATA[<=]]> #{endDt}
+		<if test="invoiceeCorpName != null and invoiceeCorpName != ''">
+		  AND invoicee_corp_name LIKE '%' || #{invoiceeCorpName}
+		</if>
+		ORDER BY
+		<choose>
+			<when test="orderBy != null and orderBy != ''">
+				${orderBy}
+			</when>
+			<otherwise>
+				issue_dt DESC NULLS LAST, write_date DESC NULLS LAST
+			</otherwise>
+		</choose>
+		LIMIT #{limit} OFFSET #{offset}
+	</select>
+
+	<insert id="upsertTaxInvoiceListCache">
+		INSERT INTO barobill_tax_invoice_list (barobill_corp_num, list_type, mgt_key, issue_dt, write_date, invoicee_corp_name, payload, updated_at)
+		VALUES (#{barobillCorpNum}, #{listType}, #{mgtKey}, #{issueDt}, #{writeDate}, #{invoiceeCorpName}, #{payload}::jsonb, CURRENT_TIMESTAMP)
+		ON CONFLICT (barobill_corp_num, list_type, mgt_key)
+		DO UPDATE SET
+			issue_dt = EXCLUDED.issue_dt,
+			write_date = EXCLUDED.write_date,
+			invoicee_corp_name = EXCLUDED.invoicee_corp_name,
+			payload = EXCLUDED.payload,
+			updated_at = CURRENT_TIMESTAMP
+	</insert>
+
+	<!-- 해당 기간 캐시 중 API에 없는 mgtKey 행만 삭제. mgtKeys 비었으면 기간 내 전부 삭제 -->
+	<delete id="deleteTaxInvoiceListCacheByPeriodExceptMgtKeys">
+		DELETE FROM barobill_tax_invoice_list
+		WHERE barobill_corp_num = #{barobillCorpNum}
+		  AND list_type = #{listType}
+		  AND LEFT(COALESCE(issue_dt, ''), 8) <![CDATA[>=]]> #{startDt}
+		  AND LEFT(COALESCE(issue_dt, ''), 8) <![CDATA[<=]]> #{endDt}
+		<if test="mgtKeys != null and !mgtKeys.isEmpty()">
+		  AND mgt_key NOT IN
+		  <foreach collection="mgtKeys" item="key" open="(" separator="," close=")">
+		    #{key}
+		  </foreach>
+		</if>
+	</delete>
+
+</mapper>

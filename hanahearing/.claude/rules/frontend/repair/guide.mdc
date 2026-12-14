@@ -1,0 +1,73 @@
+---
+description: "수리 화면 — repair/* 조회·상세·PDF·엑셀; 등록·결제·서명은 고객 중간탭 api/repair"
+globs: "hanahearing_frontend/src/page/repair/**/*.tsx","hanahearing_frontend/src/page/repair/**/*.ts","hanahearing_frontend/src/api/repair/**/*.ts"
+alwaysApply: false
+---
+
+# repair — 프론트엔드 가이드
+
+**엔트리**: `RouterConfig.tsx` — `PrivateLayout` 하위 `repair/*` → `page/repair/Repair.tsx`.  
+**백엔드**: [`backend/repair/guide.mdc`](../../backend/repair/guide.mdc) — `/api/repair`·VAN·본사 청구·접수·인도·Jasper.
+
+**역할 분리**: 이 폴더(`page/repair/`)는 **수리 조회**(목록·상세·접수/인도증 PDF·목록 엑셀)이다. **수리 등록·수정·결제·접수/인도 서명·환불** 등 변경 API는 고객 상세 **중간 탭**에서 `src/api/repair/index.ts` 를 호출한다 — 정본 경계는 [`frontend/customer/guide.mdc`](../customer/guide.mdc)(데스크톱)·모바일 고객 가이드와 교차 확인.
+
+**퍼블(정적)**: `RouterConfig` 루트에 `repair_manage` / `repair_inquiry` 등 퍼블 전용 라우트가 따로 있다. 본 문서는 **앱 `page/repair/`** 기준이다.
+
+---
+
+## 1. 라우트·메뉴
+
+| 경로(앱) | 컴포넌트 | 용도 |
+|----------|----------|------|
+| `repair/management` | `management/Management.tsx` | 필터·목록(`RepairList`) |
+| `repair/management/detail/:id` | `management_detail/ManagementDetail.tsx` | 상세(`BasicInfo`·`RepairHistory`·`RepairDetailInfo`) |
+| `*` | `not_found` | — |
+
+`menuList.ts`: 본부 `menuItems` — `${URL}/repair/management`, `activeUrls`: `…/repair/management/detail`. 가맹 `menuItems2`(일반 가맹 메뉴 묶음)에도 동일 경로·라벨 **수리조회**.
+
+---
+
+## 2. 목록 화면 — 필터·가맹 ID
+
+- `Management.tsx`: `useDynamicSearchParams` + 기본 폼 `defaulGetRepairFranchiseIdListApiForm` (`interface/management.ts`).
+- `useFranchiseIdForFilter` — `pathsWhereHqTreatedAsAll: ['repair/management']`(본부 전체 조회 시 가맹 필터 UX).
+- 가맹 진입 시 URL에 `franchiseId`만 있고 기간이 비면 **6개월~오늘**으로 `useEffect` 보정 후 조회.
+- `useGetRepairFranchiseIdList`: `useEffectiveFranchiseId(data.franchiseId)` 적용 후 `enabled: effectiveFranchiseId != null`.
+
+---
+
+## 3. API 모듈
+
+### 3.1 `src/api/repair/repairManagementController.ts`
+
+| 함수 | HTTP | 비고 |
+|------|------|------|
+| `getRepairFranchiseIdListApi` | GET | `api/repair` — 목록·페이징 (`GetRepairFranchiseIdListApiForm`) |
+| `getRepairIdApi` | GET | `api/repair/{repairId}` — 상세 |
+
+### 3.2 `src/api/repair/index.ts`
+
+`url = 'api/repair'`. **이 페이지 폴더에서는 직접 import 하지 않고**, 고객 중간 탭 훅(`usePostRepair`, `usePutRepair`, `useRepairPaymentRequest`, `postRepairReceiptApi` 등)에서 사용한다.
+
+| 구분 | 함수 예시 |
+|------|-----------|
+| CUD·결제 | `insertRepairApi`, `updateRepairApi`, `postRepairRequestPaymentApi`, `postRepairCancelPaymentApi`, `postRepairRefundPaymentApi` |
+| 접수·인도 | `postRepairReceiptApi`, `deleteRepairReceiptApi`, `postRepairDeliverApi`, `deleteRepairDeliverApi` |
+| 미리보기·인쇄·엑셀 | `getRepairPreviewReceipt/DeliverApi`, `getRepairPrintReceipt/DeliverApi`(blob)·`getRepairExcelDownloadApi` |
+
+목록 화면 **엑셀**: `RepairList` → `ExcelButton` `type="R"` → `useGetRepairExcelDownload` → `getRepairExcelDownloadApi`. **`useAuthority('EXCEL')`** — 백엔드 `@PreAuthorize`·[`backend/franchiseprintauthority/guide.mdc`](../../backend/franchiseprintauthority/guide.mdc) 와 정합.
+
+---
+
+## 4. 상세·인쇄
+
+- `useGetRepairId`(`management_detail/hooks/useGetRepairId.ts`): `getRepairIdApi`, 실패 시 모달 후 `goToNavigation(-1)`.
+- `usePrintRepairReceipt` / `usePrintRepairDeliver`: `getRepairPrintReceiptApi` / `getRepairPrintDeliverApi` → `generateFile` PDF. 오류 시 `handleModal`; 접수증 훅은 특정 코드에서 `queryClient.invalidateQueries({ queryKey: ['getRepairDetail'] })` — 상세 쿼리 키(`getRepairId`)와 다를 수 있어 재조회 동작 변경 시 코드 확인.
+
+---
+
+## 5. 연관 규칙
+
+- 백엔드 수리 도메인: [`backend/repair/guide.mdc`](../../backend/repair/guide.mdc), [`backend/repair/tables.mdc`](../../backend/repair/tables.mdc)
+- 고객 화면에서 수리 CRUD·결제: [`frontend/customer/guide.mdc`](../customer/guide.mdc)
+- 가맹 ID·필터 공통: [`frontend/core/franchise-id-flow.mdc`](../core/franchise-id-flow.mdc)

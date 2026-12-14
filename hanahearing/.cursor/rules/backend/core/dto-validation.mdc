@@ -1,0 +1,112 @@
+---
+description: Request DTO 유효성 검증 규칙 - Jakarta Bean Validation
+globs: ["**/dto/request/**/*.java", "**/dto/req/**/*.java"]
+alwaysApply: false
+---
+
+# Request DTO 유효성 검증 규칙
+
+모든 Request DTO에 Jakarta Bean Validation 어노테이션을 적용하여 입력값 자동 검증.
+
+## 필수 어노테이션
+
+### 문자열 필드
+```java
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Email;
+
+@NotBlank(message = "필드명은 필수입니다")
+@Size(min = 3, max = 50, message = "3자 이상 50자 이하")
+private String username;
+
+@Email(message = "유효한 이메일")
+private String email;
+```
+
+### 숫자 필드
+```java
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Max;
+
+@NotNull(message = "필수입니다")
+@Positive(message = "양수만 가능")
+private Long id;
+
+@NotNull(message = "필수입니다")
+@Min(1)
+@Max(100)
+private Integer count;
+```
+
+### Boolean 필드
+```java
+@NotNull(message = "필수입니다")
+private Boolean active;
+```
+
+## 어노테이션 종류
+
+| 어노테이션 | 용도 |
+|-----------|------|
+| @NotBlank | 필수 입력 (문자열, 공백 제외) |
+| @NotNull | 필수 입력 (모든 타입) |
+| @Size | 길이 제한 |
+| @Email | 이메일 형식 |
+| @Pattern | 정규식 검증 |
+| @Positive | 양수만 허용 |
+| @Min/@Max | 범위 제한 |
+
+## 컨트롤러에서 사용
+
+```java
+import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api")
+public class LoginController {
+
+  @PostMapping("/login")
+  public ResponseEntity<LoginResponse> login(
+    @Valid @RequestBody LoginRequest request
+  ) {
+    // 검증 실패 시 자동으로 HTTP 400 반환
+    return ResponseEntity.ok(userService.login(request));
+  }
+}
+```
+
+## 예시: LoginRequest.java
+
+```java
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.AllArgsConstructor;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class LoginRequest {
+  @NotBlank(message = "사용자명은 필수입니다")
+  @Size(min = 3, max = 50, message = "3~50자")
+  private String username;
+
+  @NotBlank(message = "비밀번호는 필수입니다")
+  @Size(min = 6, max = 255, message = "6~255자")
+  private String password;
+}
+```
+
+## 적용 규칙
+
+1. 모든 Request DTO에 적용
+2. 필수 필드 → @NotBlank 또는 @NotNull
+3. 문자열 → @Size(min, max) 설정
+4. 숫자 → @Min, @Max, @Positive 설정
+5. 메시지는 한글로 작성
+6. 컨트롤러에서 @Valid 필수 적용

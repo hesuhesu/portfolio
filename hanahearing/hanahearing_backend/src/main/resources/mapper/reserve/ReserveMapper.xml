@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.reserve.mapper.ReserveMapper">
+	<insert id="insertReserve" useGeneratedKeys="true" keyProperty="reserveId">
+		INSERT INTO reserve(customer_id,
+												reserve_at,
+												reserve_end_at,
+												purpose,
+												content,
+												manager_id,
+												franchise_id)
+		VALUES (#{customerId},
+						#{reserveAt},
+						#{reserveEndAt},
+						#{purpose},
+						#{content},
+						#{managerId},
+						#{franchiseId})
+	</insert>
+
+	<insert id="insertReserveHearingAidForInsert">
+		INSERT INTO reserve_hearing_aid(reserve_id, hearing_aid_id)
+		VALUES
+		<foreach collection="hearingAidIdList" item="id" separator=",">
+			(#{reserveId}, #{id})
+		</foreach>
+	</insert>
+
+	<insert id="insertReserveHearingAidForUpdate">
+		INSERT INTO reserve_hearing_aid(reserve_id, hearing_aid_id)
+		VALUES
+		<foreach collection="hearingAidIdList" item="id" separator=",">
+			(#{reserveId}, #{id})
+		</foreach>
+	</insert>
+
+	<update id="updateReserve">
+		UPDATE reserve
+		SET reserve_at     = #{reserveAt},
+				reserve_end_at = #{reserveEndAt},
+				purpose        = #{purpose},
+				content        = #{content}
+		WHERE reserve_id = #{reserveId}
+	</update>
+
+	<delete id="deleteReserveHearingAid">
+		DELETE
+		FROM reserve_hearing_aid
+		WHERE reserve_id = #{reserveId}
+	</delete>
+
+	<delete id="deleteReserve">
+		DELETE
+		from reserve
+		where reserve_id = #{reserveId}
+
+	</delete>
+
+	<update id="updateReserveStatus">
+		UPDATE reserve
+		SET status = #{newStatus}
+		WHERE reserve_id = #{reserveId}
+	</update>
+
+	<resultMap id="getReserveForCustomerMiddleCardMap"
+		type="com.hanahearing.reserve.dto.model.ReserveCardData">
+		<result property="reserveId" column="reserve_id"/>
+		<result property="customerId" column="customer_id"/>
+		<result property="customerName" column="customer_name"/>
+		<result property="customerAlias" column="customer_alias"/>
+		<result property="customerBirth" column="customer_birth"/>
+		<result property="managerId" column="manager_id"/>
+		<result property="managerName" column="manager_name"/>
+		<result property="franchiseId" column="franchise_id"/>
+		<result property="franchiseName" column="franchise_name"/>
+		<result property="reserveAt" column="reserve_at"/>
+		<result property="reserveEndAt" column="reserve_end_at"/>
+		<result property="purpose" column="purpose"/>
+		<result property="status" column="status"/>
+		<result property="content" column="content"/>
+		<result property="createdAt" column="created_at"/>
+		<result property="updatedAt" column="updated_at"/>
+		<collection property="hearingAidInfoList" resultMap="hearingAidInfoListMap"/>
+	</resultMap>
+	<resultMap id="hearingAidInfoListMap"
+		type="com.hanahearing.customer.dto.middle.CustomerMiddleCardOwnedHearingAidItemData">
+		<!-- customerHearingAidId 기준으로 중복 row를 한 항목으로 merge -->
+		<id property="customerHearingAidId" column="customer_hearing_aid_id"/>
+		<result property="productId" column="product_id"/>
+		<result property="serialNumber" column="serial_number"/>
+		<result property="side" column="side"/>
+		<result property="remarks" column="remarks"/>
+		<result property="useFlag" column="use_flag"/>
+		<result property="canSubsidy" column="can_subsidy"/>
+	</resultMap>
+	<select id="getReserveForCustomerMiddleCard" resultMap="getReserveForCustomerMiddleCardMap">
+		SELECT r.reserve_id,
+		r.customer_id,
+		c.name AS customer_name,
+		c.alias AS customer_alias,
+		c.birth AS customer_birth,
+		r.manager_id,
+		u.name AS manager_name,
+		r.franchise_id,
+		f.center_name AS franchise_name,
+		r.reserve_at,
+		r.reserve_end_at,
+		r.purpose,
+		r.status,
+		r.content,
+		r.created_at,
+		r.updated_at,
+		cha.customer_hearing_aid_id,
+		cha.product_id,
+		cha.serial_number,
+		cha.side,
+		cha.remarks,
+		cha.use_flag,
+		cha.can_subsidy
+		FROM reserve r
+		LEFT JOIN customer c ON c.customer_id = r.customer_id
+		LEFT JOIN "user" u ON u.user_id = r.manager_id
+		LEFT JOIN franchise f ON f.franchise_id = r.franchise_id
+		LEFT JOIN reserve_hearing_aid rha ON rha.reserve_id = r.reserve_id
+		LEFT JOIN customer_hearing_aid cha ON cha.customer_hearing_aid_id = rha.hearing_aid_id
+		<where>
+			<if test="customerId != null and customerId != 0">
+				AND r.customer_id = #{customerId}
+			</if>
+			<if test="franchiseId != null and franchiseId != 0">
+				AND r.franchise_id = #{franchiseId}
+			</if>
+			<if test="userId != null and userId != 0">
+				AND r.manager_id = #{userId}
+			</if>
+			<if test="date != null and date != ''">
+				AND r.reserve_at::date = #{date}::date
+			</if>
+			<if test="keyword != null and keyword != ''">
+				AND (u.name ILIKE CONCAT('%', #{keyword}, '%')
+				OR r.content ILIKE CONCAT('%', #{keyword},'%'))
+			</if>
+		</where>
+		ORDER BY created_at DESC
+	</select>
+
+	<select id="getReserveTimesForValidAt">
+		SELECT reserve_at, reserve_end_at
+		FROM reserve
+		WHERE franchise_id = #{franchiseId}
+		AND status != 4
+		AND reserve_end_at <![CDATA[ > ]]> #{reserveAt}
+		AND reserve_at <![CDATA[ < ]]> #{reserveEndAt}
+		<if test="reserveId != 0">
+			AND reserve_id != #{reserveId}
+		</if>
+	</select>
+
+	<select id="generateValidReserveAtReqBeforeUpdateReserveStatus">
+		SELECT reserve_id,
+					 franchise_id,
+					 reserve_at,
+					 reserve_end_at
+		FROM reserve
+		WHERE reserve_id = #{reserveId}
+	</select>
+
+	<resultMap id="getReserveDetailMap"
+		type="com.hanahearing.reserve.dto.model.ReserveDetailData">
+		<!-- reserveId 기준으로 루트 1건을 만들고, 보청기 목록은 컬렉션으로 merge -->
+		<id property="reserveId" column="reserve_id"/>
+		<result property="customerId" column="customer_id"/>
+		<result property="customerName" column="customer_name"/>
+		<result property="customerBirth" column="customer_birth"/>
+		<result property="managerId" column="manager_id"/>
+		<result property="managerName" column="manager_name"/>
+		<result property="franchiseId" column="franchise_id"/>
+		<result property="franchiseName" column="franchise_name"/>
+		<result property="reserveAt" column="reserve_at"/>
+		<result property="reserveEndAt" column="reserve_end_at"/>
+		<result property="purpose" column="purpose"/>
+		<result property="status" column="status"/>
+		<result property="content" column="content"/>
+		<result property="createdAt" column="created_at"/>
+		<result property="updatedAt" column="updated_at"/>
+		<collection property="hearingAidInfoList" resultMap="hearingAidInfoListMap"/>
+	</resultMap>
+
+	<select id="getReserveDetail" resultMap="getReserveDetailMap">
+		SELECT r.reserve_id,
+					 r.customer_id,
+					 c.name        AS customer_name,
+					 c.alias AS customer_alias,
+					 c.birth       AS customer_birth,
+					 r.manager_id,
+					 u.name        AS manager_name,
+					 r.franchise_id,
+					 f.center_name AS franchise_name,
+					 r.reserve_at,
+					 r.reserve_end_at,
+					 r.purpose,
+					 r.status,
+					 r.content,
+					 r.created_at,
+					 r.updated_at,
+
+					 cha.customer_hearing_aid_id,
+					 cha.product_id,
+					 cha.serial_number,
+					 cha.side,
+					 cha.remarks,
+					 cha.use_flag,
+					 cha.can_subsidy
+		FROM reserve r
+					 LEFT JOIN customer c ON c.customer_id = r.customer_id
+					 LEFT JOIN "user" u ON u.user_id = r.manager_id
+					 LEFT JOIN franchise f ON f.franchise_id = r.franchise_id
+					 LEFT JOIN reserve_hearing_aid rha ON rha.reserve_id = r.reserve_id
+					 LEFT JOIN customer_hearing_aid cha ON cha.customer_hearing_aid_id = rha.hearing_aid_id
+		WHERE r.reserve_id = #{reserveId}
+	</select>
+
+	<select id="getFranchiseIdByReserveId">
+		select r.franchise_id
+		FROM reserve r
+		where r.reserve_id = #{reserveId}
+	</select>
+</mapper>

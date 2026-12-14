@@ -1,0 +1,41 @@
+---
+description: "보험(보조기기/기기) 모듈에서 참조하는 DB 테이블 목록"
+globs: "hanahearing_backend/**/insurance/**/*.java","hanahearing_backend/**/resources/mapper/insurance/**/*.xml","hanahearing_backend/**/resources/mapper/insurance/accessory/**/*.xml","hanahearing_backend/**/resources/mapper/insurance/device/**/*.xml"
+alwaysApply: false
+---
+
+# 보험 — 테이블 참조
+
+본 모듈의 Mapper XML에서 참조하는 DB 테이블 목록입니다. (모듈 내 영향 범위 파악용)
+
+## 테이블 목록
+
+| 테이블명 | 참조 위치 | 용도(한 줄) |
+|----------|-----------|-------------|
+| insurance_document | InsuranceDocumentMapper.xml, InsuranceAccessoryMapper.xml, InsuranceDeviceMapper.xml 등 | 보험 서류 마스터 |
+| insurance_document_print_log | InsuranceDocumentPrintLogMapper.xml, InsuranceDocumentMapper.xml (JOIN) | 문서 출력 이력 |
+| insurance_accessory_file | InsuranceAccessoryMapper.xml (getDetail, insertFile, deleteFileByTypeAndDocumentId 등) | 보조기기 서류 첨부파일 |
+| insurance_device_file | InsuranceDeviceMapper.xml, InsuranceDeviceFileMapper.xml (getDetail, insertFile, checkFileTypeByKeys 등) | 기기 서류 첨부파일 |
+| insurance_payment_claim | InsuranceAccessoryMapper.xml (지급청구서 CRUD) | 급여지급청구서 |
+| insurance_standard_contract | InsuranceAccessoryMapper.xml, InsuranceDeviceMapper.xml (표준계약서 CRUD) | 표준계약서 |
+| insurance_authorization | InsuranceAccessoryMapper.xml (위임장 CRUD) | 보조기기 위임장 |
+| insurance_device_authorization | InsuranceDeviceMapper.xml (위임장 CRUD) | 기기 위임장 |
+| insurance_suitable_management_claim | InsuranceDeviceMapper.xml (적합관리청구서 1차 CRUD) | 적합관리청구서 1차 |
+| insurance_suitable_management_claim_second | InsuranceDeviceMapper.xml (2차 CRUD) | 적합관리청구서 2차 |
+| insurance_suitable_management_claim_third | InsuranceDeviceMapper.xml (3차 CRUD) | 적합관리청구서 3차 |
+| insurance_suitable_management_claim_fourth | InsuranceDeviceMapper.xml (4차 CRUD) | 적합관리청구서 4차 |
+| franchise_fax | FranchiseFaxMapper.xml (getFax, insertFax, updateFax) | 가맹점 팩스 번호 |
+| fax_resend_log | FaxResendLogMapper.xml (재전송 로그 CRUD) | 팩스 재전송 로그 |
+| fax_fitting_order_log | FaxFittingOrderMapper.xml, InsuranceDeviceMapper.xml (getFaxTransmissionDates) | 피팅 차수별 팩스 전송 로그 |
+| franchise | InsuranceDocumentMapper.xml (JOIN) | 가맹점명 |
+| sale | InsuranceDocumentMapper.xml (JOIN, selectCustomerPurchasedProducts) | 판매일·판매 정보 |
+| sale_detail | InsuranceDocumentMapper.xml (JOIN) | 고객 구매 제품 목록 조회 |
+| customer | InsuranceDocumentMapper.xml, InsuranceAccessoryMapper.xml, InsuranceDeviceMapper.xml (JOIN) | 고객명 등 |
+| product | InsuranceDocumentMapper.xml, InsuranceAccessoryMapper.xml, InsuranceDeviceMapper.xml (JOIN) | 상품 정보 |
+| manufacturer | InsuranceDocumentMapper.xml (JOIN) | 제조사명 |
+
+## Mapper XML 검증 근거 (2026-04-18)
+
+- **`mapper/insurance/`**: `InsuranceDocumentMapper.xml` (`insurance_document`, `franchise`, `sale`, `customer`, `product`, `manufacturer`, `insurance_document_print_log`; `selectCustomerPurchasedProducts` → `sale`/`sale_detail`/`product`), `InsuranceDocumentPrintLogMapper.xml`, `FranchiseFaxMapper.xml` (`franchise_fax`), `FaxResendLogMapper.xml`, `FaxFittingOrderMapper.xml` (`fax_fitting_order_log`).
+- **`mapper/insurance/accessory/`**: `InsuranceAccessoryMapper.xml` — `insurance_document`, `insurance_accessory_file`, `insurance_payment_claim`, `insurance_standard_contract`, `insurance_authorization`, `product`, `customer`.
+- **`mapper/insurance/device/`**: `InsuranceDeviceMapper.xml` — 위 테이블 + `insurance_device_file`, `insurance_suitable_management_claim`(_second/_third/_fourth), `insurance_device_authorization`, `insurance_standard_contract`, `fax_fitting_order_log`; `InsuranceDeviceFileMapper.xml` — `insurance_device_file`.

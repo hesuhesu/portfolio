@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>상품 일괄적용 데모 (플랜 시뮬레이션)</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --hh-primary: #1a5fb4;
+      --hh-border: #dee2e6;
+      --hh-bg: #f4f6f9;
+    }
+    body { background: var(--hh-bg); font-size: 14px; }
+    .page-header {
+      background: #fff;
+      border-bottom: 1px solid var(--hh-border);
+      padding: 12px 24px;
+    }
+    .content-card {
+      background: #fff;
+      border: 1px solid var(--hh-border);
+      border-radius: 4px;
+      margin-bottom: 16px;
+    }
+    .content-card .card-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--hh-border);
+      font-weight: 600;
+      background: #fafbfc;
+    }
+    .content-card .card-body { padding: 16px; }
+    .field-toolbar {
+      padding: 10px 12px;
+      background: #f8f9fa;
+      border: 1px solid var(--hh-border);
+      border-radius: 4px;
+    }
+    .field-line {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 4px;
+      border-bottom: 1px solid #f0f2f5;
+    }
+    .field-line:last-child { border-bottom: none; }
+    .field-line .field-cb { flex: 0 0 18px; margin: 0; cursor: pointer; }
+    .field-line .field-label { flex: 0 0 148px; margin: 0; font-size: 13px; color: #333; }
+    .field-line .field-input-wrap { flex: 0 0 200px; }
+    .field-line .field-input-wrap .form-control,
+    .field-line .field-input-wrap .form-select { width: 100%; }
+    .field-line.is-branch .field-label { color: #1a5fb4; }
+    .status-badge { font-size: 12px; }
+    .log-panel {
+      font-family: ui-monospace, monospace;
+      font-size: 12px;
+      max-height: 280px;
+      overflow-y: auto;
+      background: #1e1e1e;
+      color: #d4d4d4;
+      padding: 12px;
+      border-radius: 4px;
+    }
+    .log-panel .time { color: #6a9955; }
+    .log-panel .api { color: #4ec9b0; }
+    .log-panel .db { color: #ce9178; }
+    .log-panel .sched { color: #dcdcaa; }
+    .demo-note {
+      background: #fff8e6;
+      border: 1px solid #ffe08a;
+      border-radius: 4px;
+      padding: 10px 14px;
+      font-size: 13px;
+    }
+    .table-sm td, .table-sm th { font-size: 13px; vertical-align: middle; }
+    .role-switch { font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+      <span class="text-muted small">상품관리 &gt;</span>
+      <strong class="ms-1">가격·프로모션 일괄적용</strong>
+      <span class="badge bg-primary ms-2">데모</span>
+    </div>
+    <div class="role-switch d-flex align-items-center gap-2">
+      <span>계정 시뮬레이션:</span>
+      <select id="roleSelect" class="form-select form-select-sm" style="width: 160px;">
+        <option value="1" selected>본부 (role=1)</option>
+        <option value="2">가맹점주 (role=2)</option>
+        <option value="3">가맹점 직원 (role=3)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="container-fluid py-3 px-4">
+    <div class="demo-note mb-3">
+      플랜 문서(<code>상품_일괄적용_erd</code>) 기준 인터랙티브 데모입니다.
+      실제 API/DB 없이 <strong>화면 흐름 + mock 저장소 + 1분 스케줄러(데모는 10초)</strong>로 동작을 확인합니다.
+    </div>
+
+    <div id="accessDenied" class="alert alert-danger d-none">
+      본부 계정(role=1)만 일괄적용을 사용할 수 있습니다. (403 AuthorizationDenied)
+    </div>
+
+    <div id="mainContent" class="row g-3">
+      <div class="col-lg-7">
+        <!-- 1. 필드 선택 -->
+        <div class="content-card">
+          <div class="card-head">1. 일괄적용할 필드 선택 및 값 입력</div>
+          <div class="card-body">
+            <p class="text-muted small mb-2">가격·프로모션 화이트리스트 14개 — 체크한 항목만 일괄적용 (product_bulk_update_field)</p>
+            <div class="field-toolbar mb-3 d-flex flex-wrap align-items-center gap-3">
+              <div class="d-flex align-items-center gap-2">
+                <input type="number" id="branchBulkPrice" class="form-control form-control-sm" style="width: 140px;" placeholder="지점가 입력" />
+                <button type="button" class="btn btn-sm btn-outline-primary" id="btnSyncBranchPrice">지점가 일괄적용</button>
+              </div>
+              <button type="button" class="btn btn-sm btn-outline-secondary" id="btnToggleBranchSelect">지점가 일괄선택</button>
+              <span class="text-muted small">H본부가 제외 PH·G·S·SP1·SP2 지점가 대상</span>
+            </div>
+            <div id="fieldRows"></div>
+          </div>
+        </div>
+
+        <!-- 2. 상품 목록 -->
+        <div class="content-card">
+          <div class="card-head">2. 적용할 상품 목록</div>
+          <div class="card-body">
+            <label class="form-label small">상품코드 또는 product_id (한 줄에 하나)</label>
+            <textarea id="productList" class="form-control font-monospace" rows="6"
+              placeholder="P-ACC-0513&#10;2277&#10;INVALID-CODE"></textarea>
+            <div class="form-text">mock 카탈로그: P-ACC-0513(테스트0513), 2277(Genesis AI), 2276(Audéo), 2274(충전기)</div>
+          </div>
+        </div>
+
+        <!-- 3. 실행 -->
+        <div class="content-card">
+          <div class="card-head">3. 적용 실행</div>
+          <div class="card-body">
+            <div class="row g-2 align-items-end">
+              <div class="col-md-6">
+                <button type="button" class="btn btn-primary w-100" id="btnImmediate">즉시적용 (IMMEDIATE)</button>
+                <div class="form-text">등록 직후 BulkUpdateService.execute() 동기 실행</div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small">예약일시 (SCHEDULED)</label>
+                <input type="datetime-local" id="scheduledAt" class="form-control form-control-sm mb-2" />
+                <button type="button" class="btn btn-outline-primary w-100" id="btnScheduled">예약적용</button>
+                <div class="form-text">스케줄러 cron <code>0 * * * * *</code> (데모: 10초 폴링)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <!-- 작업 목록 -->
+        <div class="content-card">
+          <div class="card-head d-flex justify-content-between">
+            <span>작업 목록 (product_bulk_update)</span>
+            <button class="btn btn-sm btn-outline-secondary" id="btnRefreshJobs">새로고침</button>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-sm table-hover mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>ID</th>
+                    <th>모드</th>
+                    <th>상태</th>
+                    <th>결과</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="jobTableBody">
+                  <tr><td colspan="5" class="text-center text-muted py-3">작업 없음</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 상세 -->
+        <div class="content-card">
+          <div class="card-head">작업 상세</div>
+          <div class="card-body" id="jobDetail">
+            <p class="text-muted mb-0">목록에서 작업을 선택하세요.</p>
+          </div>
+        </div>
+
+        <!-- 실행 로그 -->
+        <div class="content-card">
+          <div class="card-head">실행 로그 (API / Scheduler / DB)</div>
+          <div class="card-body p-2">
+            <div class="log-panel" id="logPanel"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ─── mock 상품 카탈로그 ───
+    const MOCK_PRODUCTS = {
+      'P-ACC-0513': { productId: 1001, productCode: 'P-ACC-0513', productName: '테스트0513', hqPrice: 100000, phPrice: 100000, franchisePrice: 100000, newFranchisePrice: 100000, specialPrice1: 100000, specialPrice2: 100000, promotionPrice: 50000, isPromotion: true, promotionStartDate: '2026-05-01', promotionEndDate: '2026-08-01', isManufacturerPromotion: false, manufacturerPromotionPrice: 0, manufacturerPromotionStartDate: null, manufacturerPromotionEndDate: null },
+      '2277': { productId: 2277, productCode: 'P-HA-2277', productName: 'Genesis AI 24 RIC R', hqPrice: 2450000, phPrice: 2400000, franchisePrice: 2380000, newFranchisePrice: 2320000, specialPrice1: 2300000, specialPrice2: 2280000, promotionPrice: 2200000, isPromotion: true, promotionStartDate: '2026-01-01', promotionEndDate: '2026-12-31', isManufacturerPromotion: false, manufacturerPromotionPrice: 0, manufacturerPromotionStartDate: null, manufacturerPromotionEndDate: null },
+      '2276': { productId: 2276, productCode: 'P-HA-2276', productName: 'Audéo Lumity 90 R', hqPrice: 2890000, phPrice: 2850000, franchisePrice: 2810000, newFranchisePrice: 2750000, specialPrice1: 2720000, specialPrice2: 2700000, promotionPrice: 0, isPromotion: false, promotionStartDate: null, promotionEndDate: null, isManufacturerPromotion: true, manufacturerPromotionPrice: 2600000, manufacturerPromotionStartDate: '2026-06-01', manufacturerPromotionEndDate: '2026-09-30' },
+      '2274': { productId: 2274, productCode: 'P-ACC-2274', productName: 'Starkey 충전 크래들', hqPrice: 180000, phPrice: 175000, franchisePrice: 175000, newFranchisePrice: 170000, specialPrice1: 168000, specialPrice2: 165000, promotionPrice: 0, isPromotion: false, promotionStartDate: null, promotionEndDate: null, isManufacturerPromotion: false, manufacturerPromotionPrice: 0, manufacturerPromotionStartDate: null, manufacturerPromotionEndDate: null },
+    };
+
+    /** H본부가 제외 지점가 5종 — 일괄적용·일괄선택 대상 */
+    const BRANCH_PRICE_KEYS = [
+      'ph_price', 'franchise_price', 'new_franchise_price', 'special_price1', 'special_price2',
+    ];
+
+    const FIELD_DEFS = [
+      { key: 'hq_price', label: 'H본부가', type: 'BIGINT', productKey: 'hqPrice', input: 'number' },
+      { key: 'ph_price', label: 'PH지점가', type: 'BIGINT', productKey: 'phPrice', input: 'number', isBranchPrice: true },
+      { key: 'franchise_price', label: 'G지점가', type: 'BIGINT', productKey: 'franchisePrice', input: 'number', isBranchPrice: true },
+      { key: 'new_franchise_price', label: 'S지점가', type: 'BIGINT', productKey: 'newFranchisePrice', input: 'number', isBranchPrice: true },
+      { key: 'special_price1', label: 'SP1지점가', type: 'BIGINT', productKey: 'specialPrice1', input: 'number', isBranchPrice: true },
+      { key: 'special_price2', label: 'SP2지점가', type: 'BIGINT', productKey: 'specialPrice2', input: 'number', isBranchPrice: true },
+      { key: 'promotion_price', label: '프로모션가', type: 'BIGINT', productKey: 'promotionPrice', input: 'number' },
+      { key: 'is_promotion', label: '프로모션 여부', type: 'BOOLEAN', productKey: 'isPromotion', input: 'select-bool' },
+      { key: 'promotion_start_date', label: '프로모션 시작일', type: 'DATE', productKey: 'promotionStartDate', input: 'date' },
+      { key: 'promotion_end_date', label: '프로모션 종료일', type: 'DATE', productKey: 'promotionEndDate', input: 'date' },
+      { key: 'is_manufacturer_promotion', label: '제조사 프로모션 여부', type: 'BOOLEAN', productKey: 'isManufacturerPromotion', input: 'select-bool' },
+      { key: 'manufacturer_promotion_price', label: '제조사 프로모션가', type: 'BIGINT', productKey: 'manufacturerPromotionPrice', input: 'number' },
+      { key: 'manufacturer_promotion_start_date', label: '제조사 프로모션 시작일', type: 'DATE', productKey: 'manufacturerPromotionStartDate', input: 'date' },
+      { key: 'manufacturer_promotion_end_date', label: '제조사 프로모션 종료일', type: 'DATE', productKey: 'manufacturerPromotionEndDate', input: 'date' },
+    ];
+
+    // ─── mock DB ───
+    const db = {
+      jobs: [],
+      fields: [],
+      targets: [],
+      changeLogs: [],
+      nextId: { job: 1, field: 1, target: 1, log: 1 },
+    };
+
+    let selectedJobId = null;
+    let demoClockOffset = 0; // 데모용 가속 없음, 실시간
+
+    // ─── UI init ───
+    function initFieldUI() {
+      const container = document.getElementById('fieldRows');
+      FIELD_DEFS.forEach((f) => {
+        const row = document.createElement('div');
+        row.className = 'field-line' + (f.isBranchPrice ? ' is-branch' : '');
+        row.id = `row_${f.key}`;
+
+        let inputHtml = '';
+        if (f.input === 'select-bool') {
+          inputHtml = `<select class="form-select form-select-sm field-val" data-key="${f.key}">
+            <option value="true">적용(true)</option>
+            <option value="false">종료(false)</option>
+          </select>`;
+        } else if (f.input === 'date') {
+          inputHtml = `<input type="date" class="form-control form-control-sm field-val" data-key="${f.key}" />`;
+        } else {
+          inputHtml = `<input type="number" class="form-control form-control-sm field-val" data-key="${f.key}" placeholder="원" />`;
+        }
+
+        row.innerHTML = `
+          <input class="form-check-input field-cb" type="checkbox" id="cb_${f.key}" data-key="${f.key}" />
+          <label class="field-label" for="cb_${f.key}">${f.label}</label>
+          <div class="field-input-wrap">${inputHtml}</div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function areAllBranchPricesChecked() {
+      return BRANCH_PRICE_KEYS.every((key) => document.getElementById(`cb_${key}`).checked);
+    }
+
+    function syncBranchPrices() {
+      const raw = document.getElementById('branchBulkPrice').value.trim();
+      if (raw === '') {
+        alert('지점가 일괄적용에 입력할 금액을 넣어주세요.');
+        return;
+      }
+      BRANCH_PRICE_KEYS.forEach((key) => {
+        const input = document.querySelector(`.field-val[data-key="${key}"]`);
+        if (input) input.value = raw;
+      });
+      log(`지점가 일괄적용 → ${Number(raw).toLocaleString('ko-KR')}원 (PH·G·S·SP1·SP2 인풋 동기화)`, '');
+    }
+
+    function toggleBranchPriceSelection() {
+      const nextChecked = !areAllBranchPricesChecked();
+      BRANCH_PRICE_KEYS.forEach((key) => {
+        document.getElementById(`cb_${key}`).checked = nextChecked;
+      });
+      log(`지점가 일괄선택 → 지점가 5종 ${nextChecked ? '전체 체크' : '전체 해제'}`, '');
+    }
+
+    function log(msg, type = '') {
+      const panel = document.getElementById('logPanel');
+      const time = new Date().toLocaleTimeString('ko-KR');
+      const cls = type ? ` class="${type}"` : '';
+      panel.innerHTML = `<div><span class="time">[${time}]</span> <span${cls}>${msg}</span></div>` + panel.innerHTML;
+    }
+
+    function getRole() {
+      return document.getElementById('roleSelect').value;
+    }
+
+    function assertHqAccess() {
+      if (getRole() !== '1') {
+        log('POST /api/product/bulk-update → 403 (role != 1)', 'api');
+        alert('본부 계정만 일괄적용할 수 있습니다.');
+        return false;
+      }
+      return true;
+    }
+
+    function updateAccessUI() {
+      const isHq = getRole() === '1';
+      document.getElementById('accessDenied').classList.toggle('d-none', isHq);
+      document.getElementById('mainContent').style.opacity = isHq ? '1' : '0.4';
+      document.getElementById('mainContent').style.pointerEvents = isHq ? 'auto' : 'none';
+    }
+
+    function getSelectedFields() {
+      const result = [];
+      document.querySelectorAll('.field-cb:checked').forEach((cb) => {
+        const key = cb.dataset.key;
+        const def = FIELD_DEFS.find((f) => f.key === key);
+        const input = document.querySelector(`.field-val[data-key="${key}"]`);
+        let value = input.value;
+        if (def.type === 'BOOLEAN') value = value === 'true';
+        if (def.type === 'BIGINT') value = value === '' ? null : Number(value);
+        if (value === null || value === '') return;
+        result.push({ fieldKey: key, fieldValue: String(value), valueType: def.type, productKey: def.productKey, parsed: value });
+      });
+      return result;
+    }
+
+    function parseProductLines(text) {
+      return text.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+    }
+
+    function resolveProduct(token) {
+      if (MOCK_PRODUCTS[token]) return MOCK_PRODUCTS[token];
+      const byId = Object.values(MOCK_PRODUCTS).find((p) => String(p.productId) === token);
+      return byId || null;
+    }
+
+    function statusBadge(status) {
+      const map = {
+        PENDING: 'secondary',
+        PROCESSING: 'warning',
+        COMPLETED: 'success',
+        PARTIAL: 'info',
+        FAILED: 'danger',
+        CANCELLED: 'dark',
+      };
+      return `<span class="badge bg-${map[status] || 'secondary'} status-badge">${status}</span>`;
+    }
+
+    function createJob(executionMode, scheduledAt) {
+      const fields = getSelectedFields();
+      const lines = parseProductLines(document.getElementById('productList').value);
+
+      if (fields.length === 0) {
+        alert('적용할 필드를 1개 이상 선택하고 값을 입력하세요.');
+        return null;
+      }
+      if (lines.length === 0) {
+        alert('적용할 상품을 1개 이상 입력하세요.');
+        return null;
+      }
+      if (executionMode === 'SCHEDULED' && !scheduledAt) {
+        alert('예약일시를 입력하세요.');
+        return null;
+      }
+
+      const jobId = db.nextId.job++;
+      const job = {
+        productBulkUpdateId: jobId,
+        executionMode,
+        scheduledAt: executionMode === 'SCHEDULED' ? new Date(scheduledAt) : null,
+        status: 'PENDING',
+        requestedByUserId: 1,
+        totalCount: lines.length,
+        successCount: 0,
+        failCount: 0,
+        skipCount: 0,
+        startedAt: null,
+        completedAt: null,
+        summaryMessage: null,
+        createdAt: new Date(),
+      };
+      db.jobs.push(job);
+
+      fields.forEach((f) => {
+        db.fields.push({
+          productBulkUpdateFieldId: db.nextId.field++,
+          productBulkUpdateId: jobId,
+          fieldKey: f.fieldKey,
+          fieldValue: f.fieldValue,
+          valueType: f.valueType,
+        });
+      });
+
+      lines.forEach((token) => {
+        const p = resolveProduct(token);
+        db.targets.push({
+          productBulkUpdateTargetId: db.nextId.target++,
+          productBulkUpdateId: jobId,
+          productId: p ? p.productId : null,
+          productCode: p ? p.productCode : token,
+          productName: p ? p.productName : null,
+          status: 'PENDING',
+          errorCode: p ? null : 'PRODUCT_NOT_FOUND',
+          errorMessage: p ? null : `상품을 찾을 수 없음: ${token}`,
+          appliedAt: null,
+          inputToken: token,
+        });
+      });
+
+      log(`POST /api/product/bulk-update → job #${jobId} (${executionMode}) 등록`, 'api');
+      log(`INSERT product_bulk_update_field ×${fields.length}, product_bulk_update_target ×${lines.length}`, 'db');
+      return job;
+    }
+
+    function executeJob(jobId) {
+      const job = db.jobs.find((j) => j.productBulkUpdateId === jobId);
+      if (!job || job.status !== 'PENDING') return false;
+
+      // 선점: PENDING → PROCESSING
+      const claimed = db.jobs.filter((j) => j.productBulkUpdateId === jobId && j.status === 'PENDING');
+      if (claimed.length === 0) return false;
+      job.status = 'PROCESSING';
+      job.startedAt = new Date();
+      log(`UPDATE product_bulk_update #${jobId} status=PROCESSING (선점)`, 'db');
+
+      const fields = db.fields.filter((f) => f.productBulkUpdateId === jobId);
+      const targets = db.targets.filter((t) => t.productBulkUpdateId === jobId);
+      let success = 0, fail = 0, skip = 0;
+
+      targets.forEach((t) => {
+        if (!t.productId) {
+          t.status = 'FAILED';
+          t.errorCode = 'PRODUCT_NOT_FOUND';
+          fail++;
+          return;
+        }
+        const product = Object.values(MOCK_PRODUCTS).find((p) => p.productId === t.productId);
+        if (!product) {
+          t.status = 'FAILED';
+          fail++;
+          return;
+        }
+
+        fields.forEach((f) => {
+          const def = FIELD_DEFS.find((d) => d.key === f.fieldKey);
+          const before = product[def.productKey];
+          const after = f.valueType === 'BOOLEAN' ? f.fieldValue === 'true' : f.valueType === 'BIGINT' ? Number(f.fieldValue) : f.fieldValue;
+
+          if (String(before) === String(after)) return; // 동일값 skip log
+
+          db.changeLogs.push({
+            productBulkUpdateChangeLogId: db.nextId.log++,
+            productBulkUpdateId: jobId,
+            productBulkUpdateTargetId: t.productBulkUpdateTargetId,
+            productId: t.productId,
+            fieldKey: f.fieldKey,
+            beforeValue: before == null ? '' : String(before),
+            afterValue: String(after),
+            createdAt: new Date(),
+          });
+          product[def.productKey] = after;
+        });
+
+        t.status = 'SUCCESS';
+        t.appliedAt = new Date();
+        success++;
+        log(`UPDATE product #${t.productId} + INSERT change_log`, 'db');
+      });
+
+      job.successCount = success;
+      job.failCount = fail;
+      job.skipCount = skip;
+      job.completedAt = new Date();
+      job.status = fail > 0 && success > 0 ? 'PARTIAL' : fail > 0 ? 'FAILED' : 'COMPLETED';
+      job.summaryMessage = `성공 ${success} / 실패 ${fail} / 스킵 ${skip}`;
+      log(`작업 #${jobId} 완료 → ${job.status} (${job.summaryMessage})`, 'api');
+      return true;
+    }
+
+    function renderJobs() {
+      const tbody = document.getElementById('jobTableBody');
+      if (db.jobs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-3">작업 없음</td></tr>';
+        return;
+      }
+      tbody.innerHTML = db.jobs.slice().reverse().map((j) => {
+        const result = j.status === 'PENDING' ? '-' : `${j.successCount}/${j.failCount}`;
+        const sched = j.executionMode === 'SCHEDULED' && j.scheduledAt
+          ? `<br><small class="text-muted">${new Date(j.scheduledAt).toLocaleString('ko-KR')}</small>` : '';
+        return `<tr data-job="${j.productBulkUpdateId}" style="cursor:pointer">
+          <td>#${j.productBulkUpdateId}</td>
+          <td><small>${j.executionMode}</small>${sched}</td>
+          <td>${statusBadge(j.status)}</td>
+          <td><small>${result}</small></td>
+          <td>${j.status === 'PENDING' && j.executionMode === 'SCHEDULED'
+            ? `<button class="btn btn-xs btn-outline-danger btn-sm py-0 cancel-btn" data-id="${j.productBulkUpdateId}">취소</button>` : ''}</td>
+        </tr>`;
+      }).join('');
+
+      tbody.querySelectorAll('tr[data-job]').forEach((tr) => {
+        tr.addEventListener('click', (e) => {
+          if (e.target.classList.contains('cancel-btn')) return;
+          selectedJobId = Number(tr.dataset.job);
+          renderJobDetail(selectedJobId);
+        });
+      });
+      tbody.querySelectorAll('.cancel-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = Number(btn.dataset.id);
+          const job = db.jobs.find((j) => j.productBulkUpdateId === id);
+          if (job && job.status === 'PENDING' && new Date(job.scheduledAt) > new Date()) {
+            job.status = 'CANCELLED';
+            log(`POST /api/product/bulk-update/${id}/cancel → CANCELLED`, 'api');
+            renderJobs();
+            if (selectedJobId === id) renderJobDetail(id);
+          }
+        });
+      });
+    }
+
+    function renderJobDetail(jobId) {
+      const job = db.jobs.find((j) => j.productBulkUpdateId === jobId);
+      if (!job) return;
+      const fields = db.fields.filter((f) => f.productBulkUpdateId === jobId);
+      const targets = db.targets.filter((t) => t.productBulkUpdateId === jobId);
+      const logs = db.changeLogs.filter((l) => l.productBulkUpdateId === jobId);
+
+      document.getElementById('jobDetail').innerHTML = `
+        <div class="mb-2"><strong>작업 #${jobId}</strong> ${statusBadge(job.status)}</div>
+        <table class="table table-sm table-bordered mb-2">
+          <tr><th style="width:100px">모드</th><td>${job.executionMode}</td></tr>
+          <tr><th>예약</th><td>${job.scheduledAt ? new Date(job.scheduledAt).toLocaleString('ko-KR') : '-'}</td></tr>
+          <tr><th>요약</th><td>${job.summaryMessage || '대기 중'}</td></tr>
+        </table>
+        <p class="small fw-semibold mb-1">변경 필드 (product_bulk_update_field)</p>
+        <ul class="small mb-2">${fields.map((f) => `<li><code>${f.fieldKey}</code> → ${f.fieldValue}</li>`).join('')}</ul>
+        <p class="small fw-semibold mb-1">대상 상품 (product_bulk_update_target)</p>
+        <table class="table table-sm table-bordered mb-2">
+          <thead><tr><th>상품</th><th>상태</th><th>사유</th></tr></thead>
+          <tbody>${targets.map((t) => `<tr>
+            <td>${t.productName || t.productCode || t.inputToken}</td>
+            <td>${statusBadge(t.status)}</td>
+            <td class="small text-muted">${t.errorMessage || ''}</td>
+          </tr>`).join('')}</tbody>
+        </table>
+        <p class="small fw-semibold mb-1">변경 이력 (product_bulk_update_change_log) — ${logs.length}건</p>
+        ${logs.length ? `<table class="table table-sm table-bordered mb-0">
+          <thead><tr><th>상품ID</th><th>필드</th><th>before</th><th>after</th></tr></thead>
+          <tbody>${logs.map((l) => `<tr>
+            <td>${l.productId}</td><td><code>${l.fieldKey}</code></td>
+            <td>${l.beforeValue}</td><td>${l.afterValue}</td>
+          </tr>`).join('')}</tbody>
+        </table>` : '<p class="small text-muted">아직 없음 (UI 미개발, DB만 저장 예정)</p>'}
+      `;
+    }
+
+    // ─── 스케줄러 (데모: 10초마다, 운영은 1분) ───
+    function runScheduler() {
+      const now = new Date();
+      const due = db.jobs.filter((j) =>
+        j.status === 'PENDING' &&
+        j.executionMode === 'SCHEDULED' &&
+        j.scheduledAt && new Date(j.scheduledAt) <= now
+      );
+      if (due.length === 0) return;
+      log(`ProductBulkUpdateScheduler tick (cron 0 * * * * *) — due ${due.length}건`, 'sched');
+      due.forEach((j) => executeJob(j.productBulkUpdateId));
+      renderJobs();
+      if (selectedJobId) renderJobDetail(selectedJobId);
+    }
+
+    // ─── 이벤트 ───
+    document.getElementById('btnImmediate').addEventListener('click', () => {
+      if (!assertHqAccess()) return;
+      const job = createJob('IMMEDIATE', null);
+      if (!job) return;
+      log('BulkUpdateService.execute() — 즉시 동기 실행', 'api');
+      executeJob(job.productBulkUpdateId);
+      renderJobs();
+      selectedJobId = job.productBulkUpdateId;
+      renderJobDetail(selectedJobId);
+    });
+
+    document.getElementById('btnScheduled').addEventListener('click', () => {
+      if (!assertHqAccess()) return;
+      const scheduledAt = document.getElementById('scheduledAt').value;
+      const job = createJob('SCHEDULED', scheduledAt);
+      if (!job) return;
+      log(`예약 등록 완료 — scheduled_at=${scheduledAt}, 스케줄러가 due 시점에 실행`, 'sched');
+      renderJobs();
+      selectedJobId = job.productBulkUpdateId;
+      renderJobDetail(selectedJobId);
+    });
+
+    document.getElementById('btnRefreshJobs').addEventListener('click', renderJobs);
+    document.getElementById('roleSelect').addEventListener('change', updateAccessUI);
+    document.getElementById('btnSyncBranchPrice').addEventListener('click', syncBranchPrices);
+    document.getElementById('btnToggleBranchSelect').addEventListener('click', toggleBranchPriceSelection);
+
+    // 기본 예약값: 30초 후
+    function setDefaultSchedule() {
+      const d = new Date(Date.now() + 30 * 1000);
+      d.setSeconds(0, 0);
+      const pad = (n) => String(n).padStart(2, '0');
+      document.getElementById('scheduledAt').value =
+        `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    initFieldUI();
+    setDefaultSchedule();
+    updateAccessUI();
+    log('데모 준비 완료 — 본부 계정으로 필드·상품 입력 후 즉시/예약 적용을 테스트하세요.', '');
+    log('스케줄러: 운영 1분(cron 0 * * * * *), 데모는 10초 간격 폴링', 'sched');
+
+    setInterval(runScheduler, 10 * 1000);
+    setInterval(() => {
+      const pending = db.jobs.filter((j) => j.status === 'PENDING' && j.executionMode === 'SCHEDULED');
+      if (pending.length) renderJobs();
+    }, 5000);
+  </script>
+</body>
+</html>

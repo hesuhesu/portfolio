@@ -1,0 +1,82 @@
+---
+description: "일정(schedule) 도메인 — 캘린더 집계·우측 카드(CustomerMiddle) 진입점 요약"
+globs: "hanahearing_backend/**/schedule/**/*.java","hanahearing_backend/**/resources/mapper/schedule/**/*.xml","hanahearing_backend/**/customer/service/CustomerMiddleService.java","hanahearing_frontend/**/api/schedule/**/*.ts","hanahearing_frontend/**/page/schedule/**/*.{ts,tsx}"
+alwaysApply: false
+---
+
+# 일정(schedule) — 로직 요약 (L1)
+
+근거 코드: `com.hanahearing.schedule`, 및 우측 카드용 **`CustomerMiddleService`** (`ScheduleController` 위임).
+
+---
+
+## 1. REST API (`ScheduleController`)
+
+기본 경로: `/api/schedule`.
+
+| 메서드 | 경로 | 역할 |
+|--------|------|------|
+| POST | `/api/schedule/calendar` | `GetScheduleCalendarReq`(기간·가맹·담당자) → `ScheduleService.getScheduleCalendar` → 일자별 건수 집계 (`eventList`). |
+| POST | `/api/schedule/card` | `GetCustomerMiddleCardReq` → **`customerMiddleService.getCustomerMiddleCard`** — 일정 화면 **우측 고객 카드**(다른 도메인과 동일 통합 API). |
+
+---
+
+## 2. `ScheduleService`
+
+- **`getScheduleCalendar(GetScheduleCalendarReq)`** — `ScheduleMapper.getScheduleCalendar` 결과만 래핑하여 `GetScheduleCalendarRes.builder().eventList(...)` 반환. 트랜잭션·추가 분기 없음.
+
+---
+
+## 3. `ScheduleMapper.xml` — `getScheduleCalendar`
+
+**목적**: 기간 안의 이벤트를 **출처별(`source`)** 로 한 줄씩 만든 뒤, 날짜(`date`)로 묶어 `COUNT(*) FILTER (WHERE source = …)` 로 **상담·통화·예약·판매·수리** 건수 산출.
+
+### 3.1 공통 필터 조각 `getScheduleCalendarWhereFragment`
+
+- **`${dateColumn}`** BETWEEN `startDate`·`endDate` (각 UNION 브랜치에서 `<bind name="dateColumn" value="'…'"/>` 로 컬럼명 지정).
+- **`franchiseId`**: `null` 또는 `0` 이면 미적용, 그 외 **`franchise_id = #{franchiseId}`**.
+- **`userId`**: null 이 아니고 비어 있지 않으면 **`manager_id IN (...)`**.
+
+### 3.2 UNION 브랜치 (근거: `ScheduleMapper.xml`)
+
+| 브랜치 | 일자 컬럼 | source 라벨 | 비고 |
+|--------|-----------|-------------|------|
+| `call_history` (+ `JOIN franchise`) | `ch.created_at::date` | `'call'` | **`userId`/담당자 필터 없음** — 가맹·기간만 적용 (`franchiseId` 있을 때만 `f.franchise_id` 조건). |
+| `consultation` | `consultation_date` | `'consultation'` | 조각 include |
+| `reserve` | `reserve_at` | `'reserve'` | 조각 include |
+| `sale` | `sale_date` | `'sale'` | 조각 include |
+| `repair` | `repair_date` | `'repair'` | 조각 include |
+| `experience` | `sale_at` | `'sale'` | 조각 include + **`AND sale_at IS NOT NULL`** — 체험의 **판매 확정일**도 **판매 건수(`sale`) 버킷**과 합산. |
+
+최종 바깥 SELECT에서 **`consultation_count`**, **`call_count`**, **`reserve_count`**, **`sale_count`**, **`repair_count`** 로 매핑 (`ScheduleCalendarEventData`).
+
+전체 테이블·쿼리 id: 동일 폴더 [`tables.mdc`](tables.mdc).
+
+---
+
+## 4. 타 모듈 진입점
+
+| 호출 관계 | 파일(근거) | 내용 |
+|-----------|------------|------|
+| 일정 카드만 | `ScheduleController.getScheduleCard` → `CustomerMiddleService.getCustomerMiddleCard` | schedule 패키지 **카드 로직 없음**; 고객 중간 카드 공통 경로 재사용. 상세 규칙은 `backend/customer/guide.mdc` 등 참고. |
+
+**타 패키지에서 `ScheduleService`/`ScheduleMapper` 호출 없음**(grep 기준).
+
+---
+
+## 5. SPA·보안 라우팅 (참고)
+
+프론트 라우트 `/schedule/**` 은 SPA 진입 허용 목록에 포함됨: `common/IndexController`(GET 매핑), `authentication/security/SecurityConfig`(동일 패턴 경로 허용). API는 `/api/schedule/**` 표준 보호 아래 동작.
+
+---
+
+## 6. 프론트 (요약)
+
+| 구분 | 경로 |
+|------|------|
+| API | `hanahearing_frontend/src/api/schedule/index.ts` — `POST api/schedule/calendar`, `POST api/schedule/card`. |
+| 페이지 | `src/page/schedule/` — `Schedule.tsx` → `main/Main.tsx`; 캘린더 `hooks/usePostScheduleCalendar`, 카드 `usePostScheduleCard`; 둘 다 **`enabled: !!data.franchiseId`** 로 가맹 선택 후 조회. |
+
+---
+
+**검증일**: 2026-04-18 — `ScheduleController`, `ScheduleService`, `ScheduleMapper.xml`, 프론트 `api/schedule`·`page/schedule`, 타 패키지 `ScheduleService` 참조 없음 확인.

@@ -1,0 +1,316 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.healingsam.angeljournal.user.auth.mapper.AuthMapper">
+
+    <!--  pk로 천사방 유저 조회  -->
+    <select id="selectG5MemberByOid">
+        SELECT *
+        FROM g5_member
+        WHERE mb_no = #{oid}
+    </select>
+
+    <!--  pk로 천사일지 유저 조회  -->
+    <select id="selectMemberByOid">
+        SELECT *
+        FROM member
+        WHERE oid = #{oid}
+    </select>
+
+    <!--  login id로 조회  -->
+    <select id="selectByLoginId">
+        SELECT *
+        FROM nhealingsam.g5_member
+        WHERE mb_id = #{id}
+    </select>
+
+    <!--  name, email로 유저 조회  -->
+    <select id="selectMemberByNameAndEmail">
+        SELECT *
+        FROM g5_member
+        WHERE mb_name = #{name}
+          AND mb_email = #{email}
+    </select>
+
+    <!--  name, 전화번호로 조회  -->
+    <select id="selectMemberByNameAndPhoneNumber">
+        SELECT *
+        FROM g5_member
+        WHERE mb_name = #{name}
+          AND REPLACE(mb_hp, '-', '') = #{phoneNumber}
+    </select>
+
+    <!--  천사방 유저 oid로 천사일지 유저 조회  -->
+    <select id="selectIlgMember">
+        SELECT *
+        FROM member
+        WHERE bang_1004_member_oid = #{oid}
+    </select>
+
+    <!--  id, name, email로 유저 조회  -->
+    <select id="selectMemberByIdAndNameAndEmail">
+        SELECT *
+        FROM g5_member
+        WHERE mb_name = #{name}
+          AND mb_email = #{email}
+          AND mb_id = #{id}
+    </select>
+
+    <!--  id, name, 전화번호로 유저 조회  -->
+    <select id="selectMemberByIdAndNameAndPhoneNumber">
+        SELECT *
+        FROM g5_member
+        WHERE mb_name = #{name}
+          AND mb_hp = #{phoneNumber}
+          AND mb_id = #{id}
+    </select>
+
+    <!--  비밀번호 업데이트  -->
+    <update id="updatePassword">
+        UPDATE g5_member
+        SET mb_password = #{password}
+        WHERE mb_no = #{oid}
+    </update>
+
+    <update id="updateMemberAuthLevel">
+        UPDATE member
+        SET auth_level= #{authLevel}
+        WHERE oid = #{oid}
+    </update>
+
+    <update id="updateLoginState">
+        UPDATE member
+        SET login_dt     = NOW(),
+            lastview_dt  = NOW(),
+            loginsts     = 'Y',
+            logout_dt    = NULL
+        WHERE oid = #{oid}
+    </update>
+
+    <update id="updateLogoutState">
+        UPDATE member
+        SET logout_dt = NOW(),
+            loginsts  ='N',
+            using_menu = NULL
+        WHERE oid = #{oid}
+    </update>
+
+    <!--  사용자 등록  -->
+    <insert id="insertMember" useGeneratedKeys="true" keyProperty="oid">
+        INSERT INTO member (member_id, member_pass, member_name,
+                            school_oid, auth_level, zip,
+                            addr1, addr2, email, tel,
+                            regist_dt, approved_yn, member_pass_enc, bang_1004_member_oid,
+                            integrate_yn, admin_yn
+        <if test="privacyAgreeYn != null">
+            , privacy_agree_yn
+        </if>
+        )
+        VALUES (#{memberId}, #{memberPass}, HEX(AES_ENCRYPT(#{memberName},
+                                                            '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}')),
+                #{schoolOid}, #{authLevel}, #{zip}, #{addr1}, #{addr2}, #{email},
+                HEX(AES_ENCRYPT(#{tel},
+                                '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}')),
+                NOW(), #{approvedYn}, #{memberPassEnc}, #{bang1004MemberOid},
+                #{integrateYn}, #{adminYn}
+            <if test="privacyAgreeYn != null">
+                , #{privacyAgreeYn}
+            </if>
+        )
+    </insert>
+
+    <!--  학교 oid로 등록된 유저 조회  -->
+    <select id="selectSavedMembers">
+        SELECT *
+        FROM member
+        WHERE integrate_yn = 'Y'
+          AND school_oid = #{schoolOid}
+    </select>
+
+    <!--  천사방 계정 oid로 유저 조회  -->
+    <select id="selectByBang1004OMemberOid">
+        SELECT *
+        FROM member
+        WHERE bang_1004_member_oid = #{bang1004MemberOid}
+    </select>
+
+    <!--  로그인 용  -->
+    <resultMap id="loginMap" type="com.healingsam.angeljournal.user.auth.dto.res.SignInRes"
+        autoMapping="true">
+        <id property="oid" column="oid"/>
+        <!--        <association property="schoolInfo"-->
+        <!--            javaType="com.healingsam.angeljournal.school.dto.res.SchoolInfoRes"-->
+        <!--            autoMapping="true" columnPrefix="school_"/>-->
+        <collection property="schoolList"
+            ofType="com.healingsam.angeljournal.user.school.dto.res.SchoolInfoRes"
+            autoMapping="true"
+            columnPrefix="school_"/>
+    </resultMap>
+
+    <select id="login" resultMap="loginMap">
+        SELECT member.oid,
+               member.bang_1004_member_oid,
+               AES_DECRYPT(UNHEX(member.member_name),
+                           '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}') AS name,
+               school.oid                                                               AS school_oid,
+               school.school_name                                                       AS school_school_name,
+               school.type                                                              AS school_type,
+               school.school_sub                                                        AS school_school_sub,
+               school.business_num                                                      AS school_business_num,
+--                school.zip                                        AS school_zip,
+--                school.addr1                                      AS school_addr1,
+--                school.addr2                                      AS school_addr2,
+               ms.zip                                                                   AS school_zip,
+               ms.addr1                                                                 AS school_addr1,
+               ms.addr2                                                                 AS school_addr2,
+               ms.room_tel                                                              AS school_room_tel,
+               ms.admin_yn                                                              AS school_admin_yn,
+               school.regist_dt                                                         AS school_registDt,
+               school.update_dt                                                         AS school_updateDt,
+               school.memo1_name                                                        AS school_memo1Name,
+               school.memo2_name                                                        AS school_memo2Name,
+               school.memo3_name                                                        AS school_memo3Name,
+               school.memo4_name                                                        AS school_memo4Name,
+               school.region01                                                          AS school_region01,
+               school.region02                                                          AS school_region02,
+               school.paid_yn                                                           AS school_paidYn,
+               school.caution                                                           AS school_caution,
+               ms.school_sub                                                            AS school_school_sub_list,
+               ms.approved_yn                                                           AS school_approved_yn,
+               member.auth_level,
+               member.dbsts
+        FROM member
+                 LEFT JOIN member_school ms ON member.oid = ms.member_oid AND ms.approved_yn = 'Y'
+                 LEFT JOIN school
+                      ON ms.school_oid = school.oid
+        WHERE bang_1004_member_oid = #{bang1004MemberOid}
+          AND integrate_yn = 'Y'
+          AND dbsts = 'A'
+    </select>
+
+    <select id="selectMemberBase">
+        SELECT * FROM member
+        WHERE bang_1004_member_oid = #{bang1004MemberOid}
+    </select>
+
+    <!--  학교 - 유저 연결 저장  -->
+    <insert id="insertMemberSchool">
+        INSERT INTO member_school(school_oid, member_oid, school_sub, regist_dt, update_dt,
+                                  room_tel, zip, addr1, addr2, admin_yn, approved_yn)
+        VALUES (#{schoolOid}, #{memberOid}, #{schoolSub}, NOW(), NOW(), #{roomTel}, #{zip},
+                #{addr1}, #{addr2}, #{adminYn}, #{approvedYn})
+    </insert>
+
+    <update id="updateLoginCount">
+        UPDATE ilg1004.member
+        SET login_cnt   = login_cnt + 1,
+            login_dt    = now(),
+            lastview_dt = now(),
+            loginsts    = 'Y',
+            logout_dt   = null
+        WHERE member_id = CONCAT('new_', #{memId})
+    </update>
+
+
+    <select id="hasLoginToday" resultType="boolean">
+        SELECT COUNT(*) > 0
+        FROM ilg1004.member
+        WHERE member_id = CONCAT('new_', #{memId})
+          AND date (login_dt) = date (now())
+    </select>
+
+
+    <insert id="insertLoginLog">
+        INSERT INTO ilg1004.login_log(member_id, login_dt, login_ip, login_type, login_result,
+                                      country_code_oid, browser_code_oid, region_code_oid)
+        VALUES (CONCAT('new_', #{memId}), now(), #{ip}, #{method}, #{result}, #{countryCode},
+                #{browserCode}, #{regionCode})
+    </insert>
+
+
+    <insert id="upsertLoginStat">
+        INSERT INTO login_stat (idx,
+                                year,
+                                month,
+                                date,
+                                statdate,
+                                region01,
+                                region02,
+                                cnt, gender)
+        SELECT *
+        FROM (SELECT IFNULL(ls.idx, (SELECT MAX(idx) FROM ilg1004.login_stat) +
+                                    1), YEAR (NOW()), MONTH (NOW()), DAYOFMONTH(NOW()), DATE (NOW()), sc.region01, sc.region02, IFNULL(ls.cnt, 1) AS count,
+                  #{g5Member.mbSex} AS gender
+              FROM ilg1004.school sc
+                  INNER JOIN ilg1004.member mb
+              ON sc.oid = mb.school_oid
+                  LEFT JOIN ilg1004.login_stat ls
+                  ON ls.region01 = sc.region01
+                  AND ls.region02 = sc.region02
+                  AND ls.statdate = DATE (NOW())
+              WHERE mb.member_id = CONCAT('new_', #{memId})) AS t ON DUPLICATE KEY
+        UPDATE cnt = count + 1
+
+    </insert>
+
+
+    <insert id="upsertLoginStatMem">
+        INSERT INTO login_stat_mem (idx,
+                                    year,
+                                    month,
+                                    date,
+                                    statdate,
+                                    region01,
+                                    region02,
+                                    cnt, gender)
+        SELECT *
+        FROM (SELECT IFNULL(ls.idx, (SELECT MAX(idx) FROM ilg1004.login_stat_mem) +
+                                    1), YEAR (NOW()), MONTH (NOW()), DAYOFMONTH(NOW()), DATE (NOW()), sc.region01, sc.region02, IFNULL(ls.cnt, 1) AS count,
+                  #{g5Member.mbSex} AS gender
+              FROM ilg1004.school sc
+                  INNER JOIN ilg1004.member mb
+              ON sc.oid = mb.school_oid
+                  LEFT JOIN ilg1004.login_stat_mem ls
+                  ON ls.region01 = sc.region01
+                  AND ls.region02 = sc.region02
+                  AND ls.statdate = DATE (NOW())
+              WHERE mb.member_id = CONCAT('new_', #{memId})) AS t ON DUPLICATE KEY
+        UPDATE cnt = count + 1
+    </insert>
+
+    <select id="checkOriginAuth" resultType="boolean">
+        SELECT COUNT(*) = 1
+        FROM member
+        WHERE member_id = #{id}
+          AND member_pass_enc = #{password}
+          AND school_oid = #{schoolOid}
+          AND integrate_yn = 'N'
+    </select>
+
+    <select id="getKey">
+        SELECT attr_value
+        FROM adminsettings
+        WHERE attr_name = 'encrypt_key'
+    </select>
+
+    <update id="updateMemberLevel">
+        UPDATE ilg1004.member
+        SET level = #{level}
+        WHERE oid = #{memberOid}
+    </update>
+
+    <update id="updateMemberByLogin">
+        UPDATE ilg1004.member
+        SET level       = #{level},
+            login_dt    = now(),
+            lastview_dt = now(),
+            loginsts    = 'Y',
+            logout_dt   = null
+            <if test='logYn.name() == "Y"'>
+                , login_cnt = login_cnt + 1
+            </if>
+        WHERE oid = #{memberOid}
+    </update>
+</mapper>

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.straumann.banner.mapper.BannerMapper">
+    <insert id="insertBanner" useGeneratedKeys="true" keyProperty="bannerId">
+        INSERT INTO banner (
+                            original_file_name,
+                            is_use,
+                            url,
+                            connect_address
+
+        ) VALUES (
+                  #{req.originalFileName},
+                  #{req.isUse},
+                  #{req.url},
+                  #{req.connectAddress}
+        )
+    </insert>
+
+    <select id="countBanner">
+        SELECT
+            COUNT(*)
+        FROM banner
+    </select>
+
+    <select id="getBannerList">
+        <include refid="getBanner"/>
+    </select>
+
+    <sql id="getBanner">
+        SELECT
+            b.id AS bannerId,
+            b.original_file_name AS originalFileName,
+            b.is_use AS isUse,
+            b.url AS url,
+            b.connect_address AS connectAddress
+        FROM banner b
+    </sql>
+
+    <update id="updateBanner">
+        UPDATE banner b
+        SET
+            b.original_file_name = #{req.originalFileName},
+            b.is_use = #{req.isUse},
+            b.connect_address = #{req.connectAddress},
+            b.url = #{req.url}
+        WHERE b.id = #{req.bannerId}
+    </update>
+
+    <select id="getBanner">
+        SELECT
+            b.id AS bannerId,
+            b.original_file_name AS originalFileName,
+            b.is_use AS isUse,
+            b.url AS url,
+            b.connect_address AS connectAddress
+        FROM banner b
+        WHERE id = #{bannerId}
+    </select>
+
+    <delete id="deleteBanner">
+        DELETE FROM banner
+        WHERE id = #{id}
+    </delete>
+
+    <select id="getUsingBannerList">
+        <include refid="getBanner"/>
+        WHERE b.is_use = 1
+    </select>
+</mapper>

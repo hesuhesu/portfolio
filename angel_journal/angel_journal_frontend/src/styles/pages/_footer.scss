@@ -1,0 +1,50 @@
+@use '../common/variables';
+@use '../common/mixins';
+
+.footer_wrap {
+  width: 100%;
+  height: variables.$footer-height;
+  background-color: #fff;
+  .footer_contents_wrap {
+    width: 100%;
+    max-width: 1920px;
+    height: 100%;
+    padding: 0px 30px;
+    @include mixins.flex_row_center_between;
+    margin: 0 auto;
+    .f-left-sec {
+      @include mixins.flex_row_center;
+      span {
+        font-size: 12px;
+        color: #444;
+        padding: 0px 10px;
+        border-right: 1px solid #d6d6d6;
+        &:first-of-type {
+          padding-left: 0;
+        }
+        b {
+          color: #757575;
+          font-weight: 600;
+          padding-right: 4px;
+        }
+      }
+    }
+    .f-right-sec {
+      @include mixins.flex_row_center;
+      gap: 15px;
+      div {
+        img {
+          object-fit: contain;
+        }
+      }
+    }
+  }
+}
+
+p.f-copy {
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 100%;
+  color: #757575;
+  padding-left: 10px;
+}

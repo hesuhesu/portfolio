@@ -1,0 +1,362 @@
+.myhearing-features-speech-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  &__card {
+    padding: 16px;
+    min-height: 140px;
+  }
+
+  &__title {
+    display: block;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.4;
+    margin-bottom: 16px;
+    color: #222;
+  }
+
+  &__ears {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  &__row {
+    display: grid;
+    grid-template-columns: 44px 1fr 42px;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &__label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #606876;
+    line-height: 1.4;
+  }
+
+  &__track {
+    height: 12px;
+    background: #eef1f4;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  &__fill {
+    height: 100%;
+    border-radius: 6px;
+    min-width: 0;
+    transition: width 0.45s ease;
+
+    &--left {
+      background: linear-gradient(90deg, #00577d, #42a5f5);
+    }
+
+    &--right {
+      background: linear-gradient(90deg, #e85d04, #fd9000);
+    }
+
+    &--au {
+      background: linear-gradient(90deg, #2e7d6e, #4db6ac);
+    }
+
+    &--empty {
+      width: 0 !important;
+    }
+  }
+
+  &__percent {
+    font-size: 14px;
+    font-weight: 700;
+    text-align: right;
+    line-height: 1.4;
+    color: #222;
+  }
+
+  &__empty-row {
+    grid-column: 2 / -1;
+    font-size: 13px;
+    color: #9aa3af;
+    line-height: 1.4;
+  }
+
+  &__footer {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid #f0f0f0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  &__footer-text {
+    margin: 0;
+    font-size: 12px;
+    color: #9aa3af;
+    line-height: 1.4;
+    text-align: center;
+  }
+
+  &__card-empty {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 72px;
+  }
+
+  &--compare {
+    width: 100%;
+    gap: 12px;
+  }
+
+  &__card--compare {
+    .myhearing-features-speech-cards__title {
+      margin-bottom: 0;
+      text-align: left;
+    }
+  }
+
+  &__compare-head {
+    margin-bottom: 14px;
+  }
+
+  &__compare-head-text {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  &__compare-summary {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: #606876;
+
+    &--up {
+      color: #00897b;
+    }
+
+    &--down {
+      color: #e85d04;
+    }
+  }
+
+  &__summary-badge {
+    flex-shrink: 0;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #606876;
+    background: #f3f5f7;
+
+    &--up {
+      color: #00897b;
+      background: #e8f5f3;
+    }
+
+    &--down {
+      color: #e85d04;
+      background: #fff3e8;
+    }
+  }
+
+  &__compare-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  &__compare-ear {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 10px;
+    background: #fafbfc;
+    border: 1px solid #eef1f4;
+  }
+
+  &__compare-ear-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: flex-start;
+    min-width: 52px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+    white-space: nowrap;
+    word-break: keep-all;
+
+    &--left {
+      color: #00577d;
+      background: #e8f4fa;
+    }
+
+    &--right {
+      color: #e85d04;
+      background: #fff3e8;
+    }
+
+    &--au {
+      color: #2e7d6e;
+      background: #e8f5f3;
+    }
+  }
+
+  &__compare-scores {
+    display: flex;
+    align-items: stretch;
+    justify-content: stretch;
+    gap: 8px;
+    width: 100%;
+  }
+
+  &__compare-score {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 12px 8px;
+    border-radius: 8px;
+    box-sizing: border-box;
+
+    &--before {
+      background: #fff;
+      border: 1px solid #e3e8ee;
+    }
+
+    &--after {
+      border: 1px solid transparent;
+
+      &.myhearing-features-speech-cards__compare-score--left {
+        background: #f0f8fc;
+        border-color: #b3d9f0;
+      }
+
+      &.myhearing-features-speech-cards__compare-score--right {
+        background: #fff8f0;
+        border-color: #ffd9a8;
+      }
+
+      &.myhearing-features-speech-cards__compare-score--au {
+        background: #f0faf8;
+        border-color: #b2dfdb;
+      }
+    }
+
+    b {
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: #222;
+      white-space: nowrap;
+    }
+  }
+
+  &__compare-score-tag {
+    font-size: 12px;
+    font-weight: 600;
+    color: #9aa3af;
+    line-height: 1.4;
+    white-space: nowrap;
+    word-break: keep-all;
+    text-align: center;
+  }
+
+  &__compare-level {
+    font-size: 11px;
+    font-weight: 600;
+    color: #9aa3af;
+    line-height: 1.3;
+    white-space: nowrap;
+    text-align: center;
+  }
+
+  &__compare-arrow {
+    flex-shrink: 0;
+    align-self: center;
+    font-size: 16px;
+    font-weight: 700;
+    color: #c5cdd6;
+    line-height: 1;
+  }
+
+  &__compare-delta {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 28px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+    white-space: nowrap;
+    color: #606876;
+    background: #fff;
+    border: 1px solid #e3e8ee;
+
+    &--up {
+      color: #00897b;
+      background: #e8f5f3;
+      border-color: #b2dfdb;
+    }
+
+    &--down {
+      color: #e85d04;
+      background: #fff3e8;
+      border-color: #ffd9a8;
+    }
+  }
+
+  &__compare-ear-empty {
+    margin: 0;
+    padding: 4px 0 0;
+    font-size: 13px;
+    color: #9aa3af;
+    line-height: 1.4;
+  }
+
+  &__compare-narrative {
+    margin: 0;
+    padding-top: 2px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.55;
+    color: #606876;
+    word-break: keep-all;
+
+    &--up {
+      color: #00695c;
+    }
+
+    &--down {
+      color: #c05621;
+    }
+  }
+
+  &__compare-hint {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: #9aa3af;
+    line-height: 1.5;
+    text-align: center;
+  }
+}

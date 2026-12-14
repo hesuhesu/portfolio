@@ -1,0 +1,26 @@
+.usageGroupRow {
+  align-items: flex-start;
+}
+
+.usageCard {
+  flex: 1 1 0;
+  background: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.usageSubLabel {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.usageInline {
+  align-items: center;
+}
+
+.usageUntil {
+  white-space: nowrap;
+  margin-left: 6px;
+}
+

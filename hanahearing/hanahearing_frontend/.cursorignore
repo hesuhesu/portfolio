@@ -1,0 +1,8 @@
+*.env
+*.env.dev
+*.env.prod
+*.env.local
+*.json
+*.docx
+/node_modules
+*.yml

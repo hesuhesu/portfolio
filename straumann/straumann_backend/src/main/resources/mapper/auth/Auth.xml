@@ -1,0 +1,385 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.straumann.user.auth.mapper.AuthMapper">
+    <select id="signIn">
+        SELECT u.*,
+               CASE
+                   WHEN u.role = 1 THEN '통합관리자'
+                   WHEN u.role IN (2, 4, 5) THEN su.name
+                   WHEN u.role = 3 THEN v.name
+               END AS name,
+               CASE
+                   WHEN u.role = 1 THEN null
+                   WHEN u.role IN (2, 4, 5) THEN null
+                   WHEN u.role = 3 THEN v.contact
+               END AS contact,
+               CASE
+                   WHEN u.role = 1 THEN null
+                   WHEN u.role IN (2, 4, 5) THEN null
+                   WHEN u.role = 3 THEN v.uemail
+               END AS uemail
+        FROM user_account u
+        LEFT JOIN sales_user su ON u.uid = su.sgrp_code
+        LEFT JOIN vendor v ON u.uid = v.code
+        where u.uid = #{uid}
+    </select>
+
+    <update id="insertMailCode">
+        UPDATE user_account uc
+        <set>
+            <if test="user.isPasswordInitialized == false">
+                auth_code = #{code},
+                auth_code_issued_time = NOW()
+            </if>
+            <if test="user.isPasswordInitialized == true">
+                auth_code = #{code},
+                password_code_issued_time = NOW()
+            </if>
+        </set>
+        WHERE uc.uid = #{user.uid}
+    </update>
+
+    <insert id="insertAccount">
+        INSERT INTO user_account(
+                                 uid,
+                                 password,
+                                 role
+        ) VALUES (
+            #{req.uid},
+            #{req.password},
+            #{req.role}
+        )
+    </insert>
+
+    <insert id="insertVendor">
+        INSERT INTO vendor(
+                           code,
+                           name,
+                           representative,
+                           contact,
+                           uemail,
+                           manager_id,
+                           type_of_industry,
+                           type_of_business,
+                           biz_number,
+                           city,
+                           street1,
+                           street2
+        ) VALUES (
+            #{req.code},
+            #{req.name},
+            #{req.representative},
+            #{req.contact},
+            #{req.uemail},
+            #{req.managerId},
+            #{req.typeOfIndustry},
+            #{req.typeOfBusiness},
+            #{req.bizNumber},
+            #{req.city},
+            #{req.street1},
+            #{req.street2}
+        )
+    </insert>
+    
+    <select id="selectVendor">
+        SELECT
+            v.code,
+            v.name,
+            v.representative,
+            s.name,
+            v.uemail,
+            v.contact
+        FROM vendor v
+        LEFT JOIN sales_user s ON v.manager_id = s.sgrp_code
+        WHERE v.code = #{code}
+    </select>
+
+    <insert id="insertSales">
+        INSERT INTO sales_user(
+                               sgrp_code,
+                               name
+        ) VALUES (
+            #{req.sgrp},
+            #{req.name}
+        )
+    </insert>
+
+    <select id="selectSales">
+        SELECT
+            *
+        FROM sales_user s
+        WHERE s.sgrp_code = #{sgrp}
+    </select>
+
+    <select id="searchVendor">
+        SELECT
+            v.code AS code,
+            v.name AS name,
+            v.representative AS representative,
+            s.name AS personInChargeName,
+            s.sgrp_code AS sgrp,
+            v.uemail AS uemail,
+            v.contact AS contact
+        FROM vendor v
+        LEFT JOIN sales_user s ON v.manager_id = s.sgrp_code
+        <if test="req.keyword != null and req.keyword != ''">
+            WHERE v.code LIKE CONCAT('%', #{req.keyword}, '%') OR v.name LIKE CONCAT('%', #{req.keyword}, '%')
+        </if>
+        LIMIT #{req.size} OFFSET #{req.offset}
+    </select>
+
+    <select id="searchVendorCount">
+        SELECT
+        COUNT(*)
+        FROM vendor v
+        <if test="req.keyword != null and req.keyword != ''">
+            WHERE v.code LIKE CONCAT('%', #{req.keyword}, '%') OR v.name LIKE CONCAT('%', #{req.keyword}, '%')
+        </if>
+    </select>
+
+    <delete id="deleteVendorList">
+        DELETE FROM vendor
+        WHERE code IN
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.code}
+        </foreach>
+    </delete>
+
+    <delete id="deleteAccount">
+        DELETE FROM user_account
+        WHERE uid IN
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.uid}
+        </foreach>
+        AND role != 1
+    </delete>
+
+    <update id="patchVendor">
+        UPDATE vendor v
+        SET
+            v.representative = #{req.representative},
+            v.manager_id = #{req.managerId},
+            v.contact = #{req.contact},
+            v.uemail = #{req.uemail}
+        WHERE v.code = #{req.code}
+    </update>
+
+    <select id="searchSales">
+        SELECT
+            s.sgrp_code,
+            s.name
+        FROM sales_user s
+        LEFT JOIN user_account ua ON ua.uid = s.sgrp_code
+        <if test="req.keyword != null and req.keyword != ''">
+            WHERE s.sgrp_code LIKE CONCAT('%', #{req.keyword}, '%') OR s.name LIKE CONCAT('%', #{req.keyword}, '%')
+        </if>
+        ORDER BY
+            CASE ua.role
+                WHEN 5 THEN 1
+                WHEN 4 THEN 2
+                WHEN 2 THEN 3
+                ELSE 4
+            END,
+            s.name ASC
+        LIMIT #{req.size} OFFSET #{req.offset}
+    </select>
+
+    <select id="searchSalesCount">
+        SELECT
+        COUNT(*)
+        FROM sales_user s
+        <if test="req.keyword != null and req.keyword != ''">
+            WHERE s.sgrp_code LIKE CONCAT('%', #{req.keyword}, '%') OR s.name LIKE CONCAT('%', #{req.keyword}, '%')
+        </if>
+    </select>
+
+    <delete id="deleteSalesList">
+        DELETE FROM sales_user
+        WHERE sgrp_code IN
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.sgrp}
+        </foreach>
+    </delete>
+
+    <update id="patchSales">
+        UPDATE sales_user s
+        SET
+            s.name = #{req.name}
+        WHERE s.sgrp_code = #{req.sgrp}
+    </update>
+
+    <update id="initialSalesPassword">
+        UPDATE user_account ua
+        SET
+            ua.password = #{password},
+            ua.is_password_initialized = 0
+        WHERE ua.uid IN
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.sgrp}
+        </foreach>
+        AND role IN (2, 4, 5)
+    </update>
+
+    <select id="getSalesVendors">
+        SELECT
+            v.code AS code,
+            v.name AS name,
+            v.representative AS representative,
+            s.name AS personInChargeName,
+            v.uemail AS uemail,
+            v.contact AS contact
+        FROM vendor v
+        LEFT JOIN sales_user s ON v.manager_id = s.sgrp_code
+        WHERE manager_id = #{req.sgrp}
+    </select>
+
+    <update id="changePassword">
+        UPDATE user_account ua
+        SET
+            ua.password = #{password},
+            ua.is_password_initialized = 1
+        WHERE ua.uid = #{uid}
+    </update>
+
+    <select id="isManageTheVendor">
+        SELECT EXISTS(
+            SELECT 1
+            FROM vendor v
+            WHERE v.code = #{code} AND v.manager_id = #{sgrp}
+        )
+    </select>
+
+    <select id="findSalesUsersBySgrpCodes">
+        SELECT
+            id,
+            sgrp_code AS sgrpCode,
+            name,
+            created_at AS createdAt,
+            updated_at AS updatedAt
+        FROM sales_user
+        WHERE sgrp_code IN
+        <foreach collection="sgrpCodes" item="sgrpCode" open="(" separator="," close=")">
+            #{sgrpCode}
+        </foreach>
+    </select>
+
+    <select id="findVendorsByCodes">
+        SELECT
+            v.id,
+            v.code,
+            v.name,
+            v.manager_id AS managerId,
+            v.representative,
+            v.created_at AS createdAt,
+            v.updated_at AS updatedAt,
+            s.name AS personInChargeName,
+            v.contact,
+            v.uemail,
+            v.type_of_industry AS typeOfIndustry,
+            v.type_of_business AS typeOfBusiness,
+            v.biz_number AS bizNumber,
+            v.city AS city,
+            v.street1 AS street1,
+            v.street2 AS street2
+        FROM vendor v
+        LEFT JOIN sales_user s ON v.manager_id = s.sgrp_code
+        WHERE code IN
+        <foreach collection="codes" item="code" open="(" separator="," close=")">
+            #{code}
+        </foreach>
+    </select>
+
+    <select id="findByUids">
+        SELECT
+            id,
+            uid,
+            password,
+            auth_code AS authCode,
+            auth_code_issued_time AS authCodeIssuedTime,
+            role,
+            created_at AS createdAt,
+            updated_at AS updatedAt,
+            is_password_initialized AS isPasswordInitialized
+        FROM user_account
+        WHERE uid IN
+        <foreach collection="uids" item="uid" open="(" separator="," close=")">
+            #{uid}
+        </foreach>
+    </select>
+
+    <insert id="insertUserAccount">
+        INSERT INTO user_account (
+            uid,
+            password,
+            role,
+            created_at,
+            updated_at,
+            is_password_initialized
+        ) VALUES (
+                     #{uid},
+                     #{password},
+                     #{role},
+                     NOW(),
+                     NOW(),
+                     FALSE
+                 )
+    </insert>
+
+    <insert id="insertSalesUser">
+        INSERT INTO sales_user (
+            sgrp_code,
+            name,
+            created_at,
+            updated_at
+        ) VALUES (
+                     #{sgrpCode},
+                     #{name},
+                     NOW(),
+                     NOW()
+                 )
+    </insert>
+
+    <update id="updateSalesUserName">
+        UPDATE sales_user
+        SET name = #{name},
+            updated_at = NOW()
+        WHERE sgrp_code = #{sgrpCode}
+    </update>
+
+    <update id="updateVendorByCode">
+        UPDATE vendor
+        SET name = #{name},
+            manager_id = #{managerId},
+            representative = #{representative},
+            contact = #{contact},
+            uemail = #{uemail},
+            updated_at = NOW(),
+            type_of_industry = #{typeOfIndustry},
+            type_of_business = #{typeOfBusiness},
+            biz_number = #{bizNumber},
+            city = #{city},
+            street1 = #{street1},
+            street2 = #{street2}
+        WHERE code = #{code}
+    </update>
+
+    <select id="isCorrectCode">
+        SELECT EXISTS(
+            SELECT 1
+            FROM user_account u
+            WHERE u.uid = #{user.uid} AND u.auth_code = #{req.authCode}
+        )
+    </select>
+
+    <select id="isExistVendorHasThisEmail">
+        SELECT EXISTS(
+            SELECT 1
+            FROM user_account u
+            JOIN vendor v ON u.uid = v.code
+            WHERE u.uid = #{code} AND v.uemail = #{uemail}
+        )
+    </select>
+
+</mapper>

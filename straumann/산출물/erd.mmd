@@ -1,0 +1,115 @@
+erDiagram
+    board ||--o{ board_file : "board_id"
+    auth_log {
+        string id "PK"
+        date login_date
+        datetime login_time
+        string uid
+    }
+    balance {
+        string account
+        datetime base_date
+        string id "PK"
+        string xamount_in_local_currency
+    }
+    banner {
+        string connect_address
+        string id "PK"
+        string is_use
+        string original_file_name
+        string url
+    }
+    board {
+        string content
+        datetime created_at
+        string id "PK"
+        string title
+        string view_count
+    }
+    board_file {
+        string board_id "FK"
+        string id "PK"
+        string original_name
+        string url
+    }
+    contract {
+        string code
+        string contract_amount
+        date contract_date
+        string id "PK"
+        string kind_of_package
+        string original_image_name
+        string url
+    }
+    payment_history {
+        string account
+        string amount_in_local_currency
+        datetime document_date
+        string id "PK"
+    }
+    sale_history {
+        datetime created_on
+        string description
+        string id "PK"
+        string material
+        string net_price
+        string net_value
+        string order_quantity
+        string sold_to_party
+    }
+    sales_user {
+        datetime created_at
+        bigint id "PK"
+        string name
+        string sgrp_code
+        datetime updated_at
+    }
+    tax {
+        string base_amount
+        string code
+        string doc_amount
+        string id "PK"
+        date invoice_date
+        string tax_amount
+    }
+    transaction_balance {
+        datetime base_date
+        string code
+        string days_121_150_balance
+        string days_151_180_balance
+        string days_181_210_balance
+        string days_91_120_balance
+        bigint id "PK"
+        string over_211_days_balance
+        string total_balance
+        string within_90_days
+    }
+    user_account {
+        string auth_code
+        datetime auth_code_issued_time
+        datetime created_at
+        bigint id "PK"
+        bool is_password_initialized
+        string password
+        datetime password_code_issued_time
+        int role
+        string uid
+        datetime updated_at
+    }
+    vendor {
+        string biz_number
+        string city
+        string code
+        string contact
+        datetime created_at
+        bigint id "PK"
+        string manager_id
+        string name
+        string representative
+        string street1
+        string street2
+        string type_of_business
+        string type_of_industry
+        string uemail
+        datetime updated_at
+    }

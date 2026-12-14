@@ -1,0 +1,100 @@
+---
+description: "매입(purchase) 도메인 — API·매출입 이력·주문·반품 연동·타모듈 Mapper 진입점 요약 (L1)"
+globs: "hanahearing_backend/**/purchase/**/*.java","hanahearing_backend/**/resources/mapper/purchase/**/*.xml"
+alwaysApply: false
+---
+
+# 매입(purchase) — 로직 요약 (L1)
+
+근거 코드: `com.hanahearing.purchase`, `mapper/purchase/PurchaseMapper.xml`, `mapper/purchase/SalesPurchaseHistoryMapper.xml`.  
+DB 테이블·쿼리별 근거는 [`tables.mdc`](tables.mdc).
+
+프론트 매입 관리 UI는 **`src/page/revenues/management/`** 에서 **`src/api/revenues/management.ts`** (`baseUrl` `api/purchase`)로 호출한다.
+
+---
+
+## 1. 컨트롤러·베이스 경로
+
+| Controller | `@RequestMapping` | Service |
+|------------|-------------------|---------|
+| `PurchaseController` | `/api/purchase` | `PurchaseService` |
+
+---
+
+## 2. REST API 요약 (`PurchaseController`)
+
+| 메서드 | 경로 | 요약 |
+|--------|------|------|
+| POST | `` | 매입 등록 `save` → `PurchaseService.savePurchase` |
+| GET | `/{purchaseId}` | 단건 조회 `getPurchaseInfoById` → `findPurchaseById` |
+| PUT | `/{purchaseId}` | 수정 `update` → `updatePurchase` |
+| PUT | `` | 삭제(소프트) `updateAsDeleted` — **query** `purchaseId` → `deletePurchase` |
+| GET | `/filtered` | 필터 목록·페이징 `findFiltered` — `franchiseId` 필수, `purchaseType`·기간·`page`·`size`·보청기 포함/제외 |
+
+**매입 종류 코드** (`PurchaseType`, `com.hanahearing.domain.enums.PurchaseType`): 1~8은 운영비 성격(인건비~세금·보험), **9 = 상품**. Swagger 설명은 1~8만 나열하지만 API·서비스는 **9(상품)** 도 사용한다(`OrdersService.savePurchase`, 반품 차감 등).
+
+---
+
+## 3. `PurchaseService` 핵심
+
+### 3.1 등록·수정·삭제와 `sales_purchase_history`
+
+- **등록 (`savePurchase`)**: `PurchaseMapper.insert` 후 **`SalesPurchaseHistory`** 1건 `insert` — `ref_table_name = "purchase"`, `ref_table_pk = purchase_id`, `type = 1`, `details` = `PurchaseType.fromCode(...).getLabel()`, 금액·일자·등록자는 요청 기준.
+- **수정 (`updatePurchase`)**: 존재 검증 `findPurchaseInfoById` → `updatePurchase`. 이력은 `findPurchaseHistoryAsRef(purchaseId)` 로 조회 후 `updateHistory` (내용·금액·일자·종류 라벨).
+- **삭제 (`deletePurchase`)**: `updatePurchaseAsDeleted`(`purchase.is_deleted = true`) 후 동일 ref 이력 `updateHistoryAsDeleted`.
+- **예외**: `NO_PURCHASE_DATA`, `NO_PURCHASE_HISTORY_DATA` (`CommonException` / `ExceptionCode`).
+
+### 3.2 필터 목록 (`findFiltered`)
+
+- `PurchaseMapper.findFiltered` / `countFiltered` — 기간·가맹점·선택적 `purchase_type`, **`is_deleted = false`**.
+- 응답 행에 `PurchaseType.fromCode` 로 **`purchaseTypeName`** 세팅; 코드 없으면 `"없음"`, 매핑 실패 시 `"알 수 없음"`.
+- **보청기 포함/제외**: `orders_id` 기준으로 `orders`·`orders_item`·`product` 서브쿼리 — **`category_id = 1`** 이 보청기로 간주된다.
+
+### 3.3 DTO 매핑 (`fromDTO`)
+
+- `created_at` 은 **서버** `LocalDate.now().atStartOfDay()` 로 고정(요청의 발생일과 별개).
+
+---
+
+## 4. `PurchaseMapper` · XML 기타 메서드
+
+| 메서드 | 용도 |
+|--------|------|
+| `deletePurchaseByOrdersId` | **`DELETE FROM purchase`** — 물리 삭제 (`orders_id` 일치). 소프트 삭제 아님. |
+| `findPurchaseIdByOrdersId` | 미삭제 매입 PK 조회 (주문 삭제 시 이력 처리용). |
+
+`PurchaseMapper` 인터페이스의 **`getLastInsertId`** 는 **대응 XML이 없고 호출부도 없음** — 사용 시 Mapper 오류 가능.
+
+---
+
+## 5. 타 모듈 진입점
+
+### 5.1 `OrdersService` (`orders`)
+
+- **`savePurchase`**: 주문 저장 후 자동 매입 — `purchase_type = 9`(상품), `orders_id` 연결, 품목명·금액 집계 후 `PurchaseMapper.insert` + `SalesPurchaseHistoryMapper.insert` (패턴은 `PurchaseService.savePurchase` 와 동일).
+- **`deleteOrders`**: 주문 트리 삭제 전 `findPurchaseIdByOrdersId` → 있으면 **`sales_purchase_history` 소프트 삭제** 후 `deletePurchaseByOrdersId`.
+- **`deletePurchase(ordersId)`**: **`deletePurchaseByOrdersId` 만 호출** — 매입 행 물리 삭제, 이력 정리 없음 (코드 주석: 예외 처리 TODO).
+
+### 5.2 `OrdersScheduler` (`orders/scheduler`)
+
+- 미결제 주문 정리 스케줄(`deleteUselessOrders`): 주문 삭제 순서 안에서 **`purchaseMapper.deletePurchaseByOrdersId`** — 스케줄러 경로에서는 **이력 테이블 별도 처리 없음**(수동 삭제 플로우와 차이).
+
+### 5.3 `ReturnsService` (`returns`)
+
+- **`insertPurchaseAndHistoryForReturn`** (반품 처리 완료 시): 반품 품목 매입가·로열티 합을 **음수 `total_amount`** 로 `purchase` 삽입, `returns_id` 설정, `purchase_type = 상품(9)`; 동시에 `sales_purchase_history` insert.
+- 호출: 반품 처리 흐름 내 (예: 처리 완료 분기에서 `user.getUserId()` / 제조사 처리자 id).
+
+---
+
+## 6. 도메인·DTO 참고
+
+- **매입 종류 정본(백엔드)**: `PurchaseType` (`domain/enums`). `PurchaseTypeEnum` (`purchase/dto`)는 별도 enum — 코드베이스에서는 서비스가 **`PurchaseType`** 을 사용한다.
+
+---
+
+## 7. 프론트 연동 (요약)
+
+| 위치 | 내용 |
+|------|------|
+| `hanahearing_frontend/src/api/revenues/management.ts` | `GET/POST/PUT api/purchase`, `GET .../filtered`, 삭제는 `PUT api/purchase?purchaseId=` |
+| `src/page/revenues/management/` | 목록·등록·수정·삭제·필터 UI |

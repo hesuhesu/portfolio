@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.sms.kakao.alim.mapper.KakaoMessageMapper">
+
+	<select id="getMatch" resultType="com.hanahearing.domain.SmsFranchiseKakaoTemplate">
+		SELECT sms_franchise_kakao_templates_id AS smsFranchiseKakaoTemplateId,
+					 franchise_id             AS franchiseId,
+					 sms_type                 AS smsType,
+					 template_code            AS templateCode,
+					 kakao_send_yn            AS kakaoSendYn
+		FROM sms_franchise_kakao_templates
+		WHERE franchise_id = #{franchiseId}
+			AND sms_type = #{smsType}
+	</select>
+
+	<select id="getMatchListByFranchise" resultType="com.hanahearing.domain.SmsFranchiseKakaoTemplate">
+		SELECT sms_franchise_kakao_templates_id AS smsFranchiseKakaoTemplateId,
+					 franchise_id             AS franchiseId,
+					 sms_type                 AS smsType,
+					 template_code            AS templateCode,
+					 kakao_send_yn            AS kakaoSendYn
+		FROM sms_franchise_kakao_templates
+		WHERE franchise_id = #{franchiseId}
+	</select>
+
+	<insert id="insertMatch" useGeneratedKeys="true" keyProperty="smsFranchiseKakaoTemplateId">
+		INSERT INTO sms_franchise_kakao_templates (franchise_id, sms_type, template_code, kakao_send_yn)
+		VALUES (#{franchiseId}, #{smsType}, #{templateCode}, #{kakaoSendYn})
+	</insert>
+
+	<update id="updateMatch">
+		UPDATE sms_franchise_kakao_templates
+		SET template_code = #{templateCode}
+		WHERE franchise_id = #{franchiseId}
+			AND sms_type = #{smsType}
+	</update>
+
+	<update id="updateKakaoSendYn">
+		UPDATE sms_franchise_kakao_templates
+		SET kakao_send_yn = #{kakaoSendYn}
+		WHERE franchise_id = #{franchiseId}
+			AND sms_type = #{smsType}
+	</update>
+
+	<delete id="deleteMatch">
+		DELETE
+		FROM sms_franchise_kakao_templates
+		WHERE franchise_id = #{franchiseId}
+			AND sms_type = #{smsType}
+	</delete>
+
+</mapper>

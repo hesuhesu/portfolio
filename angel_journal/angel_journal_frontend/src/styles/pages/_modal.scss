@@ -1,0 +1,1743 @@
+@use '../common/variables';
+@use '../common/mixins';
+
+:root {
+  --circle-height: 10.67px;
+  --ciecle-width: 10.69px;
+}
+
+/* 모달 modal */
+.modal_wrap {
+  width: 100%;
+  height: 100%;
+  min-height: 100vh;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.4);
+  @include mixins.flex_center_center;
+  z-index: 1000;
+  animation: 0.25s linear 0s 1 normal none running opacity;
+  .modal_contents {
+    width: 300px;
+    // height: 100%;
+    min-height: 207px;
+    max-height: 95vh;
+    background-color: #fff;
+    border-radius: 16px;
+    border: 1px solid #eee;
+    box-shadow: 4px 4px 4px 0px rgba(0, 0, 0, 0.15);
+    padding: 25px 20px 20px;
+    position: relative;
+    @include mixins.flex_col_center_between;
+    animation: 0.25s linear 0s 1 normal none running modal_animation;
+    overflow: hidden;
+    box-sizing: border-box;
+    &.border_none {
+      border: none;
+      padding: 25px;
+    }
+    .modal_header {
+      width: 100%;
+      h3 {
+        font-weight: 700;
+        font-size: 20px;
+        color: #222;
+      }
+      button.modal_closed {
+        width: 16px;
+        height: 16px;
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        img {
+          object-fit: contain;
+        }
+      }
+      &.modal_header_color {
+        background-color: variables.$primary-color;
+        width: calc(100% + 50px + 2px); // 좌우 border 포함
+        height: calc(100% + 25px + 2px); // 상하 border 포함
+        position: relative;
+        left: calc(-25px - 1px); // left border 두께 포함
+        top: calc(-25px - 1px); // top border 두께 포함
+        padding: 25px;
+        h3 {
+          text-align: center;
+          color: #fff;
+          font-size: 24px;
+        }
+        button.modal_closed {
+          width: 24px;
+          height: 24px;
+        }
+      }
+    }
+    p.modal_text {
+      text-align: center;
+      font-size: 16px;
+      letter-spacing: -0.5px;
+      color: #222;
+      margin: 40px 0;
+      white-space: pre-line;
+      line-height: 140%;
+      word-break: keep-all;
+    }
+
+    p.modal_text.student_batch_skip_modal {
+      margin: 0;
+      text-align: left;
+      white-space: pre; // 탭/공백 정렬을 위해 pre로 유지
+    }
+    .modal_body {
+      flex-grow: 1;
+      width: 100%;
+      height: fit-content;
+      overflow-y: auto;
+      // max-height: 90vh;
+    }
+    .modal_bottom_btns_wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: row;
+      gap: 6px;
+    }
+    .modal_footer {
+      width: 100%;
+      height: fit-content;
+      max-height: 46px;
+    }
+  }
+  &.reusable {
+    .modal_contents {
+      align-items: baseline;
+      .modal_header {
+        padding-bottom: 25px;
+      }
+    }
+  }
+  &.top-pos {
+    align-items: flex-start;
+    .modal_contents {
+      margin-top: 100px;
+      max-height: calc(95vh - 120px);
+    }
+  }
+}
+
+.modal_wrap.modal2 {
+  p {
+    text-align: left !important;
+  }
+}
+
+.student_info_wrap {
+  height: 34px;
+  width: fit-content;
+  input {
+    height: 34px;
+    font-size: 16px;
+    color: #222;
+    &:nth-of-type(1),
+    &:nth-of-type(2) {
+      // padding: 0;
+      padding-left: 9px;
+      padding-right: 9px;
+      width: 40px;
+    }
+    &:nth-of-type(2) {
+      width: 120px;
+    }
+    &:last-of-type {
+      width: 100px;
+      padding: 0;
+      padding-left: 9px;
+      padding-right: 9px;
+      text-align: center;
+    }
+    // &:disabled {
+    //   color: #222;
+    // }
+  }
+  span {
+    font-weight: 700;
+    font-size: 16px;
+    line-height: 160%;
+    color: #000;
+    margin: 0 8px;
+  }
+}
+
+.modal_input {
+  font-size: 14px;
+  padding-left: 10px;
+  &:disabled {
+    color: #222;
+  }
+}
+
+/* 보건실 이용 확인증 등: 읽기 전용 필드 최대 2줄, 초과 시 스크롤 */
+textarea.modal_input_multiline {
+  height: auto !important;
+  max-height: calc(1.4em * 3 + 20px) !important;
+  min-height: 44px !important;
+  line-height: 1.4;
+  padding: 10px !important;
+  overflow-y: auto;
+  resize: none;
+  white-space: pre-wrap;
+  word-break: break-word;
+  box-sizing: border-box;
+
+  &:disabled {
+    color: #222;
+    background-color: #eee;
+  }
+}
+
+.modal_card_contents_wrap {
+  width: 100%;
+  height: fit-content;
+  min-height: 111px;
+  background-color: #f4f4f4;
+  border-radius: 16px;
+  padding: 18px 15px 15px 15px;
+}
+
+.modal_card_contents_wrap2 {
+  width: 100%;
+  // height: 111px;
+  background-color: #f6f6f6;
+  border-radius: 8px;
+  padding: 15px;
+  border: 1px solid #eee;
+  input {
+    height: 34px;
+    &:nth-of-type(1),
+    &:nth-of-type(2) {
+      width: 40px;
+      padding-left: 9px;
+      padding-right: 9px;
+    }
+  }
+  .time_select_wrap {
+    margin-left: 12px;
+    > span {
+      margin: 0px 5px;
+    }
+  }
+  span.card_title {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 30px;
+    color: #222;
+    margin-right: 15px;
+  }
+  span.point {
+    font-size: 16px;
+  }
+  &.pd_14_15 {
+    padding: 14px 15px;
+    height: 50px;
+    @include mixins.flex_row_center;
+  }
+}
+
+.modal_card_contents_wrap3 {
+  width: 100%;
+  height: fit-content;
+  background-color: #f4f4f4;
+  border-radius: 16px;
+  padding: 20px;
+  > span {
+    &.card_title {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 140%;
+      color: #222;
+      margin-bottom: 12px;
+    }
+  }
+  p {
+    font-size: 16px;
+    line-height: 140%;
+    color: #222;
+  }
+}
+
+.modal_card_contents_wrap3 .modal_body {
+  .t-bold {
+    font-size: 16px;
+    color: #000;
+    font-weight: 700;
+  }
+  span.t-bold {
+    line-height: 160%;
+    margin: 0px 8px 0px 10px;
+  }
+  p.t-bold {
+    line-height: 140%;
+    text-align: center;
+    color: #222;
+    &.guide_text {
+      padding-top: 10px;
+      margin-bottom: 40px;
+    }
+  }
+  .date-text {
+    width: 100%;
+    text-align: center;
+    color: #222;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 133%;
+    margin-bottom: 20px;
+  }
+}
+
+p.t-bold {
+  font-size: 16px;
+  color: #000;
+  font-weight: 700;
+  line-height: 140%;
+  text-align: center;
+  color: #222;
+  &.guide_text {
+    padding-top: 10px;
+    margin-bottom: 40px;
+  }
+}
+
+.date-text {
+  width: 100%;
+  text-align: center;
+  color: #222;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 133%;
+  margin-bottom: 20px;
+}
+
+.sign_wrap {
+  align-items: center;
+  color: #222;
+  margin-bottom: 25px;
+  h6 {
+    color: #222;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 133%;
+  }
+  .name {
+    min-width: 59px;
+    text-align: right;
+    color: #222;
+  }
+  span {
+    color: #222;
+  }
+}
+
+.modal_textarea {
+  padding: 15px 10px !important;
+  font-size: 15px !important;
+  line-height: 160% !important;
+  color: #222 !important;
+  min-height: 128px;
+  &:disabled {
+    background-color: #eee;
+  }
+}
+
+/*인체도 모달*/
+
+.humanbody_contents_wrap {
+  background-color: #f2f3f6;
+  border-radius: 8px;
+  width: 100%;
+  height: 862px;
+  // height: 850px;
+  @include mixins.flex_center_center;
+  gap: 193.3px;
+  position: relative;
+  button.selected_btn {
+    width: 80px;
+    height: 27px;
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 100%;
+    border-radius: 50px;
+    position: absolute;
+    &::before {
+      content: '';
+      width: 10.5px;
+      height: 7.5px;
+      display: inline-block;
+      background: url('/assets/icons/selected_btn_icon.svg') no-repeat center;
+      margin-right: 6px;
+    }
+    &:first-of-type {
+      top: 20px;
+      left: 20px;
+    }
+    &:last-of-type {
+      bottom: 20px;
+      right: 20px;
+    }
+  }
+  .humanbody_front {
+    width: 272.05px;
+    min-width: 272.05px;
+    height: 769.74px;
+    min-height: 769.74px;
+    background: url('/assets/images/body_front.svg') no-repeat center;
+    position: relative;
+    .humanbody_front_arrow {
+      width: 147.5px;
+      height: 90px;
+      background: url('/assets/images/body_front_arrow.svg') no-repeat center;
+      position: absolute;
+      top: 17.5px;
+      left: 87px;
+    }
+    .humanbody_front_arrow2 {
+      width: 48.5px;
+      height: 1px;
+      background: url('/assets/images/body_front_arrow2.svg') no-repeat center;
+      position: absolute;
+      top: 411.5px;
+      right: 242.55px;
+    }
+    .face_area {
+      position: absolute;
+      width: 85px;
+      height: 90px;
+      display: inline-block;
+      cursor: pointer;
+      top: 30.49px;
+      left: 107px;
+      background-color: transparent;
+      border-radius: 50%;
+    }
+    .finger_area {
+      position: absolute;
+      width: 45px;
+      height: 30px;
+      display: inline-block;
+      cursor: pointer;
+      top: 423px;
+      left: 0.25px;
+      // background-color: #00000038;
+      background-color: transparent;
+      border-radius: 50%;
+    }
+    button {
+      &.front {
+        .circle {
+          width: 10.69px;
+          min-width: 10.69px;
+          height: 10.67px;
+          min-height: 10.67px;
+          background-color: #ee5454;
+          border-radius: 50%;
+          position: absolute;
+          z-index: 3;
+        }
+        > span {
+          font-weight: 500;
+          font-size: 12px;
+          color: #222;
+          position: absolute;
+        }
+        &:hover,
+        &:active,
+        &.active {
+          .circle {
+            background-color: variables.$primary-color;
+            // border: 4px solid #000;
+            outline: 4px solid rgba(24, 175, 186, 0.2);
+          }
+          > span {
+            font-weight: 700;
+          }
+        }
+        /* 앞면 머리 */
+        &.f-h1 {
+          .circle {
+            top: 0.36px;
+            right: 117.1px;
+          }
+          > span {
+            top: calc(-1 * (var(--circle-height) + 6.39px));
+            left: 128px;
+          }
+        }
+        &.f-h2 {
+          .circle {
+            top: 30.49px;
+            right: 117.1px;
+          }
+          > span {
+            top: 11px;
+            left: 62px;
+          }
+        }
+        &.f-h3 {
+          .circle {
+            top: 44px;
+            left: 121.01px;
+          }
+          > span {
+            top: 31px;
+            left: 62px;
+          }
+        }
+        &.f-h4 {
+          .circle {
+            top: 51.77px;
+            left: 101.35px;
+          }
+          > span {
+            top: 50px;
+            left: 87px;
+          }
+        }
+        &.f-h5 {
+          .circle {
+            top: 54.85px;
+            right: 93.6px;
+          }
+          > span {
+            top: 36px;
+            right: 20.05px;
+          }
+        }
+        &.f-h6 {
+          .circle {
+            top: 61.16px;
+            right: 117.6px;
+          }
+          > span {
+            top: 60px;
+            left: 72px;
+          }
+        }
+        &.f-h7 {
+          .circle {
+            top: 68.33px;
+            right: 96.32px;
+          }
+          > span {
+            top: 67px;
+            right: 20.05px;
+          }
+        }
+        &.f-h8 {
+          .circle {
+            top: 73.73px;
+            right: 117.6px;
+          }
+          > span {
+            top: 80px;
+            left: 62px;
+          }
+        }
+        &.f-h9 {
+          .circle {
+            top: 80.74px;
+            right: 103.63px;
+          }
+          > span {
+            top: 92px;
+            right: 20.05px;
+          }
+        }
+        &.f-h10 {
+          .circle {
+            top: 87.64px;
+            right: 116.6px;
+          }
+          > span {
+            top: 99px;
+            left: 62px;
+          }
+        }
+        &.f-h11 {
+          .circle {
+            top: 101.7px;
+            right: 117.16px;
+          }
+          > span {
+            top: 115px;
+            left: 143px;
+          }
+        }
+        &.f-h12 {
+          .circle {
+            top: 107.82px;
+            right: 101.72px;
+          }
+          > span {
+            top: 107px;
+            right: 84.05px;
+          }
+        }
+        /* 앞면 몸통 */
+        &.f-b1 {
+          .circle {
+            top: 131.03px;
+            left: 114.23px;
+          }
+          > span {
+            top: 145px;
+            left: 108px;
+          }
+        }
+        &.f-b2 {
+          .circle {
+            top: 133.24px;
+            right: 50.26px;
+          }
+          > span {
+            top: 117px;
+            right: 46.05px;
+          }
+        }
+        &.f-b3 {
+          .circle {
+            top: 158.79px;
+            left: 55.98px;
+          }
+          > span {
+            top: 148px;
+            left: 5px;
+          }
+        }
+        &.f-b3-2 {
+          .circle {
+            top: 158.79px;
+            left: 230px;
+          }
+          > span {
+            top: 148px;
+            left: 245px;
+          }
+        }
+        &.f-b4-1 {
+          .circle {
+            top: 190px;
+            left: 71px;
+          }
+          > span {
+            top: 188px;
+            left: 30px;
+          }
+        }
+        &.f-b4 {
+          .circle {
+            top: 178.87px;
+            right: 76.6px;
+          }
+          > span {
+            top: 195px;
+            right: 72.05px;
+          }
+        }
+        &.f-b4-2 {
+          .circle {
+            top: 190px;
+            left: 217px;
+          }
+          > span {
+            top: 189px;
+            right: 2.05px;
+          }
+        }
+        &.f-b5 {
+          .circle {
+            top: 215.22px;
+            left: 55.98px;
+          }
+          > span {
+            top: 230px;
+            left: 49px;
+          }
+        }
+        &.f-b5-2 {
+          .circle {
+            top: 215.22px;
+            left: 235.57px;
+          }
+          > span {
+            top: 230px;
+            left: 230px;
+          }
+        }
+        &.f-b6 {
+          .circle {
+            top: 225.88px;
+            right: 118.85px;
+          }
+          > span {
+            top: 242px;
+            left: 137px;
+          }
+        }
+        &.f-b7 {
+          .circle {
+            top: 250.22px;
+            left: 50.29px;
+          }
+          > span {
+            top: 265px;
+            left: 46.05px;
+          }
+        }
+        &.f-b7-2 {
+          .circle {
+            top: 250.22px;
+            right: 26.29px;
+          }
+          > span {
+            top: 265px;
+            right: 22.05px;
+          }
+        }
+        &.f-b8 {
+          .circle {
+            top: 246.69px;
+            right: 145.1px;
+          }
+          > span {
+            top: 263px;
+            left: 104px;
+          }
+        }
+        &.f-b9 {
+          .circle {
+            top: 297.62px;
+            left: 41.57px;
+          }
+          > span {
+            top: 314px;
+            left: 35px;
+          }
+        }
+        &.f-b9-2 {
+          .circle {
+            top: 297.62px;
+            left: 240.57px;
+          }
+          > span {
+            top: 314px;
+            left: 235px;
+          }
+        }
+        &.f-b10 {
+          .circle {
+            top: 281.46px;
+            left: 103.51px;
+          }
+          > span {
+            top: 297px;
+            left: 87px;
+          }
+        }
+        &.f-b11 {
+          .circle {
+            top: 281.46px;
+            right: 77.82px;
+          }
+          > span {
+            top: 296px;
+            right: 63.05px;
+          }
+        }
+        &.f-b12 {
+          .circle {
+            top: 309.54px;
+            right: 118.85px;
+          }
+          > span {
+            top: 325px;
+            right: 115.05px;
+          }
+        }
+        &.f-b13 {
+          .circle {
+            top: 329.34px;
+            left: 103.51px;
+          }
+          > span {
+            top: 347px;
+            left: 88px;
+          }
+        }
+        &.f-b14 {
+          .circle {
+            top: 329.34px;
+            right: 77.82px;
+          }
+          > span {
+            top: 346px;
+            right: 62.05px;
+          }
+        }
+        &.f-b15 {
+          .circle {
+            top: 373.11px;
+            left: 29.97px;
+          }
+          > span {
+            top: 369px;
+            right: 255.05px;
+          }
+        }
+        &.f-b16 {
+          .circle {
+            top: 380.97px;
+            left: 95.85px;
+          }
+          > span {
+            top: 397px;
+            left: 90px;
+          }
+        }
+        &.f-b17 {
+          .circle {
+            top: 364.25px;
+            right: 10.22px;
+          }
+          > span {
+            top: 363px;
+            left: 277px;
+          }
+        }
+        &.f-b18 {
+          .circle {
+            top: 405.61px;
+            left: 24.63px;
+          }
+          > span {
+            top: 405px;
+            right: 297.05px;
+          }
+        }
+        &.f-b18-2 {
+          .circle {
+            top: 405.61px;
+            left: 250px;
+          }
+          > span {
+            top: 405px;
+            left: 270px;
+          }
+        }
+        &.f-b19 {
+          .circle {
+            top: 418.65px;
+            right: 116.13px;
+          }
+          > span {
+            top: 417px;
+            right: 76.05px;
+          }
+        }
+        &.f-b20 {
+          .circle {
+            top: 440.92px;
+            left: 0.25px;
+          }
+          > span {
+            top: 459px;
+            right: 254.05px;
+          }
+        }
+        &.f-b21 {
+          .circle {
+            top: 443.51px;
+            right: 16.54px;
+          }
+          > span {
+            top: 458px;
+            left: 258px;
+          }
+        }
+        /* 앞면 다리 */
+        &.f-l1 {
+          .circle {
+            top: 494.63px;
+            left: 90.73px;
+          }
+          > span {
+            top: 511px;
+            left: 79px;
+          }
+        }
+        &.f-l1-2 {
+          .circle {
+            top: 494.63px;
+            left: 190px;
+          }
+          > span {
+            top: 511px;
+            left: 170px;
+          }
+        }
+        &.f-l2 {
+          .circle {
+            top: 549.69px;
+            left: 76.91px;
+          }
+          > span {
+            top: 566px;
+            left: 71px;
+          }
+        }
+        &.f-l2-2 {
+          .circle {
+            top: 549.69px;
+            left: 205.91px;
+          }
+          > span {
+            top: 566px;
+            left: 200px;
+          }
+        }
+        &.f-l3 {
+          .circle {
+            top: 613.63px;
+            left: 82.97px;
+          }
+          > span {
+            top: 630px;
+            left: 77px;
+          }
+        }
+        &.f-l3-2 {
+          .circle {
+            top: 613.63px;
+            left: 205.97px;
+          }
+          > span {
+            top: 630px;
+            left: 200px;
+          }
+        }
+        &.f-l4 {
+          .circle {
+            top: 706.29px;
+            left: 75.77px;
+          }
+          > span {
+            top: 723px;
+            left: 61px;
+          }
+        }
+        &.f-l5 {
+          .circle {
+            top: 724px;
+            right: 47.05px;
+          }
+          > span {
+            top: 723px;
+            left: 248px;
+          }
+        }
+        &.f-l6 {
+          .circle {
+            top: 749.66px;
+            left: 60.6px;
+          }
+          > span {
+            top: 776px;
+            left: 49px;
+          }
+        }
+        &.f-l7 {
+          .circle {
+            top: 762.89px;
+            right: 55.22px;
+          }
+          > span {
+            top: 780px;
+            left: 200px;
+          }
+        }
+      }
+    }
+  }
+  .humanbody_back {
+    width: 298.19px;
+    min-width: 298.19px;
+    height: 759.79px;
+    min-height: 759.79px;
+    background: url('/assets/images/body_back.svg') no-repeat center;
+    position: relative;
+    .humanbody_back_arrow {
+      width: 71.5px;
+      height: 38px;
+      background: url('/assets/images/body_back_arrow.svg') no-repeat center;
+      position: absolute;
+      top: 2.17px;
+      left: 131.15px;
+    }
+    button {
+      &.back {
+        .circle {
+          width: 10.69px;
+          min-width: 10.69px;
+          height: 10.67px;
+          min-height: 10.67px;
+          background-color: #ee5454;
+          border-radius: 50%;
+          position: absolute;
+          z-index: 3;
+        }
+        > span {
+          font-weight: 500;
+          font-size: 12px;
+          color: #222;
+          position: absolute;
+        }
+        &:hover,
+        &:active,
+        &.active {
+          .circle {
+            background-color: variables.$primary-color;
+            outline: 4px solid rgba(24, 175, 186, 0.2);
+          }
+          > span {
+            font-weight: 700;
+          }
+        }
+        &.b-1 {
+          .circle {
+            bottom: 753.11px;
+            left: 124.65px;
+          }
+          > span {
+            top: 7.67px;
+            right: 56.54px;
+          }
+        }
+        &.b-2 {
+          .circle {
+            top: 34.67px;
+            left: 131.65px;
+          }
+          > span {
+            top: 32.67px;
+            right: 46.54px;
+          }
+        }
+        &.b-3 {
+          .circle {
+            top: 104.67px;
+            right: 149.54px;
+          }
+          > span {
+            top: 103.67px;
+            right: 114.54px;
+          }
+        }
+        &.b-4 {
+          .circle {
+            top: 151.67px;
+            left: 42.65px;
+          }
+          > span {
+            top: 139.67px;
+            right: 269.54px;
+          }
+        }
+        &.b-4-2 {
+          .circle {
+            top: 151.67px;
+            left: 210.65px;
+          }
+          > span {
+            top: 139.67px;
+            right: 20.54px;
+          }
+        }
+        &.b-5 {
+          .circle {
+            top: 209.67px;
+            right: 139.54px;
+          }
+          > span {
+            top: 226.67px;
+            right: 139.54px;
+          }
+        }
+        &.b-6 {
+          .circle {
+            top: 288.67px;
+            left: 29.65px;
+          }
+          > span {
+            top: 306.67px;
+            left: 16.65px;
+          }
+        }
+        &.b-6-2 {
+          .circle {
+            top: 288.67px;
+            left: 235.65px;
+          }
+          > span {
+            top: 306.67px;
+            left: 222.65px;
+          }
+        }
+        &.b-7 {
+          .circle {
+            top: 294.67px;
+            right: 123.54px;
+          }
+          > span {
+            top: 311.67px;
+            right: 117.54px;
+          }
+        }
+        &.b-8 {
+          .circle {
+            top: 394.67px;
+            right: 120.54px;
+          }
+          > span {
+            top: 410.67px;
+            right: 110.54px;
+          }
+        }
+        &.b-9 {
+          .circle {
+            top: 394.67px;
+            right: 25.54px;
+          }
+          > span {
+            top: 397.67px;
+            right: 49.54px;
+          }
+        }
+        &.b-10 {
+          .circle {
+            bottom: 260.11px;
+            left: 70.65px;
+          }
+          > span {
+            bottom: 255.79px;
+            left: 20px;
+          }
+        }
+        &.b-10-2 {
+          .circle {
+            bottom: 260.11px;
+            left: 190.65px;
+          }
+          > span {
+            bottom: 255.79px;
+            left: 210px;
+          }
+        }
+        &.b-11 {
+          .circle {
+            top: 525px;
+            left: 195px;
+          }
+          > span {
+            top: 524px;
+            left: 217px;
+          }
+        }
+        &.b-11-2 {
+          .circle {
+            top: 525px;
+            left: 70px;
+          }
+          > span {
+            top: 524px;
+            left: 30px;
+          }
+        }
+        &.b-12 {
+          .circle {
+            top: 558px;
+            left: 59px;
+          }
+          > span {
+            top: 576px;
+            left: 53px;
+          }
+        }
+        &.b-12-2 {
+          .circle {
+            top: 558px;
+            left: 199px;
+          }
+          > span {
+            top: 576px;
+            left: 193px;
+          }
+        }
+        &.b-13 {
+          .circle {
+            top: 611px;
+            left: 57px;
+          }
+          > span {
+            top: 633px;
+            left: 40px;
+          }
+        }
+        &.b-13-2 {
+          .circle {
+            top: 611px;
+            left: 197px;
+          }
+          > span {
+            top: 633px;
+            left: 180px;
+          }
+        }
+        &.b-14 {
+          .circle {
+            top: 687px;
+            left: 220px;
+          }
+          > span {
+            top: 688.55px;
+            left: 153px;
+          }
+        }
+        &.b-15 {
+          .circle {
+            bottom: 10.79px;
+            left: 38px;
+          }
+          > span {
+            bottom: 8.79px;
+            right: 276.19px;
+          }
+        }
+        &.b-16 {
+          .circle {
+            bottom: 18.79px;
+            right: 41.19px;
+          }
+          > span {
+            top: 751px;
+            right: 31.19px;
+          }
+        }
+        &.b-17 {
+          .circle {
+            top: 60px;
+            left: 90px;
+          }
+          > span {
+            top: 60px;
+            left: 60px;
+          }
+        }
+        &.b-18 {
+          .circle {
+            top: 270px;
+            left: 70px;
+          }
+          > span {
+            top: 290px;
+            left: 55px;
+          }
+        }
+        &.b-19 {
+          .circle {
+            bottom: 35px;
+            left: 38px;
+          }
+          > span {
+            bottom: 33px;
+            right: 276.19px;
+          }
+        }
+        &.b-20 {
+          .circle {
+            top: 405.61px;
+            left: 20.63px;
+          }
+          > span {
+            top: 380px;
+            right: 250.05px;
+          }
+        }
+      }
+    }
+  }
+}
+
+.humanbody_detail_btns_popup_wrap {
+  position: absolute;
+  width: fit-content;
+  min-width: 146px;
+  height: fit-content;
+  border-radius: 8px;
+  background-color: #fff;
+  overflow: hidden;
+  z-index: 9999;
+  header.humanbody_popup_header {
+    width: 100%;
+    height: 38px;
+    background-color: #348ad0;
+    @include mixins.flex_row_center_between;
+    padding: 9px 10px 9px 15px;
+    h3 {
+      font-weight: 700;
+      font-size: 16px;
+      color: #fff;
+      text-align: left;
+    }
+  }
+  .humanbody_popup_body {
+    padding: 5px;
+    .body_sec_btns_group {
+      width: 100%;
+      height: 35px;
+      border-radius: 8px;
+      border: 1px solid #eee;
+      @include mixins.flex_row_center_between;
+      overflow: hidden;
+      > button {
+        width: 40px;
+        height: 100%;
+        background-color: #ebeef0;
+        font-size: 15px;
+        color: #222;
+        text-align: center;
+        &.active {
+          background-color: variables.$primary-color;
+          color: #fff;
+        }
+      }
+      > p {
+        flex-grow: 1;
+        height: 100%;
+        text-align: center;
+        font-size: 15px;
+        font-weight: 500;
+        color: #000;
+        @include mixins.flex_center_center;
+      }
+    }
+    button.humanbody_face_btn {
+      width: 65px;
+      height: 35px;
+      background-color: #ebeef0;
+      border-radius: 8px;
+      font-size: 15px;
+      color: #222222;
+      &.active {
+        background-color: variables.$primary-color;
+        color: #fff;
+      }
+    }
+    .face_btns_wrap {
+      .body_sec_btns_group {
+        width: 106px;
+        > button {
+          width: 30px;
+          background-color: #fff;
+          &.active {
+            background-color: variables.$primary-color;
+            color: #fff;
+          }
+        }
+        > p {
+          background-color: #ebeef0;
+        }
+      }
+      button.humanbody_face_btn {
+        width: 100%;
+      }
+    }
+  }
+  &.bodypart1 {
+    right: 244.05px;
+    bottom: -14px;
+  }
+  &.bodypart2 {
+    left: 268px;
+    bottom: -13px;
+  }
+  &.bodypart3 {
+    left: 268px;
+    bottom: 560px;
+  }
+  &.bodypart4 {
+    right: 244.05px;
+    bottom: 40px;
+  }
+  &.bodypart5 {
+    left: calc(100% + 23.95px);
+    bottom: 129px;
+  }
+  &.bodypart6 {
+    left: 268px;
+    bottom: 560px;
+  }
+  &.bodypart7 {
+    left: 300px;
+    bottom: 600px;
+  }
+  &.bodypart8 {
+    left: 310px;
+    bottom: 380px;
+  }
+  &.bodypart9 {
+    left: 290px;
+    bottom: 40px;
+  }
+}
+
+/* 구강치아 모달 */
+.tooth_contents_wrap {
+  background-color: #f2f3f6;
+  border-radius: 8px;
+  width: 100%;
+  height: 390px;
+  position: relative;
+  padding: 20px;
+  display: flex;
+  flex-direction: row;
+  button.selected_btn {
+    width: 80px;
+    height: 27px;
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 100%;
+    border-radius: 50px;
+    position: absolute;
+    &::before {
+      content: '';
+      width: 10.5px;
+      height: 7.5px;
+      display: inline-block;
+      background: url('/assets/icons/selected_btn_icon.svg') no-repeat center;
+      margin-right: 6px;
+    }
+    &:first-of-type {
+      top: 20px;
+      left: 20px;
+    }
+    &:last-of-type {
+      bottom: 20px;
+      right: 20px;
+    }
+  }
+  .part_title_wrap {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-top: 83px;
+    margin-right: 39px;
+    span {
+      width: 56px;
+      height: 31px;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 15px;
+      color: #fff;
+      @include mixins.flex_center_center;
+      &.top_tooth {
+        background-color: #348ad0;
+      }
+      &.bottom_tooth {
+        background-color: #ee5454;
+      }
+    }
+  }
+  .tooth_sec {
+    width: 265.52px;
+    min-width: 265.52px;
+    height: 350px;
+    min-height: 350px;
+    background: url('/assets/images/tooth.svg') no-repeat center;
+    position: relative;
+    .part_name_wrap {
+      @include mixins.flex_col_center;
+      position: absolute;
+      top: 29px;
+      left: 50%;
+      transform: translateX(-50%);
+      span {
+        font-size: 10px;
+        letter-spacing: -5%;
+        color: #666;
+        text-align: center;
+        line-height: 20px;
+        &.t-n7 {
+          margin-top: 14.77px;
+          margin-bottom: 15px;
+          line-height: 10px;
+        }
+        &.active {
+          font-weight: 700;
+          color: #222;
+        }
+      }
+    }
+    button.tooth_selected_btn {
+      width: 20px;
+      height: 20px;
+      position: absolute;
+      cursor: pointer;
+      // background-color: #000;
+      @include mixins.flex_center_center;
+      .circle {
+        width: 12.07px;
+        height: 12.07px;
+        border-radius: 50%;
+        background: rgba(238, 84, 84, 0.8);
+        outline: 4.83px solid rgba(238, 84, 84, 0.2);
+        opacity: 0;
+      }
+      /* 상악 */
+      &.t-t18 {
+        top: 142.25px;
+        left: 10.79px;
+      }
+      &.t-t17 {
+        top: 109.62px;
+        left: 21.21px;
+      }
+      &.t-t16 {
+        top: 80.91px;
+        left: 32.95px;
+      }
+      &.t-t15 {
+        top: 56.12px;
+        left: 47.26px;
+      }
+      &.t-t14 {
+        top: 33.93px;
+        left: 61.61px;
+      }
+      &.t-t13 {
+        top: 18.27px;
+        left: 77.23px;
+      }
+      &.t-t12 {
+        top: 7.83px;
+        left: 94.19px;
+      }
+      &.t-t11 {
+        top: 2.61px;
+        left: 116.3px;
+      }
+      &.t-t21 {
+        top: 2.61px;
+        right: 114px;
+      }
+      &.t-t22 {
+        top: 7.83px;
+        right: 91.87px;
+      }
+      &.t-t23 {
+        top: 18.27px;
+        right: 74.93px;
+      }
+      &.t-t24 {
+        top: 33.93px;
+        right: 60.58px;
+      }
+      &.t-t25 {
+        top: 56.12px;
+        right: 46.27px;
+      }
+      &.t-t26 {
+        top: 80.91px;
+        right: 31.92px;
+      }
+      &.t-t27 {
+        top: 109.62px;
+        right: 20.2px;
+      }
+      &.t-t28 {
+        top: 142.25px;
+        right: 9.78px;
+      }
+
+      /* 하악*/
+      &.t-b48 {
+        bottom: 139.89px;
+        left: 13.4px;
+      }
+      &.t-b47 {
+        bottom: 108.57px;
+        left: 23.82px;
+      }
+      &.t-b46 {
+        bottom: 79.86px;
+        left: 36.84px;
+      }
+      &.t-b45 {
+        bottom: 55.07px;
+        left: 49.87px;
+      }
+      &.t-b44 {
+        bottom: 32.88px;
+        left: 64.21px;
+      }
+      &.t-b43 {
+        bottom: 17.22px;
+        left: 78.53px;
+      }
+      &.t-b42 {
+        bottom: 5.48px;
+        left: 95.47px;
+      }
+      &.t-b41 {
+        bottom: 0.25px;
+        left: 117.64px;
+      }
+      &.t-b31 {
+        bottom: 0.25px;
+        right: 112.69px;
+      }
+      &.t-b32 {
+        bottom: 5.48px;
+        right: 91.87px;
+      }
+      &.t-b33 {
+        bottom: 17.22px;
+        right: 73.62px;
+      }
+      &.t-b34 {
+        bottom: 32.88px;
+        right: 59.27px;
+      }
+      &.t-b35 {
+        bottom: 55.07px;
+        right: 47.55px;
+      }
+      &.t-b36 {
+        bottom: 79.86px;
+        right: 31.92px;
+      }
+      &.t-b37 {
+        bottom: 108.57px;
+        right: 18.9px;
+      }
+      &.t-b38 {
+        bottom: 139.89px;
+        right: 9.77px;
+      }
+
+      &.active {
+        .circle {
+          opacity: 1;
+        }
+      }
+    }
+  }
+}
+
+/* 기본자료 -> 학생/요보호자 등록 모달 */
+.grade_input_grid_wrap {
+  // width: 100%;
+  width: fit-content;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px 18px;
+  .input_group {
+    width: fit-content;
+    margin-bottom: 0px;
+  }
+}
+
+.modal_num {
+  display: inline-block;
+  min-width: 100px;
+}
+
+/* 학생등록 가이드 스타일 */
+.student_guide_container {
+  background: linear-gradient(135deg, #f0f9f0 0%, #e8f5e8 100%);
+  border: 1px solid #c8e6c9;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+
+  .guide_title {
+    margin-bottom: 15px;
+    
+    .card_title {
+      color: #2e7d32;
+      font-weight: bold;
+    }
+  }
+
+  .guide_content {
+    line-height: 1.8;
+
+    .guide_step {
+      display: flex;
+      align-items: center;
+      margin-bottom: 12px;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+
+      .step_number {
+        background: #4caf50;
+        color: white;
+        border-radius: 50%;
+        width: 24px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: bold;
+        margin-right: 12px;
+        flex-shrink: 0;
+      }
+
+      .step_text {
+        .highlight {
+          color: #388e3c;
+          font-weight: bold;
+        }
+      }
+    }
+  }
+}
+
+/* 검색/집계 그래프 차트 모달 */
+.modal_chart_wrap {
+  background-color: #f2f3f6;
+  border-radius: 8px;
+  height: fit-content;
+  // width: fit-content;
+  @include mixins.flex_center_center;
+  &.type1 {
+    padding: 60px;
+    max-width: 598px;
+  }
+  &.type2 {
+    padding: 45px 110px;
+    max-width: 1120px;
+    // width: 1120px;
+  }
+  &.type3 {
+    padding: 44px 60px;
+    max-width: 1628px;
+    overflow-x: auto;
+    // align-items: flex-start;
+    justify-content: flex-start;
+  }
+}

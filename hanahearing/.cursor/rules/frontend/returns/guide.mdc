@@ -1,0 +1,88 @@
+---
+description: "반품 화면 — returns/management·create·상세; api/returns; 예치금 화면에서 상세 훅 재사용"
+globs: "hanahearing_frontend/src/page/returns/**/*.tsx","hanahearing_frontend/src/page/returns/**/*.ts","hanahearing_frontend/src/api/returns/**/*.ts"
+alwaysApply: false
+---
+
+# returns — 프론트엔드 가이드
+
+**엔트리**: `RouterConfig.tsx` — `PrivateLayout` 하위 `returns/*` → `page/returns/Returns.tsx`.  
+**백엔드**: [`backend/returns/guide.mdc`](../../backend/returns/guide.mdc) — `/api/returns`·상태·재고·거래명세·매입·판매·제조사 연계.
+
+**교차**: 예치금 조회에서 **환불(REFUND)** 행 선택 시 반품 상세와 동일 DTO를 쓰기 위해 `useGetReturnsDetail`·`ReturnsDetailMapType` 을 재사용한다 — [`frontend/deposit/guide.mdc`](../deposit/guide.mdc).
+
+---
+
+## 1. 라우트
+
+| 앱 경로                  | 컴포넌트                   | 용도                                         |
+| ------------------------ | -------------------------- | -------------------------------------------- |
+| `returns/management`     | `list/ReturnsList.tsx`     | 필터·목록·본부 일괄 승인/거절·가맹 등록 버튼 |
+| `returns/management/:id` | `detail/ReturnsDetail.tsx` | 상세·행 단위 상태 버튼(역할별)               |
+| `returns/create`         | `create/ReturnsCreate.tsx` | 가맹 반품 등록·재고 모달·`insertReturns`     |
+| `*`                      | `not_found`                | —                                            |
+
+---
+
+## 2. 메뉴·라우트 가드
+
+- `menuList.ts`: 본부 `menuItems`·가맹 `menuItems2` 모두 **`${URL}/returns/management`** — 라벨 **반품관리**, `activeUrls`: `returns/create`, `returns/management`.
+- `routeAccess`(메뉴·prefix 수집): 허용 prefix에 `returns/management` 포함 → **`returns/management/:id`** 는 하위 경로로 통과(`pathMatchesPrefix`).
+
+---
+
+## 3. API 모듈 (`src/api/returns/index.ts`)
+
+`baseUrl` 문자열 **`api/returns`** (axios `baseApi` 기준).
+
+| 함수                     | HTTP | 경로             | 용도                                   |
+| ------------------------ | ---- | ---------------- | -------------------------------------- |
+| `insertReturnsApi`       | POST | ``               | 등록                                   |
+| `getReturnsListApi`      | GET  | ``               | 목록·쿼리 `ReturnsListSearchParamType` |
+| `getReturnsDetailApi`    | GET  | `/:id`           | 상세                                   |
+| `updateReturnsStatusApi` | PUT  | `/status`        | `returnsIdList`·`newStatus`            |
+| `getReturnsInventoryApi` | GET  | `/inventory/:id` | 등록 화면 재고 스냅샷(인벤토리 id)     |
+
+---
+
+## 4. 목록 (`ReturnsList` · `useGetReturnsList`)
+
+- `useDynamicSearchParams` + `useFranchiseIdForFilter` — 가맹 ID 세팅 후 **기간 미입력이면 6개월~오늘**(`useEffect`)으로 채우고 조회.
+- `useGetReturnsList`: `useEffectiveFranchiseId(param.franchiseId)`로 API 파라미터 보정 · **`enabled: !!franchiseId && franchiseId !== 'null'`**.
+- `PaginationMain` + `searchParamsNavigation('returns/management', …)` 페이지 이동.
+- **본부 `jwt.role === '1'`**: 체크박스(상태 **대기**만)·일괄 **반품 승인(1)**·**반품 거절(2)**.
+- **가맹 `role` 2·3**: **반품 등록** 버튼만(목록 우하단). 상세의 일괄 UI 없음.
+- `role === '3'`: 수량·금액 컬럼 숨김.
+
+---
+
+## 5. 상세 (`ReturnsDetail`)
+
+- `useParams` → `useGetReturnsDetail(Number(id), goBack)` — `param === 0` 이면 쿼리 비활성.
+- 상세 로드 후 `franchiseIdAtom` 에 `detail.franchiseId` 동기화(헤더 가맹 표시).
+- **`detail/features/List.tsx` 하단 버튼(역할)**
+  - **role 1(본부)**: `대기` → 승인(1)·거절(2); `승인` → 승인 취소(5)·처리 완료(3).
+  - **role 2**: `대기`만 **반품취소(4)**.
+- `useUpdateReturnsStatus` 성공 시 `getReturnsDetail`·`getReturnsList` 무효화.
+
+---
+
+## 6. 등록 (`ReturnsCreate`)
+
+- `franchiseIdAtom`·`franchiseNameAtom` 으로 센터·`returnsType` 기본 **`N`**(일반).
+- `InventorySelectInner` **`atReturns`** — 선택 후 `getReturnsInventoryApi` 등으로 라인 구성 · `useInsertReturns` → 등록 후 네비.
+- **보청기 외 반품 허용** — 카테고리 제한 없음. 시리얼은 **보청기만** 필수(`returnsInventorySelect.ts`).
+
+---
+
+## 7. 타입·칩
+
+- `page/returns/interface/index.ts` — zod 스키마(목록 검색·목록 행·상세·품목·상태 변경).
+- `ReturnsTypeChip` / `ReturnsStatusChip` — 목록·상세에서 문자열 상태·유형 표시.
+
+---
+
+## 8. 예치금에서의 재사용
+
+- `page/deposit/.../DepositSearch*.tsx`: `selectedData`가 REFUND 일 때 `useGetReturnsDetail(returnsId)` 호출.
+- `ListDetailRefund.tsx`: `ReturnsDetailMapType` · `returnsDetailItemList` 만 표시.

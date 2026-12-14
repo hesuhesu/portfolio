@@ -1,0 +1,36 @@
+---
+description: "수리 모듈에서 참조하는 DB 테이블 목록"
+globs: "hanahearing_backend/**/repair/**/*.java","hanahearing_backend/**/resources/mapper/repair/**/*.xml"
+alwaysApply: false
+---
+
+# 수리 — 테이블 참조
+
+본 모듈의 Mapper XML에서 참조하는 DB 테이블 목록입니다. (모듈 내 영향 범위 파악용)
+
+## 테이블 목록
+
+| 테이블명 | 참조 위치 | 용도(한 줄) |
+|----------|-----------|-------------|
+| repair | RepairMapper.xml (`getRepairForCustomerMiddleCard`, `getRepairListFragment`, `getRepairDetail`, `insertRepair`, `updateRepair`, `updateRepairPaymentInfo`, `updateRepairCancelInfo`, `updateRepairReceipt`, `updateRepairDeliver` 등) | 수리 마스터·증상·결제금액·접수/인도 상태 |
+| customer | RepairMapper.xml (JOIN) | 고객명·생년 등 |
+| customer_phone_number | RepairMapper.xml (`getRepairDetail`) | 기본 연락처(`default_flag`) |
+| "user" | RepairMapper.xml (JOIN) | 담당자명·연락처 |
+| franchise | RepairMapper.xml (JOIN) | 가맹점명 |
+| customer_hearing_aid | RepairMapper.xml (`getRepairListFragment`) | 수리 대상 보청기 |
+| product | RepairMapper.xml (`getRepairListFragment`) | 상품명·별칭·카테고리 검색 |
+| sales_purchase_history | RepairMapper.xml (`getRepairPaymentItemByRepairId`) | 수리 결제 라인(`ref_table_name='repair'`) |
+| repair_file | RepairMapper.xml (`updateRepairDeliverSignature`, `getRepairDeliverByRepairId`, `deleteRepairDeliver`, `updateRepairReceiptSignature`, `getRepairReceiptByRepairId`, `deleteRepairReceipt`) | 접수/인도 서명 메타 |
+
+## Mapper 근거 (검증용)
+
+`RepairMapper.xml` 기준:
+
+- **repair** — 모든 SELECT/INSERT/UPDATE 메인 테이블
+- **customer**, **"user"**, **franchise** — 미들카드·목록·상세 JOIN
+- **customer_phone_number** — `getRepairDetail` 만 (`cp.default_flag = true`)
+- **customer_hearing_aid**, **product** — `getRepairListFragment` 검색·보청기 필터
+- **sales_purchase_history** — `ref_table_name = 'repair'` 및 `repair` 조인
+- **repair_file** — `file_type` IN (`DELIVERY_SIGNATURE`, `RECEIPT_SIGNATURE`), UPSERT 는 `(repair_id, file_type)` 충돌 처리
+
+로직 요약은 [`guide.mdc`](guide.mdc).

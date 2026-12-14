@@ -1,0 +1,62 @@
+---
+description: "이용약관·개인정보처리방침 — PrivateLayout policy/* 정적 페이지·Footer 탭·routeAccess"
+globs: "hanahearing_frontend/src/page/policy/**/*.tsx","hanahearing_frontend/src/page/policy/**/*.ts","hanahearing_frontend/src/common/layout/Footer.tsx"
+alwaysApply: false
+---
+
+# policy — 프론트엔드 가이드
+
+**라우트**: `RouterConfig.tsx` — `PrivateLayout` 하위 `policy/*` → `page/policy/Policy.tsx` (`<Routes>`).
+
+**성격**: 서버에서 약관 문구를 받아오지 않으며, **`PolicyService`·`PolicyPrivacy`에 JSX로 박아 둔 정적 텍스트**만 렌더한다. **`src/api/` 전용 모듈 없음**.
+
+**가입 시 약관(DB/API)** 과 구분: 공개 회원가입 경로의 약관·동의는 [`frontend/login/guide.mdc`](../login/guide.mdc) (`member_term`, `findTermApi` 등) 및 [`backend/user/guide.mdc`](../../backend/user/guide.mdc) 쪽과 연결된다. 본 `policy/*` 페이지는 **로그인 후 푸터 등에서 보는 고정 약관·방침** 역할이다.
+
+---
+
+## 1. `Policy.tsx` — 하위 경로
+
+| path (`policy` 기준) | 컴포넌트                     | 내용                                          |
+| -------------------- | ---------------------------- | --------------------------------------------- |
+| `service`            | `features/PolicyService.tsx` | 이용약관 (ANOS·하나히어링 서비스 약관 텍스트) |
+| `privacy`            | `features/PolicyPrivacy.tsx` | 개인정보처리방침 (하노스 프로그램)            |
+| `*`                  | → `Navigate`                 | `${REACT_APP_URL_PATH}/not_found`             |
+
+`useLocation().key`를 `Route`의 `key`로 쓰는 패턴은 동일 파일 내 다른 라우트와 스타일 통일용.
+
+---
+
+## 2. 네비게이션·레이아웃
+
+### 2.1 `PolicyHeader.tsx`
+
+- `react-bootstrap` `Tabs` / `Tab` — 탭 키 `service` | `privacy` (`pathname`에 따라 `activeKey`).
+- 전환: `useGoToNavigation` → `goToNavigation(\`policy/${path}\`, {}, false)` (`common/hooks/useGoNavigation.tsx`).
+- 실제 URL: `navigate(process.env.PUBLIC_URL + '/' + url)` 이므로 베이스 경로는 **`PUBLIC_URL` + 상대 세그먼트** 조합.
+
+### 2.2 `Footer.tsx` (교차 참조)
+
+- 푸터 하단 「이용약관」「개인정보처리방침」도 동일하게 `policy/service`, `policy/privacy` 로 이동.
+- `pathname.includes('policy/service')` 등으로 현재 탭 굵게 표시.
+
+---
+
+## 3. 메뉴·접근 제어·브레드크럼
+
+- **`menuList`**: `policy` 전용 사이드 메뉴 행은 없음. 접근은 주로 **푸터 링크** 또는 직접 URL.
+- **`routeAccess/menuPrefixes.ts`** (`desktopGlobalAllowPrefixes`): **`${URL}/policy`** 포함 — 역할과 무관하게 데스크톱에서 허용 prefix로 취급 (`setup`, `publish`와 함께).
+- **`routeAccess/routeAccess.test.ts`** 등: 역할별 기본 랜딩 매핑에 `policy: 'policy/service'` 존재.
+- **`pageInfoList.ts`**: `policy/service`, `policy/privacy` 에 대해 동일 상위 타이틀 「이용약관 및 개인정보처리방침」·하위 텍스트 구분.
+
+---
+
+## 4. 이름 충돌 주의 (`policy` 폴더)
+
+`page/customer/detail/middle/features/serviceJourney/policy/` 아래 **`serviceJourneyAnchorUi.ts` 등**은 **고객 서비스여정 UI 정책**이며, **`page/policy/` 라우트 도메인과 무관**하다. 검색·규칙 globs 시 경로로 구분한다.
+
+---
+
+## 5. 수정 시 체크리스트
+
+- 약관·방침 **문구 변경**은 담당 법무/운영 확인 후 `PolicyService.tsx` / `PolicyPrivacy.tsx` 만 수정하면 된다 (API 동기화 없음).
+- 새 탭(예: 마케팅 수신 동의)을 추가하려면 `Policy.tsx`에 `Route` 추가·`PolicyHeader`·`Footer`·`pageInfoList`·필요 시 `routeAccess/routeAccess.test.ts`를 함께 맞춘다.

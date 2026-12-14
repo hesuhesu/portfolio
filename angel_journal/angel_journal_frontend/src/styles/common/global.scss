@@ -1,0 +1,2800 @@
+@use './variables';
+@use './mixins';
+
+* {
+  margin: 0;
+  padding: 0;
+  font-family: 'Pretendard';
+  font-weight: 400;
+  // line-height: 100%;
+  line-height: 1.2;
+  letter-spacing: 0;
+  color: #444;
+  box-sizing: border-box;
+}
+
+button {
+  border: none;
+  outline: none;
+  box-shadow: none;
+  background-color: transparent;
+  box-sizing: border-box;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  &:active,
+  &:focus {
+    outline: none;
+  }
+  &:disabled {
+    cursor: default;
+    pointer-events: none;
+    // opacity: 50%;
+  }
+}
+
+li {
+  list-style: none;
+  display: inline-block;
+}
+
+span {
+  margin: 0;
+  display: inline-block;
+}
+
+p {
+  margin: 0;
+}
+
+b {
+  font-weight: 700;
+}
+
+a,
+a:hover,
+a:focus {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  display: inline-block;
+  outline: none;
+}
+
+input[type='checkbox'] {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+html,
+body {
+  width: 100%;
+  // height: 100%;
+  margin: 0 auto;
+  font-family: 'Pretendard';
+  font-weight: 400;
+  color: #444;
+  font-size: 15px;
+}
+
+/* 스크롤 바*/
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #bdbdbd;
+  border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #8a8a8a;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+dl,
+ol,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+/* input */
+.my_input {
+  width: 100%;
+  height: 46px;
+  background-color: #fff;
+  border: 1px solid #c4c4c4;
+  // color: #666;
+  color: #222;
+  outline: none;
+  border-radius: 8px;
+  padding: 14px;
+  box-sizing: border-box;
+  font-size: 16px;
+  // margin-bottom: 20px;
+  &::placeholder {
+    color: #ababab;
+  }
+  &:disabled {
+    background-color: #eee;
+    color: #666;
+  }
+  &.myinfo_input {
+    &:disabled {
+      color: #222;
+    }
+  }
+}
+
+.input_group {
+  width: 100%;
+  margin-bottom: 20px;
+  > span {
+    color: #222;
+    font-weight: 700;
+    line-height: 140%;
+    font-size: 16px;
+    margin-bottom: 10px;
+  }
+}
+
+span.required {
+  color: #ee5454;
+  font-weight: 700;
+  line-height: 140%;
+  font-size: 16px;
+  margin-left: 2px;
+}
+
+/* 비밀번호 input */
+.input_pw_group {
+  width: 100%;
+  position: relative;
+  input.my_input.pw {
+    padding-right: 39px;
+  }
+  .pw_icon {
+    position: absolute;
+    top: 50%;
+    right: 14px;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    img {
+      object-fit: contain;
+    }
+  }
+}
+
+.my_name_auto_input {
+  flex: 2;
+  z-index: 50;
+}
+
+/* input 에러 텍스트 */
+p.error_text {
+  font-size: 12px;
+  line-height: 140%;
+  color: #fe6b6b;
+  margin-top: 10px;
+}
+
+/* 라디오 버튼 */
+input[type='radio'] {
+  width: 16px;
+  height: 16px;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  border-radius: 50%;
+  box-sizing: border-box;
+  border: 3px solid #ababab;
+  background-color: #fff;
+  outline: none;
+  cursor: pointer;
+  &:checked {
+    border: 3px solid variables.$primary-color;
+  }
+}
+
+.radio_wrap {
+  @include mixins.flex_row_center;
+  gap: 15px;
+}
+.radio_group {
+  @include mixins.flex_row_center;
+  // gap: 8px;
+  label {
+    font-size: 16px;
+    color: #222;
+    white-space: nowrap;
+    cursor: pointer;
+    padding-left: 8px;
+  }
+}
+
+/* 버튼 button */
+button.basic_btn {
+  @include mixins.basic_btn;
+  &:hover {
+    background-color: variables.$btn1-color-hover;
+  }
+  &:disabled {
+    background-color: variables.$btn1-color-disabled;
+  }
+}
+
+/* 커스텀 인쇄 버튼 */
+.print-btn-custom {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: linear-gradient(135deg, #009879 0%, #00b894 100%);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(0, 152, 121, 0.2);
+  min-width: 92px;
+  height: 38px;
+
+  &:hover {
+    background: linear-gradient(135deg, #00b894 0%, #00cca3 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 152, 121, 0.3);
+  }
+
+  &:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 6px rgba(0, 152, 121, 0.2);
+  }
+
+  &:disabled {
+    background: #e0e0e0;
+    color: #9e9e9e;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+
+  span {
+    font-size: 14px;
+    font-weight: 600;
+  }
+}
+
+/* 버튼 있는 input */
+.input_btn_group {
+  @include mixins.flex_row_center;
+  gap: 10px;
+  button.input_btn {
+    // width: 100%;
+    width: fit-content;
+    height: 100%;
+    padding: 15px 18px;
+    border-radius: 8px;
+    white-space: nowrap;
+    font-weight: 700;
+    font-size: 16px;
+    border: none;
+    @include mixins.flex_center_center;
+  }
+}
+
+/* 캘린더 date input */
+// .input_date_group {
+//   width: 100%;
+//   height: 100%;
+//   overflow: hidden;
+//   position: relative;
+//   span.date_icon {
+//     width: 18px;
+//     height: 18px;
+//     background: url('/assets/icons/calender-icon.svg') no-repeat center;
+//     position: absolute;
+//     left: 14px;
+//     top: 50%;
+//     transform: translateY(-50%);
+//   }
+//   > input.my_input {
+//     padding-left: 40px;
+//     color: #444;
+//   }
+//   &.date_btns {
+//     .date_control_btns_wrap {
+//       height: 100%;
+//       width: 24px;
+//       position: absolute;
+//       right: 0;
+//       top: 0;
+//       bottom: 0;
+//       margin: 0;
+//       overflow: hidden;
+//       border-top-right-radius: 8px;
+//       border-bottom-right-radius: 8px;
+//       > button {
+//         width: 100%;
+//         height: 24px;
+//         border: 1px solid #eeeeee;
+//         &.up_btn {
+//           border-top: none;
+//           // border-right: none;
+//           background: url('/assets/icons/arrow-up.svg') no-repeat center;
+//           background-size: auto;
+//         }
+//         &.down_btn {
+//           border-top: none;
+//           border-bottom: none;
+//           // border-right: none;
+//           background: url('/assets/icons/arrow-down.svg') no-repeat center;
+//           background-size: auto;
+//         }
+//       }
+//     }
+//   }
+// }
+span.date_icon {
+  width: 18px;
+  height: 18px;
+  background: url('/assets/icons/calender-icon.svg') no-repeat center;
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none; /* 클릭 방지 */
+  z-index: 900;
+}
+
+/* 캘린더 date input */
+.input_date_group {
+  width: 100%;
+  // height: 100%;
+  height: fit-content;
+  overflow: hidden;
+  position: relative;
+
+  /* 아이콘 */
+  span.date_icon {
+    width: 18px;
+    height: 18px;
+    background: url('/assets/icons/calender-icon.svg') no-repeat center;
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none; /* 클릭 방지 */
+    z-index: 99;
+  }
+
+  /* react-datepicker 구조 대응 */
+  .react-datepicker-wrapper,
+  .react-datepicker__input-container {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* 실제 input */
+  input.my_input {
+    width: 100%;
+    padding-left: 40px;
+    color: #444;
+  }
+
+  &.date_btns {
+    .date_control_btns_wrap {
+      height: 100%;
+      width: 24px;
+      position: absolute;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      margin: 0;
+      overflow: hidden;
+      border-top-right-radius: 8px;
+      border-bottom-right-radius: 8px;
+      > button {
+        width: 100%;
+        height: 24px;
+        border: 1px solid #c4c4c4;
+        &.up_btn {
+          border-top: none;
+          background: url('/assets/icons/arrow-up.svg') no-repeat center;
+          background-size: auto;
+        }
+        &.down_btn {
+          border-top: none;
+          border-bottom: none;
+          background: url('/assets/icons/arrow-down.svg') no-repeat center;
+          background-size: auto;
+        }
+      }
+    }
+  }
+}
+
+/* 체크박스 */
+input[type='checkbox'].my_checkbox {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  min-height: 18px;
+  border-radius: 4px;
+  border: 1px solid #c4c4c4;
+  cursor: pointer;
+  background-color: #fff;
+  &:checked {
+    background-color: variables.$primary-color;
+    border-color: variables.$primary-color;
+    background: url('/assets/icons/checkbox_check-icon.svg')
+      variables.$primary-color no-repeat center;
+  }
+}
+
+.checkbox_wrap {
+  @include mixins.flex_row_center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-top: 15px;
+  flex-wrap: wrap;
+}
+
+.checkbox_group {
+  @include mixins.flex_row_center;
+  gap: 8px;
+  label {
+    font-size: 16px;
+    user-select: none;
+    white-space: pre-line;
+    cursor: pointer;
+    // white-space: nowrap;
+    color: #222;
+  }
+}
+
+/* 탭 */
+.my_intro_tabs {
+  width: 100%;
+  height: 56px;
+  background-color: #ebeef0;
+  border-radius: 16px;
+  @include mixins.flex_row_center_between;
+  padding: 6px;
+  box-sizing: border-box;
+  border: none;
+  margin-bottom: 35px;
+  > .nav-item {
+    max-width: 100%;
+    height: 100%;
+    border: none;
+    // flex: 1;
+    button {
+      width: 100%;
+      height: 100%;
+      background-color: transparent;
+      border-radius: 16px;
+      font-weight: 700;
+      font-size: 16px;
+      color: #555;
+      padding: 14px 0px;
+      border: none;
+      &.active {
+        background-color: #fff;
+        color: variables.$primary-color;
+      }
+    }
+  }
+  &:has(> .nav-item:only-child) > .nav-item {
+    width: 100%;
+  }
+
+  /* nav-item이 2개 이상일 때 */
+  &:has(> .nav-item:nth-child(2)) > .nav-item {
+    width: 198px;
+  }
+}
+
+/* table 탭 */
+.my_table_tabs {
+  width: 100%;
+  height: 40px;
+  background-color: #ebeef0;
+  border-radius: 16px 16px 0px 0px;
+  box-sizing: border-box;
+  border: none;
+  flex-wrap: nowrap;
+  > .nav-item {
+    height: 100%;
+    background-color: transparent;
+    border: none;
+    > button {
+      width: 100%;
+      height: 100%;
+      background-color: transparent;
+      border-radius: 16px 16px 0px 0px;
+      padding: 12px 0px;
+      padding-left: 15px;
+      padding-right: 13px;
+      border: none;
+      // cursor: default;
+      text-align: center;
+      color: #666666;
+      font-weight: 600;
+      font-size: 16px;
+      span {
+        text-align: center;
+        color: #666666;
+        font-weight: 600;
+        font-size: 16px;
+        @include mixins.flex_center_center;
+        gap: 4px;
+        .tab_add_btn {
+          width: 16px;
+          height: 16px;
+          border-radius: 50%;
+          background: url('/assets/icons/tab-link-icon.svg') no-repeat center;
+          background-size: cover;
+          // cursor: pointer;
+          border: none;
+        }
+        .tab_edit_btn {
+          width: 19px;
+          height: 19px;
+          border-radius: 50%;
+          background: url('/assets/icons/tab-edit-icon.svg') no-repeat center;
+          background-size: cover;
+          // cursor: pointer;
+          border: none;
+        }
+      }
+      &.active {
+        background-color: #fff;
+        border: none;
+        color: variables.$primary-color;
+        span {
+          color: variables.$primary-color;
+        }
+      }
+    }
+  }
+}
+
+/* main MAIN 처치 및 처방 탭 tab */
+.my_main_tabs {
+  width: 100%;
+  height: 40px;
+  background-color: #ebeef0;
+  border-radius: 16px 16px 0px 0px;
+  box-sizing: border-box;
+  border: none;
+  > .nav-item {
+    height: 100%;
+    background-color: transparent;
+    border: none;
+    > button {
+      width: 100%;
+      height: 100%;
+      background-color: transparent;
+      border-radius: 16px 16px 0px 0px;
+      padding: 12px 0px;
+      padding-left: 15px;
+      padding-right: 13px;
+      border: none;
+      // cursor: default;
+      text-align: center;
+      color: #666666;
+      font-weight: 600;
+      font-size: 16px;
+      &.active {
+        background-color: variables.$primary-color;
+        border: none;
+        color: #fff;
+      }
+    }
+  }
+}
+
+/* 내 정보 확인 등 tab - border-radius 8px */
+.my_info_tabs {
+  flex: 1;
+  overflow: hidden;
+  width: 100%;
+  height: 48px;
+  background-color: #ebeef0;
+  border-radius: 8px;
+  @include mixins.flex_row_center;
+  flex-wrap: nowrap;
+  gap: 4px;
+  padding: 6px;
+  box-sizing: border-box;
+  border: none;
+  // margin-bottom: 35px;
+  > .nav-item {
+    // width: 198px;
+    min-width: 106px;
+    height: 100%;
+    border: none;
+    // flex: 1;
+    flex: 0 1 auto;
+    // 탭이 5개 이하일 때만 최대 너비 제한
+    &:nth-child(1):nth-last-child(n + 5),
+    &:nth-child(1):nth-last-child(n + 5) ~ .nav-item {
+      max-width: 106px;
+    }
+    button {
+      width: 100%;
+      height: 100%;
+      background-color: transparent;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 15px;
+      color: #555;
+      padding: 10.5px 10px;
+      border: none;
+      white-space: nowrap;
+      &.active {
+        background-color: #fff;
+        color: variables.$primary-color;
+      }
+    }
+  }
+  .nav-link {
+    flex: 1 0 auto;
+    width: 100%;
+    height: 100%;
+    // min-width: 0;
+    // max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    // 부트스트랩 기본 스타일 유지
+    // display: block;
+    // text-align: center;
+    // 탭이 5개 이상일 때만 말줄임표 적용
+    // &:nth-child(1):nth-last-child(n + 5),
+    // &:nth-child(1):nth-last-child(n + 5) ~ .nav-item .nav-link {
+    //   overflow: hidden;
+    //   text-overflow: ellipsis;
+    // }
+  }
+}
+
+/* basic 사각형 mini 탭 */
+.my_mini_tabs {
+  width: 100%;
+  height: 48px;
+  background-color: #ebeef0;
+  border-radius: 8px;
+  @include mixins.flex_row_center_between;
+  padding: 6px;
+  box-sizing: border-box;
+  border: none;
+  margin-bottom: 15px;
+  gap: 4px;
+  flex-wrap: nowrap;
+  > .nav-item {
+    width: 100%;
+    // width: 198px;
+    height: 100%;
+    border: none;
+    flex: 1;
+    button {
+      width: 100%;
+      height: 100%;
+      background-color: transparent;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 16px;
+      color: #555;
+      padding: 10.5px 0px;
+      border: none;
+      &.active {
+        background-color: #fff;
+        color: variables.$primary-color;
+      }
+    }
+  }
+  &.b_16px {
+    border-radius: 16px;
+    height: 56px;
+    button {
+      border-radius: 16px;
+    }
+  }
+}
+
+/* selectbox - react-select 커스텀*/
+
+.my_custom_select,
+.header_select {
+  width: 100%;
+  position: relative;
+}
+
+.my_custom_select__control,
+.header_select__control {
+  width: 100%;
+  border: 1px solid #c4c4c4 !important;
+  border-radius: 8px !important;
+  height: 44px !important;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 16px !important;
+  color: #222 !important;
+  box-shadow: none !important;
+  cursor: pointer !important;
+}
+
+.my_custom_select__control__placeholder,
+.header_select__control__placeholder {
+  color: #222222 !important;
+  white-space: nowrap !important;
+}
+
+.my_custom_select__single-value,
+.header_select__single-value {
+  color: #222222 !important;
+}
+
+.my_custom_select__indicator,
+.header_select__indicator {
+  color: #222222 !important;
+}
+/* 옵션 최소 높이 설정 */
+.my_custom_select__option,
+.header_select__option {
+  min-height: 30px !important;
+  display: flex !important;
+  align-items: center !important;
+  color: #222222 !important;
+  font-family: 'Pretendard', sans-serif;
+  border-bottom: 1px solid #eeeeee;
+  background-color: #fff !important;
+  cursor: pointer !important;
+  padding-left: 14px !important;
+  font-size: 16px !important;
+  // white-space: nowrap !important;
+  // min-width: fit-content !important;
+}
+.my_custom_select__option:last-of-type,
+.header_select__option:last-of-type {
+  border-bottom: none !important;
+}
+
+.my_custom_select__menu-list,
+.header_select__menu-list {
+  max-height: 190px !important;
+  overflow-y: auto !important;
+}
+
+.my_custom_select__menu,
+.header_select__menu {
+  border-radius: 8px !important;
+  border: 1px solid #c4c4c4 !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+  margin-top: 5px !important;
+  height: fit-content !important;
+  padding: 0 !important;
+}
+
+.my_custom_select__placeholder.css-2xfkle-placeholder {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+}
+
+/* 선택된 옵션 스타일 */
+.my_custom_select__option--is-selected,
+.header_select__option--is-selected {
+  background-color: #eeeeee !important;
+  color: #222222 !important;
+}
+.my_custom_select__option:not(.my_custom_select__option--is-selected):hover,
+.header_select__option:not(.my_custom_select__option--is-selected):hover {
+  background-color: #eeeeee !important;
+  color: #222222 !important;
+}
+.my_custom_select__control--menu-is-open:hover,
+.header_select__control--menu-is-open:hover {
+  background-color: #fff !important;
+  color: #010101 !important;
+}
+.my_custom_select__control--menu-is-open,
+.header_select__control--menu-is-open {
+  border: 1px solid #c4c4c4 !important;
+  box-shadow: none !important;
+  transition: all 0.2s ease !important;
+}
+
+.my_custom_select__placeholder,
+.header_select__placeholder {
+  color: #222 !important;
+}
+
+.my_custom_select__control--is-disabled,
+.header_select__control--is-disabled {
+  background-color: #eeeeee !important;
+  min-height: inherit !important;
+  height: inherit !important;
+}
+.my_custom_select__single-value--is-disabled,
+.header_select__single-value--is-disabled {
+  color: #666 !important;
+}
+.my_custom_select__value-container,
+.header_select__value-container {
+  padding-left: 14px !important;
+}
+
+/* header select 커스텀 */
+.header_select__control {
+  width: 220px !important;
+  height: 38px !important;
+  background-color: transparent !important;
+  color: #fff !important;
+  font-size: 15px !important;
+  border-color: #fff !important;
+}
+.header_select__control__placeholder,
+.header_select__placeholder {
+  color: #fff !important;
+}
+.header_select__control--menu-is-open:hover {
+  background-color: transparent !important;
+  color: #fff !important;
+}
+.header_select__single-value {
+  color: #fff !important;
+}
+
+.filter_select.h-39px {
+  .my_custom_select__control {
+    height: 39px !important;
+  }
+}
+
+h3.title {
+  font-weight: 700;
+  font-size: 20px;
+  color: #222;
+  @include mixins.flex_row_center;
+  margin: 0;
+  &::before {
+    content: '';
+    width: 15px;
+    min-width: 15px;
+    height: 15px;
+    display: inline-block;
+    background: url('/assets/icons/title_icon1.svg') no-repeat center;
+    margin-right: 8px;
+  }
+  &.underline {
+    padding-bottom: 13px;
+    border-bottom: 1px solid #555;
+  }
+  span.title_subtext {
+    font-size: 15px;
+    line-height: 140%;
+    color: #555;
+    margin-left: 10px;
+    transform: translateY(1px);
+  }
+}
+
+h5.sub_title {
+  font-weight: 700;
+  font-size: 16px;
+  color: #222;
+  line-height: 140%;
+  @include mixins.flex_row_center;
+  > span {
+    margin-left: 15px;
+    font-size: 15px;
+    line-height: 140%;
+    color: #555;
+  }
+  &::before {
+    content: '';
+    width: 14px;
+    height: 14px;
+    display: inline-block;
+    background: url('/assets/icons/title_icon2.svg') no-repeat center;
+    margin-right: 6px;
+  }
+  &.underline {
+    padding-bottom: 10px;
+    border-bottom: 1px solid #ababab;
+  }
+}
+
+/* table 커스텀 테이블 */
+table.my_table {
+  table-layout: fixed;
+  width: 100%;
+  // border-collapse: collapse;
+  border-collapse: separate; // collapse 대신 separate 사용
+  border-spacing: 0;
+  // border-top: 1px solid #b5b5b5;
+  // border-bottom: 1px solid #eeeeee;
+  // min-width: 1500px;
+  thead {
+    background-color: #e1f0ef;
+    text-align: center;
+    z-index: 5;
+    tr {
+      height: 43px;
+
+      th {
+        text-align: center;
+        color: #222;
+        font-weight: 700;
+        font-size: 15px;
+        border-right: 1px solid #e6e6e6;
+        border-top: 1px solid #c4c4c4;
+        &:last-of-type {
+          border-right: none;
+        }
+        span {
+          text-align: center;
+          color: #222;
+          font-weight: 700;
+          font-size: 15px;
+        }
+        &.sort {
+          cursor: pointer;
+          user-select: none;
+          span {
+            @include mixins.flex_row_center;
+            justify-content: center;
+            gap: 5px;
+            &::after {
+              content: '';
+              width: 11px;
+              height: 11px;
+              display: inline-block;
+            }
+          }
+          &.sort_down {
+            span {
+              &::after {
+                background: url('/assets/icons/table-sort-down.svg') no-repeat
+                  center;
+              }
+            }
+          }
+          &.sort_up {
+            span {
+              &::after {
+                background: url('/assets/icons/table-sort-up.svg') no-repeat
+                  center;
+              }
+            }
+          }
+          &.sort_down_red {
+            span {
+              &::after {
+                background: url('/assets/icons/table-sort-down-red.svg')
+                  no-repeat center;
+              }
+            }
+          }
+          &.sort_up_red {
+            span {
+              &::after {
+                background: url('/assets/icons/table-sort-up-red.svg') no-repeat
+                  center;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  tbody {
+    tr {
+      border-top: 1px solid #c4c4c4;
+
+      td {
+        height: 43px;
+        width: auto !important;
+        text-align: center;
+        border-right: 1px solid #c4c4c4;
+        border-bottom: 1px solid #c4c4c4;
+        color: #444;
+        font-size: 15px;
+        padding: 0px 5px;
+        white-space: pre-wrap;
+        word-break: break-all;
+        &:last-of-type {
+          border-right: none;
+        }
+        &.td_no_wrap {
+          width: 100%;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+      }
+      &.active {
+        background-color: #ebf2ff !important;
+      }
+      &.active2 {
+        background-color: #f4f4f4 !important;
+      }
+      &.focus {
+        background-color: #e6f5fc !important;
+      }
+      &.red {
+        td {
+          color: #ee5454;
+        }
+      }
+      &.line {
+        border-top: 1px solid #b5b5b5 !important;
+        // border-bottom: 1px solid #b5b5b5 !important;
+        th {
+          border-top: 1px solid #b5b5b5 !important;
+        }
+        td {
+          border-top: 1px solid #b5b5b5 !important;
+        }
+      }
+    }
+  }
+  &.tab_table {
+    width: 100%;
+    // max-width: 605px ;
+    color: #444;
+    font-size: 15px;
+    tbody {
+      tr {
+        height: 37px;
+        border-top: 1px solid #c4c4c4;
+        // border-bottom: 1px solid #eee;
+        cursor: pointer;
+        &:last-of-type {
+          border-bottom: 1px solid #c4c4c4;
+        }
+        &:nth-of-type(odd) {
+          background-color: #f5f5f5;
+        }
+        td {
+          width: auto !important;
+          height: 100%;
+          white-space: nowrap;
+          text-align: center;
+          padding: 9.5px 10px;
+          &.td_no_wrap {
+            text-align: left;
+            span {
+              // width: 380px;
+              // width: 100%;
+              white-space: nowrap;
+              overflow: hidden;
+              text-overflow: ellipsis;
+            }
+          }
+        }
+      }
+    }
+  }
+  &.basic_table {
+    thead {
+      position: sticky;
+      top: 0;
+      tr {
+        height: 50px;
+      }
+    }
+    tbody {
+      td {
+        padding: 8px 7px;
+      }
+    }
+
+    tfoot {
+      position: sticky;
+      bottom: 0;
+      background-color: white;
+      z-index: 1;
+      tr {
+        th {
+          text-align: center;
+          padding: 13px 7px;
+          background-color: #f4f4f4;
+          font-weight: 700;
+          font-size: 15px;
+          color: #444;
+          height: 44px;
+          border-top: 1px solid #c4c4c4;
+          border-bottom: 1px solid #c4c4c4;
+          border-right: 1px solid #c4c4c4;
+          &:last-of-type {
+            border-right: none;
+          }
+        }
+        td {
+          padding: 8px 7px;
+          border-top: 1px solid #c4c4c4;
+          border-bottom: 1px solid #c4c4c4;
+          border-right: 1px solid #c4c4c4;
+          &:last-of-type {
+            border-right: none;
+          }
+        }
+      }
+    }
+    &.pd-0 {
+      tbody {
+        td {
+          padding: 5px 7px;
+        }
+      }
+    }
+    &.pd-6 {
+      tbody {
+        td {
+          padding: 6.5px 7px;
+        }
+        tr {
+          &:last-of-type {
+            td {
+              border-bottom: none;
+            }
+          }
+        }
+      }
+    }
+  }
+  &.even {
+    tbody {
+      tr {
+        &:nth-of-type(even) {
+          background-color: #f2f2f2;
+        }
+      }
+    }
+  }
+  &.odd {
+    tbody {
+      tr {
+        &:nth-of-type(odd) {
+          background-color: #f2f2f2;
+        }
+      }
+    }
+  }
+  &.col_table {
+    border-top: 1px solid #b5b5b5;
+    border-bottom: 1px solid #b5b5b5;
+    tbody {
+      tr {
+        th {
+          background-color: #e1f0ef;
+          padding: 13.5px 14px;
+          font-weight: 700;
+          font-size: 15px;
+          color: #222;
+          text-align: left;
+          border-bottom: 1px solid #c4c4c4;
+        }
+        td {
+          text-align: left;
+          padding: 13.5px 14px;
+        }
+        &:last-child {
+          th {
+            border-bottom: none;
+          }
+        }
+      }
+    }
+  }
+  &.col_table2 {
+    border-top: 1px solid #b5b5b5;
+    border-bottom: 1px solid #b5b5b5;
+    tbody {
+      tr {
+        th {
+          background-color: #e1f0ef;
+          padding: 13.5px 14px;
+          font-weight: 700;
+          font-size: 15px;
+          color: #222;
+          text-align: center;
+          border-bottom: 1px solid #c4c4c4;
+          white-space: nowrap;
+          line-height: 1.2;
+        }
+        td {
+          text-align: left;
+          padding: 13.5px 14px;
+          border-right: none;
+        }
+        &:last-child {
+          th {
+            border-bottom: none;
+          }
+        }
+      }
+    }
+    &.no_line {
+      border-top: none;
+    }
+  }
+  &.total_table {
+    thead {
+      tr {
+        th {
+          text-align: center;
+          padding: 5px 7px;
+          height: 45px;
+          border-right: 1px solid #c4c4c4;
+          border-bottom: 1px solid #c4c4c4;
+          background-color: #e1f0ef;
+          font-size: 15px;
+          font-weight: 700;
+          color: #222;
+          &:last-child {
+            border-right: none;
+          }
+        }
+      }
+    }
+    tbody {
+      tr {
+        th {
+          text-align: center;
+          padding: 5px 7px;
+          height: 45px;
+          border-right: 1px solid #c4c4c4;
+          border-bottom: 1px solid #c4c4c4;
+          background-color: #f4f4f4;
+          font-size: 15px;
+          font-weight: 700;
+          color: #444;
+          &:last-child {
+            border-right: none;
+          }
+        }
+        td {
+          text-align: center;
+          padding: 5px 7px;
+          height: 45px;
+          border-right: 1px solid #c4c4c4;
+          border-bottom: 1px solid #c4c4c4;
+          font-size: 15px;
+          color: #444;
+          &:last-child {
+            border-right: none;
+          }
+        }
+      }
+    }
+    tfoot {
+      background-color: #e2e2e2;
+      // border-color: #d9d9d9;
+      tr {
+        text-align: center;
+        color: #444;
+        // border-color: #d9d9d9;
+        th {
+          background-color: #e2e2e2;
+          border-right: 1px solid #c4c4c4;
+          border-bottom: 1px solid #d9d9d9;
+          text-align: center;
+          padding: 5px 7px;
+          height: 45px;
+          font-size: 15px;
+          font-weight: 700;
+          color: #444;
+          &:last-child {
+            border-right: none;
+          }
+        }
+        td {
+          background-color: #e2e2e2;
+          border-right: 1px solid #c4c4c4;
+          border-bottom: 1px solid #d9d9d9;
+          text-align: center;
+          padding: 5px 7px;
+          height: 45px;
+          font-size: 15px;
+          color: #444;
+          &:last-child {
+            border-right: none;
+          }
+        }
+      }
+      &.total_tfoot2 {
+        tr {
+          background-color: #f4f4f4;
+          th {
+            background-color: #f4f4f4;
+            border-right: 1px solid #c4c4c4;
+            border-bottom: 1px solid #c4c4c4;
+            text-align: center;
+            padding: 5px 7px;
+            height: 45px;
+            font-size: 15px;
+            font-weight: 700;
+            color: #444;
+            &:last-child {
+              border-right: none;
+            }
+          }
+          td {
+            background-color: #f4f4f4;
+            border-right: 1px solid #c4c4c4;
+            border-bottom: 1px solid #c4c4c4;
+            text-align: center;
+            padding: 5px 7px;
+            height: 45px;
+            font-size: 15px;
+            color: #444;
+            &:last-child {
+              border-right: none;
+            }
+          }
+        }
+      }
+    }
+    .highlight {
+      background-color: #e1e9f0 !important;
+    }
+  }
+}
+
+/* toggle 스위치 */
+input.toggle_switch[type='checkbox'] {
+  appearance: none;
+  position: relative;
+  // border: max(2px, 0.1em) solid gray;
+  background-color: #afafaf;
+  border-radius: 50px;
+  width: 41px;
+  height: 18px;
+  cursor: pointer;
+  outline: none;
+  box-shadow: none;
+  &::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 3px;
+    transform: translateY(-50%);
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background-color: #fff;
+    transition: left 250ms linear;
+    box-sizing: border-box;
+  }
+  &::after {
+    content: 'OFF';
+    position: absolute;
+    top: 50%;
+    right: 3px;
+    transform: translateY(-50%);
+    font-size: 10px;
+    font-weight: 700;
+    color: #fff;
+    transition: all 250ms linear;
+  }
+  &:checked {
+    background-color: variables.$primary-color;
+    &::before {
+      border-color: variables.$primary-color;
+      left: 25px;
+    }
+    &::after {
+      content: 'ON';
+      right: auto;
+      left: 5px;
+    }
+  }
+}
+
+.delete_icon {
+  width: 12px;
+  height: 12px !important;
+  border-radius: 50%;
+  background: url('/assets/icons/del-icon.svg') no-repeat center;
+  background-size: contain;
+}
+
+.delete_icon2 {
+  width: 18px;
+  height: 18px !important;
+  border-radius: 50%;
+  background: url('/assets/icons/del-icon.svg') no-repeat center;
+  background-size: contain;
+}
+
+.add_text {
+  // position: relative;
+  // &::after {
+  //   content: '';
+  //   width: 14px;
+  //   height: 12px;
+  //   display: inline-block;
+  // }
+  margin-right: 8px;
+  letter-spacing: 0.1px; // 👈 글자 간격 쬐끔 추가
+  line-height: 1.5;
+  word-break: break-all;
+  .delete_icon {
+    // position: absolute;
+    // top: -6px;
+    // right: 0;
+    // right: -14px;
+    margin-left: 2px;
+    transform: translateY(-6px);
+  }
+}
+
+.pill_icon {
+  width: 9px;
+  height: 12px;
+  background: url('/assets/icons/ico_pill.svg') no-repeat center;
+  margin-left: 2px;
+  transform: translateY(-6px);
+}
+.pill_icon2 {
+  width: 9px;
+  height: 12px;
+  background: url('/assets/icons/ico_pill2.svg') no-repeat center;
+  margin-left: 8px;
+}
+
+button.write_btn {
+  width: 25px;
+  height: 25px;
+  background: url('/assets/icons/table-sign-point-icon.svg') no-repeat center;
+}
+
+.no_data_wrap {
+  width: 100%;
+  height: 100%;
+  // border-top: 1px solid #eeeeee;
+  // border-bottom: 1px solid #eeeeee;
+  @include mixins.flex_col_center;
+  justify-content: center;
+  > img {
+    width: 35px;
+    height: 35px;
+    object-fit: contain;
+  }
+  p {
+    text-align: center;
+    font-weight: 700;
+    font-size: 14px;
+    color: #666;
+    margin-top: 13px;
+    line-height: 160%;
+  }
+}
+
+.textarea_wrap {
+  width: 100%;
+  height: 100%;
+}
+textarea.my_textarea {
+  width: 100%;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  border: 1px solid #c4c4c4;
+  resize: none;
+  padding: 14px;
+  color: #222;
+  border-radius: 8px;
+  font-size: 16px;
+  line-height: 120%;
+  &::placeholder {
+    color: #ababab;
+  }
+}
+
+div.my_input {
+  display: flex;
+  align-items: center;
+  // justify-content: center;
+  > span {
+    padding-left: 28px;
+    white-space: nowrap;
+    color: #222;
+    b {
+      white-space: nowrap;
+      color: #222;
+    }
+  }
+}
+
+// input[type='time'] {
+//   appearance: none;
+//   user-select: none;
+// }
+
+// input[type='time']::-webkit-calendar-picker-indicator,
+// input[type='time']::-webkit-inner-spin-button {
+//   display: none;
+//   appearance: none;
+// }
+
+/* 가이드 아이콘 텍스트 */
+.guide_text_wrap {
+  @include mixins.flex_row_center;
+  gap: 12px;
+  .guide_icon {
+    width: 25px;
+    height: 25px;
+    background: url('/assets/icons/guide_icon.svg') no-repeat center;
+    background-size: contain;
+  }
+  .guide_icon2 {
+    width: 20px;
+    height: 20px;
+    background: url('/assets/icons/guide_icon2.svg') no-repeat center;
+    background-size: contain;
+  }
+  > p {
+    font-size: 14px;
+    line-height: 133%;
+  }
+  a {
+    color: #008dff;
+    font-weight: 700;
+    line-height: 133%;
+    text-decoration: underline;
+  }
+}
+.guide_text_wrap2 {
+  @include mixins.flex_row_center;
+  gap: 8px;
+  .guide_icon2 {
+    width: 20px;
+    min-width: 20px;
+    height: 20px;
+    min-height: 20px;
+    background: url('/assets/icons/guide_icon2.svg') no-repeat center;
+    background-size: contain;
+  }
+  > p {
+    font-size: 15px;
+    // line-height: 140%;
+    color: #222;
+  }
+  a {
+    color: #008dff;
+    font-weight: 700;
+    line-height: 140%;
+    text-decoration: underline;
+  }
+}
+
+.guide_icon2 {
+  width: 20px;
+  height: 20px;
+  background: url('/assets/icons/guide_icon2.svg') no-repeat center;
+  background-size: contain;
+}
+
+.result_count {
+  width: 46px;
+  height: 20px;
+  border-radius: 10px;
+  background-color: #f4f4f4;
+  font-size: 14px;
+  font-weight: 700;
+  color: #222;
+  @include mixins.flex_center_center;
+  margin-left: 10px;
+}
+
+.mini_table_btn {
+  width: 100%;
+  white-space: nowrap;
+  font-weight: 500 !important;
+  font-size: 15px !important;
+  @include mixins.flex_center_center;
+  margin: 0 auto;
+  padding: 8.5px 10px !important;
+}
+
+@keyframes modal_animation {
+  0% {
+    transform: translate(0px, -20px);
+  }
+  100% {
+    transform: translate(0px, 0px);
+  }
+}
+
+@keyframes opacity {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes slideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+input.bold_input {
+  font-size: 15px !important;
+  font-weight: 700;
+}
+
+.input_span_title {
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 140%;
+  color: #222;
+  .sub_text {
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 133%;
+    color: #555;
+    margin-left: 5px;
+  }
+}
+
+.sub_right_text {
+  color: #222;
+  font-size: 14px;
+  line-height: 133%;
+}
+
+tr.pointer {
+  &:hover {
+    background-color: #f4f4f4;
+  }
+}
+
+table.f-222 {
+  td {
+    color: #222 !important;
+  }
+}
+
+table.f-bold {
+  td {
+    font-weight: 700 !important;
+  }
+}
+td.f-bold {
+  font-weight: 700 !important;
+}
+
+input.total_table_input {
+  width: 100%;
+  max-width: 80px;
+  border: none;
+  box-shadow: none;
+  outline: none;
+  text-align: center;
+  font-size: 15px;
+  color: #444;
+  font-weight: 700;
+  background-color: transparent;
+}
+
+img.banner_img {
+  max-width: 240px;
+  object-fit: contain;
+}
+
+td.br {
+  border-right: 1px solid #c4c4c4 !important;
+}
+
+.my_table_btns_group {
+  gap: 3px;
+  border: none !important;
+  padding: 0;
+  > .btn {
+    border-radius: 5px !important;
+    width: 58px;
+    height: 30px;
+    @include mixins.flex_center_center;
+    border: none !important;
+    background-color: #ebeef0;
+    font-weight: 500;
+    font-size: 15px;
+    color: #22222280;
+    &:hover {
+      background-color: #ebeef0 !important;
+      color: #22222280 !important;
+    }
+  }
+  .btn-check:checked + .btn {
+    background-color: variables.$primary-color !important;
+    color: #fff !important;
+  }
+  .btn-check:checked + .btn:last-child {
+    background-color: #ffe4e4 !important;
+    color: #ee5454 !important;
+  }
+}
+
+@media print {
+  .print-area {
+    position: static !important;
+    visibility: visible !important;
+    padding: 15mm;
+    width: 180mm; /* A4 세로 방향에 맞게 조정 (210mm - 30mm 여백) */
+    max-width: 180mm;
+    font-family: 'Pretendard', sans-serif;
+    margin: 0 auto;
+  }
+
+  .modal_title_print {
+    text-align: center;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 24px;
+  }
+
+  .student_info_wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .print-input {
+    border: none;
+    border-bottom: 1px solid #000;
+    width: 40px;
+    font-size: 15px;
+    padding: 4px 0;
+    text-align: center;
+  }
+
+  .input_group {
+    margin-bottom: 20px;
+  }
+
+  .print-text {
+    font-size: 15px;
+    white-space: pre-line;
+  }
+
+  .print-html {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .sign_wrap {
+    margin-top: 32px;
+  }
+  .print-mint-header {
+    text-align: center;
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  /* 보건실 이용 확인증·건강관리 쪽지 등 영수증형 인쇄 (기본 대비 +2px) */
+  .receipt-print {
+    font-size: 16px;
+
+    .print-mint-header {
+      font-size: 20px;
+    }
+
+    .input_group > span {
+      font-size: 16px;
+    }
+
+    .student_info_wrap span {
+      font-size: 17px;
+    }
+
+    .guide_text {
+      font-size: 15px !important;
+    }
+
+    .date-text {
+      font-size: 18px;
+    }
+
+    .sign_wrap h6 {
+      font-size: 15px;
+    }
+  }
+
+  .table-wrapper {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  .popup_wrap {
+    border: none !important;
+    box-shadow: none !important;
+  }
+  .table_slide_btn,
+  button {
+    opacity: 0 !important;
+    display: hidden !important;
+    visibility: hidden !important;
+  }
+
+  /* 보건일지 테이블 특별 스타일 */
+
+  /* 메인페이지(처치 및 처방) 인쇄 영역은 여백을 더 타이트하게 */
+  .main-diary-print {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 2mm !important;
+  }
+
+  /* 메인페이지 처치/처방 인쇄 템플릿은 인라인 fontSize가 많아 강제 지정 필요 */
+  .main-diary-print,
+  .main-diary-print * {
+    font-size: 10px !important;
+  }
+
+  .main-diary-print table,
+  .main-diary-print thead,
+  .main-diary-print tbody,
+  .main-diary-print tr,
+  .main-diary-print th,
+  .main-diary-print td,
+  .main-diary-print span,
+  .main-diary-print div,
+  .main-diary-print p {
+    font-size: 10px !important;
+  }
+
+  /* 보건이용기록 팝업 인쇄도 메인과 동일하게 여백 축소/폰트 통일 */
+  .health-record-print {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 2mm !important;
+    left: 0 !important;
+    right: auto !important;
+    top: 0 !important;
+  }
+
+  .health-record-print,
+  .health-record-print * {
+    font-size: 10px !important;
+  }
+
+  .health-record-print table,
+  .health-record-print thead,
+  .health-record-print tbody,
+  .health-record-print tr,
+  .health-record-print th,
+  .health-record-print td,
+  .health-record-print span,
+  .health-record-print div,
+  .health-record-print p {
+    font-size: 10px !important;
+  }
+
+  /* 보건이용기록 인쇄 시 불필요한 컬럼 숨김: 처방, 사진, 입실증, 쪽지 */
+  .health-record-print table th:nth-child(5),
+  .health-record-print table th:nth-child(6),
+  .health-record-print table th:nth-child(7),
+  .health-record-print table th:nth-child(8),
+  .health-record-print table td:nth-child(5),
+  .health-record-print table td:nth-child(6),
+  .health-record-print table td:nth-child(7),
+  .health-record-print table td:nth-child(8),
+  .health-record-print table colgroup col:nth-child(5),
+  .health-record-print table colgroup col:nth-child(6),
+  .health-record-print table colgroup col:nth-child(7),
+  .health-record-print table colgroup col:nth-child(8) {
+    display: none !important;
+  }
+
+  /* 인쇄 시 스크롤/높이 제한 제거: 숨겨진 하단 데이터까지 모두 출력 */
+  .health-record-print .popup_body,
+  .health-record-print .health_record_table,
+  .health-record-print .my_table_wrap {
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .health-record-print .table_slide_btn {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  /* 학생/요보호자 등록 목록 인쇄: 가운데 정렬 + 좌우 여백 조정 */
+  .student-guardian-print {
+    box-sizing: border-box !important;
+    width: 240mm !important;
+    max-width: 240mm !important;
+    margin: 0 auto !important;
+    padding: 3mm !important;
+  }
+
+  /* 학생/요보호자 인쇄 테이블 폭을 A4 가용폭에 강제 맞춤 */
+  .student-guardian-print table {
+    width: 100% !important;
+    table-layout: fixed !important;
+    margin: 0 auto !important;
+  }
+
+  /* 페이지가 넘어갈 때 반복되는 헤더 위 여백 확보 */
+  .student-guardian-print table thead {
+    display: table-header-group !important;
+  }
+  .student-guardian-print table thead::before {
+    content: '';
+    display: block;
+    height: 6mm;
+    background: #fff !important;
+    border: 0 !important;
+  }
+
+  .student-guardian-print table col {
+    width: auto !important;
+  }
+
+  .student-guardian-print table th,
+  .student-guardian-print table td {
+    font-size: 10px !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    height: 35px !important;
+    min-height: 35px !important;
+    line-height: 1.1 !important;
+    padding: 1px 3px !important;
+  }
+
+  /* fixed table에서는 th/td보다 colgroup 폭이 우선되어 col 기준으로 지정 */
+  .student-guardian-print table col:nth-child(1) { width: 5% !important; }   /* No */
+  .student-guardian-print table col:nth-child(2) { width: 12% !important; }  /* 개인번호 */
+  .student-guardian-print table col:nth-child(3) { width: 5% !important; }   /* 학년 */
+  .student-guardian-print table col:nth-child(4) { width: 10% !important; }  /* 반 */
+  .student-guardian-print table col:nth-child(5) { width: 5% !important; }   /* 번호 */
+  .student-guardian-print table col:nth-child(6) { width: 14% !important; }  /* 이름 */
+  .student-guardian-print table col:nth-child(7) { width: 5% !important; }   /* 성별 */
+  .student-guardian-print table col:nth-child(8) { width: 5% !important; }   /* 요보호 */
+  .student-guardian-print table col:nth-child(9) { width: 5% !important; }   /* 특수반 */
+  .student-guardian-print table col:nth-child(10) { width: 17% !important; } /* 건강상태 */
+  .student-guardian-print table col:nth-child(11) { width: 17% !important; } /* 주의사항 */
+
+  /* 교직원 목록 인쇄 전용 레이아웃 */
+  .worker-print {
+    box-sizing: border-box !important;
+    width: 240mm !important;
+    max-width: 240mm !important;
+    margin: 0 auto !important;
+    padding: 3mm !important;
+  }
+
+  .worker-print table {
+    width: 100% !important;
+    table-layout: fixed !important;
+    margin: 0 auto !important;
+  }
+
+  .worker-print table col {
+    width: auto !important;
+  }
+
+  .worker-print table th,
+  .worker-print table td {
+    font-size: 10px !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    height: 22px !important;
+    min-height: 22px !important;
+    line-height: 1.1 !important;
+    padding: 1px 3px !important;
+  }
+
+  .worker-print table th:nth-child(1),
+  .worker-print table td:nth-child(1) { width: 5% !important; }  /* No */
+  .worker-print table th:nth-child(2),
+  .worker-print table td:nth-child(2) { width: 5% !important; } /* 교원/직원 */
+  .worker-print table th:nth-child(3),
+  .worker-print table td:nth-child(3) { width: 14% !important; } /* 학년-반 */
+  .worker-print table th:nth-child(4),
+  .worker-print table td:nth-child(4) { width: 14% !important; } /* 이름 */
+  .worker-print table th:nth-child(5),
+  .worker-print table td:nth-child(5) { width: 5% !important; } /* 성별 */
+  .worker-print table th:nth-child(6),
+  .worker-print table td:nth-child(6) { width: 5% !important; }  /* 요보호 */
+  .worker-print table th:nth-child(7),
+  .worker-print table td:nth-child(7) { width: 'auto' !important; } /* 건강상태 */
+  .worker-print table th:nth-child(8),
+  .worker-print table td:nth-child(8) { width: 'auto' !important; } /* 주의사항 */
+
+  /* 맞춤처방관리 목록 인쇄 전용 레이아웃 */
+  .my-treatment-print {
+    box-sizing: border-box !important;
+    width: 240mm !important;
+    max-width: 240mm !important;
+    margin: 0 auto !important;
+    padding: 3mm !important;
+  }
+
+  .my-treatment-print table {
+    width: 100% !important;
+    table-layout: fixed !important;
+    margin: 0 auto !important;
+  }
+
+  .my-treatment-print table col {
+    width: auto !important;
+  }
+
+  .my-treatment-print table th,
+  .my-treatment-print table td {
+    font-size: 10px !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    height: 22px !important;
+    min-height: 22px !important;
+    line-height: 1.1 !important;
+    padding: 1px 3px !important;
+  }
+
+  .my-treatment-print table th:nth-child(1),
+  .my-treatment-print table td:nth-child(1) { width: 5% !important; }  /* No */
+  .my-treatment-print table th:nth-child(2),
+  .my-treatment-print table td:nth-child(2) { width: 15% !important; } /* 계통 */
+  .my-treatment-print table th:nth-child(3),
+  .my-treatment-print table td:nth-child(3) { width: 'auto' !important; } /* 상세증상 */
+  .my-treatment-print table th:nth-child(4),
+  .my-treatment-print table td:nth-child(4) { width: 'auto' !important; } /* 맞춤처방관리 */
+
+  /* 등록된 학교 약품 목록 인쇄 전용 레이아웃 */
+  .school-medicine-print {
+    box-sizing: border-box !important;
+    width: 240mm !important;
+    max-width: 240mm !important;
+    margin: 0 auto !important;
+    padding: 3mm 3mm 12mm 3mm !important;
+  }
+
+  .school-medicine-print table {
+    width: 100% !important;
+    table-layout: fixed !important;
+    margin: 0 auto !important;
+  }
+
+  /* 페이지가 넘어갈 때(2페이지부터) 반복 헤더 위 여백 확보 */
+  .school-medicine-print table thead {
+    display: table-header-group !important;
+  }
+  .school-medicine-print table thead::before {
+    content: '';
+    display: block;
+    height: 6mm;
+    background: #fff !important;
+    border: 0 !important;
+  }
+
+  .school-medicine-print table col {
+    width: auto !important;
+  }
+
+  .school-medicine-print table th,
+  .school-medicine-print table td {
+    font-size: 10px !important;
+    word-break: break-word !important;
+    white-space: normal !important;
+    height: 22px !important;
+    min-height: 22px !important;
+    line-height: 1.1 !important;
+    padding: 1px 3px !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+  }
+
+  .school-medicine-print table tfoot td {
+    border: 0 !important;
+  }
+  .school-medicine-print table col:nth-child(1) { width: 5% !important; }  /* No. */
+  .school-medicine-print table col:nth-child(2) { width: 25% !important; }   /* 약칭 */
+  .school-medicine-print table col:nth-child(3) { width: 25% !important; }   /* 약품명 */
+  .school-medicine-print table col:nth-child(4) { width: 10% !important; }   /* 1회 사용량 */
+  .school-medicine-print table col:nth-child(5) { width: 10% !important; }   /* 단위 */
+  .school-medicine-print table col:nth-child(6) { width: 'auto' !important; }   /* 사용증상 */
+
+  /* 약품현황 및 재고 목록 인쇄 전용 레이아웃 */
+  .medicine-stock-print {
+    box-sizing: border-box !important;
+    width: 240mm !important;
+    max-width: 240mm !important;
+    margin: 0 auto !important;
+    padding: 3mm !important;
+  }
+
+  .medicine-stock-print table {
+    width: 100% !important;
+    table-layout: fixed !important;
+    margin: 0 auto !important;
+  }
+
+  /* fixed table에서는 colgroup 폭이 우선됨 */
+  .medicine-stock-print table col {
+    width: auto !important;
+  }
+
+  .medicine-stock-print table col:nth-child(1) { width: 5% !important; }   /* No. */
+  .medicine-stock-print table col:nth-child(2) { width: 15% !important; }  /* 약칭 */
+  .medicine-stock-print table col:nth-child(3) { width: 15% !important; }  /* 약품명 */
+  .medicine-stock-print table col:nth-child(4) { width: 15% !important; }  /* 사용증상 */
+  .medicine-stock-print table col:nth-child(5) { width: 5% !important; }   /* 단위 */
+  .medicine-stock-print table col:nth-child(6) { width: 5% !important; }   /* 규격 */
+  .medicine-stock-print table col:nth-child(7) { width: 5% !important; }   /* 구매량 */
+  .medicine-stock-print table col:nth-child(8) { width: 5% !important; }   /* 사용량 */
+  .medicine-stock-print table col:nth-child(9) { width: 5% !important; }   /* 현재고 */
+  .medicine-stock-print table col:nth-child(10) { width: 12% !important; } /* 사용기한 */
+  .medicine-stock-print table col:nth-child(11) { width: 'auto' !important; }  /* 비고 */
+
+  .medicine-stock-print table thead::before {
+    content: '';
+    display: block;
+    height: 3mm;
+    background: #fff !important;
+    border: 0 !important;
+  }
+
+  .medicine-stock-print table th,
+  .medicine-stock-print table td {
+    font-size: 10px !important;
+    word-break: break-word !important;
+    white-space: normal !important;
+    line-height: 1.15 !important;
+    height : 30px !important;
+    padding: 1px 2px !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+  }
+
+  /* 보건실 이용현황 목록 인쇄 전용 레이아웃 */
+  .health-usage-print {
+    box-sizing: border-box !important;
+    width: 240mm !important;
+    max-width: 240mm !important;
+    margin: 0 auto !important;
+    padding: 3mm !important;
+  }
+
+  .health-usage-print .health-usage-print-header {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 6px;
+  }
+  .health-usage-print .health-usage-print-header h4 {
+    margin: 0;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+  }
+  .health-usage-print .health-usage-print-header p {
+    margin: 0;
+    font-size: 10px !important;
+    font-weight: 500 !important;
+  }
+
+  .health-usage-print table {
+    width: 100% !important;
+    table-layout: fixed !important;
+    margin: 0 auto !important;
+  }
+
+  /* 페이지가 넘어갈 때(2페이지부터) 반복 헤더 위 여백 확보 */
+  .health-usage-print table thead {
+    display: table-header-group !important;
+  }
+  .health-usage-print table thead::before {
+    content: '';
+    display: block;
+    height: 6mm;
+    background: #fff !important;
+    border: 0 !important;
+  }
+
+  .health-usage-print table col {
+    width: auto !important;
+  }
+
+  .health-usage-print table col:nth-child(1) { width: 4% !important; }   /* 체크 */
+  .health-usage-print table col:nth-child(2) { width: 4% !important; }   /* No */
+  .health-usage-print table col:nth-child(3) { width: 7% !important; }   /* 학년/반 */
+  .health-usage-print table col:nth-child(4) { width: 10% !important; }  /* 이름/성별 */
+  .health-usage-print table col:nth-child(5) { width: 18% !important; }  /* 증상 */
+  .health-usage-print table col:nth-child(6) { width: 26% !important; }  /* 처치 및 처방 */
+  .health-usage-print table col:nth-child(7) { width: 12% !important; }  /* 일시 */
+  .health-usage-print table col:nth-child(8) { width: 5% !important; }   /* 첨부 */
+  .health-usage-print table col:nth-child(9) { width: 8% !important; }   /* 처치자 */
+
+  .health-usage-print table th,
+  .health-usage-print table td {
+    font-size: 10px !important;
+    word-break: break-word !important;
+    white-space: normal !important;
+    line-height: 1.15 !important;
+    height: 30px !important;
+    padding: 1px 2px !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+  }
+
+  /* 학년/반, 이름/성별 컬럼 내부 폰트 크기 강제 통일 */
+  .health-usage-print table th:nth-child(3),
+  .health-usage-print table th:nth-child(4),
+  .health-usage-print table th:nth-child(3) *,
+  .health-usage-print table th:nth-child(4) *,
+  .health-usage-print table td:nth-child(3),
+  .health-usage-print table td:nth-child(4),
+  .health-usage-print table td:nth-child(3) *,
+  .health-usage-print table td:nth-child(4) * {
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+    font-weight: 400 !important;
+  }
+
+  .health-usage-print .my_checkbox,
+  .health-usage-print input[type='checkbox'] {
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  /* 인쇄에서는 선택용 체크 컬럼 자체 제거 */
+  .health-usage-print table col:nth-child(1),
+  .health-usage-print table th:nth-child(1),
+  .health-usage-print table td:nth-child(1) {
+    display: none !important;
+  }
+
+  /* 인쇄에서는 첨부 컬럼 제거 */
+  .health-usage-print table col:nth-child(8),
+  .health-usage-print table th:nth-child(8),
+  .health-usage-print table td:nth-child(8) {
+    display: none !important;
+  }
+
+  /* 다빈도 이용학생(좌측 목록) 인쇄 전용 */
+  .frequency-student-print {
+    box-sizing: border-box !important;
+    width: 240mm !important;
+    max-width: 240mm !important;
+    margin: 0 auto !important;
+    padding: 3mm !important;
+  }
+  .frequency-student-print table {
+    width: 100% !important;
+    table-layout: fixed !important;
+    margin: 0 auto !important;
+  }
+  .frequency-student-print table th,
+  .frequency-student-print table td {
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+    height: 30px !important;
+    padding: 1px 2px !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+  }
+  .frequency-student-print table th *,
+  .frequency-student-print table td * {
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+    font-weight: 400 !important;
+  }
+  .frequency-student-print .frequency-print-header {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 6px;
+  }
+  .frequency-student-print .frequency-print-header h4 {
+    margin: 0;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+  }
+  .frequency-student-print .frequency-print-header p {
+    margin: 0;
+    font-size: 10px !important;
+    font-weight: 500 !important;
+  }
+
+  /* 인쇄에서는 선택 강조 배경 제거 */
+  .frequency-student-print tr.active2,
+  .frequency-student-print tr.active2 td {
+    background: #fff !important;
+  }
+
+  /* 다빈도 이용학생(우측 보건이용기록) 인쇄 전용 */
+  .frequency-history-print {
+    box-sizing: border-box !important;
+    width: 240mm !important;
+    max-width: 240mm !important;
+    margin: 0 auto !important;
+    padding: 3mm !important;
+  }
+  .frequency-history-print table {
+    width: 100% !important;
+    table-layout: fixed !important;
+    margin: 0 auto !important;
+  }
+  .frequency-history-print table th,
+  .frequency-history-print table td {
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+    height: 30px !important;
+    padding: 1px 2px !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+  }
+  .frequency-history-print table th *,
+  .frequency-history-print table td * {
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+    font-weight: 400 !important;
+  }
+  .frequency-history-print .frequency-print-header {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 6px;
+  }
+  .frequency-history-print .frequency-print-header h4 {
+    margin: 0;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+  }
+  .frequency-history-print .frequency-print-header p {
+    margin: 0;
+    font-size: 10px !important;
+    font-weight: 500 !important;
+  }
+
+  /* 병원이송현황 인쇄 전용 */
+  .hospital-transfer-print {
+    box-sizing: border-box !important;
+    width: 240mm !important;
+    max-width: 240mm !important;
+    margin: 0 auto !important;
+    padding: 3mm !important;
+  }
+  .hospital-transfer-print .hospital-transfer-print-header {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 6px;
+  }
+  .hospital-transfer-print .hospital-transfer-print-header h4 {
+    margin: 0;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+  }
+  .hospital-transfer-print .hospital-transfer-print-header p {
+    margin: 0;
+    font-size: 10px !important;
+    font-weight: 500 !important;
+  }
+  .hospital-transfer-print table {
+    width: 100% !important;
+    table-layout: fixed !important;
+    margin: 0 auto !important;
+  }
+  .hospital-transfer-print table th,
+  .hospital-transfer-print table td {
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+    height: 30px !important;
+    padding: 1px 2px !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+  }
+  .hospital-transfer-print table th *,
+  .hospital-transfer-print table td * {
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+    font-weight: 400 !important;
+  }
+  .hospital-transfer-print tr.active2,
+  .hospital-transfer-print tr.active2 td {
+    background: #fff !important;
+  }
+
+  /* 건강관리 및 상담카드 인쇄 전용 */
+  .health-consultation-print {
+    box-sizing: border-box !important;
+    width: 240mm !important;
+    max-width: 240mm !important;
+    margin: 0 auto !important;
+    padding: 3mm !important;
+  }
+  .health-consultation-print .health-consultation-print-header {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 6px;
+  }
+  .health-consultation-print .health-consultation-print-header h4 {
+    margin: 0;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+  }
+  .health-consultation-print .health-consultation-print-header p {
+    margin: 0;
+    font-size: 10px !important;
+    font-weight: 500 !important;
+  }
+  .health-consultation-print table {
+    width: 100% !important;
+    table-layout: fixed !important;
+    margin: 0 auto !important;
+  }
+  .health-consultation-print table th,
+  .health-consultation-print table td {
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+    height: 30px !important;
+    padding: 1px 2px !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+  }
+  .health-consultation-print table th *,
+  .health-consultation-print table td * {
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+    font-weight: 400 !important;
+  }
+  .health-consultation-print tr.active2,
+  .health-consultation-print tr.active2 td {
+    background: #fff !important;
+  }
+
+  /* 검색/집계 인쇄 전용 */
+  .search-total-print {
+    box-sizing: border-box !important;
+    width: 240mm !important;
+    max-width: 240mm !important;
+    margin: 0 auto !important;
+    padding: 3mm !important;
+  }
+  .search-total-print .search-total-print-header {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 6px;
+  }
+  .search-total-print .search-total-print-header h4 {
+    margin: 0;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+  }
+  .search-total-print .search-total-print-header p {
+    margin: 0;
+    font-size: 10px !important;
+    font-weight: 500 !important;
+  }
+  .search-total-print table {
+    width: 100% !important;
+    table-layout: fixed !important;
+    margin: 0 auto !important;
+  }
+  .search-total-print table th,
+  .search-total-print table td {
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 1px 2px !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+  }
+  .search-total-print table th *,
+  .search-total-print table td * {
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+    font-weight: 400 !important;
+  }
+
+  /* 관리자페이지 공통 인쇄 */
+  .admin-summary-print {
+    box-sizing: border-box !important;
+    width: 240mm !important;
+    max-width: 240mm !important;
+    margin: 0 auto !important;
+    padding: 3mm !important;
+  }
+  .admin-summary-print .admin-summary-print-header {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 6px;
+  }
+  .admin-summary-print .admin-summary-print-header h4 {
+    margin: 0;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+  }
+  .admin-summary-print .admin-summary-print-header p {
+    margin: 0;
+    font-size: 10px !important;
+    font-weight: 500 !important;
+  }
+  .admin-summary-print table {
+    width: 100% !important;
+    table-layout: fixed !important;
+    margin: 0 auto !important;
+  }
+  .admin-summary-print table th,
+  .admin-summary-print table td {
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 1px 2px !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+  }
+  .admin-summary-print table th *,
+  .admin-summary-print table td * {
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+    font-weight: 400 !important;
+  }
+
+  /* 관리자페이지 > 다빈도 약품현황 인쇄 전용 */
+  .admin-frequency-print {
+    box-sizing: border-box !important;
+    width: 240mm !important;
+    max-width: 240mm !important;
+    margin: 0 auto !important;
+    padding: 3mm !important;
+  }
+  .admin-frequency-print .admin-frequency-print-header {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 6px;
+  }
+  .admin-frequency-print .admin-frequency-print-header h4 {
+    margin: 0;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+  }
+  .admin-frequency-print .admin-frequency-print-header p {
+    margin: 0;
+    font-size: 10px !important;
+    font-weight: 500 !important;
+  }
+  .admin-frequency-print table {
+    width: 100% !important;
+    table-layout: fixed !important;
+    margin: 0 auto !important;
+  }
+  .admin-frequency-print table th,
+  .admin-frequency-print table td {
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 1px 2px !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+  }
+  .admin-frequency-print table th *,
+  .admin-frequency-print table td * {
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+    font-weight: 400 !important;
+  }
+  .admin-frequency-print table.frequency-has-gender col:nth-child(1) {
+    width: 33% !important;
+  }
+  .admin-frequency-print table.frequency-has-gender col:nth-child(2) {
+    width: 7% !important;
+  }
+  .admin-frequency-print table.frequency-has-gender col:nth-child(3),
+  .admin-frequency-print table.frequency-has-gender col:nth-child(4),
+  .admin-frequency-print table.frequency-has-gender col:nth-child(5),
+  .admin-frequency-print table.frequency-has-gender col:nth-child(6) {
+    width: 12% !important;
+  }
+  .admin-frequency-print table.frequency-has-gender col:nth-child(7) {
+    width: 12% !important;
+  }
+  .admin-frequency-print table.frequency-no-gender col:nth-child(1) {
+    width: 36% !important;
+  }
+  .admin-frequency-print table.frequency-no-gender col:nth-child(2),
+  .admin-frequency-print table.frequency-no-gender col:nth-child(3),
+  .admin-frequency-print table.frequency-no-gender col:nth-child(4),
+  .admin-frequency-print table.frequency-no-gender col:nth-child(5),
+  .admin-frequency-print table.frequency-no-gender col:nth-child(6) {
+    width: 12.8% !important;
+  }
+
+  /* 관리자페이지 > 기간별 처치 누적 집계 인쇄 전용 */
+  .admin-treatment-print {
+    box-sizing: border-box !important;
+    width: 240mm !important;
+    max-width: 240mm !important;
+    margin: 0 auto !important;
+    padding: 3mm !important;
+  }
+  .admin-treatment-print .admin-treatment-print-header {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 6px;
+  }
+  .admin-treatment-print .admin-treatment-print-header h4 {
+    margin: 0;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+  }
+  .admin-treatment-print .admin-treatment-print-header p {
+    margin: 0;
+    font-size: 10px !important;
+    font-weight: 500 !important;
+  }
+  .admin-treatment-print table {
+    width: 100% !important;
+    table-layout: fixed !important;
+    margin: 0 auto !important;
+  }
+  .admin-treatment-print table th,
+  .admin-treatment-print table td {
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 1px 2px !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+  }
+  .admin-treatment-print table th *,
+  .admin-treatment-print table td * {
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+    font-weight: 400 !important;
+  }
+
+  /* 관리자페이지 > 기간별 병명 누적 집계 인쇄 전용 */
+  .admin-symptom-print {
+    box-sizing: border-box !important;
+    width: 300mm !important;
+    min-width: 300mm !important;
+    max-width: 300mm !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+  }
+  .admin-symptom-print .admin-symptom-print-header {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 6px;
+  }
+  .admin-symptom-print .admin-symptom-print-header h4 {
+    margin: 0;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+  }
+  .admin-symptom-print .admin-symptom-print-header p {
+    margin: 0;
+    font-size: 10px !important;
+    font-weight: 500 !important;
+  }
+  .admin-symptom-print table {
+    width: 100% !important;
+    table-layout: auto !important;
+    margin: 0 auto !important;
+  }
+  .admin-symptom-print table col {
+    width: auto !important;
+  }
+  .admin-symptom-print .my_table_wrap,
+  .admin-symptom-print .total_table_wrap,
+  .admin-symptom-print .total_table_wrap2 {
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  .admin-symptom-print table th,
+  .admin-symptom-print table td {
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 1px 2px !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+  }
+  .admin-symptom-print table th *,
+  .admin-symptom-print table td * {
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+    font-weight: 400 !important;
+  }
+  .print-clone-only {
+    position: static !important;
+    left: auto !important;
+    top: auto !important;
+    width: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+  }
+
+  /* 학생/요보호자 등록 목록 인쇄: 체크박스 UI만 숨김 (데이터 영역은 유지) */
+  .student-guardian-print .my_checkbox,
+  .student-guardian-print input[type='checkbox'] {
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+}
+
+.print-clone-only {
+  position: fixed;
+  left: -99999px;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}

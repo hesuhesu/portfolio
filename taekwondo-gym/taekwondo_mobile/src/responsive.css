@@ -1,0 +1,111 @@
+@media only screen and (min-width: 1920px) {
+     /* .promotion_management_body {  margin: 0 auto; padding: 0 40px; } */
+    .pm_body_left {
+    flex: 0 0 280px;
+  }
+ .pm_pc_img_box { width: 240px; }
+
+  .pm_paid_certificate_list ul li{ width: 25%; }
+  .pm_paid_certificate_list{ max-width: 1017px; }
+  .pm_right_body{ overflow-y: hidden; height: auto; }
+
+  .filter_candidates_main{ width: 100%; max-width: 1850px; min-width: 1850px; }
+  .filter_candidates_content_list{ width: 100%; max-width: 1660px; }
+  .filter_candidates_content_list ul li{ width: 12.5%; }
+
+  .list_screen_filter_li{ width: auto !important; padding-bottom: 0px; }
+  .list_screen_filter_li:last-child{ padding-left: 30px; }
+
+  .promotion_exam_card_view { width: 100%; padding: 40px 22px; max-width: 1621px; }
+  .promotion_examination_list_view{ max-width: 1621px; } 
+  .online_promotion_review_result{ max-width: 1621px; }
+}
+
+@media only screen and (min-width: 1441px) and (max-width: 1919px) {
+
+    .promotion_management_body { max-width: 1146px; margin: 0 auto; }
+    .pm_body_left { flex: 0 0 280px; }
+    .pm_body_right { flex: 1; max-width: calc(100% - 304px); } 
+    .pm_pc_img_box { width: 240px; }
+    .promotion_management_heading{ padding-left: 18px; }
+    .detailed_setting_table .table_head tr th{ padding: 12px 15px; }
+
+    /* .schedule_management_screen{ width: 100%; max-width: 1121px; } */
+}
+
+/*start of = (min-width: 1366px) and (max-width: 1440px)*/
+@media only screen and (min-width: 1366px) and (max-width: 1400px) {
+
+
+    /*end of = (min-width: 1366px) and (max-width: 1900px)*/
+}
+
+
+
+
+
+
+/*start of = (min-width: 1280px) and (max-width: 1365px)*/
+@media only screen and (min-width: 1280px) and (max-width: 1365px) {
+
+
+
+    /*end of = (min-width: 1280px) and (max-width: 1365px)*/
+}
+
+
+
+
+
+/*start of = (min-width: 1024px) and (max-width: 1279px)*/
+@media only screen and (min-width: 1024px) and (max-width: 1279px) {
+
+
+
+    body {
+        -webkit-text-size-adjust: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+
+
+
+    /*end of = (min-width: 1024px) and (max-width: 1279px)*/
+}
+
+
+/*start of = (min-width: 768px) and (max-width: 1023px)*/
+@media only screen and (min-width: 768px) and (max-width: 1023px) {
+
+
+
+
+
+
+    /* end 768 */
+}
+
+
+@media only screen and (min-width:0px) and (max-width:767px) {
+
+    body {
+        -webkit-text-size-adjust: none;
+        -webkit-overflow-scrolling: touch;
+        overflow-x: hidden;
+    }
+
+
+}
+
+
+
+
+@media only screen and (min-device-width : 375px) and (max-device-width : 812px) and (-webkit-device-pixel-ratio : 3) and (orientation : landscape) {}
+
+@supports (-webkit-touch-callout: none) {
+
+    html,
+    body {
+        overflow-x: hidden;
+    }
+}

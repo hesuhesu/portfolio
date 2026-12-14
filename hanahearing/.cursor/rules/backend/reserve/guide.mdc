@@ -1,0 +1,100 @@
+---
+description: "예약(reserve) 도메인 — API·중복 검증·예약 문자·중간카드·통화 AI 확정 연동 요약"
+globs: "hanahearing_backend/**/reserve/**/*.java","hanahearing_backend/**/resources/mapper/reserve/**/*.xml","hanahearing_frontend/**/api/customer/middleReserve.ts"
+alwaysApply: false
+---
+
+# 예약(reserve) — 로직 요약 (L1)
+
+근거 코드: `com.hanahearing.reserve` (`ReserveController`, `ReserveService`, `ReserveMapper`), `mapper/reserve/ReserveMapper.xml`.  
+예약 **예약 문자(SMS 스케줄)** 의 트리거·취소 규칙 심층은 [`../reserve-sms/reserve-sms-workflow.mdc`](../reserve-sms/reserve-sms-workflow.mdc) 정본.
+
+---
+
+## 1. REST API (`ReserveController`)
+
+기본 경로: `/api/reserve`. 컨트롤러에 `@PreAuthorize` 없음 — 일반적으로 `SecurityConfig`의 `/api/**` 인증 규칙에 따름(세부는 설정 파일 확인).
+
+| 메서드 | 경로                       | 역할                                                                   |
+| ------ | -------------------------- | ---------------------------------------------------------------------- |
+| POST   | `/api/reserve`             | 예약 등록 → `ReserveService.insertReserve` (`InsertReserveReq`)        |
+| PUT    | `/api/reserve`             | 예약 수정 → `updateReserve` (`UpdateReserveReq`)                       |
+| DELETE | `/api/reserve/{reserveId}` | 예약 삭제 → `deleteReserve`                                            |
+| PUT    | `/api/reserve/status`      | 상태 변경 → `updateReserveStatus` (`UpdateReserveStatusReq`)           |
+| GET    | `/api/reserve/validAt`     | 시간대 중복 검사 → `validAt` (`ValidReserveAtReq`, `@ParameterObject`) |
+
+---
+
+## 2. `ReserveService` 핵심 흐름
+
+### 2.1 등록 `insertReserve`
+
+1. **`validAt` 자동 호출은 주석 처리됨** — 등록 시 서버 측 슬롯 검증 없음(프론트에서 `GET validAt` 사용 가정).
+2. `insertReserve` → 행 수 1 아니면 `RESERVE_FAILED_INSERT` (`E140001`).
+3. `hearingAidIdList` 있으면 `insertReserveHearingAidForInsert` — 삽입 건수가 리스트 크기와 다르면 동일 예외.
+4. `franchiseMapper.getFranchiseAligoInfo(franchiseId)` 가 **null이 아니면** 예약 문자 스케줄:
+   - `smsScheduledService.sendSmsByReserve` — 방문 24시간 전 등(목적 `purpose` 1·2 이면 신규상담 분기 `isNewConsultation`).
+   - `purpose == 3`(착용)이면 추가로 `sendSmsByConsultation`(타입 `"D2"`, 착용 후 Follow-up 문자).
+5. `isSkipSend`는 위 SMS 경로에 전달.
+
+### 2.2 수정 `updateReserve`
+
+1. 기존 상세 `getReserveDetail` 로드 후, 알리고 정보가 있으면 먼저 **`cancelReserveSms` / `cancelReserve2Sms`** 로 기존 예약 문자 취소.
+2. **기존 상태가 취소(4)가 아닐 때만** 새 일정으로 `sendSmsByReserve`·필요 시 `sendSmsByConsultation` 재등록 (등록과 동일 분기).
+3. `updateReserve` Mapper — 1행 아니면 `RESERVE_FAILED_UPDATE` (`E140002`).
+4. `deleteReserveHearingAid` 후 `hearingAidIdList` 재삽입(`insertReserveHearingAidForUpdate`).
+
+### 2.3 삭제 `deleteReserve`
+
+`deleteReserveHearingAid` → SMS 취소 2종 → `deleteReserve`.
+
+### 2.4 상태 `updateReserveStatus`
+
+1. `updateReserveStatus` Mapper 먼저 실행.
+2. 알리고 정보 있고 **`newStatus == 4`(예약취소)** 이면 예약 문자 취소.
+3. 영향 행이 1이 아니면 `newStatus` 값에 따라 `RESERVE_FAILED_STATUS_CONFIRM` / `NO_SHOW` / `CANCEL` / 일반 `RESERVE_FAILED_UPDATE` (`E140003`~`005` 등).
+
+### 2.5 중복 검사 `validAt`
+
+- 요청 구간을 **30분 슬롯**으로 쪼갠 뒤, `getReserveTimesForValidAt` 로 가맹점·**상태≠취소(4)**·시간 겹침 예약을 읽어 슬롯별 건수 합산.
+- **어느 슬롯이든 건수 ≥ 2** 이면 `RESERVE_FAILED_ALREADY_RESERVED` (`E140006`). 아니면 `"가능한 예약 일시입니다."` 문자열 반환.
+- 수정 시 자기 예약 제외: `ValidReserveAtReq.reserveId != 0` 이면 Mapper 에서 `reserve_id != #{reserveId}` 조건 적용 (`ReserveMapper.xml`).
+
+### 2.6 중간 카드 조회 `getReserveForCustomerMiddleCard`
+
+`getReserveForCustomerMiddleCard` 후 각 보청기 행에 `productMapper.findProductInfoByProductId` 로 보청기 행에 상품 상세를 채움 — **카드 목록용**(조회 전용).
+
+### 2.7 SMS 취소 헬퍼 (`private`)
+
+- `cancelReserveSms`: 상세 조회 후 `purpose` 1·2 이면 예약 문자 타입 `"N"`, 아니면 `"R"` — `smsUtil.getSmsReserveMessageMsgIdOne` → `cancelSmsReserveMessage`.
+- `cancelReserve2Sms`: 타입 `"D2"` 동일 패턴.
+
+---
+
+## 3. 타 모듈 진입점
+
+| 호출부                                                  | 용도                                                                                                                                        |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CustomerMiddleService.getCustomerMiddleCard`           | 탭 `0`·`7`·`1` 일 때 `getReserveForCustomerMiddleCard` 로 예약 카드 병합 (고객·일정 UI).                                                    |
+| `CallAiPendingReviewService` (통화 AI pending **확정**) | `saveReservation` 이면 `reserveService.insertReserve(confirmAssembler.buildInsertReserveReq(...))` 후 결과 ID를 AI 분류 결과 테이블에 반영. |
+
+---
+
+## 4. DTO·상태 코드 (요청에 명시된 값)
+
+- **목적 `purpose` (1~11, DB UPDATE 없음)**: `1` 일반-일반(UI 기본), `2` 일반-신규상담, `3` 착용, `4` 착용검사, `5` 수리, `6` 출장, `7` 구매, `8` 기록상담, `9` 실이측정, `10` 정기관리, `11` 소리조절. SMS·스텝1 신규상담 분기는 `purpose IN (1,2)`. 정본 enum: `ReservePurpose.java`. **구·신 6→11 매핑 표**: [`hanahearing_backend/docs/reserve-purpose-mapping.md`](../../../../hanahearing_backend/docs/reserve-purpose-mapping.md).
+- **상태 변경 `newStatus`**: `2` 방문확인, `3` 방문안함, `4` 예약취소 (`UpdateReserveStatusReq`).
+
+---
+
+## 5. Mapper 메모
+
+- **`generateValidReserveAtReqBeforeUpdateReserveStatus`** (`ReserveMapper.xml` / 인터페이스 선언): Java 서비스에서 **호출 없음**(2026-04-18 기준 dead fragment 가능성 — 상태 변경 전 `validAt` 재검증용으로 예약되었으나 미연결).
+- **`insertReserve` 내 `validAt` 호출 블록 주석**과 함께, **등록 경로만 보면 서버 슬롯 검증이 강제되지 않음**.
+
+---
+
+## 6. 프론트 연동 (API 정본 경로)
+
+- `hanahearing_frontend/src/api/customer/middleReserve.ts` → `api/reserve` POST/PUT, `api/reserve/status`, `api/reserve/validAt` GET, `api/reserve/{reserveId}` DELETE.
+- 사용처: 고객 상세·모바일 중간 탭·대시보드 예약 모달 등(`DetailMiddle`, `DashboardReserve`, `usePostMainpageReserve` 등).

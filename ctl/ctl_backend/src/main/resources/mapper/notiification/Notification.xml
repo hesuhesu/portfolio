@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ctl.notification.mapper.NotificationMapper">
+    <insert id="insert">
+        INSERT INTO notification(
+            progress_status_id,
+            receiver_id,
+            sender_id,
+            description,
+            type
+        ) VALUES (
+            #{req.progressStatusId},
+            #{req.receiverId},
+            #{req.senderId},
+            #{req.description},
+            #{req.type}
+        )
+    </insert>
+
+    <select id="findAll" resultType="com.ctl.notification.dto.res.NotificationListItemRes">
+        SELECT
+            n.id,
+            n.created_at AS createdAt,
+            n.progress_status_id AS progressStatusId,
+            n.is_read AS isRead,
+            n.receiver_id AS receiverId,
+            n.sender_id AS senderId,
+            n.description,
+            n.type,
+            COALESCE(sender_mi.name, uploader_mi.name) AS senderName,
+            ps.bill_of_landing_number AS billOfLandingNumber,
+            ps.invoice_no AS invoiceNo,
+            ps.request_date AS requestDate,
+            ps.status,
+            COALESCE(ps.is_emergency, 0) AS isEmergency,
+            approver_mi.name AS approverName,
+            approver_p.name AS approverPosition
+        FROM notification n
+        LEFT JOIN progress_status ps ON ps.id = n.progress_status_id
+        LEFT JOIN member sender_m ON n.sender_id = sender_m.id
+        LEFT JOIN member_info sender_mi ON sender_m.member_info_id = sender_mi.id
+        LEFT JOIN member uploader_m ON ps.uploader_id = uploader_m.id
+        LEFT JOIN member_info uploader_mi ON uploader_m.member_info_id = uploader_mi.id
+        LEFT JOIN member approver_m ON ps.approver_id = approver_m.id
+        LEFT JOIN member_info approver_mi ON approver_m.member_info_id = approver_mi.id
+        LEFT JOIN position approver_p ON approver_mi.position_id = approver_p.id
+        WHERE n.receiver_id = #{id}
+        ORDER BY n.created_at DESC, n.id DESC
+    </select>
+
+    <update id="read">
+        UPDATE notification
+        SET is_read = 1
+        WHERE receiver_id = #{memberId} AND id = #{notificationId}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM notification
+        WHERE receiver_id = #{memberId} AND id = #{notificationId}
+    </delete>
+</mapper>

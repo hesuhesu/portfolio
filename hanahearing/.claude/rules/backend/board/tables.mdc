@@ -1,0 +1,27 @@
+---
+description: "게시판(공지/자료실/문의) 모듈에서 참조하는 DB 테이블 목록"
+globs: "hanahearing_backend/**/board/**/*.java","hanahearing_backend/**/resources/mapper/board/**/*.xml"
+alwaysApply: false
+---
+
+# 게시판 — 테이블 참조
+
+본 모듈의 Mapper XML에서 참조하는 DB 테이블 목록입니다. (모듈 내 영향 범위 파악용)
+
+## 테이블 목록
+
+근거: `hanahearing_backend/src/main/resources/mapper/board/BoardMapper.xml` — `FROM`/`JOIN`/`INSERT`/`UPDATE` 기준.
+
+| 테이블명 | 참조 위치 | 용도(한 줄) |
+|----------|-----------|-------------|
+| notices | `createNotices`, `findNoticesList`, `getNoticesDetail`, `updateNoticesViewCount`, `deleteNotices` 등 | 공지 CRUD·조회수·논리 삭제 |
+| notices_file | `createNoticesFile`, `findNoticesFile`, `deleteNoticesFilesByKey` 등 | 공지 첨부 메타 |
+| user | `findNoticesList` 등(LEFT JOIN `u`), `findInquiryCommentList` 등 | 작성자 표시명; 서브쿼리에서는 `is_board_excluded` 등 컬럼 조건 포함 |
+| alert | `findNoticesList` 서브쿼리 | 공지별 읽음 확인 집계(ref_type `N`) |
+| user_franchise | 동상 | 가맹-사용자 매핑 |
+| franchise | 동상 | 활성 가맹 수(9999 제외 등) |
+| resources | `createResources`, `findResourcesList`, `deleteResources` 등 | 자료실 CRUD |
+| resources_file | `createResourcesFile`, `findResourcesFile`, `deleteResourcesFilesByKey` 등 | 자료실 첨부 |
+| inquiry | `findInquiryList`, `createInquiry`, `deleteInquiry` 등 | 문의 CRUD |
+| inquiry_file | `createInquiryFile`, `findInquiryFile`, `deleteInquiryFilesByKey` 등 | 문의 첨부 |
+| inquiry_comment | `createInquiryComment`, `findInquiryCommentList`, `deleteInquiryComment` 등 | 문의 댓글 |

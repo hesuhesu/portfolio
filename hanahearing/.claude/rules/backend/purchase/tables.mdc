@@ -1,0 +1,47 @@
+---
+description: "매입 모듈에서 참조하는 DB 테이블 목록"
+globs: "hanahearing_backend/**/purchase/**/*.java","hanahearing_backend/**/resources/mapper/purchase/**/*.xml"
+alwaysApply: false
+---
+
+# 매입 — 테이블 참조
+
+본 모듈의 Mapper XML에서 참조하는 DB 테이블 목록입니다. (모듈 내 영향 범위 파악용)
+
+## 테이블 목록
+
+| 테이블명 | 참조 위치 | 용도(한 줄) |
+|----------|-----------|-------------|
+| purchase | PurchaseMapper.xml (`insert`, `updatePurchase`, `updatePurchaseAsDeleted`, `deletePurchaseByOrdersId`, `findPurchaseIdByOrdersId`, `findPurchaseInfoById`, `findFilteredFragment`) | 매입 마스터·`orders_id`/`returns_id` 연결 |
+| franchise | PurchaseMapper.xml (`findPurchaseInfoById`, `findFiltered`), SalesPurchaseHistoryMapper.xml (`findPurchaseHistoryAsRef`) | 가맹점명 조인 |
+| orders | PurchaseMapper.xml (`findFilteredFragment` EXISTS 서브쿼리) | 연결 주문 기준 보청기 필터 |
+| orders_item | PurchaseMapper.xml (동일) | 주문 품목 → 상품 조인 |
+| product | PurchaseMapper.xml (동일) | `category_id = 1` 보청기 포함/제외 조건 |
+| sales_purchase_history | SalesPurchaseHistoryMapper.xml (`insert`, `updateHistory`, `updateHistoryAsDeleted`, `findPurchaseHistoryAsRef`) | 매출입 이력·`ref_table_name`/`ref_table_pk` 로 purchase 연결 |
+
+`purchase` INSERT 컬럼에 `orders_id`, `returns_id` 가 있으나 **FK JOIN으로 다른 테이블을 읽는 쿼리는 없음** — 주문·반품은 식별자 저장용.
+
+---
+
+## Mapper 검증 근거 (XML)
+
+**PurchaseMapper.xml**
+
+| 쿼리 id | 테이블(문자열 기준) |
+|---------|---------------------|
+| `insert` | `purchase` |
+| `updatePurchase` | `purchase` |
+| `updatePurchaseAsDeleted` | `purchase` |
+| `deletePurchaseByOrdersId` | `purchase` — `DELETE`(물리 삭제) |
+| `findPurchaseIdByOrdersId` | `purchase` |
+| `findPurchaseInfoById` | `purchase`, `franchise` |
+| `findFiltered` / `countFiltered` | `findFilteredFragment`: `purchase`, `franchise`; 조건부 서브쿼리 `orders`, `orders_item`, `product` |
+
+**SalesPurchaseHistoryMapper.xml**
+
+| 쿼리 id | 테이블 |
+|---------|--------|
+| `insert` | `sales_purchase_history` |
+| `updateHistory` | `sales_purchase_history` |
+| `updateHistoryAsDeleted` | `sales_purchase_history` |
+| `findPurchaseHistoryAsRef` | `sales_purchase_history`, `franchise` |

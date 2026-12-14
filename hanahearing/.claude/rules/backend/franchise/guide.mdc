@@ -1,0 +1,116 @@
+---
+description: "가맹점(franchise) 도메인 — API·가맹점/유저·알리고·바로빌·명세서 기본·타모듈 Mapper·프린트권한 경계 요약 (L1)"
+globs: "hanahearing_backend/**/franchise/**/*.java","hanahearing_backend/**/resources/mapper/franchise/**/*.xml"
+alwaysApply: false
+---
+
+# 가맹점(franchise) — 로직 요약 (L1)
+
+근거 코드: `com.hanahearing.franchise`, `mapper/franchise/FranchiseMapper.xml`.  
+**인쇄 권한** 편집·조회 본문은 [`backend/franchiseprintauthority/tables.mdc`](../franchiseprintauthority/tables.mdc) 및 `FranchisePrintAuthorityService`.  
+프론트 가맹점 ID·필터는 [`frontend/core/franchise-id-flow.mdc`](../../frontend/core/franchise-id-flow.mdc).
+
+---
+
+## 1. 컨트롤러·베이스 경로
+
+| Controller | `@RequestMapping` | Service |
+|------------|-------------------|---------|
+| `FranchiseController` | `/api/franchise` | `FranchiseService` |
+
+---
+
+## 2. REST API 요약 (`FranchiseController`)
+
+| 메서드 | 경로 | 요약 |
+|--------|------|------|
+| POST | `` | 가맹점 등록 `insertFranchise` |
+| PUT | `/{franchiseId}` | 수정 `updateFranchise` |
+| GET | `/{franchiseId}` | 상세 `getFranchiseDetail` |
+| GET | `` | 전체 목록 `getAllFranchiseList(showDisabled)` — 9999 본사 행 우선 정렬은 Mapper |
+| PUT | `/{franchiseId}/status` | 활성/비활성 `updateFranchiseStatus` (`is_deleted`) |
+| PUT | `/{franchiseId}/barobill` | 바로빌 저장 `saveFranchiseBarobillData` |
+| GET | `/{franchiseId}/barobill` | 바로빌 조회 `getFranchiseBarobillData` |
+| GET | `/statement` | 본사 거래명세서 기본 `getTransactionStatementBasicInfo` |
+| POST | `/statement` | 기본 정보 수정 `updateTransactionStatementBasicInfo` |
+| GET | `/{userId}/franchise` | 유저 소속 가맹점 목록 `getUserFranchiseList` |
+| GET | `/{franchiseId}/users` | 가맹점 직원 목록(페이징) `getUserByFranchiseId` |
+| GET | `/{franchiseId}/allUsers` | 셀렉트박스용 전체 유저 `getAllUserByFranchiseId` |
+| POST/GET | `/{franchiseId}/aligo` | 알리고 계정 UPSERT·조회 |
+| GET | `/contract` | 계약·만기(D-day) 리스트 `getFranchiseContractDate` |
+| GET | `/bankCode` | 은행 코드 전체 `getBankCodeList` |
+| POST | `/user` | 본점(HQ) 유저 생성 `createHqUser` |
+| POST | `/user/main` | 가맹점별 대표 직원 `updateUserMain` |
+| PUT | `/users/{userId}` | 유저 수정(소속 갱신 포함) `updateUser` |
+| PUT | `/users/{userId}/status` | 유저 활성/비활성 `deleteUser` |
+
+---
+
+## 3. `FranchiseService` 핵심 분기
+
+### 3.1 가맹점 등록·수정
+
+- **`insertFranchise`**: `validateFranchiseBank`(숫자·전사 중복 `existsFranchiseBank`), `validateRegistrationNumber`(하이픈 제거 후 10자리 숫자). `toFranchise`가 사업자번호를 `###-##-#####`로 정규화. DB `insertFranchise` 후 **①** `FranchisePrintAuthorityService.editFranchisePrintAuthority`(요청에 `authorityList` 있을 때), **②** `DepositMapper.upsertDepositBalance(franchiseId, 0)` 예치금 행 생성, **③** `initDefaultTemplates` — `SmsTemplateDefault` 열거 기본 문구를 `sms_franchise_templates`에 UPSERT(초기 `is_enable = false`).
+- **`updateFranchise`**: 유효성 동일·`updateFranchise`; 인쇄 권한은 요청에 목록 있을 때만 편집.
+
+### 3.2 상세 조회
+
+- **`getFranchiseDetail`**: Mapper 상세 + `FranchisePrintAuthorityService.getFranchisePrintAuthority` → 응답 `authorityList` 세팅.
+
+### 3.3 바로빌·거래명세서 기본
+
+- **`saveFranchiseBarobillData`**: 사업자번호 `###-##-#####`, 인증키 UUID 형식 검증 후 `FranchiseMapper.saveFranchiseBarobillData`. 응답은 **`TaxInvoiceMapper.getBrobillInfoFromFranchise`** (저장소 읽기는 세금계산서 모듈 Mapper).
+- **`getFranchiseBarobillData`**: 읽기만 `TaxInvoiceMapper.getBrobillInfoFromFranchise`.
+- **`get/updateTransactionStatementBasicInfo`**: 쓰기 `FranchiseMapper.updateTransactionStatementBasic`(`transaction_statement_basic`), 읽기 **`TradeStatementMapper.getTransactionStatementBasicInfo`**.
+
+### 3.4 알리고·SMS 템플릿
+
+- `upsertFranchiseAligoInfo` / `getFranchiseAligoInfo` → `franchise_aligo_info`.
+- 가맹점별 부가 문자 템플릿은 타 모듈에서 `getFranchiseAligoInfo`를 광범위하게 호출(예약·상담·판매·알리고 연동 등). 목록은 [`tables.mdc`](tables.mdc) Mapper id 참조.
+
+### 3.5 유저·소속 (`user`, `user_franchise`)
+
+- **`getUserFranchiseList`**: `existsUserFranchise9999`이면 **본사 전역 권한**으로 간주해 `getAllFranchiseListFor9999`, 아니면 `getUserFranchise`.
+- **`getUserByFranchiseId`**: 목록 후 행마다 `getUserFranchise`, `UserManufacturerMapper.selectManufacturersByUserId`로 제조사 ID 보강.
+- **`createHqUser`**: role `4`(제조사)이면 제조사 ID 필수. `UserMapper.existsByLoginId` / `existsByEmail`, `insertUser` 후 **`user_franchise`에 (userId, 9999)** 매핑, 제조사는 `UserManufacturerMapper.insertUserManufacturers`.
+- **`updateUser`**: 기존 `user_franchise` 전체 삭제 후 요청 목록 `saveUserFranchise`(ON CONFLICT 업데이트), `updateUser`; 제조사 매핑은 diff 후 `deleteByUserId`·`insertUserManufacturers`.
+- **`updateUserMain`**: 동일 가맹점 내 다른 유저 `main_flag` 해제 후 대상만 `true`; 갱신 행수 1 아니면 `FRANCHISE_FAILED_UPDATE_USER_MAIN`.
+
+### 3.6 예외 코드 (발신)
+
+- 계좌·사업자번호·바로빌 형식: `NO_FRANCHISE_BANK_DATA`, `INVALID_BANK_DATA`, `DUPLICATE_BANK_DATA`, `INVALID_CORP_NUM`, `INVALID_CERT_KEY`, `INVALID_REQUEST`(제조사 role), `FRANCHISE_FAILED_UPDATE_USER_MAIN`.
+
+---
+
+## 4. `FranchiseMapper`를 타 모듈에서 직접 호출하는 경우 (대표)
+
+| 호출 메서드 | 소비 서비스(예) | 용도 |
+|-------------|-----------------|------|
+| `findAllActiveFranchises` | `NoticesService` | 공지 대상 활성 가맹점 |
+| `selectFranchiseByTel` | `CallHistoryService`, `CallAiUploadService` | `franchise_tel` LIKE 매칭 |
+| `getFranchiseDetail` | 주문·명세·세금계산서·입금·팩스·상품 등 | 마스터/검증 |
+| `getFranchiseAligoInfo` | `ReserveService`, `SaleService`, `ConsultationService`, `AligoApiManager`, `SmsUtil`, … | 문자 발송 자격증명 |
+| `getUserFranchise` | `CustomerService` | 고객 화면 소속 정보 |
+
+`FranchiseService`를 경유하는 호출은 `getFranchiseDetail`, `getFranchiseBankCode`, `getUserFranchiseList`, `getAllFranchiseList` 등(은행·보험·수리·판매·반품·체험 등)에서 사용.
+
+---
+
+## 5. 스케줄·알림
+
+- `CommonScheduler.schedulingUnpaidAlert`: `FranchiseService.getAllFranchiseList(false)`로 가맹점 ID 수집 → `AlertService` 미납 알림(프랜차이즈 도메인 밖 후속 처리).
+
+---
+
+## 6. Mapper 메모
+
+- **`FranchiseMapper.getAllUser`**: 인터페이스에 선언되어 있으나 **`FranchiseMapper.xml`에 해당 `select` 없음** — 호출부 없음(2026-04-18). 런타임 주입 시 오류 가능성; 변경 시 XML 추가 또는 메서드 제거 검토.
+- **`getUserByFranchiseId`**: `franchiseId == 0`이면 `user_franchise` 조인 없이 전체 사용자 스캔 쿼리 분기 — API에서 0 전달 여부는 클라이언트/호출부와 함께 확인.
+
+---
+
+## 7. 정본 링크
+
+- 테이블·Mapper id: [`tables.mdc`](tables.mdc)  
+- 인쇄 권한 DB: [`backend/franchiseprintauthority/tables.mdc`](../franchiseprintauthority/tables.mdc)  
+- 공지·가맹점 분류: [`backend/board/guide.mdc`](../board/guide.mdc) (`NoticesService` ↔ `findAllActiveFranchises`)

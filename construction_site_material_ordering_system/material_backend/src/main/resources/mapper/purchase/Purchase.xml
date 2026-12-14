@@ -1,0 +1,740 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.material.purchase.mapper.PurchaseMapper">
+    <sql id="getPurchaseRequestQuery">
+        SELECT
+            pr.purchase_id AS purchaseId,
+            pr.material_id AS materialId,
+            pr.material_request_id AS materialRequestId,
+            pr.request_date AS requestDate,
+            pr.due_date AS dueDate,
+            pr.category1 AS category1,
+            pr.category2 AS category2,
+            pr.category3 AS category3,
+            COALESCE(pr.category1_raw, pr.category1, m.category1) AS category1Raw,
+            COALESCE(pr.category2_raw, pr.category2, m.category2) AS category2Raw,
+            COALESCE(pr.category3_raw, pr.category3, m.category3) AS category3Raw,
+            COALESCE(pr.form_category1, pr.category1) AS formCategory1,
+            COALESCE(pr.form_category2, pr.category2) AS formCategory2,
+            COALESCE(pr.form_category3, pr.category3) AS formCategory3,
+            pr.product AS product,
+            pr.product_name AS productName,
+            pr.quantity AS quantity,
+            pr.amount AS amount,
+            pr.unit AS unit,
+            pr.request_team AS requestTeam,
+            pr.requester AS requester,
+            CASE
+                WHEN pr.status = 1 THEN '요청'
+                WHEN pr.status = 2 THEN '발주완료'
+                WHEN pr.status = 3 THEN '지급완료'
+                WHEN pr.status = 4 THEN '취소'
+                WHEN pr.status = 5 THEN '반려'
+                END AS status,
+            pr.material_type_id,
+            pr.user_name AS userName,
+            pr.destination AS destination,
+            pr.vendors AS vendors,
+            pr.description AS description,
+            m.site_id AS siteId,
+            pr.requester_uid AS requesterUid,
+            m.material_type_id AS materialTypeId,
+            m.supply_type_id AS supplyTypeId,
+            m.initial_qty AS initialQty,
+            (COALESCE(material_per_total_payment.total_qty, 0) + COALESCE(purchase_per_total_payment.total_qty, 0) + COALESCE(material_per_total_request.total_qty, 0) + COALESCE(purchase_per_total_request.total_qty, 0)) AS totalQty,
+            pr.created_at AS createdAt,
+            pr.updated_at AS updatedAt,
+            pr.spec AS spec,
+            pr.spec_detail1 AS specDetail1,
+            pr.spec_detail2 AS specDetail2,
+            pr.spec_detail3 AS specDetail3,
+            pr.size AS size,
+            pr.unit_price AS unitPrice,
+            pr.vendors AS vendors,
+            prh.changer AS manager,
+            pr.last_history_date AS lastHistoryDate
+        FROM purchase_request_history prh
+        JOIN (
+            SELECT purchase_request_id, MAX(created_at) AS latest_date_time
+            FROM purchase_request_history
+            GROUP BY purchase_request_id
+        ) lrh ON prh.purchase_request_id = lrh.purchase_request_id AND prh.created_at = lrh.latest_date_time
+        JOIN purchase_request pr ON prh.purchase_request_id = pr.purchase_id
+        JOIN material m ON pr.material_id = m.material_id
+        <include refid="com.material.material.mapper.MaterialMapper.getPaymentQuantity"/>
+        <include refid="com.material.material.mapper.MaterialMapper.getRequestQuantity"/>
+    </sql>
+    <select id="getPurchaseRequestList" parameterType="com.material.purchase.dto.req.GetPurchaseRequestDataReq" resultType="com.material.purchase.dto.res.GetPurchaseRequestDataRes">
+        <include refid="getPurchaseRequestQuery"/>
+        <where>
+            m.site_id IN
+            <foreach collection="siteList"
+                     item="site"
+                     open="("
+                     separator=","
+                     close=")">
+                #{site}
+            </foreach>
+            <!-- 주자재 검색 -->
+            <if test="req.gubun != null and req.gubun == 2">
+                AND m.material_type_id = 1
+            </if>
+            <!-- 소모자재 및 기타 검색 -->
+            <if test="req.gubun != null and req.gubun == 3">
+                AND m.material_type_id = 2
+            </if>
+        </where>
+        ORDER BY pr.purchase_id ASC
+        LIMIT #{req.limit} OFFSET #{req.offset}
+    </select>
+
+    <select id="getOrderedMaterialTotalPrice" resultType="com.material.purchase.dto.res.GetOrderedMaterialTotalPriceRes">
+        SELECT COALESCE(SUM(pr.amount), 0) AS totalPrice
+        FROM purchase_request pr
+        JOIN material m ON m.material_id = pr.material_id
+        WHERE pr.status IN (2,3)
+        AND m.site_id IN
+        <foreach collection="siteList"
+                 item="site"
+                 open="("
+                 separator=","
+                 close=")">
+            #{site}
+        </foreach>
+    </select>
+
+    <select id="getDownloadPurchaseRequestDataList" parameterType="com.material.purchase.dto.req.GetDownloadPurchaseRequestDataReq" resultType="com.material.purchase.dto.res.GetPurchaseRequestDataRes">
+        <include refid="getPurchaseRequestQuery"/>
+        <where>
+            m.site_id IN
+            <foreach collection="siteList"
+                     item="site"
+                     open="("
+                     separator=","
+                     close=")">
+                #{site}
+            </foreach>
+            <!-- 주자재 검색 -->
+            <if test="req.gubun != null and req.gubun == 2">
+                AND mt.type_id = 1
+            </if>
+            <!-- 소모자재 및 기타 검색 -->
+            <if test="req.gubun != null and req.gubun == 3">
+                AND mt.type_id = 2
+            </if>
+        </where>
+    </select>
+
+    <select id="getPurchaseRequestHistory" resultType="com.material.purchase.dto.res.GetPurchaseRequestHistoryRes">
+        SELECT
+            prh.created_at,
+            prh.changer,
+            CASE
+                WHEN prh.status = 1 THEN '요청'
+                WHEN prh.status = 2 THEN '발주완료'
+                WHEN prh.status = 3 THEN '지급완료'
+                WHEN prh.status = 4 THEN '취소'
+                WHEN prh.status = 5 THEN '반려'
+                END AS status,
+            prh.comment AS comment
+        FROM purchase_request_history AS prh
+        JOIN purchase_request AS pr ON pr.purchase_id = prh.purchase_request_id
+        WHERE prh.purchase_request_id = #{id}
+        ORDER BY prh.change_date DESC
+    </select>
+
+    <select id="getPurchaseRequestDetail" resultType="com.material.purchase.dto.res.GetPurchaseRequestDetailRes">
+        <include refid="getPurchaseRequestQuery"/>
+        WHERE pr.purchase_id = #{id}
+    </select>
+
+    <select id="getQuantity" resultType="Long">
+        SELECT
+            pr.quantity
+        FROM purchase_request pr
+        WHERE pr.purchase_id = #{id}
+    </select>
+
+    <insert id="insertPurchaseRequestList" useGeneratedKeys="true" keyProperty="req.purchaseId">
+        INSERT INTO purchase_request (
+                                      material_id,
+                                      request_date,
+                                      last_history_date,
+                                      status,
+                                      quantity,
+                                      amount,
+                                      request_team,
+                                      requester,
+                                      description,
+                                      vendors,
+                                      requester_uid,
+                                      material_type_id,
+                                      supply_type_id,
+                                      category1,
+                                      category2,
+                                      category3,
+                                      category1_raw,
+                                      category2_raw,
+                                      category3_raw,
+                                      form_category1,
+                                      form_category2,
+                                      form_category3,
+                                      product,
+                                      product_name,
+                                      spec,
+                                      spec_detail1,
+                                      spec_detail2,
+                                      spec_detail3,
+                                      size,
+                                      initial_qty,
+                                      unit_price,
+                                      unit
+        )
+        SELECT
+            t.material_id,
+            t.request_date,
+            CASE
+                WHEN t.last_history_date IS NULL THEN NULL
+                WHEN t.last_history_date &lt; t.request_date - INTERVAL 7 DAY THEN NULL
+                ELSE t.last_history_date
+            END AS last_history_date,
+            t.status,
+            t.quantity,
+            t.amount,
+            t.request_team,
+            t.requester,
+            t.description,
+            t.vendors,
+            t.requester_uid,
+            t.material_type_id,
+            t.supply_type_id,
+            t.category1,
+            t.category2,
+            t.category3,
+            t.category1_raw,
+            t.category2_raw,
+            t.category3_raw,
+            t.form_category1,
+            t.form_category2,
+            t.form_category3,
+            t.product,
+            t.product_name,
+            t.spec,
+            t.spec_detail1,
+            t.spec_detail2,
+            t.spec_detail3,
+            t.size,
+            t.initial_qty,
+            t.unit_price,
+            t.unit
+        FROM (
+                SELECT
+                    #{req.materialId} AS material_id,
+                    NOW() AS request_date,
+                    (
+                        SELECT MAX(pr.request_date)
+                        FROM purchase_request pr
+                        WHERE pr.material_id = #{req.materialId}
+                        AND pr.requester_uid = #{user.uid}
+                    ) AS last_history_date,
+                    1 AS status,
+                    #{req.quantity} AS quantity,
+                    (
+                        CASE
+                            WHEN m.unit_price REGEXP '^[0-9]+$' AND m.material_type_id != 3
+                                THEN CAST(m.unit_price AS UNSIGNED) * #{req.quantity}
+                            WHEN m.material_type_id = 3
+                                THEN '신규'
+                            ELSE m.unit_price
+                        END
+                    ) AS amount,
+                    #{req.requestTeam} AS request_team,
+                    #{req.requester} AS requester,
+                    #{req.description} AS description,
+                    m.vendors,
+                    #{req.requesterUid} AS requester_uid,
+                    m.material_type_id,
+                    m.supply_type_id,
+                    #{req.category1} AS category1,
+                    #{req.category2} AS category2,
+                    #{req.category3} AS category3,
+                    #{req.category1Raw} AS category1_raw,
+                    #{req.category2Raw} AS category2_raw,
+                    #{req.category3Raw} AS category3_raw,
+                    #{req.formCategory1} AS form_category1,
+                    #{req.formCategory2} AS form_category2,
+                    #{req.formCategory3} AS form_category3,
+                    m.product,
+                    m.product_name,
+                    m.spec,
+                    m.spec_detail1,
+                    m.spec_detail2,
+                    m.spec_detail3,
+                    m.size,
+                    m.initial_qty,
+                    CASE
+                        WHEN m.material_type_id = 3
+                            THEN '신규'
+                        ELSE m.unit_price
+                    END AS unit_price,
+                    m.unit
+                FROM material m
+                WHERE m.material_id = #{req.materialId}
+        ) t
+    </insert>
+
+    <update id="updateStatus">
+        UPDATE purchase_request pr
+        SET pr.status = #{req.status},
+            pr.updated_at = NOW()
+        WHERE pr.purchase_id = #{id}
+        <if test="uid != null and uid != ''">
+            AND pr.requester_uid = #{uid}
+        </if>
+    </update>
+
+    <select id="bulkUpdateStatus">
+        UPDATE purchase_request pr
+        JOIN material m ON pr.material_id = m.material_id
+        SET pr.status = #{status}
+        WHERE pr.purchase_id IN
+        <foreach collection="requestIdList" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="selectStatusRequest">
+        SELECT
+            pr.purchase_id
+        FROM purchase_request pr
+                 JOIN material m ON pr.material_id = m.material_id
+        WHERE m.material_id = #{materialId} AND pr.status = #{previousStatus} AND m.supply_type_id = 2
+    </select>
+
+    <select id="getStatus" resultType="Long">
+        SELECT
+            pr.status
+        FROM purchase_request pr
+        WHERE pr.purchase_id = #{id}
+    </select>
+
+    <update id="updatePurchaseRequest">
+        UPDATE purchase_request pr
+        SET pr.vendors = #{req.vendors},
+            pr.description = #{req.description}
+        WHERE pr.purchase_id = #{id}
+    </update>
+
+    <update id="updateMaterialId">
+        UPDATE purchase_request pr
+        JOIN material m ON pr.material_id = m.material_id
+        LEFT JOIN(
+            SELECT
+                pr1.purchase_id,
+                MAX(pr2.request_date) AS prev_request_date
+            FROM purchase_request pr1
+            LEFT JOIN purchase_request pr2 ON pr2.material_id = #{req.materialId}
+            AND pr2.requester_uid = pr1.requester_uid
+            AND pr2.purchase_id != pr1.purchase_id
+            AND (
+                pr2.request_date &lt; pr1.request_date
+                    OR (
+                        pr2.request_date = pr1.request_date
+                        AND pr2.purchase_id &lt;= pr1.purchase_id
+                )
+            )
+            WHERE pr1.purchase_id = #{id}
+            GROUP BY pr1.purchase_id
+        ) prev ON prev.purchase_id = pr.purchase_id
+        SET pr.material_id = #{req.materialId},
+            pr.status = CASE
+                            WHEN (
+                                SELECT
+                                m.supply_type_id
+                                FROM material m
+                                WHERE m.material_id = #{req.materialId}
+                            ) = 2
+                            THEN 5
+                            ELSE pr.status
+                        END,
+            pr.last_history_date = CASE
+                                   WHEN prev.prev_request_date IS NOT NULL AND prev.prev_request_date >= pr.request_date - INTERVAL 7 DAY
+                                       THEN prev.prev_request_date
+                                   ELSE NULL
+                                   END
+        WHERE pr.purchase_id = #{id}
+    </update>
+
+    <update id="syncLastHistoryDateBeforeUpdate">
+        UPDATE purchase_request target
+            JOIN purchase_request base
+        ON base.purchase_id = #{id}
+            JOIN (
+            SELECT next_pr.purchase_id
+            FROM purchase_request base2
+            JOIN purchase_request next_pr
+            ON next_pr.material_id = base2.material_id
+            AND next_pr.requester_uid = base2.requester_uid
+            AND (
+            next_pr.request_date > base2.request_date
+            OR (
+            next_pr.request_date = base2.request_date
+            AND next_pr.purchase_id > base2.purchase_id
+            )
+            )
+            WHERE base2.purchase_id = #{id}
+            ORDER BY next_pr.request_date ASC, next_pr.purchase_id ASC
+            LIMIT 1
+            ) picked
+            ON picked.purchase_id = target.purchase_id
+            SET target.last_history_date = (
+                SELECT CASE
+                WHEN MAX(prev.request_date) IS NULL THEN NULL
+                WHEN MAX(prev.request_date) &lt; target.request_date - INTERVAL 7 DAY THEN NULL
+                ELSE MAX(prev.request_date)
+                END
+                FROM purchase_request prev
+                WHERE prev.material_id = target.material_id
+                AND prev.requester_uid = target.requester_uid
+                AND prev.purchase_id != base.purchase_id
+                AND (
+                prev.request_date &lt; target.request_date
+                OR (
+                prev.request_date = target.request_date
+                AND prev.purchase_id &lt; target.purchase_id
+                )
+                )
+                )
+    </update>
+
+    <update id="syncLastHistoryDateAfterUpdate">
+        UPDATE purchase_request target
+            JOIN (
+                SELECT next_pr.purchase_id
+                FROM purchase_request base
+                JOIN purchase_request next_pr
+                    ON next_pr.material_id = base.material_id
+                    AND next_pr.requester_uid = base.requester_uid
+                    AND (
+                    next_pr.request_date > base.request_date
+                    OR (
+                    next_pr.request_date = base.request_date
+                    AND next_pr.purchase_id > base.purchase_id
+                    )
+            )
+            WHERE base.purchase_id = #{id}
+            ORDER BY next_pr.request_date ASC, next_pr.purchase_id ASC
+            LIMIT 1
+            ) picked
+        ON picked.purchase_id = target.purchase_id
+            SET target.last_history_date = (
+                SELECT CASE
+                            WHEN MAX(prev.request_date) IS NULL THEN NULL
+                            WHEN MAX(prev.request_date) &lt; target.request_date - INTERVAL 7 DAY THEN NULL
+                            ELSE MAX(prev.request_date)
+                        END
+                FROM purchase_request prev
+                WHERE prev.material_id = target.material_id
+                    AND prev.requester_uid = target.requester_uid
+                    AND prev.purchase_id != target.purchase_id
+                    AND (
+                    prev.request_date &lt; target.request_date
+                    OR (
+                    prev.request_date = target.request_date
+                    AND prev.purchase_id &lt; target.purchase_id
+                    )
+                )
+            )
+    </update>
+
+    <update id="syncMaterial">
+        UPDATE purchase_request pr
+            JOIN material m ON pr.material_id = m.material_id
+            SET pr.category1 = #{category1},
+                pr.category2 = #{category2},
+                pr.category3 = #{category3},
+                pr.category1_raw = m.category1,
+                pr.category2_raw = m.category2,
+                pr.category3_raw = m.category3,
+                pr.form_category1 = #{category1},
+                pr.form_category2 = #{category2},
+                pr.form_category3 = #{category3},
+                pr.product_name = m.product_name,
+                pr.product = m.product,
+                pr.spec = m.spec,
+                pr.spec_detail1 = m.spec_detail1,
+                pr.spec_detail2 = m.spec_detail2,
+                pr.spec_detail3 = m.spec_detail3,
+                pr.size = m.size,
+                pr.initial_qty = m.initial_qty,
+                pr.unit_price = m.unit_price,
+                pr.unit = m.unit,
+                pr.amount = CASE
+                WHEN m.unit_price REGEXP '^[0-9]+(\\.[0-9]+)?$' AND m.material_type_id != 3
+                THEN CAST((CAST(m.unit_price AS UNSIGNED) * pr.quantity) AS CHAR)
+                WHEN m.material_type_id = 3
+                THEN '신규'
+                ELSE m.unit_price
+        END,
+            pr.product = m.product,
+            pr.vendors = m.vendors
+        WHERE pr.purchase_id = #{id}
+    </update>
+
+    <update id="updateQuantity">
+        UPDATE purchase_request pr
+        SET
+            <if test="req.quantity != null">
+                pr.quantity = #{req.quantity},
+                pr.amount = CASE
+                                WHEN pr.unit_price REGEXP '^[0-9]+$'
+                                    THEN CAST(pr.unit_price AS UNSIGNED) * #{req.quantity}
+                                ELSE pr.unit_price
+                            END
+            </if>
+        WHERE pr.purchase_id = #{id}
+    </update>
+
+    <select id="getPurchaseStats">
+        SELECT
+            COALESCE(COUNT(*), 0) AS requestCount,
+            COALESCE(SUM(CASE WHEN pr.request_date &lt; #{todayStart} THEN 1 ELSE 0 END ), 0) AS yesterdayRequestCount,
+            COALESCE(SUM(CASE WHEN pr.status = '2' THEN 1 ELSE 0 END), 0) AS orderedCount,
+            COALESCE(SUM(CASE WHEN pr.status = '2' AND pr.updated_at &lt; #{todayStart} THEN 1 ELSE 0 END), 0) AS yesterdayOrderedCount,
+            COALESCE(SUM(CASE WHEN pr.status = '3' THEN 1 ELSE 0 END), 0) AS paymentCount,
+            COALESCE(SUM(CASE WHEN pr.status = '3' AND pr.updated_at &lt; #{todayStart} THEN 1 ELSE 0 END), 0) AS yesterdayPaymentCount,
+            COALESCE(SUM(CASE WHEN pr.status = '4' THEN 1 ELSE 0 END), 0) AS cancelCount,
+            COALESCE(SUM(CASE WHEN pr.status = '4' AND pr.updated_at &lt; #{todayStart} THEN 1 ELSE 0 END), 0) AS yesterdayCancelCount,
+            COALESCE(SUM(CASE WHEN pr.status = '5' THEN 1 ELSE 0 END), 0) AS returnedCount,
+            COALESCE(SUM(CASE WHEN pr.status = '5' AND pr.updated_at &lt; #{todayStart} THEN 1 ELSE 0 END), 0) AS yesterdayReturnedCount
+        FROM purchase_request pr
+        JOIN material m ON pr.material_id = m.material_id
+        WHERE m.site_id = #{siteId}
+    </select>
+
+    <select id="getTotalPurchaseRequest">
+        SELECT
+            COALESCE(
+                SUM(1), 0) AS yesterdayTotalPurchaseRequestCount
+        FROM purchase_request pr
+        <if test="siteId != null">
+            JOIN material m ON pr.material_id = m.material_id
+            WHERE m.site_id = #{siteId}
+        </if>
+    </select>
+
+    <select id="getTotalPurchaseRequestPaymentAmount">
+        SELECT
+            SUM(CASE
+                    WHEN pr.amount REGEXP '^[0-9]+$'
+                THEN pr.amount
+                ELSE 0
+                END) AS yesterdayTotalPurchaseRequestPaymentAmount
+        FROM purchase_request pr
+        <if test="siteId != null">
+            JOIN material m ON pr.material_id = m.material_id
+        </if>
+        WHERE pr.status = '3'
+        <if test="siteId != null">
+            AND m.site_id = #{siteId}
+        </if>
+    </select>
+
+    <select id="getMaterialSiteId">
+        SELECT
+            site_id AS siteId
+        FROM purchase_request pr
+        JOIN material m ON pr.material_id = m.material_id
+        WHERE pr.purchase_id = #{purchaseRequestId}
+    </select>
+
+    <select id="searchPurchaseRequest">
+        <include refid="getPurchaseRequestQuery"/>
+        <where>
+            m.site_id IN
+            <foreach collection="siteList"
+                     item="site"
+                     open="("
+                     separator=","
+                     close=")">
+                #{site}
+            </foreach>
+            <if test="req.keyword != null and req.keyword != ''">
+                AND(
+                <if test="req.categoryOption == true">
+                    pr.product LIKE CONCAT('%', #{req.keyword}, '%')
+                </if>
+
+                <if test="req.requesterOption == true">
+                    OR
+                    pr.requester LIKE CONCAT('%', #{req.keyword}, '%')
+                </if>
+
+                <if test="req.quantityOption == true">
+                    OR
+                    pr.quantity LIKE CONCAT('%', #{req.keyword}, '%')
+                </if>
+
+                <if test="req.amountOption == true">
+                    OR
+                    pr.amount LIKE CONCAT('%', #{req.keyword}, '%')
+                </if>
+                )
+            </if>
+            <if test="req.gubun != null and req.gubun != ''">
+                <if test="req.gubun == 2">
+                    AND m.material_type_id = 1
+                </if>
+                <if test="req.gubun == 3">
+                    AND m.material_type_id = 2
+                </if>
+            </if>
+            <if test="req.requestTeam != null and req.requestTeam != ''">
+                AND
+                pr.request_team LIKE CONCAT('%', #{req.requestTeam}, '%')
+            </if>
+            <if test="req.status != null and req.status != ''">
+                AND
+                pr.status = #{req.status}
+            </if>
+
+        </where>
+        ORDER BY pr.request_date DESC
+        LIMIT #{req.limit} OFFSET #{req.offset}
+    </select>
+    
+    <select id="getPurchaseRequestListCount">
+        SELECT
+            COUNT(*)
+        FROM purchase_request pr
+        JOIN material m ON pr.material_id = m.material_id
+        <where>
+            m.site_id IN
+            <foreach collection="siteList"
+                     item="site"
+                     open="("
+                     separator=","
+                     close=")">
+                #{site}
+            </foreach>
+            <!-- 주자재 검색 -->
+            <if test="req.gubun != null and req.gubun == 2">
+                AND m.material_type_id = 1
+            </if>
+            <!-- 소모자재 및 기타 검색 -->
+            <if test="req.gubun != null and req.gubun == 3">
+                AND m.material_type_id = 2
+            </if>
+        </where>
+    </select>
+    
+    <select id="getSearchPurchaseRequestCount">
+        SELECT
+            COUNT(*)
+        FROM purchase_request pr
+        JOIN material m ON pr.material_id = m.material_id
+        <where>
+            m.site_id IN
+            <foreach collection="siteList"
+                     item="site"
+                     open="("
+                     separator=","
+                     close=")">
+                #{site}
+            </foreach>
+            <if test="req.keyword != null and req.keyword != ''">
+                AND(
+                <if test="req.categoryOption == true">
+                    pr.product LIKE CONCAT('%', #{req.keyword}, '%')
+                </if>
+
+                <if test="req.requesterOption == true">
+                    OR
+                    pr.requester LIKE CONCAT('%', #{req.keyword}, '%')
+                </if>
+
+                <if test="req.quantityOption == true">
+                    OR
+                    pr.quantity LIKE CONCAT('%', #{req.keyword}, '%')
+                </if>
+
+                <if test="req.amountOption == true">
+                    OR
+                    pr.amount LIKE CONCAT('%', #{req.keyword}, '%')
+                </if>
+                )
+            </if>
+            <if test="req.gubun != null and req.gubun != ''">
+                <if test="req.gubun == 2">
+                    AND m.material_type_id = 1
+                </if>
+                <if test="req.gubun == 3">
+                    AND m.material_type_id = 2
+                </if>
+            </if>
+            <if test="req.requestTeam != null and req.requestTeam != ''">
+                AND
+                pr.request_team LIKE CONCAT('%', #{req.requestTeam}, '%')
+            </if>
+            <if test="req.status != null and req.status != ''">
+                AND
+                pr.status = #{req.status}
+            </if>
+        </where>
+    </select>
+
+    <update id="updateDueDate">
+        UPDATE purchase_request pr
+        SET
+            pr.due_date = #{req.dueDate}
+        WHERE pr.purchase_id = #{id}
+    </update>
+
+    <select id="getOverlapRequestOverview" resultType="com.material.dashboard.dto.res.OverlapRequestRes">
+        SELECT
+            COALESCE(
+                    SUM(1),
+                    0
+            ) AS yesterdayOverlapRequestCount,
+            COALESCE(
+                    SUM(CASE
+                            WHEN pr.amount REGEXP '^[0-9]+$'
+                THEN CAST(pr.amount AS UNSIGNED)
+                            ELSE 0
+                        END),
+                    0
+            ) AS yesterdayOverlapRequestAmount
+        FROM purchase_request pr
+                 JOIN material m ON pr.material_id = m.material_id
+        WHERE (pr.status = '4' OR pr.status = '5') AND pr.last_history_date >= pr.request_date - INTERVAL 7 DAY AND m.site_id = #{siteId}
+    </select>
+    <select id="selectAll">
+        SELECT
+            pr.purchase_id AS id,
+            pr.category1 AS category1,
+            pr.category2 AS category2,
+            pr.category3 AS category3
+        FROM purchase_request pr
+    </select>
+
+    <update id="updateCategory">
+        UPDATE purchase_request
+        SET category1 = #{uc.category1},
+            category2 = #{uc.category2},
+            category3 = #{uc.category3}
+        WHERE purchase_id = #{uc.id}
+    </update>
+
+    <update id="updateCategoryWhenProductIsNotNull">
+        UPDATE purchase_request pr
+            JOIN material m ON pr.material_id = m.material_id
+            SET pr.category1 = m.category1,
+                pr.category2 = m.category2,
+                pr.category3 = m.category3
+        WHERE
+            (pr.product IS NOT NULL OR pr.product != '') AND (pr.category1 IS NOT NULL OR pr.category1 != '') AND (pr.category2 IS NOT NULL OR pr.category2 != '') AND (pr.category3 IS NOT NULL OR pr.category3 != '')
+    </update>
+</mapper>

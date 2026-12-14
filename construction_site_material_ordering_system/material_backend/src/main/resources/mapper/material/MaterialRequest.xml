@@ -1,0 +1,776 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.material.material.mapper.MaterialRequestMapper">
+
+    <sql id="getMaterialRequestListSql">
+        SELECT
+            mr.request_id AS materialRequestId,
+            mr.request_date AS requestDate,
+            mr.last_history_date AS lastHistoryDate,
+            mr.category1 AS category1,
+            mr.category2 AS category2,
+            mr.category3 AS category3,
+            mr.product AS product,
+            mr.product_name AS productName,
+            mr.quantity AS quantity,
+            mr.used_quantity AS usedQuantity,
+            mr.unit AS unit,
+            mr.amount AS price,
+            mr.request_team AS requestTeam,
+            mr.requester AS requester,
+            mr.vendors AS vendors,
+            mr.description AS description,
+            mr.material_id AS materialId,
+            m.initial_qty AS initialQty,
+            (COALESCE(material_per_total_payment.total_qty, 0) + COALESCE(purchase_per_total_payment.total_qty, 0) + COALESCE(material_per_total_request.total_qty, 0) + COALESCE(purchase_per_total_request.total_qty, 0)) as totalQty,
+            CASE
+                WHEN mr.status = 1 THEN '요청'
+                WHEN mr.status = 2 THEN '지급완료'
+                WHEN mr.status = 3 THEN '부분지급'
+                WHEN mr.status = 4 THEN '취소'
+                WHEN mr.status = 5 THEN '반려'
+            END AS status,
+            m.site_id AS siteId,
+            m.material_type_id AS materialTypeId,
+            m.supply_type_id AS supplyTypeId,
+            mr.created_at AS createdAt,
+            mr.updated_at AS updatedAt,
+            mr.spec AS spec,
+            mr.spec_detail1 AS specDetail1,
+            mr.spec_detail2 AS specDetail2,
+            mr.spec_detail3 AS specDetail3,
+            mr.size AS size,
+            mr.unit_price AS unitPrice,
+            mr.vendors AS vendors,
+            mrh.changer AS manager
+        FROM material_request_history AS mrh
+        JOIN (
+            SELECT request_id, MAX(created_at) AS latest_date_time
+            FROM material_request_history
+            GROUP BY request_id
+        ) lrh ON mrh.request_id = lrh.request_id AND mrh.created_at = lrh.latest_date_time
+        JOIN material_request mr ON mrh.request_id = mr.request_id
+        JOIN material AS m ON mr.material_id = m.material_id
+        <include refid="com.material.material.mapper.MaterialMapper.getPaymentQuantity"/>
+        <include refid="com.material.material.mapper.MaterialMapper.getRequestQuantity"/>
+        <where>
+            m.site_id IN
+            <foreach collection="siteList"
+                     item="site"
+                     open="("
+                     separator=","
+                     close=")">
+                #{site}
+            </foreach>
+            <!-- 주자재 검색 -->
+            <if test="req.gubun != null and req.gubun == 2">
+                AND m.material_type_id = 1
+            </if>
+            <!-- 소모자재 및 기타 검색 -->
+            <if test="req.gubun != null and req.gubun == 3">
+                AND m.material_type_id = 2
+            </if>
+        </where>
+        ORDER BY mr.request_id ASC
+    </sql>
+    <select id="getMaterialRequestList">
+        <include refid="getMaterialRequestListSql"/>
+        LIMIT #{req.limit} OFFSET #{req.offset}
+    </select>
+
+    <select id="getMaterialRequestTotalPrice" resultType="com.material.material.dto.res.GetMaterialRequestTotalPriceRes">
+        SELECT COALESCE(SUM(
+                       CASE
+                           WHEN mr.unit_price REGEXP '^[0-9]+$'
+      THEN CAST(mr.unit_price AS UNSIGNED) * mr.quantity
+                           ELSE 0
+                           END
+               ), 0) AS totalPrice
+        FROM material_request mr
+        JOIN material AS m ON mr.material_id = m.material_id
+        WHERE mr.status = 1
+        AND m.site_id IN
+        <foreach collection="siteList"
+                 item="site"
+                 open="("
+                 separator=","
+                 close=")">
+            #{site}
+        </foreach>
+    </select>
+
+    <select id="getMaterialRequestHistory" resultType="com.material.material.dto.res.GetMaterialRequestHistoryRes">
+        SELECT
+            mrh.created_at,
+            mrh.changer,
+            CASE
+                WHEN mrh.status = 1 THEN '요청'
+                WHEN mrh.status = 2 THEN '지급완료'
+                WHEN mrh.status = 3 THEN '부분지급'
+                WHEN mrh.status = 4 THEN '취소'
+                WHEN mrh.status = 5 THEN '반려'
+                END AS status,
+            mrh.comment AS comment
+        FROM material_request_history AS mrh
+                 JOIN material_request AS mr ON mr.request_id = mrh.request_id
+        WHERE mrh.request_id = #{id}
+        ORDER BY mrh.change_date DESC
+    </select>
+
+    <select id="getMaterialRequestDetail" resultType="com.material.material.dto.res.GetMaterialRequestDetailRes">
+        SELECT
+            m.material_id AS materialId,
+            mr.request_date AS requestDate,
+            mr.last_history_date AS lastHistoryDate,
+            CASE
+                WHEN mr.status = 1 THEN '요청'
+                WHEN mr.status = 2 THEN '지급완료'
+                WHEN mr.status = 3 THEN '부분지급'
+                WHEN mr.status = 4 THEN '취소'
+                WHEN mr.status = 5 THEN '반려'
+                END AS status,
+            mr.request_team AS requestTeam,
+            mr.requester AS requester,
+            mr.quantity AS quantity,
+            mr.amount AS price,
+            mr.unit AS unit,
+            mr.category1 AS category1,
+            mr.category2 AS category2,
+            mr.category3 AS category3,
+            COALESCE(mr.category1_raw, mr.category1, m.category1) AS category1Raw,
+            COALESCE(mr.category2_raw, mr.category2, m.category2) AS category2Raw,
+            COALESCE(mr.category3_raw, mr.category3, m.category3) AS category3Raw,
+            COALESCE(mr.form_category1, mr.category1) AS formCategory1,
+            COALESCE(mr.form_category2, mr.category2) AS formCategory2,
+            COALESCE(mr.form_category3, mr.category3) AS formCategory3,
+            mr.product AS product,
+            mr.vendors AS vendors,
+            mr.description AS description,
+            mr.requester_uid AS requesterUid,
+            m.site_id AS siteId,
+            m.material_type_id AS materialTypeId,
+            m.supply_type_id AS supplyTypeId
+        FROM material_request AS mr
+        JOIN material AS m ON mr.material_id = m.material_id
+        WHERE mr.request_id = #{id}
+    </select>
+
+    <select id="getQuantity" resultType="Long">
+        SELECT
+            mr.quantity
+        FROM material_request mr
+        WHERE mr.request_id = #{id}
+    </select>
+
+    <update id="updateQuantity">
+        UPDATE material_request mr
+        SET mr.quantity = #{quantity},
+            mr.amount = CASE
+                            WHEN mr.unit_price REGEXP '^[0-9]+$'
+                                    THEN CAST(mr.unit_price AS UNSIGNED) * #{quantity}
+                            ELSE mr.unit_price
+                        END
+        WHERE mr.request_id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE material_request mr
+
+        <set>
+            mr.status = #{req.status},
+            mr.updated_at = NOW(),
+            <if test="req.status == 2 ">
+                mr.quantity = #{req.quantity},
+                mr.shortage_quantity = CASE
+                WHEN #{req.shortenQuantity} > 0 THEN #{req.shortenQuantity}
+                ELSE mr.shortage_quantity
+                END,
+                mr.used_quantity = #{req.quantity},
+                mr.amount = CASE
+                WHEN mr.unit_price REGEXP '^[0-9]+$'
+                THEN CAST(mr.unit_price AS UNSIGNED) * #{req.quantity}
+                ELSE mr.unit_price
+                END
+            </if>
+        </set>
+
+        WHERE mr.request_id = #{id}
+    </update>
+
+    <select id="bulkUpdateStatus">
+        UPDATE material_request mr
+        JOIN material m ON mr.material_id = m.material_id
+        SET mr.status = #{status}
+        WHERE mr.request_id IN
+        <foreach collection="requestIdList" item="id" open="(" separator="," close=")" >
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="selectStatusRequest">
+        SELECT
+            mr.request_id
+        FROM material_request mr
+        JOIN material m ON mr.material_id = m.material_id
+        WHERE m.material_id = #{materialId} AND mr.status = #{previousStatus} AND m.supply_type_id = 2
+    </select>
+
+    <update id="updateMaterialRequest">
+        UPDATE material_request mr
+        SET mr.vendors = #{req.vendors},
+            mr.description = #{req.description}
+        WHERE mr.request_id = #{id}
+    </update>
+
+    <update id="updateMaterialId">
+        UPDATE material_request mr
+        JOIN material m ON mr.material_id = m.material_id
+        LEFT JOIN(
+            SELECT
+                mr1.request_id,
+                MAX(mr2.request_date) AS prev_request_date
+            FROM material_request mr1
+            LEFT JOIN material_request mr2 ON mr2.material_id = #{req.materialId}
+            AND mr2.requester_uid = mr1.requester_uid
+            AND mr2.request_id != mr1.request_id
+            AND (
+                mr2.request_date &lt; mr1.request_date
+                OR (
+                    mr2.request_date = mr1.request_date
+                    AND mr2.request_id &lt;= mr1.request_id
+                )
+            )
+            WHERE mr1.request_id = #{id}
+            GROUP BY mr1.request_id
+        ) prev ON prev.request_id = mr.request_id
+        SET mr.material_id = #{req.materialId},
+            mr.status = CASE
+                            WHEN (
+                                SELECT
+                                    m.supply_type_id
+                                FROM material m
+                                WHERE m.material_id = #{req.materialId}
+                            ) = 2
+                            THEN 5
+                            ELSE mr.status
+                        END,
+            mr.last_history_date = CASE
+                                   WHEN prev.prev_request_date IS NOT NULL AND prev.prev_request_date >= mr.request_date - INTERVAL 7 DAY
+                                       THEN prev.prev_request_date
+                                   ELSE NULL
+                                   END
+        WHERE mr.request_id = #{id}
+    </update>
+
+    <update id="syncLastHistoryDateBeforeUpdate">
+        UPDATE material_request target
+            JOIN material_request base
+        ON base.request_id = #{id}
+            JOIN (
+            SELECT next_mr.request_id
+            FROM material_request base2
+            JOIN material_request next_mr
+            ON next_mr.material_id = base2.material_id
+            AND next_mr.requester_uid = base2.requester_uid
+            AND (
+            next_mr.request_date > base2.request_date
+            OR (
+            next_mr.request_date = base2.request_date
+            AND next_mr.request_id > base2.request_id
+            )
+            )
+            WHERE base2.request_id = #{id}
+            ORDER BY next_mr.request_date ASC, next_mr.request_id ASC
+            LIMIT 1
+            ) picked
+            ON picked.request_id = target.request_id
+            SET target.last_history_date = (
+                SELECT CASE
+                WHEN MAX(prev.request_date) IS NULL THEN NULL
+                WHEN MAX(prev.request_date) &lt; target.request_date - INTERVAL 7 DAY THEN NULL
+                ELSE MAX(prev.request_date)
+                END
+                FROM material_request prev
+                WHERE prev.material_id = target.material_id
+                AND prev.requester_uid = target.requester_uid
+                AND prev.request_id != base.request_id
+                AND (
+                prev.request_date &lt; target.request_date
+                OR (
+                prev.request_date = target.request_date
+                AND prev.request_id &lt; target.request_id
+                )
+                )
+                )
+    </update>
+
+    <update id="syncLastHistoryDateAfterUpdate">
+        UPDATE material_request target
+            JOIN (
+            SELECT next_mr.request_id
+            FROM material_request base
+            JOIN material_request next_mr
+            ON next_mr.material_id = base.material_id
+            AND next_mr.requester_uid = base.requester_uid
+            AND (
+            next_mr.request_date > base.request_date
+            OR (
+            next_mr.request_date = base.request_date
+            AND next_mr.request_id > base.request_id
+            )
+            )
+            WHERE base.request_id = #{id}
+            ORDER BY next_mr.request_date ASC, next_mr.request_id ASC
+            LIMIT 1
+            ) picked
+        ON picked.request_id = target.request_id
+            SET target.last_history_date = (
+                SELECT CASE
+                WHEN MAX(prev.request_date) IS NULL THEN NULL
+                WHEN MAX(prev.request_date) &lt; target.request_date - INTERVAL 7 DAY THEN NULL
+                ELSE MAX(prev.request_date)
+                END
+                FROM material_request prev
+                WHERE prev.material_id = target.material_id
+                AND prev.requester_uid = target.requester_uid
+                AND prev.request_id != target.request_id
+                AND (
+                prev.request_date &lt; target.request_date
+                OR (
+                prev.request_date = target.request_date
+                AND prev.request_id &lt; target.request_id
+                )
+                )
+                )
+    </update>
+
+    <update id="syncMaterial">
+        UPDATE material_request mr
+        JOIN material m ON mr.material_id = m.material_id
+        SET
+            mr.material_type_id = m.material_type_id,
+            mr.supply_type_id = m.supply_type_id,
+            mr.category1 = #{category1},
+            mr.category2 = #{category2},
+            mr.category3 = #{category3},
+            mr.category1_raw = m.category1,
+            mr.category2_raw = m.category2,
+            mr.category3_raw = m.category3,
+            mr.form_category1 = #{category1},
+            mr.form_category2 = #{category2},
+            mr.form_category3 = #{category3},
+            mr.product = m.product,
+            mr.product_name = m.product_name,
+            mr.spec = m.spec,
+            mr.spec_detail1 = m.spec_detail1,
+            mr.spec_detail2 = m.spec_detail2,
+            mr.spec_detail3 = m.spec_detail3,
+            mr.size = m.size,
+            mr.initial_qty = m.initial_qty,
+            mr.unit_price = m.unit_price,
+            mr.unit = m.unit,
+            mr.amount = CASE
+            WHEN m.unit_price REGEXP '^[0-9]+(\\.[0-9]+)?$' AND m.material_type_id != 3
+            THEN CAST((CAST(m.unit_price AS UNSIGNED) * mr.quantity) AS CHAR)
+            WHEN m.material_type_id = 3
+            THEN '신규'
+            ELSE m.unit_price
+            END,
+            mr.product = m.product,
+            mr.vendors = m.vendors
+        WHERE mr.request_id = #{id}
+    </update>
+
+    <insert id="insertMaterialRequestList" parameterType="com.material.material.dto.req.RequestMaterialListReq" useGeneratedKeys="true" keyProperty="req.requestId">
+        INSERT INTO material_request (
+                                      material_id,
+                                      request_date,
+                                      last_history_date,
+                                      status,
+                                      requester,
+                                      request_team,
+                                      quantity,
+                                      description,
+                                      vendors,
+                                      requester_uid,
+                                      material_type_id,
+                                      supply_type_id,
+                                      category1,
+                                      category2,
+                                      category3,
+                                      category1_raw,
+                                      category2_raw,
+                                      category3_raw,
+                                      form_category1,
+                                      form_category2,
+                                      form_category3,
+                                      product,
+                                      product_name,
+                                      spec,
+                                      spec_detail1,
+                                      spec_detail2,
+                                      spec_detail3,
+                                      size,
+                                      initial_qty,
+                                      unit_price,
+                                      unit,
+                                      amount
+        )
+        SELECT
+            t.material_id,
+            t.request_date,
+            CASE
+                WHEN t.last_history_date IS NULL THEN NULL
+                WHEN t.last_history_date &lt; t.request_date - INTERVAL 7 DAY THEN NULL
+                ELSE t.last_history_date
+            END AS last_history_date,
+            t.status,
+            t.requester,
+            t.request_team,
+            t.quantity,
+            t.description,
+            t.vendors,
+            t.requester_uid,
+            t.material_type_id,
+            t.supply_type_id,
+            t.category1,
+            t.category2,
+            t.category3,
+            t.category1_raw,
+            t.category2_raw,
+            t.category3_raw,
+            t.form_category1,
+            t.form_category2,
+            t.form_category3,
+            t.product,
+            t.product_name,
+            t.spec,
+            t.spec_detail1,
+            t.spec_detail2,
+            t.spec_detail3,
+            t.size,
+            t.initial_qty,
+            t.unit_price,
+            t.unit,
+            t.price
+        FROM (
+                SELECT
+                    #{req.materialId} AS material_id,
+                    NOW() AS request_date,
+                    (
+                        SELECT MAX(mr.request_date)
+                        FROM material_request mr
+                        WHERE mr.material_id = #{req.materialId}
+                        AND mr.requester_uid = #{user.uid}
+                    ) AS last_history_date,
+                    1 AS status,
+                    #{user.uname} AS requester,
+                    #{req.requestTeam} AS request_team,
+                    #{req.quantity} AS quantity,
+                    #{req.description} AS description,
+                    m.vendors,
+                    #{user.uid} AS requester_uid,
+                    m.material_type_id,
+                    m.supply_type_id,
+                    #{req.category1} AS category1,
+                    #{req.category2} AS category2,
+                    #{req.category3} AS category3,
+                    #{req.category1Raw} AS category1_raw,
+                    #{req.category2Raw} AS category2_raw,
+                    #{req.category3Raw} AS category3_raw,
+                    #{req.formCategory1} AS form_category1,
+                    #{req.formCategory2} AS form_category2,
+                    #{req.formCategory3} AS form_category3,
+                    m.product,
+                    m.product_name,
+                    m.spec,
+                    m.spec_detail1,
+                    m.spec_detail2,
+                    m.spec_detail3,
+                    m.size,
+                    m.initial_qty,
+                    CASE
+                        WHEN material_type_id = 3
+                            THEN '신규'
+                        ELSE m.unit_price
+                    END AS unit_price,
+                    m.unit,
+                    CASE
+                        WHEN m.unit_price REGEXP '^[0-9]+(\\.[0-9]+)?$' AND material_type_id != 3
+                            THEN CAST((CAST(m.unit_price AS UNSIGNED) * #{req.quantity}) AS CHAR)
+                        WHEN m.material_type_id = 3
+                            THEN '신규'
+                        ELSE m.unit_price
+                    END AS price
+                FROM material m
+                WHERE m.material_id = #{req.materialId}
+        ) t
+    </insert>
+
+    <select id="getDownloadMaterialRequestDataList">
+        <include refid="getMaterialRequestListSql"/>
+    </select>
+
+    <select id="getMaterialStats">
+        SELECT
+            COALESCE(COUNT(*), 0) AS requestCount,
+            COALESCE(SUM(CASE WHEN mr.request_date &lt; #{todayStart} THEN 1 ELSE 0 END ), 0) AS yesterdayRequestCount,
+            COALESCE(SUM(CASE WHEN mr.status = '2' THEN 1 ELSE 0 END), 0) AS paymentCount,
+            COALESCE(SUM(CASE WHEN mr.status = '2' AND mr.updated_at &lt; #{todayStart} THEN 1 ELSE 0 END), 0) AS yesterdayPaymentCount,
+            COALESCE(SUM(CASE WHEN mr.status = '4' THEN 1 ELSE 0 END), 0) AS cancelCount,
+            COALESCE(SUM(CASE WHEN mr.status = '4' AND mr.updated_at &lt; #{todayStart} THEN 1 ELSE 0 END), 0) AS yesterdayCancelCount,
+            COALESCE(SUM(CASE WHEN mr.status = '5' THEN 1 ELSE 0 END), 0) AS returnedCount,
+            COALESCE(SUM(CASE WHEN mr.status = '5' AND mr.updated_at &lt; #{todayStart} THEN 1 ELSE 0 END), 0) AS yesterdayReturnedCount
+        FROM material_request mr
+        JOIN material m ON mr.material_id = m.material_id
+        WHERE m.site_id = #{siteId}
+    </select>
+
+    <select id="getTotalMaterialRequest">
+        SELECT
+            COALESCE(
+                SUM(1), 0) AS yesterdayTotalMaterialRequestCount
+        FROM material_request mr
+        <if test="siteId != null">
+            JOIN material m ON mr.material_id = m.material_id
+            WHERE m.site_id = #{siteId}
+        </if>
+    </select>
+
+    <select id="getTotalMaterialRequestPaymentAmount">
+        SELECT
+            SUM(CASE
+                    WHEN mr.amount REGEXP '^[0-9]+$'
+      THEN mr.amount
+                    ELSE 0
+                END) AS yesterdayTotalMaterialRequestPaymentAmount
+        FROM material_request mr
+        JOIN material m ON mr.material_id = m.material_id
+        WHERE mr.status = '2'
+        <if test="siteId != null">
+            AND m.site_id = #{siteId}
+        </if>
+    </select>
+
+    <select id="getOverlapRequestOverview">
+        SELECT
+            COALESCE(
+                    SUM(1),
+                    0
+            ) AS yesterdayOverlapRequestCount,
+            COALESCE(
+                    SUM(CASE
+                            WHEN mr.amount REGEXP '^[0-9]+$'
+                THEN CAST(mr.amount AS UNSIGNED)
+                            ELSE 0
+                        END),
+                    0
+            ) AS yesterdayOverlapRequestAmount
+        FROM material_request mr
+        JOIN material m ON mr.material_id = m.material_id
+        WHERE (mr.status = '4' OR mr.status = '5') AND mr.last_history_date >= mr.request_date - INTERVAL 7 DAY AND m.site_id = #{siteId}
+    </select>
+
+    <select id="getMaterialSiteId">
+        SELECT
+            site_id AS siteId
+        FROM material_request mr
+        JOIN material m ON mr.material_id = m.material_id
+        WHERE mr.request_id = #{materialRequestId}
+    </select>
+
+    <select id="searchMaterialRequest">
+        SELECT
+            mr.request_id AS materialRequestId,
+            mr.request_date AS requestDate,
+            mr.last_history_date AS lastHistoryDate,
+            mr.category1 AS category1,
+            mr.category2 AS category2,
+            mr.category3 AS category3,
+            mr.product AS product,
+            mr.quantity AS quantity,
+            mr.used_quantity AS usedQuantity,
+            mr.unit AS unit,
+            mr.amount AS price,
+            mr.request_team AS requestTeam,
+            mr.requester AS requester,
+            CASE
+            WHEN mr.status = 1 THEN '요청'
+            WHEN mr.status = 2 THEN '지급완료'
+            WHEN mr.status = 3 THEN '부분지급'
+            WHEN mr.status = 4 THEN '취소'
+            WHEN mr.status = 5 THEN '반려'
+            END AS status,
+            m.site_id AS siteId,
+            m.material_id AS materialId,
+            m.material_type_id AS materialTypeId,
+            m.supply_type_id AS supplyTypeId,
+            m.initial_qty AS initialQty,
+            (COALESCE(material_per_total_payment.total_qty, 0) + COALESCE(purchase_per_total_payment.total_qty, 0) + COALESCE(material_per_total_request.total_qty, 0) + COALESCE(purchase_per_total_request.total_qty, 0)) as totalQty,
+            mr.updated_at AS updatedAt
+        FROM material_request AS mr
+        JOIN material AS m ON mr.material_id = m.material_id
+        <include refid="com.material.material.mapper.MaterialMapper.getPaymentQuantity"/>
+        <include refid="com.material.material.mapper.MaterialMapper.getRequestQuantity"/>
+        <where>
+            m.site_id IN
+            <foreach collection="siteList"
+                     item="site"
+                     open="("
+                     separator=","
+                     close=")">
+                #{site}
+            </foreach>
+            <if test="req.keyword != null and req.keyword != ''">
+                AND(
+                <if test="req.categoryOption == true">
+                    mr.product LIKE CONCAT('%', #{req.keyword}, '%')
+                </if>
+
+                <if test="req.requesterOption == true">
+                    OR
+                    mr.requester LIKE CONCAT('%', #{req.keyword}, '%')
+                </if>
+
+                <if test="req.quantityOption == true">
+                    OR
+                    mr.quantity LIKE CONCAT('%', #{req.keyword}, '%')
+                </if>
+
+                <if test="req.amountOption == true">
+                    OR
+                    mr.amount LIKE CONCAT('%', #{req.keyword}, '%')
+                </if>
+                )
+            </if>
+            <if test="req.gubun != null and req.gubun != ''">
+                <if test="req.gubun == 2">
+                    AND m.material_type_id = 1
+                </if>
+                <if test="req.gubun == 3">
+                    AND m.material_type_id = 2
+                </if>
+            </if>
+            <if test="req.requestTeam != null and req.requestTeam != ''">
+                AND
+                mr.request_team LIKE CONCAT('%', #{req.requestTeam}, '%')
+            </if>
+            <if test="req.status != null and req.status != ''">
+                AND
+                mr.status = #{req.status}
+            </if>
+
+        </where>
+        ORDER BY mr.request_date DESC
+        LIMIT #{req.limit} OFFSET #{req.offset}
+
+    </select>
+    
+    <select id="getMaterialRequestCount">
+        SELECT
+            COUNT(*)
+        FROM material_request AS mr
+        JOIN material AS m ON mr.material_id = m.material_id
+        <where>
+            m.site_id IN
+            <foreach collection="siteList"
+                     item="site"
+                     open="("
+                     separator=","
+                     close=")">
+                #{site}
+            </foreach>
+            <!-- 주자재 검색 -->
+            <if test="req.gubun != null and req.gubun == 2">
+                AND m.material_type_id = 1
+            </if>
+            <!-- 소모자재 및 기타 검색 -->
+            <if test="req.gubun != null and req.gubun == 3">
+                AND m.material_type_id = 2
+            </if>
+        </where>
+    </select>
+    
+    <select id="getSearchMaterialRequestCount">
+        SELECT
+            COUNT(*)
+        FROM material_request AS mr
+        JOIN material AS m ON mr.material_id = m.material_id
+        <where>
+            m.site_id IN
+            <foreach collection="siteList"
+                     item="site"
+                     open="("
+                     separator=","
+                     close=")">
+                #{site}
+            </foreach>
+            <if test="req.keyword != null and req.keyword != ''">
+                AND(
+                <if test="req.categoryOption == true">
+                    mr.product LIKE CONCAT('%', #{req.keyword}, '%')
+                </if>
+
+                <if test="req.requesterOption == true">
+                    OR
+                    mr.requester LIKE CONCAT('%', #{req.keyword}, '%')
+                </if>
+
+                <if test="req.quantityOption == true">
+                    OR
+                    mr.quantity LIKE CONCAT('%', #{req.keyword}, '%')
+                </if>
+
+                <if test="req.amountOption == true">
+                    OR
+                    mr.amount LIKE CONCAT('%', #{req.keyword}, '%')
+                </if>
+                )
+            </if>
+            <if test="req.gubun != null and req.gubun != ''">
+                <if test="req.gubun == 2">
+                    AND m.material_type_id = 1
+                </if>
+                <if test="req.gubun == 3">
+                    AND m.material_type_id = 2
+                </if>
+            </if>
+            <if test="req.requestTeam != null and req.requestTeam != ''">
+                AND
+                mr.request_team LIKE CONCAT('%', #{req.requestTeam}, '%')
+            </if>
+            <if test="req.status != null and req.status != ''">
+                AND
+                mr.status = #{req.status}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectAll">
+        SELECT
+            mr.request_id AS id,
+            mr.category1 AS category1,
+            mr.category2 AS category2,
+            mr.category3 AS category3
+        FROM material_request mr
+    </select>
+
+    <update id="updateCategory">
+        UPDATE material_request
+        SET category1 = #{uc.category1},
+            category2 = #{uc.category2},
+            category3 = #{uc.category3}
+        WHERE request_id = #{uc.id}
+    </update>
+
+    <update id="updateCategoryWhenProductIsNotNull">
+        UPDATE material_request mr
+        JOIN material m ON mr.material_id = m.material_id
+        SET mr.category1 = m.category1,
+            mr.category2 = m.category2,
+            mr.category3 = m.category3
+        WHERE
+            (mr.product IS NOT NULL OR mr.product != '') AND (mr.category1 IS NOT NULL OR mr.category1 != '') AND (mr.category2 IS NOT NULL OR mr.category2 != '') AND (mr.category3 IS NOT NULL OR mr.category3 != '')
+    </update>
+</mapper>

@@ -1,0 +1,318 @@
+{
+  "code": "0000",
+  "message": "Success",
+  "result": {
+    "results": [
+      {
+        "fileName": "DIM022349227_BL.pdf",
+        "documentType": "BL",
+        "billOfLandingOcr": [
+          {
+            "id": null,
+            "invoiceNo": null,
+            "blNo": "DIM022349227",
+            "weight": "117",
+            "pieces": "2",
+            "shipper": "LAM RESEARCH C/O RK LOGISTICS GROUP\n6753 MOWRY AVE.\nNEWARK, CA 94560 UNITED STATES\nTEL:+1 4084991160  CONTACT:MEHARI KAHSAY\nSHP ID:EIN942634797",
+            "consignee": "LAM RESEARCH KOREA LLC YH\nC/O DSV CONTRACT LOGISTICS\nG3 BLOCK, #97-49,GONGHANGDONG-RO\nJUNG-GU INCHEON 22379\nSOUTH KOREA",
+            "type": "AWB",
+            "shippingDocumentsId": null
+          }
+        ]
+      },
+      {
+        "fileName": "DIM022349227_IP.pdf",
+        "documentType": "IP",
+        "invoiceOcr": [
+          {
+            "invoiceNo": "815829506",
+            "invoiceTotal": "105212.57",
+            "exporter": "Lam Research Corporation",
+            "consignee": "Lam Research Korea LLC YH",
+            "lines": [
+              {
+                "materialNo": "716-230577-456",
+                "quantity": "1",
+                "uom": "EA",
+                "coo": "US",
+                "unitPrice": "1876.02",
+                "extendedPrice": "1876.02",
+                "hsCode": "8486900000",
+                "lineNo": "10"
+              },
+              {
+                "materialNo": "716-087943-103",
+                "quantity": "1",
+                "uom": "EA",
+                "coo": "US",
+                "unitPrice": "1769.39",
+                "extendedPrice": "1769.39",
+                "hsCode": "8547900010",
+                "lineNo": "20"
+              },
+              {
+                "materialNo": "719-185433-525",
+                "quantity": "1",
+                "uom": "PAC",
+                "coo": "US",
+                "unitPrice": "1705.18",
+                "extendedPrice": "1705.18",
+                "hsCode": "3926909989",
+                "lineNo": "30"
+              },
+              {
+                "materialNo": "719-078253-314",
+                "quantity": "1",
+                "uom": "PAC",
+                "coo": "JP",
+                "unitPrice": "642.95",
+                "extendedPrice": "642.95",
+                "hsCode": "3926904590",
+                "lineNo": "40"
+              },
+              {
+                "materialNo": "713-185433-123",
+                "quantity": "3",
+                "uom": "EA",
+                "coo": "MY",
+                "unitPrice": "59.47",
+                "extendedPrice": "178.41",
+                "hsCode": "8547200000",
+                "lineNo": "50"
+              },
+              {
+                "materialNo": "713-185433-322",
+                "quantity": "3",
+                "uom": "EA",
+                "coo": "MY",
+                "unitPrice": "79.29",
+                "extendedPrice": "237.87",
+                "hsCode": "8547200000",
+                "lineNo": "60"
+              },
+              {
+                "materialNo": "734-092561-901",
+                "quantity": "4",
+                "uom": "EA",
+                "coo": "US",
+                "unitPrice": "0.25",
+                "extendedPrice": "1.00",
+                "hsCode": "3926904510",
+                "lineNo": "70"
+              },
+              {
+                "materialNo": "666-065268-806",
+                "quantity": "1",
+                "uom": "EA",
+                "coo": "CA",
+                "unitPrice": "1933.75",
+                "extendedPrice": "1933.75",
+                "hsCode": "9025198085",
+                "lineNo": "80"
+              },
+              {
+                "materialNo": "734-102863-091",
+                "quantity": "1",
+                "uom": "EA",
+                "coo": "JP",
+                "unitPrice": "940.96",
+                "extendedPrice": "940.96",
+                "hsCode": "3926904590",
+                "lineNo": "90"
+              },
+              {
+                "materialNo": "713-345333-016",
+                "quantity": "1",
+                "uom": "EA",
+                "coo": "JP",
+                "unitPrice": "469.65",
+                "extendedPrice": "469.65",
+                "hsCode": "8486900000",
+                "lineNo": "100"
+              },
+              {
+                "materialNo": "734-A06862-003",
+                "quantity": "1",
+                "uom": "EA",
+                "coo": "JP",
+                "unitPrice": "246.17",
+                "extendedPrice": "246.17",
+                "hsCode": "3926904590",
+                "lineNo": "110"
+              },
+              {
+                "materialNo": "515-B33133-001",
+                "quantity": "1",
+                "uom": "EA",
+                "coo": "US",
+                "unitPrice": "8963.75",
+                "extendedPrice": "8963.75",
+                "hsCode": "8428900390",
+                "lineNo": "120"
+              },
+              {
+                "materialNo": "734-219005-201",
+                "quantity": "4",
+                "uom": "EA",
+                "coo": "US",
+                "unitPrice": "34.81",
+                "extendedPrice": "139.24",
+                "hsCode": "3926904510",
+                "lineNo": "130"
+              },
+              {
+                "materialNo": "734-092561-202",
+                "quantity": "3",
+                "uom": "EA",
+                "coo": "JP",
+                "unitPrice": "0.84",
+                "extendedPrice": "2.52",
+                "hsCode": "3926904510",
+                "lineNo": "140"
+              },
+              {
+                "materialNo": "857-120208-010",
+                "quantity": "1",
+                "uom": "EA",
+                "coo": "US",
+                "unitPrice": "297.66",
+                "extendedPrice": "297.66",
+                "hsCode": "6815130000",
+                "lineNo": "150"
+              },
+              {
+                "materialNo": "857-120209-009",
+                "quantity": "1",
+                "uom": "EA",
+                "coo": "US",
+                "unitPrice": "298.57",
+                "extendedPrice": "298.57",
+                "hsCode": "6815130000",
+                "lineNo": "160"
+              },
+              {
+                "materialNo": "857-120210-005",
+                "quantity": "1",
+                "uom": "EA",
+                "coo": "US",
+                "unitPrice": "1265.20",
+                "extendedPrice": "1265.20",
+                "hsCode": "6815130000",
+                "lineNo": "170"
+              },
+              {
+                "materialNo": "716-069688-472",
+                "quantity": "1",
+                "uom": "EA",
+                "coo": "US",
+                "unitPrice": "5181.80",
+                "extendedPrice": "5181.80",
+                "hsCode": "8486900000",
+                "lineNo": "180"
+              },
+              {
+                "materialNo": "853-B45324-303",
+                "quantity": "1",
+                "uom": "EA",
+                "coo": "US",
+                "unitPrice": "3168.04",
+                "extendedPrice": "3168.04",
+                "hsCode": "8544429090",
+                "lineNo": "200"
+              },
+              {
+                "materialNo": "715-101138-216",
+                "quantity": "8",
+                "uom": "EA",
+                "coo": "TH",
+                "unitPrice": "887.60",
+                "extendedPrice": "7100.80",
+                "hsCode": "8302496085",
+                "lineNo": "210"
+              },
+              {
+                "materialNo": "716-119693-005",
+                "quantity": "1",
+                "uom": "EA",
+                "coo": "KR",
+                "unitPrice": "1508.33",
+                "extendedPrice": "1508.33",
+                "hsCode": "8547900010",
+                "lineNo": "220"
+              },
+              {
+                "materialNo": "713-122713-001",
+                "quantity": "8",
+                "uom": "EA",
+                "coo": "US",
+                "unitPrice": "131.50",
+                "extendedPrice": "1052.00",
+                "hsCode": "3926909989",
+                "lineNo": "230"
+              },
+              {
+                "materialNo": "853-B45324-301",
+                "quantity": "1",
+                "uom": "EA",
+                "coo": "US",
+                "unitPrice": "3744.49",
+                "extendedPrice": "3744.49",
+                "hsCode": "8544429090",
+                "lineNo": "240"
+              },
+              {
+                "materialNo": "853-A21896-003",
+                "quantity": "1",
+                "uom": "EA",
+                "coo": "MY",
+                "unitPrice": "217.35",
+                "extendedPrice": "217.35",
+                "hsCode": "8544429090",
+                "lineNo": "250"
+              },
+              {
+                "materialNo": "857-241721-492",
+                "quantity": "1",
+                "uom": "EA",
+                "coo": "US",
+                "unitPrice": "56012.34",
+                "extendedPrice": "56012.34",
+                "hsCode": "8486900000",
+                "lineNo": "260"
+              },
+              {
+                "materialNo": "684-129146-113",
+                "quantity": "2",
+                "uom": "EA",
+                "coo": "US",
+                "unitPrice": "1804.20",
+                "extendedPrice": "3608.40",
+                "hsCode": "8544200000",
+                "lineNo": "270"
+              },
+              {
+                "materialNo": "853-A60861-101",
+                "quantity": "1",
+                "uom": "EA",
+                "coo": "MY",
+                "unitPrice": "2650.73",
+                "extendedPrice": "2650.73",
+                "hsCode": "8544429090",
+                "lineNo": "290"
+              }
+            ]
+          }
+        ],
+        "packingListOcr": [
+          {
+            "id": null,
+            "invoiceNo": "815829506",
+            "pieces": "2",
+            "shippingDocumentsId": null
+          }
+        ]
+      }
+    ],
+    "processedCount": 2
+  }
+}

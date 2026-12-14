@@ -1,0 +1,119 @@
+---
+description: "입고 화면 — incoming/* 라우트·api/incoming·가맹(관리) vs 본부(조회/HQ 등록) 분기"
+globs: "hanahearing_frontend/src/page/incoming/**/*.tsx","hanahearing_frontend/src/page/incoming/**/*.ts","hanahearing_frontend/src/api/incoming/**/*.ts"
+alwaysApply: false
+---
+
+# incoming — 프론트엔드 가이드
+
+**엔트리**: `RouterConfig.tsx` — `PrivateLayout` 하위 `incoming/*` → `page/incoming/Incomming.tsx` (파일명 철자 `Incomming` — 라우트는 정상).  
+**백엔드**: [`backend/incoming/guide.mdc`](../../backend/incoming/guide.mdc) — `GET/POST/PUT /api/incoming`·`POST /api/incoming/hq`·상품 입고 이력.
+
+**퍼블(정적)**: `RouterConfig` 루트에 `incoming_manage` / `incoming_manage_detail` 등 **퍼블용** 엔트리가 별도이며, 본 문서는 **앱 `page/incoming/`** 기준이다.
+
+---
+
+## 1. 라우트·메뉴
+
+| 경로(앱) | 컴포넌트 | 용도 |
+|----------|----------|------|
+| `incoming/management` | `management/Management.tsx` | **가맹** 입고관리·목록 |
+| `incoming/detail/:id` | `detail/Detail.tsx` | 가맹 상세·취소·수정 진입 |
+| `incoming/modify/:id` | `modify/Modify.tsx` | 입고 수정( `state.data` 필수 ) |
+| `incoming/register` | `register/Register.tsx` | 가맹 입고 등록(주문 선택 모달) |
+| `incoming/search` | `search/Search.tsx` | **본부** 입고조회 |
+| `incoming/detail_hq/:id` | `detail_hq/DetailHQ.tsx` | 본부 상세(뒤로가기 시 조회 쿼리 복원) |
+| `incoming/register_hq` | `register/RegisterHQ.tsx` | 본부 입고 등록 `POST /api/incoming/hq` |
+| `*` | `not_found` | — |
+
+`menuList.ts`: 본부 `menuItems1` — `incoming/search` + `activeUrls`에 `detail_hq`·`register_hq`. 가맹 `menuItems2` — `incoming/management` + `detail`·`modify`·`register`.
+
+---
+
+## 2. API — `src/api/incoming/management.ts`
+
+`const url = 'api/incoming'`, `baseApi` ( `axiosConfig` ).
+
+| 함수 | HTTP | 경로 | 비고 |
+|------|------|------|------|
+| `getIncomingApi` | GET | `api/incoming` | `GetIncomingApiForm` params — 목록·페이징 |
+| `getIncomingIncomingIdApi` | GET | `api/incoming/{incomingId}` | 상세 + `inventoryList` |
+| `getIncomingOrdersIdOrderItemsApi` | GET | `api/incoming/{ordersId}/orderItems` | 주문 품목·미입고 |
+| `getIncomingFranchiseIdOrdersApi` | GET | `api/incoming/{franchiseId}/orders` | 발주 완료·입고대기 주문 목록(모달) |
+| `postIncomingApi` | POST | `api/incoming` | 가맹 등록 |
+| `postIncomingHqApi` | POST | `api/incoming/hq` | 본부 등록 |
+| `putIncomingIncomingId` | PUT | `api/incoming/{incomingId}` | 수정 |
+| `putIncomingIncomingIdCancelApi` | PUT | `api/incoming/{incomingId}/cancel` | 취소 |
+
+타입·기본값: `page/incoming/interface/management.ts`, `interface/register.ts`, `interface/modify.ts`, `interface/detail.ts`.
+
+---
+
+## 3. 가맹 vs 본부 — 상태·필터
+
+### 3.1 목록 조회 공통 (`useGetIncoming`)
+
+`management/hooks/useGetIncoming.ts` · `search/hooks/useGetIncoming.ts` 동일 로직:
+
+- **`enabled: !!data?.franchiseId`** — 가맹점 미선택 시 목록 API 미호출. [`franchise-id-flow.mdc`](../core/franchise-id-flow.mdc)·[`franchise-id-filter.mdc`](../core/franchise-id-filter.mdc) 맥락.
+
+### 3.2 입고관리(가맹) — `management/Management.tsx`
+
+- `franchiseIdAtom` → `useEffect`로 `searchParams.franchiseId` 동기화.
+- `useDynamicSearchParams(defaultGetIncomingApiForm)` — 필터 제출 시 `searchParamsNavigation('incoming/management', …)`.
+- `Filter.tsx`: 주문번호·입고기간·검색어만 노출(가맹점 셀렉트 없음 — **원자값이 곧 가맹**).
+
+### 3.3 입고조회(본부) — `search/Search.tsx`
+
+- `defaultGetIncomingApiForm`에 **`franchiseId: null`** 로 시작.
+- `useGetFranchise()` + **`useFranchiseIdForFilter`** — 센터 선택·폼·URL 동기화.
+- 필터 제출: `searchParamsNavigation('incoming/search', …)`.
+
+---
+
+## 4. 목록 UI·네비게이션
+
+| 화면 | 행 클릭 | 입고 등록 버튼 |
+|------|---------|----------------|
+| 가맹 `IncomingList` | `incoming/detail/{id}` + `state.franchiseId` | `incoming/register` + `franchiseId` |
+| 본부 `IncomingList` | `incoming/detail_hq/{id}` + `searchQuery`(현재 `location.search`) | `incoming/register_hq` + `franchiseId` |
+
+본부 목록: 주문번호 없는 행은 `incoming-row-no-order` 클래스로 시각 구분.
+
+`PaginationMain` — URL `pageNo` 연동(`useSearchParams` 패턴, 타 도메인과 동일).
+
+---
+
+## 5. 등록·수정·취소
+
+### 5.1 가맹 등록 — `Register.tsx`
+
+- 초기에 **주문 목록 모달**(`mod/OrderListBody.tsx`): `getIncomingFranchiseIdOrdersApi`, `location.state.franchiseId` 필요.
+- 주문 선택 후 `useGetIncomingOrdersIdOrderItems(ordersId)` → `IncomingItem`에서 `pendingItemList` 선택·시리얼 입력 → **`postIncomingApi`** (`usePostIncoming(false)`).
+
+### 5.2 본부 등록 — `RegisterHQ.tsx`
+
+- `IncomingItem`에 **`postToHq`** → `usePostIncoming(true)` → **`postIncomingHqApi`**.
+- `BasicInfoHQ`·상품 카탈로그(`catalogProductToIncoming`, `ProductManagementModalContent` 흐름)로 **주문 없이** 품목 구성 가능; `mergedOrderItems`로 API 품목 목록 합침.
+- 성공 후 이동: `IncomingItem` 내 `incoming/search`(본부 조회) 쪽 네비.
+
+### 5.3 수정 — `modify/Modify.tsx`
+
+- `location.state.data` 없으면 `login`으로 에러 모달 네비.
+- `useGetFranchiseFranchiseIdAllUsers(franchiseId)` — 담당자 등 드롭다운 (`api/franchise/main`).
+- 저장: `usePutIncomingIncomingId` → `putIncomingIncomingId`.
+
+### 5.4 취소 — `detail/features/IncomingDetailInfo.tsx`(가맹)
+
+- 확인 모달 후 `usePutIncomingIncomingIdCancel` → `putIncomingIncomingIdCancelApi`.
+
+### 5.5 본부 상세 뒤로가기 — `detail_hq/features/IncomingDetailInfo.tsx`
+
+- `location.state.searchQuery` 있으면 `incoming/search${searchQuery}` 로 복귀.
+
+---
+
+## 6. 정본 교차
+
+- 입고 비즈니스·예외코드· Mapper: **`backend/incoming/guide.mdc`**, **`backend/inventory/guide.mdc`**(재고)·**`backend/orders/guide.mdc`**(주문 상태)  
+- 상품별 입고 이력 화면은 상품 도메인에서 `/api/product/incomingHistory` — 백엔드 가이드 §3 참고.

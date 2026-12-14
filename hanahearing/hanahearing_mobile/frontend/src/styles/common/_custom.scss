@@ -1,0 +1,250 @@
+.rec-cal {
+  --rec-cal-text: #222222;
+  --rec-cal-muted: #ababab;
+  --rec-cal-sun: #ff647d;
+  --rec-cal-sat: #4db3e9;
+
+  --rec-cal-recorded-bg: #00bb7e33;
+  --rec-cal-recorded-text: #282828;
+  --rec-cal-recorded-dot: #00bb7e;
+
+  --rec-cal-today-bg: #3d72ff;
+  --rec-cal-today-dot: #3d72ff;
+
+  --rec-cal-unrecorded-bg: #ecedf2;
+  --rec-cal-unrecorded-text: #282828;
+  --rec-cal-unrecorded-dot: #ababab;
+
+  display: block; /* inline-block → block */
+  width: 100%; /* 컨테이너 너비에 맞춤 */
+  // max-width: 420px;
+  box-sizing: border-box;
+  padding: 14px 13px 16px 13px;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0px 0px 4px 0px #00000033;
+  font-family: 'Pretendard', sans-serif;
+  user-select: none;
+
+  /* ── 캡션 ── */
+  .rec-cal-caption-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .rec-cal-nav {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid #d0d5dd;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: none;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease;
+
+    &:active {
+      background: #f5f7fa;
+      border-color: #b8bec8;
+    }
+
+    .rec-cal-nav-icon {
+      display: block;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1;
+      color: #282828;
+      transform: translateY(-1px);
+    }
+  }
+
+  .rec-cal-caption {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    flex: 1;
+    min-width: 0;
+  }
+  .rec-cal-caption-icon {
+    color: var(--rec-cal-today-bg);
+    flex-shrink: 0;
+  }
+  .rec-cal-caption-label {
+    font-size: clamp(18px, 5vw, 20px);
+    font-weight: 700;
+    color: var(--rec-cal-text);
+  }
+
+  /* ── 테이블 ── */
+  .rec-cal-table {
+    width: 100%;
+    table-layout: fixed; /* 7열 균등 분배 (핵심) */
+    border-collapse: collapse;
+  }
+  .rec-cal-head-cell {
+    padding-bottom: 13px;
+    font-size: clamp(12px, 3.2vw, 13px);
+    font-weight: 700;
+    color: #282828;
+    text-align: center;
+
+    &:first-child {
+      color: #ff2355;
+    }
+    &:last-child {
+      color: #25a0e2;
+    }
+  }
+
+  /* ── 셀 (Day 오버라이드가 렌더하는 td) ── */
+  .rec-cal-cell {
+    padding: 5px; /* 고정 width/height 제거, 간격만 유지 */
+    text-align: center;
+    vertical-align: top;
+  }
+  .rec-cal-day {
+    display: flex; /* inline-flex → flex */
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    width: 100%; /* 셀 폭을 가득 채워 동그라미 기준이 됨 */
+    position: relative;
+  }
+
+  .rec-cal-day-btn {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    &:active .rec-cal-day-num:not(.is-today) {
+      opacity: 0.85;
+    }
+  }
+
+  /* ── 날짜 숫자 (상태별 핵심 규칙) ── */
+  .rec-cal-day-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%; /* 고정 40px → 셀에 따라 가변 */
+    max-width: 40px; /* 너무 커지지 않게 상한 */
+    aspect-ratio: 1; /* 정원 유지 (height 대체) */
+    border-radius: 50%;
+    font-size: clamp(12px, 3.6vw, 15px);
+    font-weight: 700;
+    color: var(--rec-cal-muted); /* 기본(미래 평일) */
+    background: transparent;
+
+    /* 주말 텍스트 색 (배경 없는 날) */
+    &.is-sun {
+      color: #ffa1ad;
+    }
+    &.is-sat {
+      color: #89cef3;
+    }
+
+    /* 미기록 (지난 날짜) */
+    &.is-unrecorded {
+      background: var(--rec-cal-unrecorded-bg);
+      color: var(--rec-cal-unrecorded-text);
+
+      &.is-sun {
+        background: #fff1f2;
+        color: var(--rec-cal-sun);
+      }
+      &.is-sat {
+        background: #ddf3ff;
+        color: var(--rec-cal-sat);
+      }
+    }
+
+    /* 기록완료 */
+    &.is-recorded {
+      background: var(--rec-cal-recorded-bg);
+      color: var(--rec-cal-recorded-text);
+    }
+
+    /* 오늘 (최우선) */
+    &.is-today {
+      background: var(--rec-cal-today-bg);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    /* 선택된 날 (오늘 제외) */
+    &.is-selected:not(.is-today) {
+      box-shadow: 0 0 0 2px var(--rec-cal-today-bg);
+    }
+
+    /* 이번 달 외 */
+    &.is-outside {
+      background: transparent;
+      color: var(--rec-cal-muted);
+    }
+  }
+
+  .rec-cal-day-label {
+    font-size: 8px;
+    line-height: 1.4;
+    color: var(--rec-cal-today-bg);
+    position: absolute;
+    top: calc(100% + 2px);
+  }
+
+  /* ── 범례 ── */
+  .rec-cal-legend {
+    display: flex;
+    flex-wrap: wrap; /* 좁아지면 줄바꿈 */
+    justify-content: center;
+    gap: 12px 20px;
+    padding-top: 22px;
+  }
+  .rec-cal-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: clamp(16px, 3.4vw, 18px);
+    color: #222222;
+  }
+  .rec-cal-legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+
+    &.is-recorded {
+      background: var(--rec-cal-recorded-dot);
+    }
+    &.is-today {
+      background: var(--rec-cal-today-dot);
+    }
+    &.is-unrecorded {
+      background: var(--rec-cal-unrecorded-dot);
+    }
+  }
+}
+
+/** chart */
+.my_hearing_chart {
+  svg,
+  .recharts-surface,
+  .recharts-wrapper,
+  *:focus {
+    outline: none;
+  }
+}

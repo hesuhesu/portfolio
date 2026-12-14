@@ -1,0 +1,19 @@
+---
+description: "통화이력 모듈에서 참조하는 DB 테이블 목록"
+globs: "hanahearing_backend/**/call/**/*.java","hanahearing_backend/**/resources/mapper/call/**/*.xml"
+alwaysApply: false
+---
+
+# 통화이력 — 테이블 참조
+
+본 모듈의 Mapper XML(`mapper/call/history/`)에서 참조하는 DB 테이블 목록입니다. (모듈 내 영향 범위 파악용)
+
+## 테이블 목록
+
+| 테이블명 | 참조 위치 | 용도(한 줄) |
+|----------|-----------|-------------|
+| call_history | CallHistoryMapper.xml (insertCallHistory, updateCallHistory, select·delete·patchMemo 등); CallHistoryCustomerPhoneNumberMapper.xml (selectByEventId, hasCustomerPhoneNumber, updateUnlinkedByPhoneNumberAndFranchise, JOIN) | 통화 기록 본문 · 카드 조회 조인 · 매핑 연동 |
+| franchise | CallHistoryMapper.xml (selectCallHistoryForMiddleCard) | 가맹점 수신번호 등 조인 |
+| call_history_customer_phone_number | 두 Mapper 전반 (insert/update/delete/select) | 통화–고객연락처 매핑 |
+| customer_phone_number | 두 Mapper (selectCallHistoryForMiddleCard, selectCallHistoryMappingList 등) | 고객 전화번호 조인·매핑 |
+| customer | 두 Mapper (selectCallHistoryForMiddleCard, selectCallHistoryMappingList, selectByCustomerId) | 고객 정보 조인 |

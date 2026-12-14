@@ -1,0 +1,101 @@
+---
+description: "SMS 관리 — sms/management·detail·api/sms·가맹 franchiseIdAtom·예약 타입 탭·고객 딥링크"
+globs: "hanahearing_frontend/src/page/sms/**/*.tsx","hanahearing_frontend/src/page/sms/**/*.ts","hanahearing_frontend/src/api/sms/**/*.ts"
+alwaysApply: false
+---
+
+# sms — 프론트엔드 가이드
+
+**엔트리**: `RouterConfig.tsx` — `PrivateLayout` 하위 `sms/*` → `page/sms/SMS.tsx`.  
+**백엔드**: [`backend/sms/guide.mdc`](../../backend/sms/guide.mdc)(`/api/sms`·알리고)·[`backend/reserve-sms/guide.mdc`](../../backend/reserve-sms/guide.mdc)(예약 발송 서비스 경계).  
+**예약 문자 플로우·즉시 발송 vs 예약** 상세는 [`frontend/reserve-sms/reserve-sms.mdc`](../reserve-sms/reserve-sms.mdc)·[`backend/reserve-sms/reserve-sms-workflow.mdc`](../../backend/reserve-sms/reserve-sms-workflow.mdc) 정본과 함께 본다.
+
+**메뉴**: `menuList.ts`의 **`menuItems2`(가맹)** 에만 「SMS 관리」부모 항목이 있다. **`menuItems`(본부)** 에는 동일 경로가 없다 — 본부 사용자가 URL로 들어오면 **`franchiseIdAtom`** 으로 센터 맥락이 잡혀야 조회가 된다(`useGetSmsScheduled` 는 `enabled: !!data?.franchiseId`).
+
+---
+
+## 1. 라우트
+
+| 경로 | 컴포넌트 | 용도 |
+|------|----------|------|
+| `sms/management` | `management/Management.tsx` | 예약 발송 목록·필터·타입 탭·잔여 건수·발송 취소·자동발송 토글 |
+| `sms/detail` | `detail/Detail.tsx` | 저장 문구(템플릿) 목록·유형 필터 |
+| `*` | `not_found` | — |
+
+`menuList.ts`(가맹): 부모 `${URL}/sms/management`, 자식 「예약 발송 관리」「저장 문구 관리」.
+
+---
+
+## 2. 예약 발송 관리 (`management/`)
+
+- **`useDynamicSearchParams`** + `defaultGetSmsScheduledApiForm` (`interface/index.ts`) — 기본 기간은 **당월 시작~당월 끝**.
+- **`franchiseIdAtom`**: `useEffect`로 검색 파라미터·폼 `franchiseId` 동기화.
+- **`usePostSmsRemainCash`**: `postSmsRemainCashApi` → `CountList` 에 잔여 SMS/LMS/MMS 건수 표시.
+- **`useGetSmsScheduled`**: `getSmsScheduledApi` — `enabled: !!data?.franchiseId`. 백엔드는 `DefaultRes` 래핑; 목록·`isEnable` 매핑은 훅 `select`·`SmsList` 와 함께 확인.
+
+### 2.1 타입 탭 (`TabContainer.tsx`)
+
+`searchParams.type` / 폼 `type` 과 동기화. 탭 키:
+
+| eventKey | 제목 |
+|----------|------|
+| `R` | 예약 확인 |
+| `D` | 하루 사용 확인 |
+| `C` | 기기 점검 안내 |
+| `W` | 보증 만료 안내 |
+| `N` | 신규 상담 예약 |
+| `B` | 생일 문자 |
+
+- **발신번호 관리** → 모달 `OutgoingNumberListBody`(`postSmsSenderNumbersListFranchiseId*` 등).
+- **예약 설정** → `franchiseId == null` 이면 오류 모달; 아니면 `ManagementModalBody`(`getSmsScheduledForm` / `postSmsScheduledForm`·자동발송 설명 UI).
+
+### 2.2 목록 (`SmsList.tsx`)
+
+- **`Toggle` «예약 발송 여부»**: `postSmsScheduledAutoSendApi` — 응답의 `isEnable` 과 연동(`getSmsDataList?.isEnable`).
+- **발송 취소**: `deleteSmsScheduledApi` — 선택 `msgId` 목록 + `franchiseId`.
+- **해당건 «이동»** (`handleDetail`): 업무 타입별 고객 상세 딥링크 — `R`/`N`/`D2` → `?rs=`, `D` → `?c=`, `C`/`W` → `?s=` ( `refId` ).
+
+---
+
+## 3. 저장 문구 관리 (`detail/`)
+
+- 검색 파라미터: `PostSmsTemplatesListFranchiseIdApiForm` — 기본 `smsType: 'R'`.
+- **초기 `franchiseId`**: `useGetFranchiseUserIdFranchise` 의 **첫 가맹**으로 `useDynamicSearchParams` 기본값을 잡고, 이후 **`franchiseIdAtom`** 이 오면 `useEffect`로 덮어씀(관리 화면과 동일하게 센터 맥락 맞춤).
+- **`usePostSmsTemplatesListFranchiseId`**: `postSmsTemplatesListFranchiseIdApi` — `SmsSavedSentenceList`에 목록 전달.
+- `Filter`에서 `smsType` 변경 시 `onSubmit`으로 URL 동기화.
+
+---
+
+## 4. API 모듈 — `src/api/sms/sms.ts`
+
+`baseUrl` 은 모두 `api/sms` 하위(스케줄·템플릿·발신번호는 **path 상수**로 세분).
+
+| 구분 | base / path | 주요 함수 |
+|------|-------------|-----------|
+| 일반 | `api/sms` | `getSmsCustomerListFranchiseIdApi`, `postSmsSendApi`(multipart `req`+이미지 3), `postSmsRemainCashApi`, `getSmsDataListApi` |
+| 발신번호 | `api/sms/sender-numbers` | `delete*`, `get*`, `post*`, `put*`(수정·대표번호 `putSmsSenderNumbersDefaultFranchiseIdApi`) |
+| 예약 | `api/sms/scheduled` | `getSmsScheduledApi`, `getSmsScheduledMsgIdApi`, `getSmsScheduledFormApi`, `postSmsScheduledFormApi`, `postSmsScheduledAutoSendApi`, `deleteSmsScheduledApi` |
+| 템플릿 | `api/sms/templates` | `postSmsTemplatesListFranchiseIdApi`, `postSmsTemplatesFranchiseIdApi`, `put*`, `delete*`, `getSmsTemplatesFranchiseIdSmsTemplatesIdApi` |
+
+**즉시 문자**(`postSmsSendApi`)는 이 폴더의 API이나, UI는 주로 **고객 상세** 쪽 모달에서 호출 — 경계는 [`frontend/customer/guide.mdc`](../customer/guide.mdc)·`reserve-sms.mdc` 와 교차.
+
+---
+
+## 5. 모달·기타 (`mod/`)
+
+| 컴포넌트 | 용도 |
+|----------|------|
+| `ManagementModalBody` | 예약문구 조회/편집(탭 타입 연동) |
+| `OutgoingNumberListBody` / `OutgoingNumberAddBody` | 발신번호 목록·추가 |
+| `CreateModalBody` / `DetailModalBody` | 문구/발신 관련 생성·상세(화면 흐름은 목록·탭에서 호출) |
+| `OutgointNumberDetailSearch` | 발신번호 검색(파일명 철자 `Outgoint`) |
+
+`useModal`·`franchise-id-flow`: [`frontend/core/modal.mdc`](../core/modal.mdc), [`frontend/core/franchise-id-flow.mdc`](../core/franchise-id-flow.mdc).
+
+---
+
+## 6. 연관 규칙
+
+- 백엔드 SMS: [`backend/sms/guide.mdc`](../../backend/sms/guide.mdc), [`backend/sms/tables.mdc`](../../backend/sms/tables.mdc)
+- 예약 문자 백엔드·워크플로: [`backend/reserve-sms/guide.mdc`](../../backend/reserve-sms/guide.mdc), [`backend/reserve-sms/reserve-sms-workflow.mdc`](../../backend/reserve-sms/reserve-sms-workflow.mdc)
+- 프론트 예약 문자 인덱스: [`frontend/reserve-sms/reserve-sms.mdc`](../reserve-sms/reserve-sms.mdc)

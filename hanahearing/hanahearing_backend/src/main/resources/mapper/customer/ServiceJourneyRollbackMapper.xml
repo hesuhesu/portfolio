@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hanahearing.customer.mapper.ServiceJourneyRollbackMapper">
+
+	<insert id="insertRollbackRequest">
+		INSERT INTO service_journey_rollback_request (
+			service_journey_id,
+			journey_step_id,
+			customer_id,
+			franchise_id,
+			step_no,
+			status,
+			request_reason,
+			requested_by,
+			requested_at,
+			created_at,
+			updated_at
+		) VALUES (
+			#{serviceJourneyId},
+			#{journeyStepId},
+			#{customerId},
+			#{franchiseId},
+			#{stepNo},
+			'PENDING',
+			#{requestReason},
+			#{requestedBy},
+			NOW(),
+			NOW(),
+			NOW()
+		)
+	</insert>
+
+	<sql id="rollbackSelectColumns">
+		r.rollback_request_id AS "rollbackRequestId",
+		r.service_journey_id AS "serviceJourneyId",
+		r.journey_step_id AS "journeyStepId",
+		r.customer_id AS "customerId",
+		c.name AS "customerName",
+		c.alias AS "customerAlias",
+		r.franchise_id AS "franchiseId",
+		f.center_name AS "franchiseName",
+		r.step_no AS "stepNo",
+		r.status AS "status",
+		r.request_reason AS "requestReason",
+		r.requested_by AS "requestedBy",
+		ru.name AS "requestedByName",
+		r.requested_at AS "requestedAt",
+		r.reviewed_by AS "reviewedBy",
+		rv.name AS "reviewedByName",
+		r.reviewed_at AS "reviewedAt",
+		r.review_memo AS "reviewMemo",
+		sj.current_step_no AS "currentStepNo"
+	</sql>
+
+	<select id="selectById"
+		resultType="com.hanahearing.customer.dto.servicejourney.ServiceJourneyRollbackRequestRow">
+		SELECT
+		<include refid="rollbackSelectColumns"/>
+		FROM service_journey_rollback_request r
+		INNER JOIN customer c ON c.customer_id = r.customer_id
+		LEFT JOIN franchise f ON f.franchise_id = r.franchise_id
+		LEFT JOIN "user" ru ON ru.user_id = r.requested_by
+		LEFT JOIN "user" rv ON rv.user_id = r.reviewed_by
+		LEFT JOIN service_journey sj ON sj.service_journey_id = r.service_journey_id
+		WHERE r.rollback_request_id = #{rollbackRequestId}
+	</select>
+
+	<select id="selectList"
+		resultType="com.hanahearing.customer.dto.servicejourney.ServiceJourneyRollbackRequestRow">
+		SELECT
+		<include refid="rollbackSelectColumns"/>
+		FROM service_journey_rollback_request r
+		INNER JOIN customer c ON c.customer_id = r.customer_id
+		LEFT JOIN franchise f ON f.franchise_id = r.franchise_id
+		LEFT JOIN "user" ru ON ru.user_id = r.requested_by
+		LEFT JOIN "user" rv ON rv.user_id = r.reviewed_by
+		LEFT JOIN service_journey sj ON sj.service_journey_id = r.service_journey_id
+		WHERE 1 = 1
+		<if test="status != null and status != ''">
+			AND r.status = #{status}
+		</if>
+		<if test="franchiseId != null">
+			AND r.franchise_id = #{franchiseId}
+		</if>
+		<if test="customerKeyword != null and customerKeyword != ''">
+			AND (
+				c.name ILIKE CONCAT('%', #{customerKeyword}, '%')
+				OR COALESCE(c.alias, '') ILIKE CONCAT('%', #{customerKeyword}, '%')
+			)
+		</if>
+		ORDER BY
+		<choose>
+			<when test="orderBy != null and orderBy != ''">
+				${orderBy}, r.rollback_request_id DESC
+			</when>
+			<otherwise>
+				r.requested_at DESC, r.rollback_request_id DESC
+			</otherwise>
+		</choose>
+		LIMIT #{limit} OFFSET #{offset}
+	</select>
+
+	<select id="countList" resultType="int">
+		SELECT COUNT(*)::int
+		FROM service_journey_rollback_request r
+		INNER JOIN customer c ON c.customer_id = r.customer_id
+		WHERE 1 = 1
+		<if test="status != null and status != ''">
+			AND r.status = #{status}
+		</if>
+		<if test="franchiseId != null">
+			AND r.franchise_id = #{franchiseId}
+		</if>
+		<if test="customerKeyword != null and customerKeyword != ''">
+			AND (
+				c.name ILIKE CONCAT('%', #{customerKeyword}, '%')
+				OR COALESCE(c.alias, '') ILIKE CONCAT('%', #{customerKeyword}, '%')
+			)
+		</if>
+	</select>
+
+	<update id="updateReview">
+		UPDATE service_journey_rollback_request
+		SET status = #{status},
+				reviewed_by = #{reviewedBy},
+				reviewed_at = NOW(),
+				review_memo = #{reviewMemo},
+				updated_at = NOW()
+		WHERE rollback_request_id = #{rollbackRequestId}
+			AND status = 'PENDING'
+	</update>
+
+	<select id="selectCustomerFranchiseId" resultType="java.lang.Long">
+		SELECT franchise_id
+		FROM customer
+		WHERE customer_id = #{customerId}
+	</select>
+</mapper>

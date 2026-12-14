@@ -1,0 +1,91 @@
+---
+description: "전역 예외 처리 — ExceptionAdvice·CommonException·ExceptionCode·도메인별 *ExceptionHandler"
+globs: "hanahearing_backend/**/com/hanahearing/exception/**/*.java","hanahearing_backend/**/exception/handler/**/*.java"
+alwaysApply: false
+---
+
+# exception — 로직 요약 (L1)
+
+근거 패키지: **`com.hanahearing.exception`** 및 **`exception.handler`** (비즈니스 패키지에서 정적 import 하는 검증 헬퍼).
+
+---
+
+## 1. HTTP 응답 계약 (`ExceptionAdvice`)
+
+소스: `exception/ExceptionAdvice.java` — `@RestControllerAdvice`, Swagger `@Hidden`.
+
+공통 JSON 형태:
+
+| 키 | 의미 |
+|----|------|
+| `code` | 문자열 비즈니스/시스템 코드 (`ExceptionCode` 또는 고정 문자열) |
+| `message` | 사용자 메시지 |
+| `data` | **`CommonException`만**, `getData() != null` 일 때만 포함 |
+
+| 예외 타입 | HTTP | `code` / 비고 |
+|-----------|------|----------------|
+| `CommonException` | `e.getHttpStatus()` (기본 **400 BAD_REQUEST**; `TokenException`은 **401**) | `e.getCode()`, 선택 `data` |
+| `BarobillException` | **400** | `BAROBILL_EXCEPTION` (`E990001`), 메시지는 `BarobillExceptionCode` 매핑 |
+| `MethodArgumentNotValidException` | **400** | 고정 **`0001`** + 첫 필드 `defaultMessage` (주석 TODO: temp code) |
+| `ExcelParsingException` | **400** | 행 번호 포함 메시지·enum에서 온 코드 (`READ_EXCEL_FAILED` 등) |
+| `AuthorizationDeniedException` (Spring Security 6) | **403** | **`E403`**, 메시지 `접근 권한이 없습니다.` |
+| `MethodArgumentTypeMismatchException`, `TypeMismatchException` | **400** | **`9999`**, 경로 변수 타입 불일치 시 파라미터명·타입·입력값 포함 문구 |
+| 그 외 `Exception` | **500** | **`9999`**, `서버 내부 오류가 발생했습니다.` |
+
+로깅: `CommonException`·검증·403·500·타입 불일치 경로에서 `log.error` 후 **`printStackTrace()`** 호출이 남아 있음 (`ExcelParsingException` 핸들러는 로그 없이 바디만 반환).
+
+주석 처리된 예외 처리: MyBatis `PersistenceException`/`MyBatisSystemException`, `NullPointerException` — 활성화 시 `ExceptionCode.DATABASE_ERROR`·`NULL_PROCESSING_ERROR` 등 사용 예정 형태.
+
+---
+
+## 2. `CommonException` 계층
+
+소스: `exception/CommonException.java`.
+
+- 권장: **`new CommonException(ExceptionCode)`** 또는 데이터 동반 생성자. 레거시 **`CommonException(String code, String message)`** 는 `@Deprecated`.
+- **`httpStatus`**: 필드 기본값 `BAD_REQUEST`; 명시적으로 바꾸는 예 → `TokenException` → **401**.
+- 서브클래스(모두 `CommonException` 상속, 비즈니스 메시지 조합 방식 상이):  
+  `UserAuthenticationException`, `UserAuthorizationException`, `InvalidFormException`, `InicisApiException`, `ExceededLengthException`, `DuplicateDataException`, `MatchingDataException`, `NoneDataException`, `SaveFileException`, `DeleteFileException`, `EmailException`, `ExcelException`, `ParsingException`, `RedirectException`, `InvalidConditionException`, `InvalidIDException`, `InvalidPWException`, `OrdersException`, `HandleSmsException`, `InicisModuleException` 등.
+
+**타 계열 (상속 없음)**:
+
+- **`BarobillException`**: `RuntimeException`, 코드는 항상 `BAROBILL_EXCEPTION`, 메시지는 바로빌 정수 코드 → `BarobillExceptionCode.getMessageByCode`.
+- **`ExcelParsingException`**: `RuntimeException`, 행 인덱스·상세 포함 메시지, **`ExceptionAdvice`에서만 별도 처리**.
+
+---
+
+## 3. 코드 정본 `ExceptionCode`
+
+소스: `exception/enums/ExceptionCode.java`.
+
+- 네이밍 규칙 주석: **메뉴/영역별 `E0`, `E01`, `E02`…** 접두와 6자리 형태 혼용 (`E000001` ~ `E990002` 등).
+- 도메인별 블록 예: `E01` 상품, `E02` 입고, `E03` 예치금/후입금, `E04` 주문, … `E97` KG이니시스, `E98` 알리고, `E99` 바로빌 공통.
+- 서비스 여정 체크리스트 해제 금지 등 **전용 코드 분리** 예: `SERVICE_JOURNEY_CHECKLIST_UNCHECK_FORBIDDEN` (`E000050`) — 상세는 [`.cursor/rules/memory/session-memory-service-journey-exceptions.mdc`](../../memory/session-memory-service-journey-exceptions.mdc).
+
+---
+
+## 4. 도메인별 정적 검증 헬퍼 (`exception.handler`)
+
+Spring 빈이 아니라 **`public static void`** 검증 유틸. 실패 시 위 `CommonException` 계열 throw.
+
+| 클래스 | 호출 예 (정적 import) | 역할 요약 |
+|--------|------------------------|-----------|
+| `UserExceptionHandler` | `AuthenticationService`, `UserService`, 게시판 서비스 등 | 로그인 가능 상태(`UserAuthenticationException`), 승인/역할(`UserAuthorizationException`), 회원가입 폼 길이·비밀번호 규칙(`ExceededLengthException`, `InvalidFormException`) |
+| `OrdersExceptionHandler` | `OrdersService`, `KgInicisManager` | 이니시스 응답 null 검사(`InicisApiException`), PG 부분/전체 취소 요청 플래그(`InvalidFormException`), 가맹점 소속·상품 과세단위 혼합 검증 |
+| `BoardExceptionHandler` | `InquiryService` 등 | 1대1문의 댓글·수정·삭제 권한(`UserAuthorizationException`, `MatchingDataException`) |
+| `PostpaidExceptionHandler` | `PostpaidKgInicisManager` | 승인/void 응답·`resultCode` 검사(`InicisApiException`) |
+
+인증 도메인과의 연결은 [`../authentication/guide.mdc`](../authentication/guide.mdc) 의 `UserExceptionHandler`·`InvalidPWException` 설명과 같이 본다.
+
+---
+
+## 5. 프론트 연동 시 유의
+
+- 성공 래퍼가 `DefaultRes` **`code: "0000"`** 인 API와, 예외 시 **`ExceptionAdvice` JSON** (`code`/`message`) 계약이 혼재한다. 화면/axios 인터셉터에서 분기 시 응답 형태를 구분한다.
+- Bean Validation 실패 시 **`0001`** 고정코드(temp)가 내려갈 수 있음.
+
+---
+
+## 6. 장기 플랜 연결
+
+도메인 규칙 완료 정의·세션 워크플로: 레포 루트 [`DOMAIN_RULES_ROADMAP.md`](../../../../DOMAIN_RULES_ROADMAP.md). **exception** 은 비즈니스 Mapper가 없는 **횡단 패키지**로, 본 폴더의 `tables.mdc`·본 `guide`로 DoD를 충족한다.

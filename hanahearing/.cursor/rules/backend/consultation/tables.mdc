@@ -1,0 +1,32 @@
+---
+description: "상담 모듈에서 참조하는 DB 테이블 목록"
+globs: "hanahearing_backend/**/consultation/**/*.java","hanahearing_backend/**/resources/mapper/consultation/**/*.xml"
+alwaysApply: false
+---
+
+# 상담 — 테이블 참조
+
+본 모듈의 Mapper XML에서 참조하는 DB 테이블 목록입니다. (모듈 내 영향 범위 파악용)
+
+## 테이블 목록
+
+| 테이블명 | 참조 위치 | 용도(한 줄) |
+|----------|-----------|-------------|
+| consultation | ConsultationMapper.xml (insertConsultation, updateConsultation, getConsultationForCustomerMiddleCard 등) | 상담 등록·수정·삭제·조회 |
+| customer | ConsultationMapper.xml (JOIN; `getFranchiseIdByConsultation`에서 franchise_id) | 고객명·생년월일 조인; 상담 ID로 **고객 소속 가맹 ID** 조회(SMS 취소·연동) |
+| customer_hearing_aid | ConsultationMapper.xml (JOIN) | 상담 시 착용 보청기 정보 조인 |
+| user | ConsultationMapper.xml (JOIN) | 상담 담당자명 조인 |
+| franchise | ConsultationMapper.xml (`getConsultationForCustomerMiddleCard`, `getConsultationDetail` 등 JOIN) | 상담 가맹점명 조인 |
+
+---
+
+## 코드 동기화 (근거)
+
+| 항목 | 내용 |
+|------|------|
+| 검증일 | 2026-04-18 |
+| Mapper 정본 | `hanahearing_backend/src/main/resources/mapper/consultation/ConsultationMapper.xml` |
+| 추출 기준 | 위 파일만 대상으로 `FROM` / `JOIN` / `INSERT INTO` / `DELETE FROM` 등에 등장하는 테이블명 (`"user"` → `user`). |
+| 결과 | 상단 표의 테이블 집합이 위 XML과 일치함. |
+
+**연관 문서**: API·SMS·타모듈 진입점은 [`guide.mdc`](guide.mdc) (코드 근거).

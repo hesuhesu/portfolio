@@ -1,0 +1,1610 @@
+{
+  "restored": [
+    {
+      "path": "material_frontend/src/common/experience/useExperienceRocketSearchCategoryCascade.ts",
+      "type": "deleted",
+      "writes": 1,
+      "patches": 0
+    },
+    {
+      "path": "material_frontend/src/common/hooks/useRocketSearchRawVariantModalFlow.tsx",
+      "type": "deleted",
+      "writes": 3,
+      "patches": 0
+    },
+    {
+      "path": "material_frontend/src/common/hooks/useRocketSearchRegisterEditRestore.ts",
+      "type": "deleted",
+      "writes": 4,
+      "patches": 5
+    },
+    {
+      "path": "material_frontend/src/common/hooks/useRocketSearchRegisterMaterialSelect.ts",
+      "type": "deleted",
+      "writes": 1,
+      "patches": 1
+    },
+    {
+      "path": "material_frontend/src/common/hooks/useSitePermissions.ts",
+      "type": "deleted",
+      "writes": 2,
+      "patches": 0
+    },
+    {
+      "path": "material_frontend/src/common/utils/categoryNormUtil.ts",
+      "type": "deleted",
+      "writes": 1,
+      "patches": 0
+    },
+    {
+      "path": "material_frontend/src/common/utils/formatExposureValue.ts",
+      "type": "deleted",
+      "writes": 1,
+      "patches": 0
+    },
+    {
+      "path": "material_frontend/src/common/utils/formatRequestCategoryDisplay.tsx",
+      "type": "deleted",
+      "writes": 1,
+      "patches": 6
+    },
+    {
+      "path": "material_frontend/src/common/components/material/RocketSearchCategoryRawHint.tsx",
+      "type": "deleted",
+      "writes": 1,
+      "patches": 0
+    },
+    {
+      "path": "material_frontend/src/common/components/material/RocketSearchRawVariantPickModal.tsx",
+      "type": "deleted",
+      "writes": 2,
+      "patches": 1
+    },
+    {
+      "path": "material_frontend/src/common/components/member/MemberExposurePermissionFields.tsx",
+      "type": "deleted",
+      "writes": 3,
+      "patches": 0
+    },
+    {
+      "path": "material_backend/sql/V20260901_site_exposure_permissions.sql",
+      "type": "deleted",
+      "writes": 2,
+      "patches": 0
+    },
+    {
+      "path": "material_backend/sql/V20260902_merge_price_permission.sql",
+      "type": "deleted",
+      "writes": 2,
+      "patches": 0
+    },
+    {
+      "path": "material_backend/sql/V20260903_request_category_snapshot.sql",
+      "type": "deleted",
+      "writes": 1,
+      "patches": 0
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/common/permission/SitePermissionService.java",
+      "type": "deleted",
+      "writes": 3,
+      "patches": 0
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/common/permission/SitePermissionsRes.java",
+      "type": "deleted",
+      "writes": 2,
+      "patches": 0
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/common/permission/SitePermissionUtil.java",
+      "type": "deleted",
+      "writes": 2,
+      "patches": 0
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/member/dto/MemberExposurePermissionsDto.java",
+      "type": "deleted",
+      "writes": 2,
+      "patches": 0
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/material/mapper/MaterialMapper.java",
+      "type": "tracked",
+      "applied": 2,
+      "total": 5
+    },
+    {
+      "path": "material_backend/src/main/resources/mapper/material/Material.xml",
+      "type": "tracked",
+      "applied": 3,
+      "total": 12
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/material/service/MaterialFileUploadService.java",
+      "type": "tracked",
+      "applied": 1,
+      "total": 18
+    },
+    {
+      "path": "material_frontend/src/page/desktop/experience-material-register/tab1/mod/ExcelUploadModal.tsx",
+      "type": "tracked",
+      "applied": 1,
+      "total": 6
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/material/service/MaterialDataService.java",
+      "type": "tracked",
+      "applied": 3,
+      "total": 7
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/material/service/MaterialRequestService.java",
+      "type": "tracked",
+      "applied": 1,
+      "total": 13
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/purchase/service/PurchaseService.java",
+      "type": "tracked",
+      "applied": 1,
+      "total": 11
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/material/controller/MaterialDataController.java",
+      "type": "tracked",
+      "applied": 5,
+      "total": 5
+    },
+    {
+      "path": "material_frontend/src/common/experience/materialSearchExperienceHooks.ts",
+      "type": "tracked",
+      "applied": 1,
+      "total": 5
+    },
+    {
+      "path": "material_frontend/src/common/experience/experienceCategorySelect.ts",
+      "type": "tracked",
+      "applied": 1,
+      "total": 3
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/mypage/dto/res/MyWorkSiteRes.java",
+      "type": "tracked",
+      "applied": 1,
+      "total": 2
+    },
+    {
+      "path": "material_backend/src/main/resources/mapper/member/Member.xml",
+      "type": "tracked",
+      "applied": 3,
+      "total": 7
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/member/service/MemberService.java",
+      "type": "tracked",
+      "applied": 1,
+      "total": 4
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/mypage/service/MypageService.java",
+      "type": "tracked",
+      "applied": 1,
+      "total": 5
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/member/mapper/MemberMapper.java",
+      "type": "tracked",
+      "applied": 1,
+      "total": 2
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/material/controller/MaterialRequestController.java",
+      "type": "tracked",
+      "applied": 5,
+      "total": 7
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/purchase/controller/PurchaseController.java",
+      "type": "tracked",
+      "applied": 6,
+      "total": 8
+    },
+    {
+      "path": "material_frontend/src/page/desktop/experience-material-register/tab1/features/List.tsx",
+      "type": "tracked",
+      "applied": 1,
+      "total": 3
+    },
+    {
+      "path": "material_frontend/src/page/mobile/experience-material-request/main/features/List.tsx",
+      "type": "tracked",
+      "applied": 3,
+      "total": 6
+    },
+    {
+      "path": "material_frontend/src/page/mobile/experience-purchase-request/main/features/List.tsx",
+      "type": "tracked",
+      "applied": 3,
+      "total": 6
+    }
+  ],
+  "failed": [
+    {
+      "path": "material_frontend/src/common/hooks/useRocketSearchItemChangeCascade.ts",
+      "reason": "old_string not found at L926 for material_frontend/src/common/hooks/useRocketSearchItemChangeCascade.ts"
+    },
+    {
+      "path": "material_frontend/src/common/hooks/useRocketSearchRegisterCategoryCascade.ts",
+      "reason": "old_string not found at L732 for material_frontend/src/common/hooks/useRocketSearchRegisterCategoryCascade.ts"
+    },
+    {
+      "path": "material_frontend/src/common/components/material/rocket-search-raw-variant-pick-modal.scss",
+      "reason": "old_string not found at L778 for material_frontend/src/common/components/material/rocket-search-raw-variant-pick-modal.scss"
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/material/dto/UploadMaterialDataDto.java",
+      "reason": "3/3 patches failed",
+      "details": [
+        {
+          "line": 28,
+          "error": "old_string not found at L28 for material_backend/src/main/java/com/material/material/dto/UploadMaterialDataDto.java"
+        },
+        {
+          "line": 56,
+          "error": "old_string not found at L56 for material_backend/src/main/java/com/material/material/dto/UploadMaterialDataDto.java"
+        },
+        {
+          "line": 99,
+          "error": "old_string not found at L99 for material_backend/src/main/java/com/material/material/dto/UploadMaterialDataDto.java"
+        }
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/material/mapper/MaterialMapper.java",
+      "reason": "3/5 patches failed",
+      "details": [
+        {
+          "line": 100,
+          "error": "old_string not found at L100 for material_backend/src/main/java/com/material/material/mapper/MaterialMapper.java"
+        },
+        {
+          "line": 100,
+          "error": "old_string not found at L100 for material_backend/src/main/java/com/material/material/mapper/MaterialMapper.java"
+        },
+        {
+          "line": 103,
+          "error": "old_string not found at L103 for material_backend/src/main/java/com/material/material/mapper/MaterialMapper.java"
+        }
+      ]
+    },
+    {
+      "path": "material_backend/src/main/resources/mapper/material/Material.xml",
+      "reason": "9/12 patches failed",
+      "details": [
+        {
+          "line": 28,
+          "error": "old_string not found at L28 for material_backend/src/main/resources/mapper/material/Material.xml"
+        },
+        {
+          "line": 101,
+          "error": "old_string not found at L101 for material_backend/src/main/resources/mapper/material/Material.xml"
+        },
+        {
+          "line": 101,
+          "error": "old_string not found at L101 for material_backend/src/main/resources/mapper/material/Material.xml"
+        },
+        {
+          "line": 102,
+          "error": "old_string not found at L102 for material_backend/src/main/resources/mapper/material/Material.xml"
+        },
+        {
+          "line": 103,
+          "error": "old_string not found at L103 for material_backend/src/main/resources/mapper/material/Material.xml"
+        },
+        {
+          "line": 113,
+          "error": "old_string not found at L113 for material_backend/src/main/resources/mapper/material/Material.xml"
+        },
+        {
+          "line": 606,
+          "error": "old_string not found at L606 for material_backend/src/main/resources/mapper/material/Material.xml"
+        },
+        {
+          "line": 606,
+          "error": "old_string not found at L606 for material_backend/src/main/resources/mapper/material/Material.xml"
+        },
+        {
+          "line": 960,
+          "error": "old_string not found at L960 for material_backend/src/main/resources/mapper/material/Material.xml"
+        }
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/material/service/MaterialFileUploadService.java",
+      "reason": "17/18 patches failed",
+      "details": [
+        {
+          "line": 28,
+          "error": "old_string not found at L28 for material_backend/src/main/java/com/material/material/service/MaterialFileUploadService.java"
+        },
+        {
+          "line": 28,
+          "error": "old_string not found at L28 for material_backend/src/main/java/com/material/material/service/MaterialFileUploadService.java"
+        },
+        {
+          "line": 28,
+          "error": "old_string not found at L28 for material_backend/src/main/java/com/material/material/service/MaterialFileUploadService.java"
+        },
+        {
+          "line": 28,
+          "error": "old_string not found at L28 for material_backend/src/main/java/com/material/material/service/MaterialFileUploadService.java"
+        },
+        {
+          "line": 57,
+          "error": "old_string not found at L57 for material_backend/src/main/java/com/material/material/service/MaterialFileUploadService.java"
+        },
+        {
+          "line": 57,
+          "error": "old_string not found at L57 for material_backend/src/main/java/com/material/material/service/MaterialFileUploadService.java"
+        },
+        {
+          "line": 57,
+          "error": "old_string not found at L57 for material_backend/src/main/java/com/material/material/service/MaterialFileUploadService.java"
+        },
+        {
+          "line": 57,
+          "error": "old_string not found at L57 for material_backend/src/main/java/com/material/material/service/MaterialFileUploadService.java"
+        },
+        {
+          "line": 57,
+          "error": "old_string not found at L57 for material_backend/src/main/java/com/material/material/service/MaterialFileUploadService.java"
+        },
+        {
+          "line": 57,
+          "error": "old_string not found at L57 for material_backend/src/main/java/com/material/material/service/MaterialFileUploadService.java"
+        },
+        {
+          "line": 57,
+          "error": "old_string not found at L57 for material_backend/src/main/java/com/material/material/service/MaterialFileUploadService.java"
+        },
+        {
+          "line": 57,
+          "error": "old_string not found at L57 for material_backend/src/main/java/com/material/material/service/MaterialFileUploadService.java"
+        },
+        {
+          "line": 110,
+          "error": "old_string not found at L110 for material_backend/src/main/java/com/material/material/service/MaterialFileUploadService.java"
+        },
+        {
+          "line": 110,
+          "error": "old_string not found at L110 for material_backend/src/main/java/com/material/material/service/MaterialFileUploadService.java"
+        },
+        {
+          "line": 110,
+          "error": "old_string not found at L110 for material_backend/src/main/java/com/material/material/service/MaterialFileUploadService.java"
+        },
+        {
+          "line": 110,
+          "error": "old_string not found at L110 for material_backend/src/main/java/com/material/material/service/MaterialFileUploadService.java"
+        },
+        {
+          "line": 110,
+          "error": "old_string not found at L110 for material_backend/src/main/java/com/material/material/service/MaterialFileUploadService.java"
+        }
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/material/service/MaterialFileDownloadService.java",
+      "reason": "3/3 patches failed",
+      "details": [
+        {
+          "line": 28,
+          "error": "old_string not found at L28 for material_backend/src/main/java/com/material/material/service/MaterialFileDownloadService.java"
+        },
+        {
+          "line": 56,
+          "error": "old_string not found at L56 for material_backend/src/main/java/com/material/material/service/MaterialFileDownloadService.java"
+        },
+        {
+          "line": 56,
+          "error": "old_string not found at L56 for material_backend/src/main/java/com/material/material/service/MaterialFileDownloadService.java"
+        }
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/desktop/experience-material-register/_local/parseExperienceMaterialRegisterExcel.ts",
+      "reason": "9/9 patches failed",
+      "details": [
+        {
+          "line": 29,
+          "error": "old_string not found at L29 for material_frontend/src/page/desktop/experience-material-register/_local/parseExperienceMaterialRegisterExcel.ts"
+        },
+        {
+          "line": 29,
+          "error": "old_string not found at L29 for material_frontend/src/page/desktop/experience-material-register/_local/parseExperienceMaterialRegisterExcel.ts"
+        },
+        {
+          "line": 29,
+          "error": "old_string not found at L29 for material_frontend/src/page/desktop/experience-material-register/_local/parseExperienceMaterialRegisterExcel.ts"
+        },
+        {
+          "line": 29,
+          "error": "old_string not found at L29 for material_frontend/src/page/desktop/experience-material-register/_local/parseExperienceMaterialRegisterExcel.ts"
+        },
+        {
+          "line": 152,
+          "error": "old_string not found at L152 for material_frontend/src/page/desktop/experience-material-register/_local/parseExperienceMaterialRegisterExcel.ts"
+        },
+        {
+          "line": 152,
+          "error": "old_string not found at L152 for material_frontend/src/page/desktop/experience-material-register/_local/parseExperienceMaterialRegisterExcel.ts"
+        },
+        {
+          "line": 152,
+          "error": "old_string not found at L152 for material_frontend/src/page/desktop/experience-material-register/_local/parseExperienceMaterialRegisterExcel.ts"
+        },
+        {
+          "line": 152,
+          "error": "old_string not found at L152 for material_frontend/src/page/desktop/experience-material-register/_local/parseExperienceMaterialRegisterExcel.ts"
+        },
+        {
+          "line": 158,
+          "error": "old_string not found at L158 for material_frontend/src/page/desktop/experience-material-register/_local/parseExperienceMaterialRegisterExcel.ts"
+        }
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/desktop/experience-material-register/_local/materialRegisterExperienceStore.ts",
+      "reason": "4/4 patches failed",
+      "details": [
+        {
+          "line": 29,
+          "error": "old_string not found at L29 for material_frontend/src/page/desktop/experience-material-register/_local/materialRegisterExperienceStore.ts"
+        },
+        {
+          "line": 30,
+          "error": "old_string not found at L30 for material_frontend/src/page/desktop/experience-material-register/_local/materialRegisterExperienceStore.ts"
+        },
+        {
+          "line": 152,
+          "error": "old_string not found at L152 for material_frontend/src/page/desktop/experience-material-register/_local/materialRegisterExperienceStore.ts"
+        },
+        {
+          "line": 152,
+          "error": "old_string not found at L152 for material_frontend/src/page/desktop/experience-material-register/_local/materialRegisterExperienceStore.ts"
+        }
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/desktop/experience-material-register/tab1/mod/ExcelUploadModal.tsx",
+      "reason": "5/6 patches failed",
+      "details": [
+        {
+          "line": 29,
+          "error": "old_string not found at L29 for material_frontend/src/page/desktop/experience-material-register/tab1/mod/ExcelUploadModal.tsx"
+        },
+        {
+          "line": 29,
+          "error": "old_string not found at L29 for material_frontend/src/page/desktop/experience-material-register/tab1/mod/ExcelUploadModal.tsx"
+        },
+        {
+          "line": 29,
+          "error": "old_string not found at L29 for material_frontend/src/page/desktop/experience-material-register/tab1/mod/ExcelUploadModal.tsx"
+        },
+        {
+          "line": 29,
+          "error": "old_string not found at L29 for material_frontend/src/page/desktop/experience-material-register/tab1/mod/ExcelUploadModal.tsx"
+        },
+        {
+          "line": 58,
+          "error": "old_string not found at L58 for material_frontend/src/page/desktop/experience-material-register/tab1/mod/ExcelUploadModal.tsx"
+        }
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/material/dto/SourceRaw.java",
+      "reason": "1/1 patches failed",
+      "details": [
+        {
+          "line": 99,
+          "error": "old_string not found at L99 for material_backend/src/main/java/com/material/material/dto/SourceRaw.java"
+        }
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/material/dto/res/SearchCategoryRes.java",
+      "reason": "1/1 patches failed",
+      "details": [
+        {
+          "line": 99,
+          "error": "old_string not found at L99 for material_backend/src/main/java/com/material/material/dto/res/SearchCategoryRes.java"
+        }
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/material/dto/req/UpdateMaterialDataReq.java",
+      "reason": "1/1 patches failed",
+      "details": [
+        {
+          "line": 105,
+          "error": "old_string not found at L105 for material_backend/src/main/java/com/material/material/dto/req/UpdateMaterialDataReq.java"
+        }
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/material/service/MaterialDataService.java",
+      "reason": "4/7 patches failed",
+      "details": [
+        {
+          "line": 109,
+          "error": "old_string not found at L109 for material_backend/src/main/java/com/material/material/service/MaterialDataService.java"
+        },
+        {
+          "line": 109,
+          "error": "old_string not found at L109 for material_backend/src/main/java/com/material/material/service/MaterialDataService.java"
+        },
+        {
+          "line": 246,
+          "error": "old_string not found at L246 for material_backend/src/main/java/com/material/material/service/MaterialDataService.java"
+        },
+        {
+          "line": 246,
+          "error": "old_string not found at L246 for material_backend/src/main/java/com/material/material/service/MaterialDataService.java"
+        }
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/material/dto/InsertNewMaterialData.java",
+      "reason": "1/1 patches failed",
+      "details": [
+        {
+          "line": 112,
+          "error": "old_string not found at L112 for material_backend/src/main/java/com/material/material/dto/InsertNewMaterialData.java"
+        }
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/material/service/MaterialRequestService.java",
+      "reason": "12/13 patches failed",
+      "details": [
+        {
+          "line": 113,
+          "error": "old_string not found at L113 for material_backend/src/main/java/com/material/material/service/MaterialRequestService.java"
+        },
+        {
+          "line": 113,
+          "error": "old_string not found at L113 for material_backend/src/main/java/com/material/material/service/MaterialRequestService.java"
+        },
+        {
+          "line": 115,
+          "error": "old_string not found at L115 for material_backend/src/main/java/com/material/material/service/MaterialRequestService.java"
+        },
+        {
+          "line": 236,
+          "error": "old_string not found at L236 for material_backend/src/main/java/com/material/material/service/MaterialRequestService.java"
+        },
+        {
+          "line": 236,
+          "error": "old_string not found at L236 for material_backend/src/main/java/com/material/material/service/MaterialRequestService.java"
+        },
+        {
+          "line": 236,
+          "error": "old_string not found at L236 for material_backend/src/main/java/com/material/material/service/MaterialRequestService.java"
+        },
+        {
+          "line": 238,
+          "error": "old_string not found at L238 for material_backend/src/main/java/com/material/material/service/MaterialRequestService.java"
+        },
+        {
+          "line": 238,
+          "error": "old_string not found at L238 for material_backend/src/main/java/com/material/material/service/MaterialRequestService.java"
+        },
+        {
+          "line": 238,
+          "error": "old_string not found at L238 for material_backend/src/main/java/com/material/material/service/MaterialRequestService.java"
+        },
+        {
+          "line": 238,
+          "error": "old_string not found at L238 for material_backend/src/main/java/com/material/material/service/MaterialRequestService.java"
+        },
+        {
+          "line": 238,
+          "error": "old_string not found at L238 for material_backend/src/main/java/com/material/material/service/MaterialRequestService.java"
+        },
+        {
+          "line": 238,
+          "error": "old_string not found at L238 for material_backend/src/main/java/com/material/material/service/MaterialRequestService.java"
+        }
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/purchase/service/PurchaseService.java",
+      "reason": "10/11 patches failed",
+      "details": [
+        {
+          "line": 113,
+          "error": "old_string not found at L113 for material_backend/src/main/java/com/material/purchase/service/PurchaseService.java"
+        },
+        {
+          "line": 113,
+          "error": "old_string not found at L113 for material_backend/src/main/java/com/material/purchase/service/PurchaseService.java"
+        },
+        {
+          "line": 115,
+          "error": "old_string not found at L115 for material_backend/src/main/java/com/material/purchase/service/PurchaseService.java"
+        },
+        {
+          "line": 243,
+          "error": "old_string not found at L243 for material_backend/src/main/java/com/material/purchase/service/PurchaseService.java"
+        },
+        {
+          "line": 243,
+          "error": "old_string not found at L243 for material_backend/src/main/java/com/material/purchase/service/PurchaseService.java"
+        },
+        {
+          "line": 243,
+          "error": "old_string not found at L243 for material_backend/src/main/java/com/material/purchase/service/PurchaseService.java"
+        },
+        {
+          "line": 243,
+          "error": "old_string not found at L243 for material_backend/src/main/java/com/material/purchase/service/PurchaseService.java"
+        },
+        {
+          "line": 243,
+          "error": "old_string not found at L243 for material_backend/src/main/java/com/material/purchase/service/PurchaseService.java"
+        },
+        {
+          "line": 243,
+          "error": "old_string not found at L243 for material_backend/src/main/java/com/material/purchase/service/PurchaseService.java"
+        },
+        {
+          "line": 243,
+          "error": "old_string not found at L243 for material_backend/src/main/java/com/material/purchase/service/PurchaseService.java"
+        }
+      ]
+    },
+    {
+      "path": "material_frontend/src/common/experience/materialSearchExperienceHooks.ts",
+      "reason": "4/5 patches failed",
+      "details": [
+        {
+          "line": 153,
+          "error": "old_string not found at L153 for material_frontend/src/common/experience/materialSearchExperienceHooks.ts"
+        },
+        {
+          "line": 153,
+          "error": "old_string not found at L153 for material_frontend/src/common/experience/materialSearchExperienceHooks.ts"
+        },
+        {
+          "line": 154,
+          "error": "old_string not found at L154 for material_frontend/src/common/experience/materialSearchExperienceHooks.ts"
+        },
+        {
+          "line": 978,
+          "error": "old_string not found at L978 for material_frontend/src/common/experience/materialSearchExperienceHooks.ts"
+        }
+      ]
+    },
+    {
+      "path": "material_frontend/src/common/experience/experienceCategorySelect.ts",
+      "reason": "2/3 patches failed",
+      "details": [
+        {
+          "line": 153,
+          "error": "old_string not found at L153 for material_frontend/src/common/experience/experienceCategorySelect.ts"
+        },
+        {
+          "line": 153,
+          "error": "old_string not found at L153 for material_frontend/src/common/experience/experienceCategorySelect.ts"
+        }
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/mypage/dto/MySiteDto.java",
+      "reason": "2/2 patches failed",
+      "details": [
+        {
+          "line": 190,
+          "error": "old_string not found at L190 for material_backend/src/main/java/com/material/mypage/dto/MySiteDto.java"
+        },
+        {
+          "line": 308,
+          "error": "old_string not found at L308 for material_backend/src/main/java/com/material/mypage/dto/MySiteDto.java"
+        }
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/mypage/dto/MyTeamDto.java",
+      "reason": "3/3 patches failed",
+      "details": [
+        {
+          "line": 190,
+          "error": "old_string not found at L190 for material_backend/src/main/java/com/material/mypage/dto/MyTeamDto.java"
+        },
+        {
+          "line": 308,
+          "error": "old_string not found at L308 for material_backend/src/main/java/com/material/mypage/dto/MyTeamDto.java"
+        },
+        {
+          "line": 310,
+          "error": "old_string not found at L310 for material_backend/src/main/java/com/material/mypage/dto/MyTeamDto.java"
+        }
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/mypage/dto/res/MyWorkSiteRes.java",
+      "reason": "1/2 patches failed",
+      "details": [
+        {
+          "line": 190,
+          "error": "old_string not found at L190 for material_backend/src/main/java/com/material/mypage/dto/res/MyWorkSiteRes.java"
+        }
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/member/dto/req/UpdMemberRoleReq.java",
+      "reason": "2/2 patches failed",
+      "details": [
+        {
+          "line": 190,
+          "error": "old_string not found at L190 for material_backend/src/main/java/com/material/member/dto/req/UpdMemberRoleReq.java"
+        },
+        {
+          "line": 308,
+          "error": "old_string not found at L308 for material_backend/src/main/java/com/material/member/dto/req/UpdMemberRoleReq.java"
+        }
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/member/dto/res/GetMemberRes.java",
+      "reason": "2/2 patches failed",
+      "details": [
+        {
+          "line": 190,
+          "error": "old_string not found at L190 for material_backend/src/main/java/com/material/member/dto/res/GetMemberRes.java"
+        },
+        {
+          "line": 308,
+          "error": "old_string not found at L308 for material_backend/src/main/java/com/material/member/dto/res/GetMemberRes.java"
+        }
+      ]
+    },
+    {
+      "path": "material_backend/src/main/resources/mapper/site/Site.xml",
+      "reason": "6/6 patches failed",
+      "details": [
+        {
+          "line": 191,
+          "error": "old_string not found at L191 for material_backend/src/main/resources/mapper/site/Site.xml"
+        },
+        {
+          "line": 191,
+          "error": "old_string not found at L191 for material_backend/src/main/resources/mapper/site/Site.xml"
+        },
+        {
+          "line": 191,
+          "error": "old_string not found at L191 for material_backend/src/main/resources/mapper/site/Site.xml"
+        },
+        {
+          "line": 311,
+          "error": "old_string not found at L311 for material_backend/src/main/resources/mapper/site/Site.xml"
+        },
+        {
+          "line": 311,
+          "error": "old_string not found at L311 for material_backend/src/main/resources/mapper/site/Site.xml"
+        },
+        {
+          "line": 313,
+          "error": "old_string not found at L313 for material_backend/src/main/resources/mapper/site/Site.xml"
+        }
+      ]
+    },
+    {
+      "path": "material_backend/src/main/resources/mapper/team/Team.xml",
+      "reason": "6/6 patches failed",
+      "details": [
+        {
+          "line": 191,
+          "error": "old_string not found at L191 for material_backend/src/main/resources/mapper/team/Team.xml"
+        },
+        {
+          "line": 191,
+          "error": "old_string not found at L191 for material_backend/src/main/resources/mapper/team/Team.xml"
+        },
+        {
+          "line": 191,
+          "error": "old_string not found at L191 for material_backend/src/main/resources/mapper/team/Team.xml"
+        },
+        {
+          "line": 313,
+          "error": "old_string not found at L313 for material_backend/src/main/resources/mapper/team/Team.xml"
+        },
+        {
+          "line": 313,
+          "error": "old_string not found at L313 for material_backend/src/main/resources/mapper/team/Team.xml"
+        },
+        {
+          "line": 314,
+          "error": "old_string not found at L314 for material_backend/src/main/resources/mapper/team/Team.xml"
+        }
+      ]
+    },
+    {
+      "path": "material_backend/src/main/resources/mapper/member/Member.xml",
+      "reason": "4/7 patches failed",
+      "details": [
+        {
+          "line": 192,
+          "error": "old_string not found at L192 for material_backend/src/main/resources/mapper/member/Member.xml"
+        },
+        {
+          "line": 192,
+          "error": "old_string not found at L192 for material_backend/src/main/resources/mapper/member/Member.xml"
+        },
+        {
+          "line": 311,
+          "error": "old_string not found (replace_all) at L311 for material_backend/src/main/resources/mapper/member/Member.xml"
+        },
+        {
+          "line": 311,
+          "error": "old_string not found (replace_all) at L311 for material_backend/src/main/resources/mapper/member/Member.xml"
+        }
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/site/mapper/SiteMapper.java",
+      "reason": "2/2 patches failed",
+      "details": [
+        {
+          "line": 194,
+          "error": "old_string not found at L194 for material_backend/src/main/java/com/material/site/mapper/SiteMapper.java"
+        },
+        {
+          "line": 309,
+          "error": "old_string not found at L309 for material_backend/src/main/java/com/material/site/mapper/SiteMapper.java"
+        }
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/team/mapper/TeamMapper.java",
+      "reason": "3/3 patches failed",
+      "details": [
+        {
+          "line": 194,
+          "error": "old_string not found at L194 for material_backend/src/main/java/com/material/team/mapper/TeamMapper.java"
+        },
+        {
+          "line": 309,
+          "error": "old_string not found at L309 for material_backend/src/main/java/com/material/team/mapper/TeamMapper.java"
+        },
+        {
+          "line": 309,
+          "error": "old_string not found at L309 for material_backend/src/main/java/com/material/team/mapper/TeamMapper.java"
+        }
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/member/service/MemberService.java",
+      "reason": "3/4 patches failed",
+      "details": [
+        {
+          "line": 194,
+          "error": "old_string not found at L194 for material_backend/src/main/java/com/material/member/service/MemberService.java"
+        },
+        {
+          "line": 310,
+          "error": "old_string not found at L310 for material_backend/src/main/java/com/material/member/service/MemberService.java"
+        },
+        {
+          "line": 310,
+          "error": "old_string not found at L310 for material_backend/src/main/java/com/material/member/service/MemberService.java"
+        }
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/mypage/service/MypageService.java",
+      "reason": "4/5 patches failed",
+      "details": [
+        {
+          "line": 194,
+          "error": "old_string not found at L194 for material_backend/src/main/java/com/material/mypage/service/MypageService.java"
+        },
+        {
+          "line": 194,
+          "error": "old_string not found at L194 for material_backend/src/main/java/com/material/mypage/service/MypageService.java"
+        },
+        {
+          "line": 310,
+          "error": "old_string not found at L310 for material_backend/src/main/java/com/material/mypage/service/MypageService.java"
+        },
+        {
+          "line": 310,
+          "error": "old_string not found at L310 for material_backend/src/main/java/com/material/mypage/service/MypageService.java"
+        }
+      ]
+    },
+    {
+      "path": "material_frontend/src/interface/mypage.ts",
+      "reason": "2/2 patches failed",
+      "details": [
+        {
+          "line": 196,
+          "error": "old_string not found at L196 for material_frontend/src/interface/mypage.ts"
+        },
+        {
+          "line": 315,
+          "error": "old_string not found at L315 for material_frontend/src/interface/mypage.ts"
+        }
+      ]
+    },
+    {
+      "path": "material_frontend/src/interface/member.ts",
+      "reason": "3/3 patches failed",
+      "details": [
+        {
+          "line": 196,
+          "error": "old_string not found at L196 for material_frontend/src/interface/member.ts"
+        },
+        {
+          "line": 196,
+          "error": "old_string not found at L196 for material_frontend/src/interface/member.ts"
+        },
+        {
+          "line": 315,
+          "error": "old_string not found (replace_all) at L315 for material_frontend/src/interface/member.ts"
+        }
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/desktop/worksite-management/member/mod/MemberModifyModal.tsx",
+      "reason": "7/7 patches failed",
+      "details": [
+        {
+          "line": 197,
+          "error": "old_string not found at L197 for material_frontend/src/page/desktop/worksite-management/member/mod/MemberModifyModal.tsx"
+        },
+        {
+          "line": 197,
+          "error": "old_string not found at L197 for material_frontend/src/page/desktop/worksite-management/member/mod/MemberModifyModal.tsx"
+        },
+        {
+          "line": 197,
+          "error": "old_string not found at L197 for material_frontend/src/page/desktop/worksite-management/member/mod/MemberModifyModal.tsx"
+        },
+        {
+          "line": 318,
+          "error": "old_string not found at L318 for material_frontend/src/page/desktop/worksite-management/member/mod/MemberModifyModal.tsx"
+        },
+        {
+          "line": 318,
+          "error": "old_string not found at L318 for material_frontend/src/page/desktop/worksite-management/member/mod/MemberModifyModal.tsx"
+        },
+        {
+          "line": 327,
+          "error": "old_string not found at L327 for material_frontend/src/page/desktop/worksite-management/member/mod/MemberModifyModal.tsx"
+        },
+        {
+          "line": 327,
+          "error": "old_string not found at L327 for material_frontend/src/page/desktop/worksite-management/member/mod/MemberModifyModal.tsx"
+        }
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/mobile/worksite-management/member/mod/MemberModifyModal.tsx",
+      "reason": "7/7 patches failed",
+      "details": [
+        {
+          "line": 199,
+          "error": "old_string not found at L199 for material_frontend/src/page/mobile/worksite-management/member/mod/MemberModifyModal.tsx"
+        },
+        {
+          "line": 199,
+          "error": "old_string not found at L199 for material_frontend/src/page/mobile/worksite-management/member/mod/MemberModifyModal.tsx"
+        },
+        {
+          "line": 199,
+          "error": "old_string not found at L199 for material_frontend/src/page/mobile/worksite-management/member/mod/MemberModifyModal.tsx"
+        },
+        {
+          "line": 318,
+          "error": "old_string not found at L318 for material_frontend/src/page/mobile/worksite-management/member/mod/MemberModifyModal.tsx"
+        },
+        {
+          "line": 318,
+          "error": "old_string not found at L318 for material_frontend/src/page/mobile/worksite-management/member/mod/MemberModifyModal.tsx"
+        },
+        {
+          "line": 327,
+          "error": "old_string not found at L327 for material_frontend/src/page/mobile/worksite-management/member/mod/MemberModifyModal.tsx"
+        },
+        {
+          "line": 330,
+          "error": "old_string not found at L330 for material_frontend/src/page/mobile/worksite-management/member/mod/MemberModifyModal.tsx"
+        }
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/desktop/experience-worksite-management/member/mod/MemberModifyModal.tsx",
+      "reason": "7/7 patches failed",
+      "details": [
+        {
+          "line": 199,
+          "error": "old_string not found at L199 for material_frontend/src/page/desktop/experience-worksite-management/member/mod/MemberModifyModal.tsx"
+        },
+        {
+          "line": 199,
+          "error": "old_string not found at L199 for material_frontend/src/page/desktop/experience-worksite-management/member/mod/MemberModifyModal.tsx"
+        },
+        {
+          "line": 199,
+          "error": "old_string not found at L199 for material_frontend/src/page/desktop/experience-worksite-management/member/mod/MemberModifyModal.tsx"
+        },
+        {
+          "line": 318,
+          "error": "old_string not found at L318 for material_frontend/src/page/desktop/experience-worksite-management/member/mod/MemberModifyModal.tsx"
+        },
+        {
+          "line": 318,
+          "error": "old_string not found at L318 for material_frontend/src/page/desktop/experience-worksite-management/member/mod/MemberModifyModal.tsx"
+        },
+        {
+          "line": 327,
+          "error": "old_string not found at L327 for material_frontend/src/page/desktop/experience-worksite-management/member/mod/MemberModifyModal.tsx"
+        },
+        {
+          "line": 330,
+          "error": "old_string not found at L330 for material_frontend/src/page/desktop/experience-worksite-management/member/mod/MemberModifyModal.tsx"
+        }
+      ]
+    },
+    {
+      "path": "material_frontend/src/common/experience/prepareExperienceDemoSession.ts",
+      "reason": "2/2 patches failed",
+      "details": [
+        {
+          "line": 200,
+          "error": "old_string not found at L200 for material_frontend/src/common/experience/prepareExperienceDemoSession.ts"
+        },
+        {
+          "line": 316,
+          "error": "old_string not found at L316 for material_frontend/src/common/experience/prepareExperienceDemoSession.ts"
+        }
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/mobile/experience-worksite-management/member/mod/MemberModifyModal.tsx",
+      "reason": "7/7 patches failed",
+      "details": [
+        {
+          "line": 201,
+          "error": "old_string not found at L201 for material_frontend/src/page/mobile/experience-worksite-management/member/mod/MemberModifyModal.tsx"
+        },
+        {
+          "line": 201,
+          "error": "old_string not found at L201 for material_frontend/src/page/mobile/experience-worksite-management/member/mod/MemberModifyModal.tsx"
+        },
+        {
+          "line": 202,
+          "error": "old_string not found at L202 for material_frontend/src/page/mobile/experience-worksite-management/member/mod/MemberModifyModal.tsx"
+        },
+        {
+          "line": 318,
+          "error": "old_string not found at L318 for material_frontend/src/page/mobile/experience-worksite-management/member/mod/MemberModifyModal.tsx"
+        },
+        {
+          "line": 318,
+          "error": "old_string not found at L318 for material_frontend/src/page/mobile/experience-worksite-management/member/mod/MemberModifyModal.tsx"
+        },
+        {
+          "line": 327,
+          "error": "old_string not found at L327 for material_frontend/src/page/mobile/experience-worksite-management/member/mod/MemberModifyModal.tsx"
+        },
+        {
+          "line": 330,
+          "error": "old_string not found at L330 for material_frontend/src/page/mobile/experience-worksite-management/member/mod/MemberModifyModal.tsx"
+        }
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/member/mapper/MemberMapper.java",
+      "reason": "1/2 patches failed",
+      "details": [
+        {
+          "line": 235,
+          "error": "old_string not found at L235 for material_backend/src/main/java/com/material/member/mapper/MemberMapper.java"
+        }
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/material/controller/MaterialRequestController.java",
+      "reason": "2/7 patches failed",
+      "details": [
+        {
+          "line": 241,
+          "error": "old_string not found at L241 for material_backend/src/main/java/com/material/material/controller/MaterialRequestController.java"
+        },
+        {
+          "line": 241,
+          "error": "old_string not found at L241 for material_backend/src/main/java/com/material/material/controller/MaterialRequestController.java"
+        }
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/purchase/controller/PurchaseController.java",
+      "reason": "2/8 patches failed",
+      "details": [
+        {
+          "line": 245,
+          "error": "old_string not found at L245 for material_backend/src/main/java/com/material/purchase/controller/PurchaseController.java"
+        },
+        {
+          "line": 245,
+          "error": "old_string not found at L245 for material_backend/src/main/java/com/material/purchase/controller/PurchaseController.java"
+        }
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/material/dto/req/RequestMaterialListReq.java",
+      "reason": "1/1 patches failed",
+      "details": [
+        {
+          "line": 887,
+          "error": "old_string not found at L887 for material_backend/src/main/java/com/material/material/dto/req/RequestMaterialListReq.java"
+        }
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/material/dto/res/GetMaterialRequestDetailRes.java",
+      "reason": "1/1 patches failed",
+      "details": [
+        {
+          "line": 887,
+          "error": "old_string not found at L887 for material_backend/src/main/java/com/material/material/dto/res/GetMaterialRequestDetailRes.java"
+        }
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/purchase/dto/req/PurchaseRequestListReq.java",
+      "reason": "1/1 patches failed",
+      "details": [
+        {
+          "line": 887,
+          "error": "old_string not found at L887 for material_backend/src/main/java/com/material/purchase/dto/req/PurchaseRequestListReq.java"
+        }
+      ]
+    },
+    {
+      "path": "material_backend/src/main/java/com/material/purchase/dto/res/GetPurchaseRequestDetailRes.java",
+      "reason": "1/1 patches failed",
+      "details": [
+        {
+          "line": 887,
+          "error": "old_string not found at L887 for material_backend/src/main/java/com/material/purchase/dto/res/GetPurchaseRequestDetailRes.java"
+        }
+      ]
+    },
+    {
+      "path": "material_backend/src/main/resources/mapper/material/MaterialRequest.xml",
+      "reason": "5/5 patches failed",
+      "details": [
+        {
+          "line": 888,
+          "error": "old_string not found at L888 for material_backend/src/main/resources/mapper/material/MaterialRequest.xml"
+        },
+        {
+          "line": 888,
+          "error": "old_string not found at L888 for material_backend/src/main/resources/mapper/material/MaterialRequest.xml"
+        },
+        {
+          "line": 888,
+          "error": "old_string not found at L888 for material_backend/src/main/resources/mapper/material/MaterialRequest.xml"
+        },
+        {
+          "line": 888,
+          "error": "old_string not found at L888 for material_backend/src/main/resources/mapper/material/MaterialRequest.xml"
+        },
+        {
+          "line": 890,
+          "error": "old_string not found at L890 for material_backend/src/main/resources/mapper/material/MaterialRequest.xml"
+        }
+      ]
+    },
+    {
+      "path": "material_backend/src/main/resources/mapper/purchase/Purchase.xml",
+      "reason": "4/4 patches failed",
+      "details": [
+        {
+          "line": 888,
+          "error": "old_string not found at L888 for material_backend/src/main/resources/mapper/purchase/Purchase.xml"
+        },
+        {
+          "line": 888,
+          "error": "old_string not found at L888 for material_backend/src/main/resources/mapper/purchase/Purchase.xml"
+        },
+        {
+          "line": 888,
+          "error": "old_string not found at L888 for material_backend/src/main/resources/mapper/purchase/Purchase.xml"
+        },
+        {
+          "line": 888,
+          "error": "old_string not found at L888 for material_backend/src/main/resources/mapper/purchase/Purchase.xml"
+        }
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/desktop/experience-material-request/main/mod/ItemChangeModal.tsx",
+      "reason": "1/1 patches failed",
+      "details": [
+        {
+          "line": 983,
+          "error": "old_string not found at L983 for material_frontend/src/page/desktop/experience-material-request/main/mod/ItemChangeModal.tsx"
+        }
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/desktop/experience-purchase-request/main/mod/ItemChangeModal.tsx",
+      "reason": "1/1 patches failed",
+      "details": [
+        {
+          "line": 983,
+          "error": "old_string not found at L983 for material_frontend/src/page/desktop/experience-purchase-request/main/mod/ItemChangeModal.tsx"
+        }
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/mobile/experience-material-request/main/mod/ItemChangeModal.tsx",
+      "reason": "2/2 patches failed",
+      "details": [
+        {
+          "line": 984,
+          "error": "old_string not found at L984 for material_frontend/src/page/mobile/experience-material-request/main/mod/ItemChangeModal.tsx"
+        },
+        {
+          "line": 1008,
+          "error": "old_string not found at L1008 for material_frontend/src/page/mobile/experience-material-request/main/mod/ItemChangeModal.tsx"
+        }
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/mobile/experience-purchase-request/main/mod/ItemChangeModal.tsx",
+      "reason": "2/2 patches failed",
+      "details": [
+        {
+          "line": 984,
+          "error": "old_string not found at L984 for material_frontend/src/page/mobile/experience-purchase-request/main/mod/ItemChangeModal.tsx"
+        },
+        {
+          "line": 1008,
+          "error": "old_string not found at L1008 for material_frontend/src/page/mobile/experience-purchase-request/main/mod/ItemChangeModal.tsx"
+        }
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/desktop/experience-material-request/main/mod/MaterialRequestModal.tsx",
+      "reason": "2/2 patches failed",
+      "details": [
+        {
+          "line": 987,
+          "error": "old_string not found (replace_all) at L987 for material_frontend/src/page/desktop/experience-material-request/main/mod/MaterialRequestModal.tsx"
+        },
+        {
+          "line": 992,
+          "error": "old_string not found at L992 for material_frontend/src/page/desktop/experience-material-request/main/mod/MaterialRequestModal.tsx"
+        }
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/desktop/experience-material-request/_local/materialRequestExperienceStore.ts",
+      "reason": "6/6 patches failed",
+      "details": [
+        {
+          "line": 991,
+          "error": "old_string not found at L991 for material_frontend/src/page/desktop/experience-material-request/_local/materialRequestExperienceStore.ts"
+        },
+        {
+          "line": 991,
+          "error": "old_string not found at L991 for material_frontend/src/page/desktop/experience-material-request/_local/materialRequestExperienceStore.ts"
+        },
+        {
+          "line": 994,
+          "error": "old_string not found at L994 for material_frontend/src/page/desktop/experience-material-request/_local/materialRequestExperienceStore.ts"
+        },
+        {
+          "line": 1114,
+          "error": "old_string not found at L1114 for material_frontend/src/page/desktop/experience-material-request/_local/materialRequestExperienceStore.ts"
+        },
+        {
+          "line": 1114,
+          "error": "old_string not found at L1114 for material_frontend/src/page/desktop/experience-material-request/_local/materialRequestExperienceStore.ts"
+        },
+        {
+          "line": 1114,
+          "error": "old_string not found at L1114 for material_frontend/src/page/desktop/experience-material-request/_local/materialRequestExperienceStore.ts"
+        }
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/mobile/experience-purchase-request/main/mod/MaterialRequestModal.tsx",
+      "reason": "3/3 patches failed",
+      "details": [
+        {
+          "line": 993,
+          "error": "old_string not found at L993 for material_frontend/src/page/mobile/experience-purchase-request/main/mod/MaterialRequestModal.tsx"
+        },
+        {
+          "line": 994,
+          "error": "old_string not found at L994 for material_frontend/src/page/mobile/experience-purchase-request/main/mod/MaterialRequestModal.tsx"
+        },
+        {
+          "line": 1004,
+          "error": "old_string not found at L1004 for material_frontend/src/page/mobile/experience-purchase-request/main/mod/MaterialRequestModal.tsx"
+        }
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/desktop/experience-purchase-request/_local/purchaseExperienceStore.ts",
+      "reason": "5/5 patches failed",
+      "details": [
+        {
+          "line": 994,
+          "error": "old_string not found at L994 for material_frontend/src/page/desktop/experience-purchase-request/_local/purchaseExperienceStore.ts"
+        },
+        {
+          "line": 1115,
+          "error": "old_string not found at L1115 for material_frontend/src/page/desktop/experience-purchase-request/_local/purchaseExperienceStore.ts"
+        },
+        {
+          "line": 1115,
+          "error": "old_string not found at L1115 for material_frontend/src/page/desktop/experience-purchase-request/_local/purchaseExperienceStore.ts"
+        },
+        {
+          "line": 1116,
+          "error": "old_string not found at L1116 for material_frontend/src/page/desktop/experience-purchase-request/_local/purchaseExperienceStore.ts"
+        },
+        {
+          "line": 1116,
+          "error": "old_string not found at L1116 for material_frontend/src/page/desktop/experience-purchase-request/_local/purchaseExperienceStore.ts"
+        }
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/mobile/experience-material-request/main/mod/MaterialRequestModal.tsx",
+      "reason": "2/2 patches failed",
+      "details": [
+        {
+          "line": 1004,
+          "error": "old_string not found (replace_all) at L1004 for material_frontend/src/page/mobile/experience-material-request/main/mod/MaterialRequestModal.tsx"
+        },
+        {
+          "line": 1016,
+          "error": "old_string not found at L1016 for material_frontend/src/page/mobile/experience-material-request/main/mod/MaterialRequestModal.tsx"
+        }
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/desktop/experience-purchase-request/main/mod/MaterialRequestModal.tsx",
+      "reason": "2/2 patches failed",
+      "details": [
+        {
+          "line": 1004,
+          "error": "old_string not found at L1004 for material_frontend/src/page/desktop/experience-purchase-request/main/mod/MaterialRequestModal.tsx"
+        },
+        {
+          "line": 1017,
+          "error": "old_string not found at L1017 for material_frontend/src/page/desktop/experience-purchase-request/main/mod/MaterialRequestModal.tsx"
+        }
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/desktop/experience-material-register/tab1/features/List.tsx",
+      "reason": "2/3 patches failed",
+      "details": [
+        {
+          "line": 1063,
+          "error": "old_string not found at L1063 for material_frontend/src/page/desktop/experience-material-register/tab1/features/List.tsx"
+        },
+        {
+          "line": 1063,
+          "error": "old_string not found at L1063 for material_frontend/src/page/desktop/experience-material-register/tab1/features/List.tsx"
+        }
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/desktop/experience-material-request/main/features/List.tsx",
+      "reason": "6/6 patches failed",
+      "details": [
+        {
+          "line": 1069,
+          "error": "old_string not found at L1069 for material_frontend/src/page/desktop/experience-material-request/main/features/List.tsx"
+        },
+        {
+          "line": 1069,
+          "error": "old_string not found at L1069 for material_frontend/src/page/desktop/experience-material-request/main/features/List.tsx"
+        },
+        {
+          "line": 1069,
+          "error": "old_string not found at L1069 for material_frontend/src/page/desktop/experience-material-request/main/features/List.tsx"
+        },
+        {
+          "line": 1069,
+          "error": "old_string not found at L1069 for material_frontend/src/page/desktop/experience-material-request/main/features/List.tsx"
+        },
+        {
+          "line": 1069,
+          "error": "old_string not found at L1069 for material_frontend/src/page/desktop/experience-material-request/main/features/List.tsx"
+        },
+        {
+          "line": 1069,
+          "error": "old_string not found at L1069 for material_frontend/src/page/desktop/experience-material-request/main/features/List.tsx"
+        }
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/desktop/experience-purchase-request/main/features/List.tsx",
+      "reason": "7/7 patches failed",
+      "details": [
+        {
+          "line": 1071,
+          "error": "old_string not found at L1071 for material_frontend/src/page/desktop/experience-purchase-request/main/features/List.tsx"
+        },
+        {
+          "line": 1071,
+          "error": "old_string not found at L1071 for material_frontend/src/page/desktop/experience-purchase-request/main/features/List.tsx"
+        },
+        {
+          "line": 1072,
+          "error": "old_string not found at L1072 for material_frontend/src/page/desktop/experience-purchase-request/main/features/List.tsx"
+        },
+        {
+          "line": 1072,
+          "error": "old_string not found at L1072 for material_frontend/src/page/desktop/experience-purchase-request/main/features/List.tsx"
+        },
+        {
+          "line": 1072,
+          "error": "old_string not found at L1072 for material_frontend/src/page/desktop/experience-purchase-request/main/features/List.tsx"
+        },
+        {
+          "line": 1072,
+          "error": "old_string not found at L1072 for material_frontend/src/page/desktop/experience-purchase-request/main/features/List.tsx"
+        },
+        {
+          "line": 1072,
+          "error": "old_string not found at L1072 for material_frontend/src/page/desktop/experience-purchase-request/main/features/List.tsx"
+        }
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/mobile/experience-material-request/main/features/List.tsx",
+      "reason": "3/6 patches failed",
+      "details": [
+        {
+          "line": 1080,
+          "error": "old_string not found at L1080 for material_frontend/src/page/mobile/experience-material-request/main/features/List.tsx"
+        },
+        {
+          "line": 1080,
+          "error": "old_string not found at L1080 for material_frontend/src/page/mobile/experience-material-request/main/features/List.tsx"
+        },
+        {
+          "line": 1080,
+          "error": "old_string not found at L1080 for material_frontend/src/page/mobile/experience-material-request/main/features/List.tsx"
+        }
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/mobile/experience-purchase-request/main/features/List.tsx",
+      "reason": "3/6 patches failed",
+      "details": [
+        {
+          "line": 1084,
+          "error": "old_string not found at L1084 for material_frontend/src/page/mobile/experience-purchase-request/main/features/List.tsx"
+        },
+        {
+          "line": 1084,
+          "error": "old_string not found at L1084 for material_frontend/src/page/mobile/experience-purchase-request/main/features/List.tsx"
+        },
+        {
+          "line": 1084,
+          "error": "old_string not found at L1084 for material_frontend/src/page/mobile/experience-purchase-request/main/features/List.tsx"
+        }
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/desktop/experience-material-request/main/mod/RequestDetailModal.tsx",
+      "reason": "3/3 patches failed",
+      "details": [
+        {
+          "line": 1109,
+          "error": "old_string not found at L1109 for material_frontend/src/page/desktop/experience-material-request/main/mod/RequestDetailModal.tsx"
+        },
+        {
+          "line": 1109,
+          "error": "old_string not found at L1109 for material_frontend/src/page/desktop/experience-material-request/main/mod/RequestDetailModal.tsx"
+        },
+        {
+          "line": 1109,
+          "error": "old_string not found at L1109 for material_frontend/src/page/desktop/experience-material-request/main/mod/RequestDetailModal.tsx"
+        }
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/mobile/experience-material-request/main/mod/RequestDetailModal.tsx",
+      "reason": "3/3 patches failed",
+      "details": [
+        {
+          "line": 1109,
+          "error": "old_string not found at L1109 for material_frontend/src/page/mobile/experience-material-request/main/mod/RequestDetailModal.tsx"
+        },
+        {
+          "line": 1109,
+          "error": "old_string not found at L1109 for material_frontend/src/page/mobile/experience-material-request/main/mod/RequestDetailModal.tsx"
+        },
+        {
+          "line": 1109,
+          "error": "old_string not found at L1109 for material_frontend/src/page/mobile/experience-material-request/main/mod/RequestDetailModal.tsx"
+        }
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/desktop/experience-purchase-request/main/mod/RequestDetailModal.tsx",
+      "reason": "3/3 patches failed",
+      "details": [
+        {
+          "line": 1111,
+          "error": "old_string not found at L1111 for material_frontend/src/page/desktop/experience-purchase-request/main/mod/RequestDetailModal.tsx"
+        },
+        {
+          "line": 1111,
+          "error": "old_string not found at L1111 for material_frontend/src/page/desktop/experience-purchase-request/main/mod/RequestDetailModal.tsx"
+        },
+        {
+          "line": 1112,
+          "error": "old_string not found at L1112 for material_frontend/src/page/desktop/experience-purchase-request/main/mod/RequestDetailModal.tsx"
+        }
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/mobile/experience-purchase-request/main/mod/RequestDetailModal.tsx",
+      "reason": "3/3 patches failed",
+      "details": [
+        {
+          "line": 1112,
+          "error": "old_string not found at L1112 for material_frontend/src/page/mobile/experience-purchase-request/main/mod/RequestDetailModal.tsx"
+        },
+        {
+          "line": 1114,
+          "error": "old_string not found at L1114 for material_frontend/src/page/mobile/experience-purchase-request/main/mod/RequestDetailModal.tsx"
+        },
+        {
+          "line": 1114,
+          "error": "old_string not found at L1114 for material_frontend/src/page/mobile/experience-purchase-request/main/mod/RequestDetailModal.tsx"
+        }
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/desktop/experience-material-request/main/mod/CompleteModal.tsx",
+      "reason": "1/1 patches failed",
+      "details": [
+        {
+          "line": 1115,
+          "error": "old_string not found at L1115 for material_frontend/src/page/desktop/experience-material-request/main/mod/CompleteModal.tsx"
+        }
+      ]
+    },
+    {
+      "path": "material_frontend/src/page/mobile/experience-material-request/main/mod/CompleteModal.tsx",
+      "reason": "1/1 patches failed",
+      "details": [
+        {
+          "line": 1117,
+          "error": "old_string not found at L1117 for material_frontend/src/page/mobile/experience-material-request/main/mod/CompleteModal.tsx"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "restoredCount": 38,
+    "failedCount": 69
+  }
+}

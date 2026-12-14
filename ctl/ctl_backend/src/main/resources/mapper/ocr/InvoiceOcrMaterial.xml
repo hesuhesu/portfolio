@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ctl.ocr.mapper.InvoiceOcrMaterialMapper">
+
+    <insert id="insertInvoiceOcrMaterial" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO invoice_ocr_material (
+            invoice_ocr_id,
+            material_no,
+            quantity,
+            uom,
+            unit_price,
+            coo,
+            hs_code,
+            line_no,
+            extended_price
+        ) VALUES (
+            #{invoiceOcrId},
+            #{materialNo},
+            #{quantity},
+            #{uom},
+            #{unitPrice},
+            #{coo},
+            #{hsCode},
+            #{lineNo},
+            #{extendedPrice}
+        )
+    </insert>
+
+    <delete id="deleteByInvoiceOcrId">
+        DELETE FROM invoice_ocr_material
+        WHERE invoice_ocr_id = #{invoiceOcrId}
+    </delete>
+</mapper>

@@ -1,0 +1,56 @@
+import { SingleDatepickerType } from './interface';
+import Datepicker from './Datepicker';
+import dayjs from 'dayjs';
+import { useEffect, useState } from 'react';
+
+/**
+ *
+ * @param format - "date" | "datetime-local" | "year" | "month" | "time"
+ * @param onChange - (date: string) => any
+ * @param value - Default date value
+ * @param wrapperClassName - The classname applied to the wrapper
+ * @param className - The classname applied to the input
+ * @param max - Max date
+ * @param min - Min date
+ * @param placeholder - Placeholder text
+ * @param showIcon - Showing calendar icon flag
+ * @param disabled - disable flag
+ */
+export default function SingleDatepicker({
+  format = 'date',
+  onChange = () => {},
+  value,
+  wrapperClassName = '',
+  className = '',
+  max,
+  min,
+  placeholder,
+  showIcon,
+  disabled,
+  timeIntervals,
+}: SingleDatepickerType) {
+  const [selectedDate, setSelectedDate] = useState<Date | null>(
+    value ? dayjs(value).toDate() : null,
+  );
+
+  useEffect(() => {
+    setSelectedDate(value ? dayjs(value).toDate() : null);
+  }, [value]);
+
+  return (
+    <Datepicker
+      selectedDate={selectedDate}
+      setSelectedDate={setSelectedDate}
+      format={format}
+      onChange={onChange}
+      wrapperClassName={wrapperClassName}
+      className={className}
+      max={max}
+      min={min}
+      placeholder={placeholder}
+      showIcon={showIcon}
+      disabled={disabled}
+      timeIntervals={timeIntervals}
+    />
+  );
+}

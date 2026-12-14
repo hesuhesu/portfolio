@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    straumann Logback 설정 파일
+
+    기능:
+    - 콘솔 로그 출력
+    - 파일 로그 저장 (일별 롤링)
+    - 에러 로그 별도 파일 저장
+    - 프로파일별 로그 레벨 설정
+-->
+<configuration scan="true" scanPeriod="30 seconds">
+
+    <!-- Spring Boot 기본 설정 포함 (색상 지원 등) -->
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+
+    <!-- 로그 파일 저장 경로 (환경변수 또는 기본값) -->
+    <property name="LOG_PATH" value="/data/straumann_log"/>
+
+    <!-- 로그 파일명 -->
+    <property name="LOG_FILE_NAME" value="straumann"/>
+
+    <!-- 로그 보관 일수 -->
+    <property name="LOG_MAX_HISTORY" value="30"/>
+
+    <!-- 전체 로그 파일 최대 크기 -->
+    <property name="LOG_TOTAL_SIZE_CAP" value="3GB"/>
+
+    <!-- 단일 로그 파일 최대 크기 -->
+    <property name="LOG_MAX_FILE_SIZE" value="100MB"/>
+
+    <!-- 로그 패턴 (콘솔 - Spring Boot 기본 패턴 사용) -->
+    <property name="CONSOLE_LOG_PATTERN"
+              value="${CONSOLE_LOG_PATTERN:-%clr(%d{${LOG_DATEFORMAT_PATTERN:-yyyy-MM-dd'T'HH:mm:ss.SSSXXX}}){faint} %clr(${LOG_LEVEL_PATTERN:-%5p}) %clr(${PID:- }){magenta} %clr(---){faint} %clr(%applicationName[%15.15t]){faint} %clr(%-40.40logger{39}){cyan} %clr(:){faint} %m%n${LOG_EXCEPTION_CONVERSION_WORD:-%wEx}}"/>
+
+    <!-- 로그 패턴 (파일) -->
+    <property name="FILE_LOG_PATTERN"
+              value="%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%15.15thread] %-40.40logger{39} : %msg%n"/>
+
+    <!-- 콘솔 Appender 설정 -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+            <pattern>${CONSOLE_LOG_PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <!-- 일반 로그 파일 Appender (일별 롤링) -->
+    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <!-- 현재 로그 파일 경로 -->
+        <file>${LOG_PATH}/${LOG_FILE_NAME}.log</file>
+
+        <!-- 인코더 설정 -->
+        <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+            <pattern>${FILE_LOG_PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+
+        <!-- 롤링 정책 (시간 + 크기 기반) -->
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <!-- 롤링 파일 이름 패턴 -->
+            <fileNamePattern>${LOG_PATH}/${LOG_FILE_NAME}.%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+            <!-- 단일 파일 최대 크기 -->
+            <maxFileSize>${LOG_MAX_FILE_SIZE}</maxFileSize>
+            <!-- 보관 일수 -->
+            <maxHistory>${LOG_MAX_HISTORY}</maxHistory>
+            <!-- 전체 파일 크기 제한 -->
+            <totalSizeCap>${LOG_TOTAL_SIZE_CAP}</totalSizeCap>
+        </rollingPolicy>
+    </appender>
+
+    <!-- 에러 로그 전용 Appender -->
+    <appender name="ERROR_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <!-- 현재 에러 로그 파일 경로 -->
+        <file>${LOG_PATH}/${LOG_FILE_NAME}-error.log</file>
+
+        <!-- 인코더 설정 -->
+        <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+            <pattern>${FILE_LOG_PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+
+        <!-- WARN 이상만 기록 -->
+        <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
+            <level>WARN</level>
+        </filter>
+
+        <!-- 롤링 정책 -->
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_PATH}/${LOG_FILE_NAME}-error.%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+            <maxFileSize>${LOG_MAX_FILE_SIZE}</maxFileSize>
+            <maxHistory>${LOG_MAX_HISTORY}</maxHistory>
+            <totalSizeCap>${LOG_TOTAL_SIZE_CAP}</totalSizeCap>
+        </rollingPolicy>
+    </appender>
+
+    <!-- 비동기 Appender (성능 향상) -->
+    <appender name="ASYNC_FILE" class="ch.qos.logback.classic.AsyncAppender">
+        <!-- 큐 크기 -->
+        <queueSize>512</queueSize>
+        <!-- 큐가 가득 찼을 때 DROP할 레벨 (기본: TRACE, DEBUG, INFO 중 80%) -->
+        <discardingThreshold>0</discardingThreshold>
+        <!-- 실제 Appender 참조 -->
+        <appender-ref ref="FILE"/>
+    </appender>
+
+    <appender name="ASYNC_ERROR_FILE" class="ch.qos.logback.classic.AsyncAppender">
+        <queueSize>256</queueSize>
+        <discardingThreshold>0</discardingThreshold>
+        <appender-ref ref="ERROR_FILE"/>
+    </appender>
+
+    <!-- ==================== 개발 환경 (local, dev) ==================== -->
+    <springProfile name="local,dev">
+        <!-- 애플리케이션 로그 레벨 -->
+        <logger name="com.straumann" level="DEBUG" additivity="false">
+            <appender-ref ref="CONSOLE"/>
+            <appender-ref ref="ASYNC_FILE"/>
+            <appender-ref ref="ASYNC_ERROR_FILE"/>
+        </logger>
+
+        <!-- SQL 로그 -->
+        <logger name="org.hibernate.SQL" level="DEBUG" additivity="false">
+            <appender-ref ref="CONSOLE"/>
+            <appender-ref ref="ASYNC_FILE"/>
+        </logger>
+
+        <!-- SQL 파라미터 바인딩 -->
+        <logger name="org.hibernate.orm.jdbc.bind" level="TRACE" additivity="false">
+            <appender-ref ref="CONSOLE"/>
+        </logger>
+
+        <!-- Spring 프레임워크 -->
+        <logger name="org.springframework" level="INFO"/>
+
+        <!-- 루트 로거 -->
+        <root level="INFO">
+            <appender-ref ref="CONSOLE"/>
+            <appender-ref ref="ASYNC_FILE"/>
+            <appender-ref ref="ASYNC_ERROR_FILE"/>
+        </root>
+    </springProfile>
+
+    <!-- ==================== 운영 환경 (prod) ==================== -->
+    <springProfile name="prod">
+        <!-- 애플리케이션 로그 레벨 -->
+        <logger name="com.straumann" level="INFO" additivity="false">
+            <appender-ref ref="CONSOLE"/>
+            <appender-ref ref="ASYNC_FILE"/>
+            <appender-ref ref="ASYNC_ERROR_FILE"/>
+        </logger>
+
+        <!-- SQL 로그 (운영에서는 비활성화) -->
+        <logger name="org.hibernate.SQL" level="WARN"/>
+        <logger name="org.hibernate.orm.jdbc.bind" level="WARN"/>
+
+        <!-- Spring 프레임워크 -->
+        <logger name="org.springframework" level="WARN"/>
+
+        <!-- 루트 로거 -->
+        <root level="INFO">
+            <appender-ref ref="CONSOLE"/>
+            <appender-ref ref="ASYNC_FILE"/>
+            <appender-ref ref="ASYNC_ERROR_FILE"/>
+        </root>
+    </springProfile>
+
+    <!-- ==================== 기본 프로파일 (프로파일 미지정 시) ==================== -->
+    <springProfile name="default">
+        <!-- 애플리케이션 로그 레벨 -->
+        <logger name="com.straumann" level="DEBUG" additivity="false">
+            <appender-ref ref="CONSOLE"/>
+            <appender-ref ref="ASYNC_FILE"/>
+            <appender-ref ref="ASYNC_ERROR_FILE"/>
+        </logger>
+
+        <!-- SQL 로그 -->
+        <logger name="org.hibernate.SQL" level="DEBUG"/>
+
+        <!-- 루트 로거 -->
+        <root level="INFO">
+            <appender-ref ref="CONSOLE"/>
+            <appender-ref ref="ASYNC_FILE"/>
+            <appender-ref ref="ASYNC_ERROR_FILE"/>
+        </root>
+    </springProfile>
+
+</configuration>
+

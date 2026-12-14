@@ -1,0 +1,77 @@
+# ctl_frontend — Copilot 기본 참조 제외 목록
+# 빌드 산출물, 생성 파일, 대용량 자산, 임시/백업 데이터 위주로 제외
+
+# Dependencies
+node_modules/
+
+# Build / reports
+.dist/
+dist/
+dist-ssr/
+build/
+bundle-stats/
+coverage/
+.vite/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Test runner artifacts
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+playwright/.auth/
+
+# Editor / VCS
+.git/
+.idea/
+.vscode/
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Lockfiles / local env
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+.env
+.env.*
+!.env.example
+
+# Generated / backup / mocks
+src/backup/
+src/__generated__/
+src/mocks/
+src/test/
+src/apis/api-spec.json
+src/apis/current-api.json
+src/scripts/api-gen-reports/
+src/scripts/scripts-manual.html
+
+# Heavy public/vendor assets
+public/tinymce/
+public/assets/
+
+# Binary assets
+**/*.png
+**/*.jpg
+**/*.jpeg
+**/*.gif
+**/*.webp
+**/*.ico
+**/*.pdf
+**/*.woff
+**/*.woff2
+**/*.ttf
+**/*.eot
+**/*.mp4
+**/*.zip

@@ -1,0 +1,23 @@
+{
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Spring Boot-HanahearingApplication<hanahearing>",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "mainClass": "com.hanahearing.HanahearingApplication",
+      "projectName": "hanahearing",
+      "args": "--spring.profiles.active=local -Dspring.test.skip=true",
+      "envFile": "${workspaceFolder}/.env"
+    },
+    {
+      "type": "java",
+      "name": "Spring Boot-BackendApplication<hanahearing_mobile_backend>",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/hanahearing_mobile/backend",
+      "mainClass": "com.hanahearing_mobile.BackendApplication",
+      "projectName": "hanahearing_mobile_backend",
+      "args": "--spring.profiles.active=local"
+    }
+  ]
+}

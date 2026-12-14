@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>씨티엘 테이블 정의서</title>
+    <style>
+  :root {
+    color-scheme: light;
+    --bg: #f3f4f6;
+    --panel: #ffffff;
+    --text: #111827;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --accent: #2563eb;
+    --sidebar-width: 280px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Pretendard", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .layout { display: flex; min-height: 100vh; }
+  .sidebar {
+    width: var(--sidebar-width);
+    background: #111827;
+    color: #f9fafb;
+    padding: 20px 16px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: auto;
+  }
+  .sidebar h1 { margin: 0 0 8px; font-size: 20px; }
+  .sidebar .meta { color: #9ca3af; font-size: 13px; margin-bottom: 16px; }
+  .search {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #374151;
+    border-radius: 8px;
+    background: #1f2937;
+    color: #f9fafb;
+    margin-bottom: 12px;
+  }
+  .nav-item {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .nav-item:hover, .nav-item.active { background: #2563eb; }
+  .content { flex: 1; padding: 24px; overflow: auto; }
+  .hero, .section-card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .hero h2, .section-card h2 { margin: 0 0 8px; }
+  .hero p, .muted { color: var(--muted); font-size: 14px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  th, td {
+    border-bottom: 1px solid var(--line);
+    padding: 8px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: #f9fafb; }
+  code { font-size: 13px; }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    background: #e5e7eb;
+    color: #374151;
+  }
+  .badge.warn { background: #fef3c7; color: #92400e; }
+  .badge.ok { background: #dcfce7; color: #166534; }
+  .method {
+    display: inline-block;
+    min-width: 58px;
+    text-align: center;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .method-get { background: #16a34a; }
+  .method-post { background: #2563eb; }
+  .method-put { background: #d97706; }
+  .method-patch { background: #7c3aed; }
+  .method-delete { background: #dc2626; }
+  details {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    margin-bottom: 10px;
+    background: #fff;
+  }
+  details > summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 12px 14px;
+    font-weight: 600;
+  }
+  details > summary::-webkit-details-marker { display: none; }
+  details[open] > summary { border-bottom: 1px solid var(--line); background: #f9fafb; }
+  details .body { padding: 14px; }
+  .portal-back {
+    display: inline-flex;
+    align-items: center;
+    margin-bottom: 14px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #1f2937;
+    color: #f9fafb;
+    text-decoration: none;
+    font-size: 13px;
+    border: 1px solid #374151;
+  }
+  .portal-back:hover { background: #2563eb; border-color: #2563eb; color: #fff; }
+  .portal-back--light {
+    background: #fff;
+    color: var(--text);
+    border: 1px solid var(--line);
+  }
+  .portal-back--light:hover {
+    background: #eff6ff;
+    border-color: #2563eb;
+    color: #2563eb;
+  }
+  @media (max-width: 960px) {
+    .layout { display: block; }
+    .sidebar { width: auto; height: auto; position: static; }
+  }
+.table-section.hidden { display: none; }</style>
+  </head>
+  <body><div class="layout">
+    <aside class="sidebar">
+      <a class="portal-back" href="index.html">← 문서 포털</a>
+      <h1>씨티엘</h1>
+      <div class="meta">
+        <div>테이블 정의서</div>
+        <div>생성일: 2026-07-01</div>
+        <div>MariaDB straumann@192.168.0.6 — information_schema 실제 컬럼 타입 기준</div>
+        <div>13 physical tables · 3 linked models</div>
+      </div>
+      <input id="search" class="search" type="search" placeholder="테이블/컬럼 검색..." />
+      <nav id="nav"><button type="button" class="nav-item" data-table="auth_log">auth_log</button><button type="button" class="nav-item" data-table="balance">balance</button><button type="button" class="nav-item" data-table="banner">banner</button><button type="button" class="nav-item" data-table="board">board</button><button type="button" class="nav-item" data-table="board_file">board_file</button><button type="button" class="nav-item" data-table="contract">contract</button><button type="button" class="nav-item" data-table="payment_history">payment_history</button><button type="button" class="nav-item" data-table="sale_history">sale_history</button><button type="button" class="nav-item" data-table="sales_user">sales_user</button><button type="button" class="nav-item" data-table="tax">tax</button><button type="button" class="nav-item" data-table="transaction_balance">transaction_balance</button><button type="button" class="nav-item" data-table="user_account">user_account</button><button type="button" class="nav-item" data-table="vendor">vendor</button></nav>
+    </aside>
+    <main class="content"><section class="section-card table-section" data-table="auth_log">
+        <h2>auth_log</h2>
+        <p class="muted">
+          
+          mapper: mariadb:information_schema
+        </p>
+        <table>
+          <thead><tr><th>컬럼</th><th>타입</th><th>설명</th><th>FK</th><th>PK</th><th>출처</th></tr></thead>
+          <tbody><tr>
+            <td><code>id</code></td>
+            <td>int(11)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>Y</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>login_date</code></td>
+            <td>date</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>login_time</code></td>
+            <td>datetime</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>uid</code></td>
+            <td>varchar(100)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr></tbody>
+        </table>
+      </section><section class="section-card table-section" data-table="balance">
+        <h2>balance</h2>
+        <p class="muted">
+          
+          mapper: mariadb:information_schema
+        </p>
+        <table>
+          <thead><tr><th>컬럼</th><th>타입</th><th>설명</th><th>FK</th><th>PK</th><th>출처</th></tr></thead>
+          <tbody><tr>
+            <td><code>account</code></td>
+            <td>varchar(100)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>base_date</code></td>
+            <td>timestamp</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>id</code></td>
+            <td>int(11)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>Y</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>xAmount_in_local_currency</code></td>
+            <td>int(11)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr></tbody>
+        </table>
+      </section><section class="section-card table-section" data-table="banner">
+        <h2>banner</h2>
+        <p class="muted">
+          
+          mapper: mariadb:information_schema
+        </p>
+        <table>
+          <thead><tr><th>컬럼</th><th>타입</th><th>설명</th><th>FK</th><th>PK</th><th>출처</th></tr></thead>
+          <tbody><tr>
+            <td><code>connect_address</code></td>
+            <td>varchar(500)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>id</code></td>
+            <td>int(11)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>Y</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>is_use</code></td>
+            <td>int(1)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>original_file_name</code></td>
+            <td>varchar(500)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>url</code></td>
+            <td>varchar(500)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr></tbody>
+        </table>
+      </section><section class="section-card table-section" data-table="board">
+        <h2>board</h2>
+        <p class="muted">
+          
+          mapper: mariadb:information_schema
+        </p>
+        <table>
+          <thead><tr><th>컬럼</th><th>타입</th><th>설명</th><th>FK</th><th>PK</th><th>출처</th></tr></thead>
+          <tbody><tr>
+            <td><code>content</code></td>
+            <td>text</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>created_at</code></td>
+            <td>timestamp</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>id</code></td>
+            <td>int(11)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>Y</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>title</code></td>
+            <td>varchar(100)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>view_count</code></td>
+            <td>int(11)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr></tbody>
+        </table>
+      </section><section class="section-card table-section" data-table="board_file">
+        <h2>board_file</h2>
+        <p class="muted">
+          
+          mapper: mariadb:information_schema
+        </p>
+        <table>
+          <thead><tr><th>컬럼</th><th>타입</th><th>설명</th><th>FK</th><th>PK</th><th>출처</th></tr></thead>
+          <tbody><tr>
+            <td><code>board_id</code></td>
+            <td>int(11)</td>
+            <td>-</td>
+            <td>board.id</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>id</code></td>
+            <td>int(11)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>Y</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>original_name</code></td>
+            <td>varchar(100)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>url</code></td>
+            <td>varchar(500)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr></tbody>
+        </table>
+      </section><section class="section-card table-section" data-table="contract">
+        <h2>contract</h2>
+        <p class="muted">
+          
+          mapper: mariadb:information_schema
+        </p>
+        <table>
+          <thead><tr><th>컬럼</th><th>타입</th><th>설명</th><th>FK</th><th>PK</th><th>출처</th></tr></thead>
+          <tbody><tr>
+            <td><code>code</code></td>
+            <td>varchar(100)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>contract_amount</code></td>
+            <td>int(11)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>contract_date</code></td>
+            <td>date</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>id</code></td>
+            <td>int(11)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>Y</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>kind_of_package</code></td>
+            <td>int(1)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>original_image_name</code></td>
+            <td>varchar(500)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>url</code></td>
+            <td>varchar(500)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr></tbody>
+        </table>
+      </section><section class="section-card table-section" data-table="payment_history">
+        <h2>payment_history</h2>
+        <p class="muted">
+          
+          mapper: mariadb:information_schema
+        </p>
+        <table>
+          <thead><tr><th>컬럼</th><th>타입</th><th>설명</th><th>FK</th><th>PK</th><th>출처</th></tr></thead>
+          <tbody><tr>
+            <td><code>account</code></td>
+            <td>varchar(100)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>amount_in_local_currency</code></td>
+            <td>int(11)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>document_date</code></td>
+            <td>timestamp</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>id</code></td>
+            <td>int(11)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>Y</td>
+            <td>SQL</td>
+          </tr></tbody>
+        </table>
+      </section><section class="section-card table-section" data-table="sale_history">
+        <h2>sale_history</h2>
+        <p class="muted">
+          
+          mapper: mariadb:information_schema
+        </p>
+        <table>
+          <thead><tr><th>컬럼</th><th>타입</th><th>설명</th><th>FK</th><th>PK</th><th>출처</th></tr></thead>
+          <tbody><tr>
+            <td><code>created_on</code></td>
+            <td>timestamp</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>description</code></td>
+            <td>varchar(100)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>id</code></td>
+            <td>int(11)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>Y</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>material</code></td>
+            <td>varchar(100)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>net_price</code></td>
+            <td>int(11)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>net_value</code></td>
+            <td>int(11)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>order_quantity</code></td>
+            <td>int(11)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>sold_to_party</code></td>
+            <td>varchar(100)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr></tbody>
+        </table>
+      </section><section class="section-card table-section" data-table="sales_user">
+        <h2>sales_user</h2>
+        <p class="muted">
+          Model: <code>SalesUser</code> · 
+          mapper: mariadb:information_schema
+        </p>
+        <table>
+          <thead><tr><th>컬럼</th><th>타입</th><th>설명</th><th>FK</th><th>PK</th><th>출처</th></tr></thead>
+          <tbody><tr>
+            <td><code>created_at</code></td>
+            <td>timestamp (LocalDateTime)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL+Model</td>
+          </tr><tr>
+            <td><code>id</code></td>
+            <td>bigint(20) (Long)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>Y</td>
+            <td>SQL+Model</td>
+          </tr><tr>
+            <td><code>name</code></td>
+            <td>varchar(100) (String)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL+Model</td>
+          </tr><tr>
+            <td><code>sgrp_code</code></td>
+            <td>varchar(100) (String)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL+Model</td>
+          </tr><tr>
+            <td><code>updated_at</code></td>
+            <td>timestamp (LocalDateTime)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL+Model</td>
+          </tr></tbody>
+        </table>
+      </section><section class="section-card table-section" data-table="tax">
+        <h2>tax</h2>
+        <p class="muted">
+          
+          mapper: mariadb:information_schema
+        </p>
+        <table>
+          <thead><tr><th>컬럼</th><th>타입</th><th>설명</th><th>FK</th><th>PK</th><th>출처</th></tr></thead>
+          <tbody><tr>
+            <td><code>base_amount</code></td>
+            <td>int(11)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>code</code></td>
+            <td>varchar(100)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>doc_amount</code></td>
+            <td>int(11)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>id</code></td>
+            <td>int(11)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>Y</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>invoice_date</code></td>
+            <td>date</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>tax_amount</code></td>
+            <td>int(11)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr></tbody>
+        </table>
+      </section><section class="section-card table-section" data-table="transaction_balance">
+        <h2>transaction_balance</h2>
+        <p class="muted">
+          
+          mapper: mariadb:information_schema
+        </p>
+        <table>
+          <thead><tr><th>컬럼</th><th>타입</th><th>설명</th><th>FK</th><th>PK</th><th>출처</th></tr></thead>
+          <tbody><tr>
+            <td><code>base_date</code></td>
+            <td>timestamp</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>code</code></td>
+            <td>varchar(100)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>days_121_150_balance</code></td>
+            <td>int(11)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>days_151_180_balance</code></td>
+            <td>int(11)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>days_181_210_balance</code></td>
+            <td>int(11)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>days_91_120_balance</code></td>
+            <td>int(11)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>id</code></td>
+            <td>bigint(20)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>Y</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>over_211_days_balance</code></td>
+            <td>int(11)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>total_balance</code></td>
+            <td>int(11)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>within_90_days</code></td>
+            <td>int(11)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr></tbody>
+        </table>
+      </section><section class="section-card table-section" data-table="user_account">
+        <h2>user_account</h2>
+        <p class="muted">
+          Model: <code>UserAccount</code> · 
+          mapper: mariadb:information_schema
+        </p>
+        <table>
+          <thead><tr><th>컬럼</th><th>타입</th><th>설명</th><th>FK</th><th>PK</th><th>출처</th></tr></thead>
+          <tbody><tr>
+            <td><code>auth_code</code></td>
+            <td>varchar(4) (String)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL+Model</td>
+          </tr><tr>
+            <td><code>auth_code_issued_time</code></td>
+            <td>datetime (LocalDateTime)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL+Model</td>
+          </tr><tr>
+            <td><code>created_at</code></td>
+            <td>timestamp (LocalDateTime)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL+Model</td>
+          </tr><tr>
+            <td><code>id</code></td>
+            <td>bigint(20) (Long)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>Y</td>
+            <td>SQL+Model</td>
+          </tr><tr>
+            <td><code>is_password_initialized</code></td>
+            <td>int(1) (Boolean)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL+Model</td>
+          </tr><tr>
+            <td><code>password</code></td>
+            <td>varchar(500) (String)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL+Model</td>
+          </tr><tr>
+            <td><code>password_code_issued_time</code></td>
+            <td>datetime</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL</td>
+          </tr><tr>
+            <td><code>role</code></td>
+            <td>int(11) (Integer)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL+Model</td>
+          </tr><tr>
+            <td><code>uid</code></td>
+            <td>varchar(100) (String)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL+Model</td>
+          </tr><tr>
+            <td><code>updated_at</code></td>
+            <td>timestamp (LocalDateTime)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL+Model</td>
+          </tr></tbody>
+        </table>
+      </section><section class="section-card table-section" data-table="vendor">
+        <h2>vendor</h2>
+        <p class="muted">
+          Model: <code>Vendor</code> · 
+          mapper: mariadb:information_schema
+        </p>
+        <table>
+          <thead><tr><th>컬럼</th><th>타입</th><th>설명</th><th>FK</th><th>PK</th><th>출처</th></tr></thead>
+          <tbody><tr>
+            <td><code>biz_number</code></td>
+            <td>varchar(100) (String)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL+Model</td>
+          </tr><tr>
+            <td><code>city</code></td>
+            <td>varchar(100) (String)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL+Model</td>
+          </tr><tr>
+            <td><code>code</code></td>
+            <td>varchar(100) (String)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL+Model</td>
+          </tr><tr>
+            <td><code>contact</code></td>
+            <td>varchar(100) (String)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL+Model</td>
+          </tr><tr>
+            <td><code>created_at</code></td>
+            <td>timestamp (LocalDateTime)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL+Model</td>
+          </tr><tr>
+            <td><code>id</code></td>
+            <td>bigint(20) (Long)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>Y</td>
+            <td>SQL+Model</td>
+          </tr><tr>
+            <td><code>manager_id</code></td>
+            <td>varchar(100) (String)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL+Model</td>
+          </tr><tr>
+            <td><code>name</code></td>
+            <td>varchar(100) (String)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL+Model</td>
+          </tr><tr>
+            <td><code>person_in_charge_name</code></td>
+            <td>String</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>Model</td>
+          </tr><tr>
+            <td><code>representative</code></td>
+            <td>varchar(100) (String)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL+Model</td>
+          </tr><tr>
+            <td><code>street1</code></td>
+            <td>varchar(100) (String)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL+Model</td>
+          </tr><tr>
+            <td><code>street2</code></td>
+            <td>varchar(100) (String)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL+Model</td>
+          </tr><tr>
+            <td><code>type_of_business</code></td>
+            <td>varchar(100) (String)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL+Model</td>
+          </tr><tr>
+            <td><code>type_of_industry</code></td>
+            <td>varchar(100) (String)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL+Model</td>
+          </tr><tr>
+            <td><code>uemail</code></td>
+            <td>varchar(100) (String)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL+Model</td>
+          </tr><tr>
+            <td><code>updated_at</code></td>
+            <td>timestamp (LocalDateTime)</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>SQL+Model</td>
+          </tr></tbody>
+        </table>
+      </section></main>
+  </div>
+  <script>
+    const nav = document.getElementById('nav');
+    const sections = [...document.querySelectorAll('.table-section')];
+    const search = document.getElementById('search');
+
+    function showTable(tableName) {
+      sections.forEach((section) => {
+        section.classList.toggle('hidden', section.dataset.table !== tableName);
+      });
+      nav?.querySelectorAll('.nav-item').forEach((item) => {
+        item.classList.toggle('active', item.dataset.table === tableName);
+      });
+    }
+
+    nav?.addEventListener('click', (event) => {
+      const button = event.target.closest('.nav-item');
+      if (!button) return;
+      showTable(button.dataset.table);
+    });
+
+    if (nav?.querySelector('.nav-item')) {
+      showTable(nav.querySelector('.nav-item').dataset.table);
+    }
+
+    search?.addEventListener('input', () => {
+      const keyword = search.value.trim().toLowerCase();
+      if (!keyword) {
+        const active = nav?.querySelector('.nav-item.active')?.dataset.table;
+        if (active) showTable(active);
+        return;
+      }
+      sections.forEach((section) => {
+        const text = section.textContent?.toLowerCase() ?? '';
+        section.classList.toggle('hidden', !text.includes(keyword));
+      });
+    });
+  </script></body>
+</html>

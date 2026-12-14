@@ -1,0 +1,464 @@
+@use './variables';
+@use './mixins';
+
+.simple-select {
+  position: relative;
+  // width: 200px;
+  width: 100%;
+  height: 42px;
+  &.disabled {
+    pointer-events: none;
+    cursor: default;
+    .simple-select__trigger {
+      background-color: #eee;
+      span {
+        color: #777;
+      }
+    }
+  }
+}
+
+.select-label {
+  width: fit-content;
+
+  // border-right: 1px solid #d9d9d9;
+  @include mixins.flex_row_center;
+  > span {
+    font-size: 15px;
+    color: #555555;
+    white-space: nowrap;
+  }
+  &::after {
+    content: '';
+    width: 1px;
+    height: 15px;
+    display: inline-block;
+    background-color: #d9d9d9;
+    margin: 0px 10px;
+  }
+}
+
+input[type='text'].select-input {
+  border: none;
+  outline: none;
+  width: 100%;
+  padding-right: 10px;
+  font-size: 15px;
+  &::placeholder {
+    color: #ababab;
+  }
+  &.ver2 {
+    padding-right: 0px;
+  }
+}
+
+.simple-select__trigger {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 13px;
+  border: 1px solid #d9d9d9;
+  border-radius: 8px;
+  background: white;
+  cursor: pointer;
+  transition: border-color 0.2s;
+  height: 100%;
+  user-select: none;
+  // span {
+  //   white-space: nowrap;
+  // }
+  font-size: 15px;
+  span {
+    font-size: 15px;
+  }
+}
+
+.simple-select__trigger:hover {
+  border-color: #888;
+}
+
+.simple-select.open .simple-select__trigger {
+  border-color: #888;
+}
+
+.simple-select__arrow {
+  transition: transform 0.2s;
+  // font-size: 12px;
+  width: 18px;
+  min-width: 18px;
+  height: 18px;
+  background: url('/assets/icons/ico_select2.svg') no-repeat center;
+}
+
+.simple-select__options {
+  position: fixed;
+  background: white;
+  border: 1px solid #d9d9d9;
+  border-radius: 8px;
+  // box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  max-height: 200px;
+  overflow-y: auto;
+  z-index: 9999;
+  text-align: left;
+  margin: 5px 0px;
+}
+
+.simple-select__option {
+  padding: 11px 14px;
+  cursor: pointer;
+  // transition: background-color 0.2s;
+  user-select: none;
+  font-size: 15px;
+  border-bottom: 1px solid #d9d9d99d;
+  &:last-of-type {
+    border-bottom: none;
+  }
+}
+
+.simple-select__option:hover {
+  background-color: #eeeeee;
+}
+
+.simple-select__option.selected {
+  background-color: #eeeeee;
+  color: #222;
+}
+
+.direction-up {
+  .simple-select__options {
+    margin-top: -5px;
+  }
+}
+
+.direction-down {
+  .simple-select__options {
+    margin-top: 5px;
+  }
+}
+
+/* tooltip */
+.example-container .example-pink {
+  color: #fff !important;
+  background-color: rgb(255, 0, 255) !important;
+}
+
+.styles-module_tooltip__mnnfp {
+  border-radius: 8px !important;
+  z-index: 999 !important;
+}
+.styles-module_dark__xNqje {
+  background: #ffe7b2 !important;
+  color: #444444 !important;
+  font-weight: 700 !important;
+  font-size: 15px !important;
+  box-shadow: 1px 1px 4px 0px #00000033 !important;
+}
+.core-styles-module_show__Nt9eE {
+  opacity: 1 !important;
+}
+
+/* Date Picker */
+.calendar-only-container {
+  z-index: 15;
+  margin-top: 12px;
+  position: relative;
+  // box-shadow: 0px 3px 6px 0px rgba(0, 0, 0, 0.16) !important;
+  // background: transparent !important;
+  // border-radius: 16px !important;
+}
+.react-datepicker {
+  border: none !important;
+  border-radius: 16px !important;
+  box-shadow: 0px 3px 6px 0px rgba(0, 0, 0, 0.16) !important;
+  overflow: hidden !important;
+}
+.react-datepicker__header {
+  border-bottom: 1px solid variables.$primary-color !important;
+}
+
+.react-datepicker-popper {
+  z-index: 9998 !important;
+}
+.react-datepicker__triangle {
+  display: none !important; /* 기본 삼각형 제거 */
+}
+
+#root-datepicker-portal {
+  position: relative;
+  z-index: 9999;
+}
+
+.react-datepicker-popper::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 120px;
+  width: 12px;
+  height: 12px;
+  background: variables.$primary-color;
+  transform: rotate(45deg);
+  // z-index: -1;
+  z-index: 3;
+}
+
+/* 커스텀 헤더 스타일 */
+.custom-header {
+  padding: 12px 10px;
+  padding-bottom: 5px;
+  background-color: variables.$primary-color;
+  color: white;
+  color: #222;
+}
+
+.header-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.year-month-selectors {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.year-selector,
+.month-selector {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.selector-label {
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.year-select,
+.month-select {
+  -o-appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  padding: 6px 10px;
+  padding-right: 29px;
+  border: 1px solid #e9e9e9;
+  border-radius: 4px;
+  background-color: #fff;
+  color: #222;
+  font-size: 15px;
+  border-radius: 5px;
+  cursor: pointer;
+  height: 30px;
+  background: url('/assets/icons/calender_selectbox.svg') #fff no-repeat
+    calc(100% - 14px) 50%/15px auto;
+  background-size: 8px;
+  outline: none;
+}
+
+.year-select option,
+.month-select option {
+  background-color: white;
+  color: #333;
+}
+
+/* 네비게이션 버튼 스타일 */
+.nav-button {
+  // background: none;
+  // border: none;
+  // color: white;
+  // font-size: 18px;
+  // cursor: pointer;
+  // padding: 4px 8px;
+  // border-radius: 4px;
+  // transition: background-color 0.2s;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color: #fff;
+  border: 1px solid #e4e4e4;
+  box-sizing: border-box;
+  &.prev-button {
+    background: url('/assets/icons/calender-prev.svg') #fff no-repeat center;
+    margin-right: 3px;
+  }
+  &.next-button {
+    background: url('/assets/icons/calender-next.svg') #fff no-repeat center;
+    margin-left: 3px;
+  }
+}
+
+.nav-button:disabled {
+  color: rgba(255, 255, 255, 0.5);
+  cursor: not-allowed;
+}
+
+/* 요일 헤더 스타일 */
+.react-datepicker__day-names {
+  background-color: variables.$primary-color;
+  // padding: 4px 0;
+}
+
+.react-datepicker__day-name {
+  color: #fff !important;
+  font-weight: 700;
+  font-size: 12.8px;
+}
+
+.react-datepicker__day-name > span {
+  color: #fff !important;
+}
+
+/* 기본 헤더 숨기기 */
+.react-datepicker__header:not(.react-datepicker__header--has-time-select) {
+  padding-top: 0;
+  background-color: transparent;
+}
+
+.react-datepicker__current-month {
+  display: none;
+}
+
+/* 날짜 셀 스타일 */
+.react-datepicker__day {
+  border-radius: 4px;
+  margin: 1px;
+}
+
+.react-datepicker__day--selected {
+  background-color: #3b82f6;
+  color: white;
+}
+
+.react-datepicker__day:hover {
+  background-color: #e2e8f0;
+  border-radius: 50% !important;
+}
+
+.react-datepicker__day--keyboard-selected,
+.react-datepicker__day--selected {
+  border-radius: 50% !important;
+  background-color: #e1f0ef !important;
+  color: #222 !important;
+  font-weight: 700;
+}
+
+.react-datepicker__month .react-datepicker__month-text,
+.react-datepicker__month .react-datepicker__quarter-text {
+  font-size: 16px !important;
+  padding: 5px !important;
+  margin: 3px 8px !important;
+}
+
+.react-datepicker__month-text--in-selecting-range,
+.react-datepicker__month-text--in-range {
+  background-color: variables.$primary-color !important;
+}
+
+.react-datepicker__month-text--selected {
+  background-color: variables.$sub-color2 !important;
+  color: #222 !important;
+}
+.react-datepicker__month-text--keyboard-selected {
+  background-color: #e4e4e4 !important;
+}
+.react-datepicker__header {
+  background-color: variables.$primary-color !important;
+}
+.input_date_group {
+  width: 100%;
+  // height: 100%;
+  height: fit-content;
+  overflow: hidden;
+  position: relative;
+}
+/* 아이콘 */
+span.date_icon {
+  width: 18px;
+  height: 18px;
+  background: url('/assets/icons/ico_calendar.svg') no-repeat center;
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none; /* 클릭 방지 */
+  z-index: 99;
+}
+/* react-datepicker 구조 대응 */
+.react-datepicker-wrapper,
+.react-datepicker__input-container {
+  width: fit-content !important;
+  height: 100%;
+}
+
+.single_date_wrap {
+  border: 1px solid #d9d9d9;
+  border-radius: 8px;
+  height: 34px;
+  padding: 8px 14px;
+  @include mixins.flex_center_center;
+}
+
+/* chart */
+.chart_wrap {
+  > div {
+    min-height: fit-content !important;
+  }
+}
+.apexcharts-text tspan {
+  font-size: 12px;
+  color: #444;
+  letter-spacing: -0.5px;
+}
+.donut-tooltip {
+  color: #ffffff !important;
+}
+
+.donut-tooltip * {
+  color: #ffffff !important;
+}
+
+#apexchartscustom-donut-chart .apexcharts-legend-marker {
+  border-radius: 3px !important;
+  width: 12px !important;
+  min-width: 12px !important;
+  height: 12px !important;
+  margin-right: 3px !important;
+}
+
+#apexchartscustom-donut-chart .apexcharts-legend {
+  max-height: none !important;
+  width: 100%;
+  display: grid !important;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px 11px;
+  padding: 0px !important;
+  margin-top: 5px !important;
+}
+
+#apexchartscustom-donut-chart .apexcharts-legend-series {
+  width: 100%;
+  margin: 0 !important;
+}
+
+/* 텍스트 영역이 width 차지하도록 */
+#apexchartscustom-donut-chart .apexcharts-legend-text {
+  width: 100%;
+}
+
+#apexchartscustom-donut-chart .apexcharts-legend-series .donut-legend-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  .legend-label,
+  .legend-value {
+    font-size: 13px;
+    font-weight: 400;
+    font-family: inherit;
+    color: #4c4c5c;
+  }
+  .legend-value {
+  }
+}

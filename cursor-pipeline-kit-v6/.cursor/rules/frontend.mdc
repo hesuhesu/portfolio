@@ -1,0 +1,8 @@
+---
+description: frontend 구현 지침
+globs: "**/*.{tsx,jsx,css,scss}"
+alwaysApply: false
+---
+1단계 퍼블리싱에 실제 API 연결. loading/empty/error, 권한, 폼 validation 및 API 실패 상태 구현. router/query/state 패턴 재사용. 사용자 입력을 안전하게 렌더링.
+
+퍼블리싱된 화면에서는 JSX/스타일/공통 UI를 유지하고 기능을 연결. 신규 분리가 필요한 경우 features/<feature>/{pages,components,api,hooks,utils,types,validation,bridge(필요시)}. 동일 메뉴 목록/등록/상세 간 공유. 공통 HTTP/날짜/메시지 통신은 shared/{api,hooks,utils,bridge}. 화면에 API/업무 로직 집중 금지. 기존 구조 우선; 작은 기능에 불필요한 폴더/추상화 생성 금지.

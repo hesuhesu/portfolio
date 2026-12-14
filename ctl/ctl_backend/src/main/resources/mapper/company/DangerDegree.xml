@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ctl.company.mapper.DangerDegreeMapper">
+
+    <resultMap id="dangerDegreeResMap" type="com.ctl.company.dto.res.DangerDegreeRes">
+        <id property="id" column="id"/>
+        <result property="degree" column="degree"/>
+        <result property="scoreBoundary" column="score_boundary"/>
+        <result property="weightBoundary" column="weight_boundary"/>
+    </resultMap>
+
+    <resultMap id="dangerDegreeMap" type="com.ctl.common.entity.DangerDegree">
+        <id property="id" column="id"/>
+        <result property="scoreBoundary" column="score_boundary"/>
+        <result property="weightBoundary" column="weight_boundary"/>
+        <result property="degree" column="degree"/>
+        <result property="companyId" column="company_id"/>
+    </resultMap>
+
+    <sql id="companyScopeWhere">
+        <choose>
+            <when test="companyId == null">
+                company_id IS NULL
+            </when>
+            <otherwise>
+                company_id = #{companyId}
+            </otherwise>
+        </choose>
+    </sql>
+
+    <select id="findByCompanyId" resultMap="dangerDegreeResMap">
+        SELECT
+            id,
+            degree,
+            score_boundary,
+            weight_boundary
+        FROM danger_degree
+        WHERE
+        <include refid="companyScopeWhere"/>
+        ORDER BY
+            CASE degree
+                WHEN 'D0' THEN 0
+                WHEN 'D1' THEN 1
+                WHEN 'D2' THEN 2
+                WHEN 'D3' THEN 3
+                ELSE 99
+            END
+    </select>
+
+    <select id="findByCompanyIdAndDegree" resultMap="dangerDegreeMap">
+        SELECT
+            id,
+            score_boundary,
+            weight_boundary,
+            degree,
+            company_id
+        FROM danger_degree
+        WHERE
+        <include refid="companyScopeWhere"/>
+        AND degree = #{degree}
+        LIMIT 1
+    </select>
+
+    <insert id="insertDangerDegree" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO danger_degree (
+            score_boundary,
+            weight_boundary,
+            degree,
+            company_id,
+            created_at,
+            updated_at,
+            created_by,
+            updated_by
+        ) VALUES (
+            #{scoreBoundary},
+            #{weightBoundary},
+            #{degree},
+            #{companyId},
+            NOW(),
+            NOW(),
+            #{createdBy},
+            #{updatedBy}
+        )
+    </insert>
+
+    <update id="updateDangerDegree">
+        UPDATE danger_degree
+        SET
+            score_boundary = #{scoreBoundary},
+            weight_boundary = #{weightBoundary},
+            updated_at = NOW(),
+            updated_by = #{updatedBy}
+        WHERE id = #{id}
+    </update>
+</mapper>

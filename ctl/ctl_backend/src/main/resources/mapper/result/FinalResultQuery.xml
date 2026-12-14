@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ctl.result.mapper.FinalResultQueryMapper">
+
+    <resultMap id="finalResultListItemMap" type="com.ctl.result.dto.res.FinalResultListItemRes">
+        <id property="id" column="id"/>
+        <result property="progressStatusId" column="progress_status_id"/>
+        <result property="invoiceNo" column="invoice_no"/>
+        <result property="url" column="url"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <sql id="finalResultFromClause">
+        FROM final_result fr
+        INNER JOIN progress_status ps ON ps.id = fr.progress_status
+    </sql>
+
+    <sql id="finalResultListWhereClause">
+        <where>
+            AND COALESCE(fr.is_delete, 0) = 0
+            <if test="startDate != null">
+                AND CAST(fr.created_at AS DATE) &gt;= #{startDate}
+            </if>
+            <if test="endDate != null">
+                AND CAST(fr.created_at AS DATE) &lt;= #{endDate}
+            </if>
+            <if test="searchKeyword != null and searchKeyword != ''">
+                AND ps.invoice_no LIKE CONCAT('%', #{searchKeyword}, '%')
+            </if>
+            <if test="searchFields != null and searchFields.size() &gt; 0">
+                <foreach collection="searchFields" item="field">
+                    AND ${field.column} LIKE CONCAT('%', #{field.value}, '%')
+                </foreach>
+            </if>
+        </where>
+    </sql>
+
+    <select id="countFinalResults" resultType="int">
+        SELECT COUNT(*)
+        <include refid="finalResultFromClause"/>
+        <include refid="finalResultListWhereClause"/>
+    </select>
+
+    <select id="findFinalResults" resultMap="finalResultListItemMap">
+        SELECT
+            fr.id,
+            fr.progress_status AS progress_status_id,
+            ps.invoice_no,
+            fr.url,
+            fr.created_at
+        <include refid="finalResultFromClause"/>
+        <include refid="finalResultListWhereClause"/>
+        ORDER BY ${orderBy}
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+</mapper>

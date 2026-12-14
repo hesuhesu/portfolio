@@ -1,0 +1,22 @@
+// Invoice 복수 송장 그룹 — 업로드 추출 화면 품목 블록과 동일 계열
+.shipdoc-inv-group-block {
+  margin-bottom: 20px;
+  padding: 16px;
+  border: 1px solid #d0d5de;
+  border-radius: 8px;
+  background-color: #fff;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+// 읽기 전용 — 삭제 버튼 여백 제거
+.shipdoc-inv-line-block--readonly {
+  padding: 16px;
+}
+
+.shipdoc-detail-tab-btn--disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}

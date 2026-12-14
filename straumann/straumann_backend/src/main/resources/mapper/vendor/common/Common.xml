@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.straumann.vendor.common.mapper.CommonMapper">
+    <select id="getVendorListResWithSales">
+        SELECT
+            code,
+            name
+        FROM vendor
+        <where>
+            <if test="managerIds != null">
+                <choose>
+                    <when test="managerIds.size() == 0">
+                        1 = 0
+                    </when>
+                    <otherwise>
+                        manager_id IN
+                        <foreach collection="managerIds" item="id" open="(" separator="," close=")">
+                            #{id}
+                        </foreach>
+                    </otherwise>
+                </choose>
+            </if>
+        </where>
+    </select>
+
+    <select id="selectVendorWithSales">
+        SELECT
+            *
+        FROM vendor
+        WHERE manager_id = #{managerId}
+    </select>
+
+    <select id="selectVendorDetail">
+        SELECT
+            v.code AS code,
+            v.biz_number AS bizNumber,
+            v.name AS name,
+            v.city AS city,
+            v.street1 AS street1,
+            v.street2 AS street2,
+            v.type_of_industry AS typeOfIndustry,
+            v.type_of_business AS typeOfBusiness,
+            v.representative AS representative
+        FROM vendor v
+        WHERE v.code = #{req.code}
+    </select>
+
+</mapper>

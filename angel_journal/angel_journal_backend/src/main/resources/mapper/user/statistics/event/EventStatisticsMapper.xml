@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.healingsam.angeljournal.user.statistics.event.mapper.EventStatisticsMapper">
+
+    <!-- 기간 내 행사 통계 조회 -->
+    <select id="selectEventStatistics" resultType="com.healingsam.angeljournal.user.statistics.event.dto.res.EventRowRes">
+        SELECT
+            d.ddate AS date,
+            d.memo1 AS schoolEvent,
+            d.memo2 AS healthEvent
+        FROM diary d
+        WHERE d.ddate BETWEEN #{req.startDate} AND #{req.endDate}
+            <if test="req.schoolOid != null">
+            AND d.school_oid = #{req.schoolOid}
+            </if>
+            <if test="req.schoolSub != null and req.schoolSub != ''">
+            AND d.school_sub = #{req.schoolSub}
+            </if>
+            <choose>
+                <when test="req.keyword != null and req.keyword != ''">
+                    AND (
+                        d.memo1 LIKE CONCAT('%', #{req.keyword}, '%')
+                        OR d.memo2 LIKE CONCAT('%', #{req.keyword}, '%')
+                    )
+                </when>
+                <otherwise>
+                    AND (
+                        (d.memo1 IS NOT NULL AND d.memo1 != '')
+                        OR (d.memo2 IS NOT NULL AND d.memo2 != '')
+                    )
+                </otherwise>
+            </choose>
+        ORDER BY d.ddate ASC
+    </select>
+
+</mapper>

@@ -1,0 +1,475 @@
+import React, { useState } from 'react';
+import HeaderPublish from './common2/HeaderPublish';
+import MainMenuPublish from './common2/MainMenuPublish';
+
+export const SalesDashboardPublish5 = () => {
+  // custome option box
+  const [openDropdownId, setOpenDropdownId] = useState(null);
+  const [selectedOptions, setSelectedOptions] = useState({});
+
+  const toggleDropdown = (id) => {
+    setOpenDropdownId((prev) => (prev === id ? null : id));
+  };
+
+  const handleOptionClick = (id, value) => {
+    setSelectedOptions((prev) => ({ ...prev, [id]: value }));
+    setOpenDropdownId(null);
+  };
+
+  // show box on click a tag
+  const [activeBox, setActiveBox] = useState(null);
+
+  const toggleBox = (boxId) => {
+    setActiveBox((prev) => (prev === boxId ? null : boxId));
+  };
+
+  return (
+    <>
+      <div className="bootstrap_wrapper">
+        <MainMenuPublish />
+        <div className="main-container">
+          <HeaderPublish activeIndex={1} />
+          <div className="body-box">
+            <div className="blue_top_dashboard">
+              <div className="content_wrapper_middle x1141px">
+                <h1 className="blue_top_heading">매출 대시보드</h1>
+                <div className="salesdash_boxes_wrapper">
+                  <div className="salesdash_box">
+                    <h4>월별 매출 현황</h4>
+                    <div className="nav_box">
+                      <button className="btn btn-default p-0">
+                        <img
+                          src={`${import.meta.env.VITE_URL_PATH}/assets/icons/salesdash_nav1.png`}
+                          alt=""
+                        />
+                      </button>
+                      <div>2025년 4월 총 매출</div>
+                      <button className="btn btn-default p-0">
+                        <img
+                          src={`${import.meta.env.VITE_URL_PATH}/assets/icons/salesdash_nav2.png`}
+                          alt=""
+                        />
+                      </button>
+                    </div>
+                    <div className="box_amt">
+                      <span>₩</span>0
+                    </div>
+                  </div>
+                  <div className="salesdash_box">
+                    <h4 className="mb-40px">이번달 납부 현황</h4>
+                    <div className="salesdash_amt">
+                      <img
+                        src={`${import.meta.env.VITE_URL_PATH}/assets/icons/salesdash_icon1.png`}
+                        alt=""
+                      />
+                      <div>
+                        <span>₩</span>0
+                      </div>
+                    </div>
+                  </div>
+                  <div className="salesdash_box">
+                    <select className="form-select h-38px mb-17px">
+                      <option>공통 항목별 납부 현황</option>
+                    </select>
+                    <div className="salesdash_amt">
+                      <img
+                        src={`${import.meta.env.VITE_URL_PATH}/assets/icons/salesdash_icon2.png`}
+                        alt=""
+                      />
+                      <div>
+                        <span>₩</span>0
+                      </div>
+                    </div>
+                  </div>
+                  <div className="salesdash_box">
+                    <div>
+                      <h4>
+                        결제 비용 설정{' '}
+                        <button className="btn btn-default p-0 float-end">
+                          <img
+                            src={`${import.meta.env.VITE_URL_PATH}/assets/icons/btn_gear.png`}
+                            alt=""
+                          />
+                        </button>
+                      </h4>
+                      <p className="mt-15px">
+                        톱니바퀴 아이콘을 누르시고,
+                        <br />
+                        수련생이 결제해야 할 항목별 비용을 설정해 주세요.
+                        <br />
+                        수련생 앱에서 결제 시 항목별로 청구 됩니다.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="salesdash_filter_row">
+                  <div className="salesdash_filter_filters">
+                    <div className="frm_row">
+                      <label className="form-label">이름</label>
+                      <input placeholder="이름 입력" className="form-control w-178px" />
+                    </div>
+                    <div className="frm_row">
+                      <label className="form-label">납부일</label>
+                      <div className="filter_date_range">
+                        <div className="inputWithIcon">
+                          <input
+                            type="date"
+                            placeholder="연도-월-일"
+                            className="form-control inputField"
+                          />
+                        </div>
+                        <span>-</span>
+                        <div className="inputWithIcon">
+                          <input
+                            type="date"
+                            placeholder="연도-월-일"
+                            className="form-control inputField"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="frm_row">
+                      <label className="form-label">납부 방법</label>
+                      <select className="form-select w-116px">
+                        <option>방법 선택</option>
+                        <option>앱 결제</option>
+                        <option>직접 결제/기타</option>
+                      </select>
+                    </div>
+                    <div className="frm_row">
+                      <label className="form-label">상태</label>
+                      <select className="form-select w-116px">
+                        <option>상태 선택</option>
+                        <option>금액 확정 전</option>
+                        <option>납부 대기 중</option>
+                        <option>납부 완료</option>
+                        <option>납부일 지연</option>
+                        <option>환불</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div className="salesdash_filter_btns">
+                    <button className="btn btn-light w-110px h-46px">검색 초기화</button>
+                    <button className="btn btn-dark w-95px h-46px">검색 하기</button>
+                  </div>
+                </div>
+
+                <div className="table_scroll mt-30px">
+                  <div className="d-flex justify-content-end mb-10px">
+                    <button className="all_btn blue_btn width_95" disabled>
+                      선택 삭제
+                    </button>
+                    <button className="all_btn blue_btn width_127 ms-10px" disabled>
+                      선택 금액 확정
+                    </button>
+                  </div>
+                  <table className="table my_table my_table_color">
+                    <colgroup>
+                      <col style={{ width: '12.5%' }} />
+                      <col style={{ width: '12.5%' }} />
+                      <col style={{ width: '12.5%' }} />
+                      <col style={{ width: '12.5%' }} />
+                      <col style={{ width: '12.5%' }} />
+                      <col style={{ width: '12.5%' }} />
+                      <col style={{ width: '12.5%' }} />
+                      <col style={{ width: '12.5%' }} />
+                    </colgroup>
+                    <thead>
+                      <tr>
+                        <th>
+                          <label htmlFor="" className="tick_custom_checkbox mt-5px">
+                            <input type="checkbox" />
+                            <span class="tick_checkmark"></span>
+                          </label>
+                        </th>
+                        <th>이름</th>
+                        <th>결제일</th>
+                        <th>결제 정보</th>
+                        <th>결제 금액</th>
+                        <th>납부 방법</th>
+                        <th>납부 관리</th>
+                        <th>상태 / 납부 요청</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>
+                          <label htmlFor="" className="tick_custom_checkbox mt-5px">
+                            <input type="checkbox" />
+                            <span class="tick_checkmark"></span>
+                          </label>
+                        </td>
+                        <td>홍길동</td>
+                        <td>2025.06.30</td>
+                        <td>
+                          <a href="">보기 / 수정</a>
+                        </td>
+                        <td>₩500,000</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>
+                          <button class="all_btn blue_btn height_38 width_104 fs14 p10 m-auto">
+                            금액 확정
+                          </button>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>-</td>
+                        <td>길동홍</td>
+                        <td>2025.06.30</td>
+                        <td>
+                          <a href="">보기 / 수정</a>
+                        </td>
+                        <td>₩500,000</td>
+                        <td>-</td>
+                        <td>
+                          <div className="customSelectWrapper height_38 width_104 m-auto">
+                            <div
+                              className="selectedOption sel2"
+                              onClick={() => toggleDropdown('dropdown1')}
+                            >
+                              {selectedOptions['dropdown1'] || '미납'}
+                              <div className="select_icon">
+                                <img
+                                  alt=""
+                                  src={`${import.meta.env.VITE_URL_PATH}/assets/icons/icon_select_dark.png`}
+                                />
+                              </div>
+                            </div>
+
+                            {openDropdownId === 'dropdown1' && (
+                              <div className="formSelectField_options">
+                                <ul>
+                                  <li>
+                                    <div className="options_box op2">
+                                      <div
+                                        className="options_box_li"
+                                        onClick={() => handleOptionClick('dropdown1', '직접 결제 ')}
+                                      >
+                                        직접 결제
+                                      </div>
+                                    </div>
+                                  </li>
+                                </ul>
+                              </div>
+                            )}
+                          </div>
+                        </td>
+                        <td>납부대기</td>
+                      </tr>
+                      <tr>
+                        <td>-</td>
+                        <td>동홀길</td>
+                        <td>2025.06.30</td>
+                        <td>
+                          <a href="">보기 / 수정</a>
+                        </td>
+                        <td>₩500,000</td>
+                        <td>앱 결제</td>
+                        <td>
+                          <div className="customSelectWrapper height_38 width_104 m-auto">
+                            <div
+                              className="selectedOption sel2 color_blue"
+                              onClick={() => toggleDropdown('dropdown2')}
+                            >
+                              {selectedOptions['dropdown2'] || '납부 완료'}
+                              <div className="select_icon">
+                                <img
+                                  alt=""
+                                  src={`${import.meta.env.VITE_URL_PATH}/assets/icons/icon_select_blue.png`}
+                                />
+                              </div>
+                            </div>
+
+                            {openDropdownId === 'dropdown2' && (
+                              <div className="formSelectField_options">
+                                <ul>
+                                  <li>
+                                    <div className="options_box op2">
+                                      <div
+                                        className="options_box_li color_red"
+                                        onClick={() => handleOptionClick('dropdown2', '환불 처리 ')}
+                                      >
+                                        환불 처리
+                                      </div>
+                                    </div>
+                                  </li>
+                                </ul>
+                              </div>
+                            )}
+                          </div>
+                        </td>
+                        <td>-</td>
+                      </tr>
+                      <tr>
+                        <td>-</td>
+                        <td>Panama Jay Ru...</td>
+                        <td>2025.06.30</td>
+                        <td>
+                          <a href="">보기 / 수정</a>
+                        </td>
+                        <td>₩500,000</td>
+                        <td>앱 결제</td>
+                        <td>
+                          <div className="customSelectWrapper height_38 width_104 m-auto">
+                            <div
+                              className="selectedOption sel2 color_red"
+                              onClick={() => toggleDropdown('dropdown3')}
+                            >
+                              {selectedOptions['dropdown3'] || '환불 처리'}
+                              <div className="select_icon">
+                                <img
+                                  alt=""
+                                  src={`${import.meta.env.VITE_URL_PATH}/assets/icons/icon_select_red.png`}
+                                />
+                              </div>
+                            </div>
+
+                            {openDropdownId === 'dropdown3' && (
+                              <div className="formSelectField_options">
+                                <ul>
+                                  <li>
+                                    <div className="options_box op2">
+                                      <div
+                                        className="options_box_li color_blue"
+                                        onClick={() => handleOptionClick('dropdown3', '납부 완료 ')}
+                                      >
+                                        납부 완료
+                                      </div>
+                                    </div>
+                                  </li>
+                                </ul>
+                              </div>
+                            )}
+                          </div>
+                        </td>
+                        <td>
+                          <button class="all_btn red_btn height_38 width_104 fs14 p10 m-auto">
+                            환불 확정
+                          </button>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>
+                          <label htmlFor="" className="tick_custom_checkbox mt-5px">
+                            <input type="checkbox" />
+                            <span class="tick_checkmark"></span>
+                          </label>
+                        </td>
+                        <td>Grace Copper</td>
+                        <td>2025.06.30</td>
+                        <td>
+                          <a href="">보기 / 수정</a>
+                        </td>
+                        <td>₩500,000</td>
+                        <td>앱 결제</td>
+                        <td>-</td>
+                        <td className="color_red">환불 완료</td>
+                      </tr>
+                      <tr>
+                        <td>
+                          <label htmlFor="" className="tick_custom_checkbox mt-5px">
+                            <input type="checkbox" />
+                            <span class="tick_checkmark"></span>
+                          </label>
+                        </td>
+                        <td>中野光塩</td>
+                        <td>2025.06.30</td>
+                        <td>
+                          <a href="">보기 / 수정</a>
+                        </td>
+                        <td>₩500,000</td>
+                        <td className="color_red">납부일 지연</td>
+                        <td>
+                          <div className="customSelectWrapper height_38 width_104 m-auto">
+                            <div
+                              className="selectedOption sel2"
+                              onClick={() => toggleDropdown('dropdown4')}
+                            >
+                              {selectedOptions['dropdown4'] || '미납'}
+                              <div className="select_icon">
+                                <img
+                                  alt=""
+                                  src={`${import.meta.env.VITE_URL_PATH}/assets/icons/icon_select_dark.png`}
+                                />
+                              </div>
+                            </div>
+
+                            {openDropdownId === 'dropdown4' && (
+                              <div className="formSelectField_options">
+                                <ul>
+                                  <li>
+                                    <div className="options_box op2">
+                                      <div
+                                        className="options_box_li"
+                                        onClick={() => handleOptionClick('dropdown4', '직접 결제 ')}
+                                      >
+                                        직접 결제
+                                      </div>
+                                    </div>
+                                  </li>
+                                </ul>
+                              </div>
+                            )}
+                          </div>
+                        </td>
+                        <td>
+                          <div className="tbl_btn_icons">
+                            <button className="btn btn-default p-0">
+                              <img
+                                src={`${import.meta.env.VITE_URL_PATH}/assets/icons/icon_tbl_yellow.png`}
+                                alt=""
+                              />
+                            </button>
+                            <button className="btn btn-default p-0">
+                              <img
+                                src={`${import.meta.env.VITE_URL_PATH}/assets/icons/icon_tbl_green.png`}
+                                alt=""
+                              />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>
+                          <label htmlFor="" className="tick_custom_checkbox mt-5px">
+                            <input type="checkbox" checked />
+                            <span class="tick_checkmark"></span>
+                          </label>
+                        </td>
+                        <td>홍길동</td>
+                        <td>2025.06.30</td>
+                        <td>
+                          <a href="">보기 / 수정</a>
+                        </td>
+                        <td>₩500,000</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>
+                          <button class="all_btn blue_btn height_38 width_104 fs14 p10 m-auto">
+                            금액 확정
+                          </button>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="successfull_btn show_success_toast_msg service_cencellation_toast flex align-items-center">
+        <div className="show_info_text">
+          <img
+            alt=""
+            src={`${import.meta.env.VITE_URL_PATH}/assets/icons/toast_icon_success.png`}
+          />
+        </div>
+        <h4 className="color_white fs16 fw-400 line_height pl20 mb-0">조회 결과 입니다.</h4>
+      </div>
+    </>
+  );
+};

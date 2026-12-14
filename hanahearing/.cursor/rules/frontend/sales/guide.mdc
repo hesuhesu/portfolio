@@ -1,0 +1,85 @@
+---
+description: sales — 데스크톱 판매조회 `sales/management`·목록·상세·PDF(계약·인도)·엑셀(EXCEL)·`api/sale`·가맹 필터(`useEffectiveFranchiseId`)·백엔드 sale/sale-experience·고객 카드 등록 경로와 구분
+globs: "hanahearing_frontend/src/page/sales/**/*.tsx","hanahearing_frontend/src/page/sales/**/*.ts","hanahearing_frontend/src/api/sale/**/*.ts","hanahearing_frontend/src/common/hooks/excel/useGetSaleExcelDownload.ts"
+alwaysApply: false
+---
+
+# sales — 프론트엔드 가이드
+
+**라우트**: [`RouterConfig.tsx`](../../../../hanahearing_frontend/src/router/RouterConfig.tsx) Private 하위 `sales/*` → [`page/sales/Sales.tsx`](../../../../hanahearing_frontend/src/page/sales/Sales.tsx).
+
+**네비게이션**: [`menuList.ts`](../../../../hanahearing_frontend/src/common/utils/menuList.ts) — 가맹 「판매조회」(`sales/management`, 활성 동일).
+
+**정본 교차**:
+
+- 백엔드 [`backend/sale/guide.mdc`](../../backend/sale/guide.mdc) — `/api/sale` 목록·상세·인도·Jasper·VAN 등.
+- **판매 등록·결제·단말기(VAN)·모바일 결제** 는 이 페이지가 아니라 고객 상세·모바일 등에서 [`api/sale`](../../../../hanahearing_frontend/src/api/sale/index.ts) 동일 모듈을 호출한다 — 심층 플로우는 [`backend/sale-experience/guide.mdc`](../../backend/sale-experience/guide.mdc)·[`frontend/customer/guide.mdc`](../customer/guide.mdc).
+
+---
+
+## 1. 라우팅 표 (`Sales.tsx`)
+
+| 경로 패턴 | 컴포넌트 | 역할 |
+|-----------|-----------|------|
+| `sales/management` | [`list/SalesList.tsx`](../../../../hanahearing_frontend/src/page/sales/list/SalesList.tsx) | **판매 목록** — 검색·페이지네이션·엑셀 |
+| `sales/management/:id` | [`detail/SalesDetail.tsx`](../../../../hanahearing_frontend/src/page/sales/detail/SalesDetail.tsx) | **판매 상세** — 기본·품목·결제·PDF 버튼 |
+| `*` | → `not_found` | |
+
+---
+
+## 2. 목록·필터 (`SalesList` · `Filter`)
+
+- URL 검색 파라미터: [`useDynamicSearchParams`](../../../../hanahearing_frontend/src/common/hooks/useDynamicSearchParams.ts) + [`defaultSaleListSearchParam`](../../../../hanahearing_frontend/src/page/sales/interface/index.ts)(기간·키워드·페이지·보청기 포함/제외 등).
+- **가맹 스코프**: [`useFranchiseIdForFilter`](../../../../hanahearing_frontend/src/common/hooks/useFranchiseIdForFilter.ts) — 본부(HQ)는 센터 셀렉트·URL 동기화; 헤더 [`franchiseIdAtom`](../../../../hanahearing_frontend/src/common/state/index.ts) 변경 시 목록 쿼리도 동기화([`SalesList.tsx`](../../../../hanahearing_frontend/src/page/sales/list/SalesList.tsx) `useEffect`).
+- **API 호출 조건**: [`useGetSaleList`](../../../../hanahearing_frontend/src/page/sales/list/hooks/useGetSaleList.ts) → [`useEffectiveFranchiseId`](../../../../hanahearing_frontend/src/common/hooks/useEffectiveFranchiseId.ts) 가 **null이 아닐 때만** `enabled` (`getSaleListApi`).
+- 기간이 비어 있으면 최근 6개월~오늘로 초기화([`SalesList.tsx`](../../../../hanahearing_frontend/src/page/sales/list/SalesList.tsx)).
+- 본부 필터 UI: `jwt.role === '1'` 일 때만 [`FranchiseSelectForFilter`](../../../../hanahearing_frontend/src/common/component/franchiseSelect/FranchiseSelectForFilter.tsx) 표시([`Filter.tsx`](../../../../hanahearing_frontend/src/page/sales/list/features/Filter.tsx)).
+
+---
+
+## 3. 상세 (`SalesDetail`)
+
+- [`useGetSaleDetail`](../../../../hanahearing_frontend/src/page/sales/detail/hooks/useGetSaleDetail.ts) — `GET api/sale/:saleId`. 오류 시 모달 후 [`useGoToNavigation`](../../../../hanahearing_frontend/src/common/hooks/useGoNavigation.ts) 뒤로가기.
+- 상세 로드 후 [`basicData.franchiseId`](../../../../hanahearing_frontend/src/page/sales/interface/index.ts) 로 헤더 [`franchiseIdAtom`](../../../../hanahearing_frontend/src/common/state/index.ts) 설정.
+- **레이아웃**: [`Basic`](../../../../hanahearing_frontend/src/page/sales/detail/features/Basic.tsx) · [`ItemDataList`](../../../../hanahearing_frontend/src/page/sales/detail/features/ItemDataList.tsx)(`product` 상세 스키마 재사용) · [`PayData`](../../../../hanahearing_frontend/src/page/sales/detail/features/PayData.tsx).
+
+### PDF 출력 (인도 완료 시에만)
+
+- [`usePrintSaleContract`](../../../../hanahearing_frontend/src/page/sales/detail/hooks/usePrintSaleContract.ts) → `get …/printContract` blob → `판매계약서_…pdf`.
+- [`usePrintSaleDeliver`](../../../../hanahearing_frontend/src/page/sales/detail/hooks/usePrintSaleDeliver.ts) → `get …/printDeliver` blob → `인도완료증_…pdf`.
+- 백엔드 코드 `E090007` 등 시 [`queryKey: ['getSaleDetail']`](../../../../hanahearing_frontend/src/page/sales/detail/hooks/usePrintSaleContract.ts) 무효화 후 재조회.
+
+---
+
+## 4. API 모듈 (`src/api/sale/index.ts`)
+
+`basePath`: **`api/sale`** (axios [`baseApi`](../../../../hanahearing_frontend/src/common/utils/axiosConfig.ts)).
+
+| 이 판매조회 화면에서 쓰는 함수 | 메서드·경로 요약 |
+|-------------------------------|------------------|
+| `getSaleListApi` | `GET api/sale` (쿼리 = 목록 검색) |
+| `getSaleDetailApi` | `GET api/sale/{saleId}` |
+| `getSaleExcelDownloadApi` | `GET api/sale/excel-download` (blob) |
+| `printSaleContractApi` | `GET api/sale/printContract` |
+| `printSaleDeliverApi` | `GET api/sale/printDeliver` |
+
+**같은 파일의 기타**(고객·모바일·다른 화면에서 사용): `post`/`put` 본문, `requestPayment`, `cancelPayment`, `refund`, `deliver`, `postSaleRequestToVanApi`(**`http://127.0.0.1:9088`** 로컬 단말), `presale/list` 등 — 변경 시 소비처 전역 grep 권장.
+
+---
+
+## 5. 엑셀
+
+- [`List.tsx`](../../../../hanahearing_frontend/src/page/sales/list/features/List.tsx) — `useAuthority('EXCEL')` 일 때 [`ExcelButton`](../../../../hanahearing_frontend/src/common/component/button/ExcelButton.tsx) **`type="S"`** → [`useGetSaleExcelDownload`](../../../../hanahearing_frontend/src/common/hooks/excel/useGetSaleExcelDownload.ts) → `getSaleExcelDownloadApi`(`판매목록_…xlsx`).
+
+---
+
+## 6. 상태 칩·결제 표시
+
+- [`SalesStatusChip`](../../../../hanahearing_frontend/src/page/sales/features/SalesStatusChip.tsx) · [`SalePaymentStatusChip`](../../../../hanahearing_frontend/src/page/sales/features/SalePaymentStatusChip.tsx) — 목록/상세/결제 테이블.
+
+---
+
+## 7. 타 도메인과 경계
+
+- **매출·통계 탭**: `statistics/sales_revenue/*`, `revenues/sales_revenue/*` 는 **별도 페이지**([`menuList.ts`](../../../../hanahearing_frontend/src/common/utils/menuList.ts)) — 이 규칙은 `page/sales` **판매조회**만 다룸.
+- **고객 카드에서 판매 등록·결제**는 [`frontend/customer/guide.mdc`](../customer/guide.mdc) 및 백엔드 [`sale-experience`](../../backend/sale-experience/guide.mdc) 쪽과 동시 수정 시 회귀 확인.

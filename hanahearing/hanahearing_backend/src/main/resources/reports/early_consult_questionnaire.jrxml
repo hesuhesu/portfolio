@@ -1,0 +1,458 @@
+<!-- Created with Jaspersoft Studio version 7.0.2.final using JasperReports Library version 7.0.2-31532122640f516c6d17238ae0e41a08113d5ac0  -->
+<jasperReport name="early_consult_form" language="java" pageWidth="595" pageHeight="842" whenNoDataType="AllSectionsNoDetail" columnWidth="535" leftMargin="30" rightMargin="30" topMargin="30" bottomMargin="30" uuid="aabbccdd-eeff-4aaa-9bbb-000000000999">
+	<parameter name="NAME" class="java.lang.String"/>
+	<parameter name="BIRTH" class="java.lang.String"/>
+	<parameter name="PHONE" class="java.lang.String"/>
+	<parameter name="GUARDIAN_PHONE" class="java.lang.String"/>
+	<parameter name="GUARDIAN_RELATION" class="java.lang.String"/>
+	<parameter name="MOT_NAVER" class="java.lang.String"/>
+	<parameter name="MOT_DAUM" class="java.lang.String"/>
+	<parameter name="MOT_FRIEND" class="java.lang.String"/>
+	<parameter name="MOT_YOUTUBE" class="java.lang.String"/>
+	<parameter name="MOT_SIGN" class="java.lang.String"/>
+	<parameter name="MOT_GOOGLE" class="java.lang.String"/>
+	<parameter name="MOT_ETC" class="java.lang.String"/>
+	<parameter name="MOT_ETC_TEXT" class="java.lang.String"/>
+	<parameter name="DISABILITY_REG" class="java.lang.String"/>
+	<parameter name="HA_EXPERIENCE" class="java.lang.String"/>
+	<parameter name="TINNITUS" class="java.lang.String"/>
+	<parameter name="Q1_ONSET" class="java.lang.String"/>
+	<parameter name="Q2_SIDE" class="java.lang.String"/>
+	<parameter name="Q3_TREATMENT" class="java.lang.String"/>
+	<parameter name="Q4_PRIORITY" class="java.lang.String"/>
+	<parameter name="Q5_PRICE" class="java.lang.String"/>
+	<parameter name="Q6_APP" class="java.lang.String"/>
+	<detail>
+		<band height="780">
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000001" x="0" y="0" width="535" height="28" fontName="맑은 고딕" fontSize="18.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[초기상담 문진표]]></text>
+			</element>
+			<element kind="line" uuid="aabbccdd-eeff-4aaa-9bbb-000000000002" x="0" y="32" width="535" height="1">
+				<pen lineWidth="1.2" lineStyle="Solid"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000003" x="0" y="42" width="535" height="16" fontName="맑은 고딕" fontSize="11.0" bold="true" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[■ 기본 정보]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000004" x="0" y="64" width="40" height="18" fontName="맑은 고딕" fontSize="10.0" bold="true" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[성명:]]></text>
+			</element>
+			<element kind="textField" uuid="aabbccdd-eeff-4aaa-9bbb-000000000005" x="40" y="64" width="110" height="18" fontName="맑은 고딕" fontSize="10.0" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle">
+				<expression><![CDATA[$P{NAME}]]></expression>
+			</element>
+			<element kind="line" uuid="aabbccdd-eeff-4aaa-9bbb-000000000006" x="40" y="81" width="110" height="1">
+				<pen lineWidth="0.5" lineStyle="Solid"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000007" x="165" y="64" width="60" height="18" fontName="맑은 고딕" fontSize="10.0" bold="true" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[생년월일:]]></text>
+			</element>
+			<element kind="textField" uuid="aabbccdd-eeff-4aaa-9bbb-000000000008" x="225" y="64" width="110" height="18" fontName="맑은 고딕" fontSize="10.0" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle">
+				<expression><![CDATA[$P{BIRTH}]]></expression>
+			</element>
+			<element kind="line" uuid="aabbccdd-eeff-4aaa-9bbb-000000000009" x="225" y="81" width="110" height="1">
+				<pen lineWidth="0.5" lineStyle="Solid"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000000a" x="350" y="64" width="50" height="18" fontName="맑은 고딕" fontSize="10.0" bold="true" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[연락처:]]></text>
+			</element>
+			<element kind="textField" uuid="aabbccdd-eeff-4aaa-9bbb-00000000000b" x="400" y="64" width="135" height="18" fontName="맑은 고딕" fontSize="10.0" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle">
+				<expression><![CDATA[$P{PHONE}]]></expression>
+			</element>
+			<element kind="line" uuid="aabbccdd-eeff-4aaa-9bbb-00000000000c" x="400" y="81" width="135" height="1">
+				<pen lineWidth="0.5" lineStyle="Solid"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000000d" x="0" y="88" width="110" height="18" fontName="맑은 고딕" fontSize="10.0" bold="true" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[보호자 연락처(선택):]]></text>
+			</element>
+			<element kind="textField" uuid="aabbccdd-eeff-4aaa-9bbb-00000000000e" x="110" y="88" width="250" height="18" fontName="맑은 고딕" fontSize="10.0" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle">
+				<expression><![CDATA[$P{GUARDIAN_PHONE}]]></expression>
+			</element>
+			<element kind="line" uuid="aabbccdd-eeff-4aaa-9bbb-00000000000f" x="110" y="105" width="250" height="1">
+				<pen lineWidth="0.5" lineStyle="Solid"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000010" x="0" y="112" width="110" height="18" fontName="맑은 고딕" fontSize="10.0" bold="true" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[보호자 관계:]]></text>
+			</element>
+			<element kind="textField" uuid="aabbccdd-eeff-4aaa-9bbb-000000000011" x="110" y="112" width="250" height="18" fontName="맑은 고딕" fontSize="10.0" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle">
+				<expression><![CDATA[$P{GUARDIAN_RELATION}]]></expression>
+			</element>
+			<element kind="line" uuid="aabbccdd-eeff-4aaa-9bbb-000000000012" x="110" y="129" width="250" height="1">
+				<pen lineWidth="0.5" lineStyle="Solid"/>
+			</element>
+			<element kind="rectangle" uuid="aabbccdd-eeff-4aaa-9bbb-000000000013" mode="Opaque" x="0" y="144" width="535" height="90" backcolor="#F4F4F4">
+				<pen lineWidth="0.6" lineStyle="Solid" lineColor="#BBBBBB"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000014" x="8" y="156" width="70" height="16" fontName="맑은 고딕" fontSize="11.0" bold="true" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[방문동기]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000015" x="8" y="174" width="80" height="12" forecolor="#666666" fontName="맑은 고딕" fontSize="8.0" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[(체크해 주세요)]]></text>
+			</element>
+			<element kind="rectangle" uuid="aabbccdd-eeff-4aaa-9bbb-000000000016" x="90" y="154" width="10" height="10">
+				<pen lineWidth="0.7" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000017" x="89" y="151" width="12" height="14" forecolor="#000000" fontName="맑은 고딕" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<printWhenExpression><![CDATA[$P{MOT_NAVER} != null && $P{MOT_NAVER}.equals("Y")]]></printWhenExpression>
+				<text><![CDATA[V]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000018" x="102" y="152" width="200" height="14" fontName="맑은 고딕" fontSize="8.5" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[네이버 (블로그/지도/검색광고/카페)]]></text>
+			</element>
+			<element kind="rectangle" uuid="aabbccdd-eeff-4aaa-9bbb-000000000019" x="310" y="154" width="10" height="10">
+				<pen lineWidth="0.7" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000001a" x="309" y="151" width="12" height="14" forecolor="#000000" fontName="맑은 고딕" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<printWhenExpression><![CDATA[$P{MOT_DAUM} != null && $P{MOT_DAUM}.equals("Y")]]></printWhenExpression>
+				<text><![CDATA[V]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000001b" x="322" y="152" width="205" height="14" fontName="맑은 고딕" fontSize="8.5" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[다음 (블로그/지도/검색광고/카페)]]></text>
+			</element>
+			<element kind="rectangle" uuid="aabbccdd-eeff-4aaa-9bbb-00000000001c" x="90" y="174" width="10" height="10">
+				<pen lineWidth="0.7" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000001d" x="89" y="171" width="12" height="14" forecolor="#000000" fontName="맑은 고딕" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<printWhenExpression><![CDATA[$P{MOT_FRIEND} != null && $P{MOT_FRIEND}.equals("Y")]]></printWhenExpression>
+				<text><![CDATA[V]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000001e" x="102" y="172" width="200" height="14" fontName="맑은 고딕" fontSize="8.5" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[지인 소개 (착용자/기타)]]></text>
+			</element>
+			<element kind="rectangle" uuid="aabbccdd-eeff-4aaa-9bbb-00000000001f" x="310" y="174" width="10" height="10">
+				<pen lineWidth="0.7" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000020" x="309" y="171" width="12" height="14" forecolor="#000000" fontName="맑은 고딕" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<printWhenExpression><![CDATA[$P{MOT_YOUTUBE} != null && $P{MOT_YOUTUBE}.equals("Y")]]></printWhenExpression>
+				<text><![CDATA[V]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000021" x="322" y="172" width="205" height="14" fontName="맑은 고딕" fontSize="8.5" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[유튜브]]></text>
+			</element>
+			<element kind="rectangle" uuid="aabbccdd-eeff-4aaa-9bbb-000000000022" x="90" y="194" width="10" height="10">
+				<pen lineWidth="0.7" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000023" x="89" y="191" width="12" height="14" forecolor="#000000" fontName="맑은 고딕" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<printWhenExpression><![CDATA[$P{MOT_SIGN} != null && $P{MOT_SIGN}.equals("Y")]]></printWhenExpression>
+				<text><![CDATA[V]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000024" x="102" y="192" width="200" height="14" fontName="맑은 고딕" fontSize="8.5" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[간판]]></text>
+			</element>
+			<element kind="rectangle" uuid="aabbccdd-eeff-4aaa-9bbb-000000000025" x="310" y="194" width="10" height="10">
+				<pen lineWidth="0.7" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000026" x="309" y="191" width="12" height="14" forecolor="#000000" fontName="맑은 고딕" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<printWhenExpression><![CDATA[$P{MOT_GOOGLE} != null && $P{MOT_GOOGLE}.equals("Y")]]></printWhenExpression>
+				<text><![CDATA[V]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000027" x="322" y="192" width="205" height="14" fontName="맑은 고딕" fontSize="8.5" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[구글 검색]]></text>
+			</element>
+			<element kind="rectangle" uuid="aabbccdd-eeff-4aaa-9bbb-000000000028" x="90" y="214" width="10" height="10">
+				<pen lineWidth="0.7" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000029" x="89" y="211" width="12" height="14" forecolor="#000000" fontName="맑은 고딕" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<printWhenExpression><![CDATA[$P{MOT_ETC} != null && $P{MOT_ETC}.equals("Y")]]></printWhenExpression>
+				<text><![CDATA[V]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000002a" x="102" y="212" width="40" height="14" fontName="맑은 고딕" fontSize="8.5" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[기타]]></text>
+			</element>
+			<element kind="textField" uuid="aabbccdd-eeff-4aaa-9bbb-00000000002b" x="145" y="212" width="382" height="14" fontName="맑은 고딕" fontSize="8.5" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle">
+				<expression><![CDATA[$P{MOT_ETC_TEXT}]]></expression>
+			</element>
+			<element kind="line" uuid="aabbccdd-eeff-4aaa-9bbb-00000000002c" x="145" y="225" width="382" height="1">
+				<pen lineWidth="0.5" lineStyle="Solid"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000002d" x="0" y="238" width="160" height="16" fontName="맑은 고딕" fontSize="10.5" bold="true" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[■ 청각장애 등록 여부]]></text>
+			</element>
+			<element kind="rectangle" uuid="aabbccdd-eeff-4aaa-9bbb-00000000002e" x="175" y="241" width="10" height="10">
+				<pen lineWidth="0.7" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000002f" x="174" y="238" width="12" height="14" forecolor="#000000" fontName="맑은 고딕" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<printWhenExpression><![CDATA[$P{DISABILITY_REG} != null && $P{DISABILITY_REG}.equals("Y")]]></printWhenExpression>
+				<text><![CDATA[V]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000030" x="187" y="239" width="25" height="14" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[예]]></text>
+			</element>
+			<element kind="rectangle" uuid="aabbccdd-eeff-4aaa-9bbb-000000000031" x="220" y="241" width="10" height="10">
+				<pen lineWidth="0.7" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000032" x="219" y="238" width="12" height="14" forecolor="#000000" fontName="맑은 고딕" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<printWhenExpression><![CDATA[$P{DISABILITY_REG} != null && $P{DISABILITY_REG}.equals("N")]]></printWhenExpression>
+				<text><![CDATA[V]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000033" x="232" y="239" width="40" height="14" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[아니오]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000034" x="0" y="260" width="160" height="16" fontName="맑은 고딕" fontSize="10.5" bold="true" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[■ 보청기 사용 경험 여부]]></text>
+			</element>
+			<element kind="rectangle" uuid="aabbccdd-eeff-4aaa-9bbb-000000000035" x="175" y="263" width="10" height="10">
+				<pen lineWidth="0.7" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000036" x="174" y="260" width="12" height="14" forecolor="#000000" fontName="맑은 고딕" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<printWhenExpression><![CDATA[$P{HA_EXPERIENCE} != null && $P{HA_EXPERIENCE}.equals("Y")]]></printWhenExpression>
+				<text><![CDATA[V]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000037" x="187" y="261" width="25" height="14" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[예]]></text>
+			</element>
+			<element kind="rectangle" uuid="aabbccdd-eeff-4aaa-9bbb-000000000038" x="220" y="263" width="10" height="10">
+				<pen lineWidth="0.7" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000039" x="219" y="260" width="12" height="14" forecolor="#000000" fontName="맑은 고딕" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<printWhenExpression><![CDATA[$P{HA_EXPERIENCE} != null && $P{HA_EXPERIENCE}.equals("N")]]></printWhenExpression>
+				<text><![CDATA[V]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000003a" x="232" y="261" width="40" height="14" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[아니오]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000003b" x="0" y="282" width="160" height="16" fontName="맑은 고딕" fontSize="10.5" bold="true" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[■ 귀울림(이명) 증상 여부]]></text>
+			</element>
+			<element kind="rectangle" uuid="aabbccdd-eeff-4aaa-9bbb-00000000003c" x="175" y="285" width="10" height="10">
+				<pen lineWidth="0.7" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000003d" x="174" y="282" width="12" height="14" forecolor="#000000" fontName="맑은 고딕" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<printWhenExpression><![CDATA[$P{TINNITUS} != null && $P{TINNITUS}.equals("Y")]]></printWhenExpression>
+				<text><![CDATA[V]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000003e" x="187" y="283" width="25" height="14" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[예]]></text>
+			</element>
+			<element kind="rectangle" uuid="aabbccdd-eeff-4aaa-9bbb-00000000003f" x="220" y="285" width="10" height="10">
+				<pen lineWidth="0.7" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000040" x="219" y="282" width="12" height="14" forecolor="#000000" fontName="맑은 고딕" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<printWhenExpression><![CDATA[$P{TINNITUS} != null && $P{TINNITUS}.equals("N")]]></printWhenExpression>
+				<text><![CDATA[V]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000041" x="232" y="283" width="40" height="14" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[아니오]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000042" x="0" y="312" width="535" height="16" fontName="맑은 고딕" fontSize="10.5" bold="true" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[1. 언제부터 귀가 잘 안 들린다고 느끼셨습니까?]]></text>
+			</element>
+			<element kind="rectangle" uuid="aabbccdd-eeff-4aaa-9bbb-000000000043" x="10" y="332" width="10" height="10">
+				<pen lineWidth="0.7" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000044" x="9" y="329" width="12" height="14" forecolor="#000000" fontName="맑은 고딕" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<printWhenExpression><![CDATA[$P{Q1_ONSET} != null && $P{Q1_ONSET}.equals("6M")]]></printWhenExpression>
+				<text><![CDATA[V]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000045" x="22" y="330" width="120" height="14" fontName="맑은 고딕" fontSize="9.5" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[최근 6개월 이내]]></text>
+			</element>
+			<element kind="rectangle" uuid="aabbccdd-eeff-4aaa-9bbb-000000000046" x="140" y="332" width="10" height="10">
+				<pen lineWidth="0.7" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000047" x="139" y="329" width="12" height="14" forecolor="#000000" fontName="맑은 고딕" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<printWhenExpression><![CDATA[$P{Q1_ONSET} != null && $P{Q1_ONSET}.equals("2Y")]]></printWhenExpression>
+				<text><![CDATA[V]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000048" x="152" y="330" width="120" height="14" fontName="맑은 고딕" fontSize="9.5" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[6개월 ~ 2년]]></text>
+			</element>
+			<element kind="rectangle" uuid="aabbccdd-eeff-4aaa-9bbb-000000000049" x="270" y="332" width="10" height="10">
+				<pen lineWidth="0.7" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000004a" x="269" y="329" width="12" height="14" forecolor="#000000" fontName="맑은 고딕" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<printWhenExpression><![CDATA[$P{Q1_ONSET} != null && $P{Q1_ONSET}.equals("OVER2Y")]]></printWhenExpression>
+				<text><![CDATA[V]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000004b" x="282" y="330" width="120" height="14" fontName="맑은 고딕" fontSize="9.5" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[2년 이상]]></text>
+			</element>
+			<element kind="rectangle" uuid="aabbccdd-eeff-4aaa-9bbb-00000000004c" x="400" y="332" width="10" height="10">
+				<pen lineWidth="0.7" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000004d" x="399" y="329" width="12" height="14" forecolor="#000000" fontName="맑은 고딕" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<printWhenExpression><![CDATA[$P{Q1_ONSET} != null && $P{Q1_ONSET}.equals("UNKNOWN")]]></printWhenExpression>
+				<text><![CDATA[V]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000004e" x="412" y="330" width="120" height="14" fontName="맑은 고딕" fontSize="9.5" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[잘 모르겠음]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000004f" x="0" y="354" width="535" height="16" fontName="맑은 고딕" fontSize="10.5" bold="true" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[2. 어느 쪽 귀가 더 불편하십니까?]]></text>
+			</element>
+			<element kind="rectangle" uuid="aabbccdd-eeff-4aaa-9bbb-000000000050" x="10" y="374" width="10" height="10">
+				<pen lineWidth="0.7" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000051" x="9" y="371" width="12" height="14" forecolor="#000000" fontName="맑은 고딕" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<printWhenExpression><![CDATA[$P{Q2_SIDE} != null && $P{Q2_SIDE}.equals("R")]]></printWhenExpression>
+				<text><![CDATA[V]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000052" x="22" y="372" width="80" height="14" fontName="맑은 고딕" fontSize="9.5" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[오른쪽]]></text>
+			</element>
+			<element kind="rectangle" uuid="aabbccdd-eeff-4aaa-9bbb-000000000053" x="110" y="374" width="10" height="10">
+				<pen lineWidth="0.7" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000054" x="109" y="371" width="12" height="14" forecolor="#000000" fontName="맑은 고딕" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<printWhenExpression><![CDATA[$P{Q2_SIDE} != null && $P{Q2_SIDE}.equals("L")]]></printWhenExpression>
+				<text><![CDATA[V]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000055" x="122" y="372" width="80" height="14" fontName="맑은 고딕" fontSize="9.5" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[왼쪽]]></text>
+			</element>
+			<element kind="rectangle" uuid="aabbccdd-eeff-4aaa-9bbb-000000000056" x="210" y="374" width="10" height="10">
+				<pen lineWidth="0.7" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000057" x="209" y="371" width="12" height="14" forecolor="#000000" fontName="맑은 고딕" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<printWhenExpression><![CDATA[$P{Q2_SIDE} != null && $P{Q2_SIDE}.equals("BOTH")]]></printWhenExpression>
+				<text><![CDATA[V]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000058" x="222" y="372" width="80" height="14" fontName="맑은 고딕" fontSize="9.5" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[비슷함]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000059" x="0" y="396" width="535" height="16" fontName="맑은 고딕" fontSize="10.5" bold="true" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[3. 귀 수술, 중이염 등 귀 치료를 받은 적이 있습니까?]]></text>
+			</element>
+			<element kind="rectangle" uuid="aabbccdd-eeff-4aaa-9bbb-00000000005a" x="10" y="416" width="10" height="10">
+				<pen lineWidth="0.7" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000005b" x="9" y="413" width="12" height="14" forecolor="#000000" fontName="맑은 고딕" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<printWhenExpression><![CDATA[$P{Q3_TREATMENT} != null && $P{Q3_TREATMENT}.equals("Y")]]></printWhenExpression>
+				<text><![CDATA[V]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000005c" x="22" y="414" width="40" height="14" fontName="맑은 고딕" fontSize="9.5" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[예]]></text>
+			</element>
+			<element kind="rectangle" uuid="aabbccdd-eeff-4aaa-9bbb-00000000005d" x="70" y="416" width="10" height="10">
+				<pen lineWidth="0.7" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000005e" x="69" y="413" width="12" height="14" forecolor="#000000" fontName="맑은 고딕" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<printWhenExpression><![CDATA[$P{Q3_TREATMENT} != null && $P{Q3_TREATMENT}.equals("N")]]></printWhenExpression>
+				<text><![CDATA[V]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000005f" x="82" y="414" width="60" height="14" fontName="맑은 고딕" fontSize="9.5" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[아니오]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000060" x="0" y="438" width="535" height="16" fontName="맑은 고딕" fontSize="10.5" bold="true" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[4. 보청기를 착용한다면 어느 귀를 우선 고려하고 싶으십니까?]]></text>
+			</element>
+			<element kind="rectangle" uuid="aabbccdd-eeff-4aaa-9bbb-000000000061" x="10" y="458" width="10" height="10">
+				<pen lineWidth="0.7" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000062" x="9" y="455" width="12" height="14" forecolor="#000000" fontName="맑은 고딕" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<printWhenExpression><![CDATA[$P{Q4_PRIORITY} != null && $P{Q4_PRIORITY}.equals("R")]]></printWhenExpression>
+				<text><![CDATA[V]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000063" x="22" y="456" width="90" height="14" fontName="맑은 고딕" fontSize="9.5" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[오른쪽]]></text>
+			</element>
+			<element kind="rectangle" uuid="aabbccdd-eeff-4aaa-9bbb-000000000064" x="120" y="458" width="10" height="10">
+				<pen lineWidth="0.7" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000065" x="119" y="455" width="12" height="14" forecolor="#000000" fontName="맑은 고딕" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<printWhenExpression><![CDATA[$P{Q4_PRIORITY} != null && $P{Q4_PRIORITY}.equals("L")]]></printWhenExpression>
+				<text><![CDATA[V]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000066" x="132" y="456" width="90" height="14" fontName="맑은 고딕" fontSize="9.5" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[왼쪽]]></text>
+			</element>
+			<element kind="rectangle" uuid="aabbccdd-eeff-4aaa-9bbb-000000000067" x="230" y="458" width="10" height="10">
+				<pen lineWidth="0.7" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000068" x="229" y="455" width="12" height="14" forecolor="#000000" fontName="맑은 고딕" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<printWhenExpression><![CDATA[$P{Q4_PRIORITY} != null && $P{Q4_PRIORITY}.equals("BOTH")]]></printWhenExpression>
+				<text><![CDATA[V]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000069" x="242" y="456" width="90" height="14" fontName="맑은 고딕" fontSize="9.5" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[양측]]></text>
+			</element>
+			<element kind="rectangle" uuid="aabbccdd-eeff-4aaa-9bbb-00000000006a" x="340" y="458" width="10" height="10">
+				<pen lineWidth="0.7" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000006b" x="339" y="455" width="12" height="14" forecolor="#000000" fontName="맑은 고딕" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<printWhenExpression><![CDATA[$P{Q4_PRIORITY} != null && $P{Q4_PRIORITY}.equals("CONSULT")]]></printWhenExpression>
+				<text><![CDATA[V]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000006c" x="352" y="456" width="90" height="14" fontName="맑은 고딕" fontSize="9.5" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[상담 후 결정]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000006d" x="0" y="480" width="535" height="16" fontName="맑은 고딕" fontSize="10.5" bold="true" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[5. 보청기 구입을 원하신다면 어느 정도 가격대를 생각하고 계십니까? (개당 가격)]]></text>
+			</element>
+			<element kind="rectangle" uuid="aabbccdd-eeff-4aaa-9bbb-00000000006e" x="10" y="500" width="10" height="10">
+				<pen lineWidth="0.7" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000006f" x="9" y="497" width="12" height="14" forecolor="#000000" fontName="맑은 고딕" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<printWhenExpression><![CDATA[$P{Q5_PRICE} != null && $P{Q5_PRICE}.equals("ECO")]]></printWhenExpression>
+				<text><![CDATA[V]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000070" x="22" y="498" width="250" height="14" fontName="맑은 고딕" fontSize="9.5" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[1. 실속형 100만원 미만]]></text>
+			</element>
+			<element kind="rectangle" uuid="aabbccdd-eeff-4aaa-9bbb-000000000071" x="10" y="516" width="10" height="10">
+				<pen lineWidth="0.7" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000072" x="9" y="513" width="12" height="14" forecolor="#000000" fontName="맑은 고딕" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<printWhenExpression><![CDATA[$P{Q5_PRICE} != null && $P{Q5_PRICE}.equals("STD")]]></printWhenExpression>
+				<text><![CDATA[V]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000073" x="22" y="514" width="250" height="14" fontName="맑은 고딕" fontSize="9.5" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[2. 중급형 100~150만원]]></text>
+			</element>
+			<element kind="rectangle" uuid="aabbccdd-eeff-4aaa-9bbb-000000000074" x="10" y="532" width="10" height="10">
+				<pen lineWidth="0.7" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000075" x="9" y="529" width="12" height="14" forecolor="#000000" fontName="맑은 고딕" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<printWhenExpression><![CDATA[$P{Q5_PRICE} != null && $P{Q5_PRICE}.equals("PREM")]]></printWhenExpression>
+				<text><![CDATA[V]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000076" x="22" y="530" width="250" height="14" fontName="맑은 고딕" fontSize="9.5" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[3. 고급형 150~200만원]]></text>
+			</element>
+			<element kind="rectangle" uuid="aabbccdd-eeff-4aaa-9bbb-000000000077" x="10" y="548" width="10" height="10">
+				<pen lineWidth="0.7" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000078" x="9" y="545" width="12" height="14" forecolor="#000000" fontName="맑은 고딕" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<printWhenExpression><![CDATA[$P{Q5_PRICE} != null && $P{Q5_PRICE}.equals("LUX")]]></printWhenExpression>
+				<text><![CDATA[V]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000079" x="22" y="546" width="250" height="14" fontName="맑은 고딕" fontSize="9.5" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[4. 프리미엄형 200~250만원]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000007a" x="0" y="570" width="535" height="16" fontName="맑은 고딕" fontSize="10.5" bold="true" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[6. 하나케어 앱(APP) 사용이 가능하십니까? (스마트폰 활용)]]></text>
+			</element>
+			<element kind="rectangle" uuid="aabbccdd-eeff-4aaa-9bbb-00000000007b" x="10" y="590" width="10" height="10">
+				<pen lineWidth="0.7" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000007c" x="9" y="587" width="12" height="14" forecolor="#000000" fontName="맑은 고딕" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<printWhenExpression><![CDATA[$P{Q6_APP} != null && $P{Q6_APP}.equals("SELF")]]></printWhenExpression>
+				<text><![CDATA[V]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000007d" x="22" y="588" width="120" height="14" fontName="맑은 고딕" fontSize="9.5" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[본인 가능]]></text>
+			</element>
+			<element kind="rectangle" uuid="aabbccdd-eeff-4aaa-9bbb-00000000007e" x="140" y="590" width="10" height="10">
+				<pen lineWidth="0.7" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-00000000007f" x="139" y="587" width="12" height="14" forecolor="#000000" fontName="맑은 고딕" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<printWhenExpression><![CDATA[$P{Q6_APP} != null && $P{Q6_APP}.equals("GUARDIAN")]]></printWhenExpression>
+				<text><![CDATA[V]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000080" x="152" y="588" width="120" height="14" fontName="맑은 고딕" fontSize="9.5" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[보호자 가능]]></text>
+			</element>
+			<element kind="rectangle" uuid="aabbccdd-eeff-4aaa-9bbb-000000000081" x="270" y="590" width="10" height="10">
+				<pen lineWidth="0.7" lineStyle="Solid" lineColor="#000000"/>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000082" x="269" y="587" width="12" height="14" forecolor="#000000" fontName="맑은 고딕" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<printWhenExpression><![CDATA[$P{Q6_APP} != null && $P{Q6_APP}.equals("HELP")]]></printWhenExpression>
+				<text><![CDATA[V]]></text>
+			</element>
+			<element kind="staticText" uuid="aabbccdd-eeff-4aaa-9bbb-000000000083" x="282" y="588" width="120" height="14" fontName="맑은 고딕" fontSize="9.5" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[도움 필요 (불가)]]></text>
+			</element>
+			<element kind="line" uuid="aabbccdd-eeff-4aaa-9bbb-000000000084" x="0" y="720" width="535" height="1">
+				<pen lineWidth="0.3" lineStyle="Solid" lineColor="#CCCCCC"/>
+			</element>
+		</band>
+	</detail>
+</jasperReport>

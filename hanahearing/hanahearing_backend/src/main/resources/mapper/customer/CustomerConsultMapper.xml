@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.customer.mapper.CustomerConsultMapper">
+
+	<insert id="insertCustomerConsult" useGeneratedKeys="true" keyProperty="customerConsultId">
+
+		INSERT INTO customer_consult (
+		customer_id, exam_date, customer_age, customer_gender,
+		main_complaint, occupation_environment, previous_experience,
+		special_notes, hearing_findings, result_count, delete_flag, reg_at, mod_at
+		) VALUES (
+		#{customerId}, #{examDate}, #{customerAge}, #{customerGender},
+		#{mainComplaint}, #{occupationEnvironment}, #{previousExperience},
+		#{specialNotes}, #{hearingFindings}, #{resultCount,jdbcType=INTEGER}, 'N', NOW(), NOW()
+		)
+	</insert>
+
+	<insert id="insertConsultRecommendations">
+		INSERT INTO customer_consult_recommendation (
+		customer_consult_id, sort_order, brand_model, ai_explanation,
+		recommendation_text, certainty, distance, delete_flag, reg_at, mod_at
+		) VALUES
+		<foreach collection="list" item="it" separator=",">
+			(
+			#{it.customerConsultId}, #{it.sortOrder}, #{it.brandModel},
+			#{it.aiExplanation}, #{it.recommendationText},
+			#{it.certainty,jdbcType=DOUBLE}, #{it.distance,jdbcType=DOUBLE},
+			'N', NOW(), NOW()
+			)
+		</foreach>
+	</insert>
+
+	<select id="getCustomerConsultList" >
+		SELECT
+			customer_consult_id AS customerConsultId,
+			customer_id         AS customerId,
+			exam_date           AS examDate,
+			customer_age        AS customerAge,
+			customer_gender     AS customerGender,
+			main_complaint      AS mainComplaint,
+			occupation_environment AS occupationEnvironment,
+			previous_experience AS previousExperience,
+			special_notes       AS specialNotes,
+			hearing_findings    AS hearingFindings,
+			result_count        AS resultCount,
+			delete_flag         AS deleteFlag,
+			reg_at              AS regAt,
+			mod_at              AS modAt,
+		exam_date::text || ' 상담_' || main_complaint || ' 상담건' AS title
+		FROM customer_consult
+		WHERE customer_id = #{customerId}
+			AND delete_flag = 'N'
+		order by mod_at desc
+		<if test="limit != null and offset != null">
+			LIMIT #{limit} OFFSET #{offset}
+		</if>
+	</select>
+
+	<select id="getCustomerConsultDetail">
+		SELECT
+			customer_consult_id AS customerConsultId,
+			customer_id         AS customerId,
+			exam_date           AS examDate,
+			customer_age        AS customerAge,
+			customer_gender     AS customerGender,
+			main_complaint      AS mainComplaint,
+			occupation_environment AS occupationEnvironment,
+			previous_experience AS previousExperience,
+			special_notes       AS specialNotes,
+			hearing_findings    AS hearingFindings,
+			result_count        AS resultCount,
+			delete_flag         AS deleteFlag,
+			reg_at              AS regAt,
+			mod_at              AS modAt,
+			exam_date::text || ' 상담_' || main_complaint || ' 상담건' AS title
+		FROM customer_consult
+		WHERE customer_consult_id = #{customerConsultId}
+
+	</select>
+
+	<select id="getCustomerConsultListCount" >
+		SELECT
+count(*)
+		FROM customer_consult
+		WHERE customer_id = #{customerId}
+		AND delete_flag = 'N'
+	</select>
+
+
+	<select id="findConsultById" >
+		SELECT
+			customer_consult_id AS customerConsultId,
+			customer_id         AS customerId,
+			exam_date           AS examDate,
+			customer_age        AS customerAge,
+			customer_gender     AS customerGender,
+			main_complaint      AS mainComplaint,
+			occupation_environment AS occupationEnvironment,
+			previous_experience AS previousExperience,
+			special_notes       AS specialNotes,
+			hearing_findings    AS hearingFindings,
+			result_count        AS resultCount,
+			delete_flag         AS deleteFlag,
+			reg_at              AS regAt,
+			mod_at              AS modAt
+		FROM customer_consult
+		WHERE customer_consult_id = #{customerConsultId}
+			AND delete_flag = 'N'
+	</select>
+
+
+
+	<select id="findRecommendationsByConsultId" >
+		SELECT
+			recommendation_id    AS recommendationId,
+			customer_consult_id  AS customerConsultId,
+			sort_order           AS sortOrder,
+			brand_model          AS brandModel,
+			ai_explanation       AS aiExplanation,
+			recommendation_text  AS recommendationText,
+			certainty            AS certainty,
+			distance             AS distance,
+			delete_flag          AS deleteFlag,
+			reg_at               AS regAt,
+			mod_at               AS modAt,
+			(
+				SELECT p.product_id
+				FROM product p
+				WHERE p.product_name = brand_model
+					AND p.category_id = 1
+					AND p.is_deleted = false
+				ORDER BY p.product_id desc
+				LIMIT 1
+			) AS productId
+		FROM customer_consult_recommendation
+		WHERE customer_consult_id = #{customerConsultId}
+			AND delete_flag = 'N'
+		ORDER BY sort_order ASC, recommendation_id ASC
+	</select>
+
+
+</mapper>

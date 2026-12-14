@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ctl.approval.mapper.CriticalRequestLogMapper">
+
+    <insert id="insertCriticalRequestLog" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO critical_request_log (
+            progress_status_id,
+            invoice_no,
+            bill_of_landing_number,
+            company_id,
+            company_name,
+            requester_member_id,
+            requester_name,
+            approver_member_id,
+            approver_name,
+            approver_position_id,
+            approver_position_name,
+            approver_department_name,
+            request_date,
+            is_emergency,
+            status_before,
+            status_after
+        ) VALUES (
+            #{progressStatusId},
+            #{invoiceNo},
+            #{billOfLandingNumber},
+            #{companyId},
+            #{companyName},
+            #{requesterMemberId},
+            #{requesterName},
+            #{approverMemberId},
+            #{approverName},
+            #{approverPositionId},
+            #{approverPositionName},
+            #{approverDepartmentName},
+            #{requestDate},
+            #{isEmergency},
+            #{statusBefore},
+            #{statusAfter}
+        )
+    </insert>
+
+    <sql id="criticalRequestLogListWhereClause">
+        <where>
+            <if test="requesterMemberId != null">
+                AND crl.requester_member_id = #{requesterMemberId}
+            </if>
+            <if test="startDate != null">
+                AND crl.request_date &gt;= #{startDate}
+            </if>
+            <if test="endDate != null">
+                AND crl.request_date &lt;= #{endDate}
+            </if>
+            <if test="searchKeyword != null and searchKeyword != ''">
+                AND (
+                    crl.invoice_no LIKE CONCAT('%', #{searchKeyword}, '%')
+                    OR crl.bill_of_landing_number LIKE CONCAT('%', #{searchKeyword}, '%')
+                    OR crl.company_name LIKE CONCAT('%', #{searchKeyword}, '%')
+                    OR crl.requester_name LIKE CONCAT('%', #{searchKeyword}, '%')
+                    OR crl.approver_name LIKE CONCAT('%', #{searchKeyword}, '%')
+                )
+            </if>
+            <if test="searchFields != null and searchFields.size() &gt; 0">
+                <foreach collection="searchFields" item="field">
+                    AND ${field.column} LIKE CONCAT('%', #{field.value}, '%')
+                </foreach>
+            </if>
+        </where>
+    </sql>
+
+    <sql id="criticalRequestLogListColumns">
+        crl.id,
+        crl.progress_status_id AS progressStatusId,
+        crl.invoice_no AS invoiceNo,
+        crl.bill_of_landing_number AS billOfLandingNumber,
+        crl.company_id AS companyId,
+        crl.company_name AS companyName,
+        crl.requester_member_id AS requesterMemberId,
+        crl.requester_name AS requesterName,
+        crl.approver_member_id AS approverMemberId,
+        crl.approver_name AS approverName,
+        crl.approver_position_name AS approverPositionName,
+        crl.approver_department_name AS approverDepartmentName,
+        crl.request_date AS requestDate,
+        crl.is_emergency AS isEmergency,
+        crl.status_before AS statusBefore,
+        crl.status_after AS statusAfter,
+        crl.created_at AS createdAt
+    </sql>
+
+    <select id="countCriticalRequestLogs" resultType="int">
+        SELECT COUNT(*)
+        FROM critical_request_log crl
+        <include refid="criticalRequestLogListWhereClause"/>
+    </select>
+
+    <select id="findCriticalRequestLogs"
+            resultType="com.ctl.approval.dto.res.CriticalRequestLogListItemRes">
+        SELECT
+        <include refid="criticalRequestLogListColumns"/>
+        FROM critical_request_log crl
+        <include refid="criticalRequestLogListWhereClause"/>
+        ORDER BY ${orderBy}, crl.id DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+</mapper>

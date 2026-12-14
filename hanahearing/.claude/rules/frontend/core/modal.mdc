@@ -1,0 +1,60 @@
+---
+description: 커스텀 모달 — useModal·Inner 분리·CustomModal 일원화
+globs:
+  - "hanahearing_frontend/**/*.tsx"
+  - "hanahearing_frontend/**/*.ts"
+alwaysApply: false
+---
+
+# 프론트엔드 모달 (커스텀 UI)
+
+## 원칙
+
+- **전역 모달 껍데기**는 `common/component/modal/CustomModal.tsx`(`react-bootstrap` `Modal`)만 사용한다. 페이지·피처에서 `modal fade`·`modal-backdrop` DOM을 **직접 만들지 않는다**.
+- **열기**: `common/hooks/useModal`의 `handleModal`로 Jotai 모달 state에 넣는다.
+- **단순 알림/확인**만 필요하면 `type`: `alert` | `warning` | `error` | `confirm` 등 ([`ModalStateType`](hanahearing_frontend/src/common/component/modal/interface/index.ts))을 쓰고, 문구는 `contents` 문자열 또는 짧은 JSX.
+
+## 커스텀 본문(폼·표·여역 UI 등)
+
+- `type: ''`(빈 문자열)로 **커스텀 React 트리**를 연다.
+- 본문은 **`*Inner.tsx` 파일**로 분리한다 (예: `features/modal/sale/SaleContractPreviewInner.tsx`, `features/modal/serviceJourney/KAphabFormAModalInner.tsx`).
+- 컴포넌트/파일명은 **동일하게 `*ModalInner` 또는 `*Inner`** 로 맞춘다.  
+  (`AICallModal.tsx`처럼 `Inner` 접미사가 없는 본문 컴포넌트명은 금지)
+- `handleModal({ type: '', title, modalSize, className, contents: <SomeInner />, … })` — **제목·크기·클래스는 `handleModal` 인자**로, Inner는 **내용만** 담당한다.
+- `CustomModal`은 `type === ''`일 때 `contents`를 **추가 래핑 없이** 삽입한다. 필요하면 Inner 안에서 `Modal.Body` / `Modal.Footer`를 직접 쓴다(판매 계약 미리보기 등 기존 패턴).
+
+## 닫기
+
+- Inner에서 닫을 때는 보통 `useModal()`의 **`resetModal(depth)`** — 기본 depth `1`이면 `resetModal(1)`. 저장 성공 `onSuccess`에서도 동일.
+
+## warning 확인 + 서버 쓰기
+
+- `type: 'warning'` 확인 버튼은 `CustomModal.confirm` → `callback` 실행 후 depth 모달을 닫는다. `callback`이 **Promise**이면 완료까지 대기한다.
+- 확인 후 **POST/PUT 등 쓰기 API**가 필요하면:
+  - 전용 **`useMutation` 훅**을 두고,
+  - `callback: () => mutateAsync(payload)` 로 연결한다 (`await postXxxApi()` in callback **금지** — 전역 스피너 미동작).
+- 상세: [`global-spinner-mutation.mdc`](global-spinner-mutation.mdc)
+
+## 금지 패턴 (재발 방지)
+
+- `type: ''` 커스텀 모달인데 본문 컴포넌트가 `*Inner` 네이밍이 아닌 상태로 머지하지 않는다.
+- Inner 파일에서 바깥 `<Modal show onHide ...>`를 다시 만들지 않는다. (`CustomModal`이 껍데기를 담당)
+- 제목/사이즈/클래스 정보를 Inner 내부에서 처리하지 않는다. (`handleModal` 인자에서만 설정)
+
+## 구현 전/후 체크리스트
+
+- [ ] 열기: `handleModal({ isOpen: true, type: '', ... })` 사용
+- [ ] 본문: `contents: <XxxModalInner modalDepth={n} />` 형태
+- [ ] 파일/컴포넌트: `XxxModalInner.tsx` / `XxxModalInner`
+- [ ] 닫기: `resetModal(modalDepth)` 또는 `resetModal(n)` 연결
+- [ ] Inner는 `Modal.Body`/`Modal.Footer`만 담당하고 껍데기 `Modal`은 생성하지 않음
+
+## 파일 미리보기 모달
+
+- **파일 서버 첨부** (`hanahearingFile/{domain}/{fileKey}`): 본문은 [`FileServerPreviewModalInner`](hanahearing_frontend/src/common/component/file/FileServerPreviewModalInner.tsx), `className: 'my_modal modal_bill_spec'`, `modalSize: 'xl'`. 상세는 [`file-preview.mdc`](file-preview.mdc).
+- **API base64 PDF 페이지**(판매·체험 계약서 등): 도메인 `*PreviewInner` + `img` 페이지 넘김 — 파일 서버 패턴과 **혼용 금지**.
+
+## 참고
+
+- 카드에서의 호출 예: [`CardSale.tsx`](hanahearing_frontend/src/page/customer/detail/middle/features/cards/CardSale.tsx)(`contents: <SaleContractPreviewInner … />`).
+- PR 체크리스트 요약: [`checklist.mdc`](checklist.mdc) § 모달.

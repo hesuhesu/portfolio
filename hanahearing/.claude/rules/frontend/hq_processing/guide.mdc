@@ -1,0 +1,85 @@
+---
+description: 본부처리내역 — hq_processing 라우트·필터·목록 상세 링크·api/hq_processHistory·백엔드 hqprocesshistory 교차
+globs: "hanahearing_frontend/src/page/hq_processing/**/*.tsx","hanahearing_frontend/src/page/hq_processing/**/*.ts","hanahearing_frontend/src/api/hq_processing/**/*.ts"
+alwaysApply: false
+---
+
+# hq_processing — 프론트엔드 가이드
+
+**라우트**: `RouterConfig.tsx` 에서 `PrivateLayout` 하위 **`hq_processing/*`** → `page/hq_processing/HqProcessing.tsx` (`/` 만 `main/Main.tsx`, 나머지 `not_found`). 메뉴·경로 접근 키는 `menuList` / `pageInfoList` / `routeAccess/routeAccess.test.ts` 의 **`hq_processing`** 와 정합.
+
+**백엔드 정본**: REST·유형 코드·`-1`→가맹 필터 해제는 [`backend/hqprocesshistory/guide.mdc`](../../backend/hqprocesshistory/guide.mdc) (`GET`/`POST` `/api/hqProcessHistory`).
+
+---
+
+## 1. 진입·상태
+
+| 파일               | 역할                                                                                                                                                                                                                                                    |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `HqProcessing.tsx` | `<Routes>` — `/` → `Main`, `*` → `Navigate` `not_found`                                                                                                                                                                                                 |
+| `main/Main.tsx`    | 제목 「본부처리내역」·`useDynamicSearchParams`(`defaultGetHqProcessHistoryApiForm` + 초기 `franchiseId: ''`)·`react-hook-form` `FormProvider`·검색 시 `searchParamsNavigation('hq_processing', …, pageNo: 1)` + `useFranchiseIdForFilter` 로 URL 동기화 |
+
+- **가맹 목록**: `page/franchise/main/hooks/useGetFranchise` (`FranchiseSelectForFilter`).
+- **담당자 드롭다운**: 선택된 가맹 ID로 `page/incoming/modify/hooks/useGetFranchiseFranchiseIdAllUsers` — 가맹 변경 시 `chargeId` 폼값 리셋.
+- **쿼리**: `useGetHqProcessHistory(searchParams)` — `queryKey: ['getHqProcessHistory', data]`, **`enabled: !!data?.franchiseId`** (기본 검색 폼은 `franchiseId: '-1'` 이라 문자열 기준으로 요청 활성화).
+
+---
+
+## 2. API — `src/api/hq_processing/index.ts`
+
+`basePath` 문자열: **`api/hqProcessHistory`** (백엔드 컨트롤러 경로와 동일).
+
+| 함수                      | HTTP | 역할                                                          |
+| ------------------------- | ---- | ------------------------------------------------------------- |
+| `getHqProcessHistoryApi`  | GET  | 쿼리 `GetHqProcessHistoryApiForm` — 목록·건수                 |
+| `postHqProcessHistoryApi` | POST | body `PostHqProcessHistoryApiForm` — 본부 처리 내역 수동 등록 |
+
+요청 DTO는 `page/hq_processing/main/interface/index.ts` 에 정의 (`GetHqProcessHistoryApiForm`, `PostHqProcessHistoryApiForm`). GET 시 훅에서 `chargeId` 빈 문자열을 **`null`** 로 치환해 전달.
+
+---
+
+## 3. 필터 — `main/features/Filter.tsx`
+
+| 필드                  | 의미                                                                                 |
+| --------------------- | ------------------------------------------------------------------------------------ |
+| `franchiseId`         | 센터 (`-1` = 전체 UI; 백엔드는 `-1`→필터 미적용)                                     |
+| `type`                | `0` 전체 · `1` 주문처리 · `2` 반품처리 · `3` 계정승인 · `4` 1:1문의 · `5` 청구서처리 |
+| `chargeId`            | 해당 가맹 사용자 목록 기준 담당자                                                    |
+| `fromDate` / `toDate` | `RangeDatepicker` (기본 약 6개월~오늘)                                               |
+| `limit` / `pageNo`    | 페이징 — `PaginationMain` 이 URL·검색 파라미터와 함께 동작하는 공통 패턴             |
+
+---
+
+## 4. 목록·상세 이동 — `main/features/List.tsx`
+
+- **테이블**: No., 센터명, 구분(`typeName`), 담당자, 처리일시, 처리상세.
+- **`type === '3'` (계정승인)**: 처리상세 열에 「상세페이지로」 버튼을 **렌더하지 않음** (`item.type !== '3'`).
+- **그 외 유형** — `handleGoToDetail` 이 `window.open` (새 탭):
+
+| `type` | 이동                                                                                            |
+| ------ | ----------------------------------------------------------------------------------------------- |
+| `1`    | `order/detail/search/{base64(franchiseId)}/{base64(typePk)}`                                    |
+| `2`    | `returns/management/{typePk}`                                                                   |
+| `3`    | (버튼 없음; 위와 동일 계정 승인)                                                                |
+| `4`    | `board/qna/detail/{typePk}`                                                                     |
+| `5`    | `hq_invoice?franchiseId={…}&etc={typePk}` — 열기 전 `sessionStorage.removeItem('hqInvoiceEtc')` |
+
+`typePk` 없으면 에러 모달.
+
+- **`usePostHqProcessHistory`**: `List.tsx` 에서 `mutate`만 구독하고 **호출부 없음** — 이 화면에서는 목록 조회·링크만 사용; POST 훅은 타 화면 재사용·추가 기능 대비 또는 레거시 여지.
+
+---
+
+## 5. 타입·기본값 — `main/interface/index.ts`
+
+- 검색 폼 기본: `franchiseId: '-1'`, `type: '0'`, 날짜 범위, `limit: '10'`, `pageNo: '1'`.
+- 인터페이스 주석의 구분 설명 일부(예: 「수리·기타」)는 백엔드 유형표와 불일치할 수 있음 — **유형 의미는 백엔드 `hqprocesshistory/guide` 표를 정본**으로 한다.
+
+---
+
+## 6. 교차 참조
+
+- 계정 HQ: [`frontend/account/guide.mdc`](../account/guide.mdc).
+- 1:1 문의: [`frontend/board/guide.mdc`](../board/guide.mdc).
+- 본부 청구 입력: [`frontend/hq_invoice/guide.mdc`](../hq_invoice/guide.mdc) — 쿼리스트링·`hqInvoiceEtc` 제거 후 오픈.
+- 주문·반품 상세는 각각 라우트 `order/detail/search/...`, `returns/management/{id}` 로 새 탭 오픈 — 프론트 도메인 가이드는 로드맵 미체크 시 경로명만 참고.

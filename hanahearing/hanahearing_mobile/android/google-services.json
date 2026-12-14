@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "109834013629",
+    "project_id": "anos-mobile",
+    "storage_bucket": "anos-mobile.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:109834013629:android:7b853cdd67e4cfa962e0d4",
+        "android_client_info": {
+          "package_name": "com.hanahearing_mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCasyNnNFTgaYgE1f-1jx2JT9p0xBdi3bc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

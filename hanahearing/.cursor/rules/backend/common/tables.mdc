@@ -1,0 +1,41 @@
+---
+description: "공통(common) 모듈 Mapper에서 참조하는 DB 테이블·동적 쿼리"
+globs: "hanahearing_backend/**/common/**/*.java","hanahearing_backend/**/resources/mapper/common/**/*.xml"
+alwaysApply: false
+---
+
+# 공통(common) — 테이블 참조
+
+본 모듈의 Mapper XML에서 참조하는 DB 테이블 목록입니다. (모듈 내 영향 범위 파악용)
+
+## 테이블 목록
+
+| 테이블명 | 참조 위치 | 용도(한 줄) |
+|----------|-----------|-------------|
+| user | AuthValidatorMapper.xml (`validateCustomerId` — `public.user`; `validateOrderId` — `"user"`) | 사용자·가맹 매핑 기준 |
+| user_franchise | AuthValidatorMapper.xml (`validateCustomerId`, `validateinsuranceDocumentId`, `validateInsuranceDeviceId`, `validateOrderId`, `validateInsuranceDocumentIds` 등) | 사용자 소속 가맹·9999 본부 스코프 |
+| franchise | AuthValidatorMapper.xml (`validateCustomerId` JOIN) | 고객·가맹 연계 |
+| customer | AuthValidatorMapper.xml (`validateCustomerId`) | 고객이 속한 가맹과 사용자 가맹 일치 |
+| sale | AuthValidatorMapper.xml (`validateinsuranceDocumentId`, `validateInsuranceDeviceId`) | 보험문서가 가리키는 판매의 가맹 일치 |
+| insurance_document | AuthValidatorMapper.xml (`validateinsuranceDocumentId`, `validateInsuranceDeviceId`, `getFranchiseIdByInsuranceDocumentId`, `validateInsuranceDocumentIds`) | 보험문서·가맹 소유 |
+| orders | AuthValidatorMapper.xml (`validateOrderId`) | 주문 소유 가맹 검증 |
+| franchise_print_authority | AuthValidatorMapper.xml (`validateFranchisePrintAuthority`) | 가맹점 출력(엑셀 등) 권한명 존재 여부 |
+
+### 동적 테이블 (고정 이름 아님)
+
+| 항목 | 참조 위치 | 비고 |
+|------|-----------|------|
+| 호출 시 지정 테이블명 | CommonMapper.xml (`readDocumentCountOfDay`) — `FROM ${targetTable}` | 파라미터로 넘긴 테이블에 대해 `created_at::date = #{day}` 건수 조회. **고정 테이블 행으로 취급하지 않음.** |
+
+---
+
+## 코드 동기화 (근거)
+
+| 항목 | 내용 |
+|------|------|
+| 검증일 | 2026-04-18 |
+| Mapper 정본 | `hanahearing_backend/src/main/resources/mapper/common/AuthValidatorMapper.xml`<br>`hanahearing_backend/src/main/resources/mapper/common/CommonMapper.xml` |
+| 추출 기준 | `FROM` / `JOIN` / 서브쿼리 내 테이블명. `CommonMapper.xml` 은 `${targetTable}` 로 동적이므로 상단 표와 분리 기재. |
+| 결과 | `AuthValidatorMapper.xml` 의 고정 테이블은 상단 8개와 일치. Java 인터페이스와 XML id 불일치(`validateinsuranceDocumentId` 단독 쿼리)는 [`guide.mdc`](guide.mdc) 참고. |
+
+**연관 문서**: API·SpEL·유틸 요약은 [`guide.mdc`](guide.mdc).

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hanahearing_mobile.terms.mapper.TermsMapper">
+
+	<!-- 공용 terms 테이블 — anos 와 동일 내용. 노출 순서는 terms_id 오름차순 -->
+	<select id="findAllTerms"
+	        resultType="com.hanahearing_mobile.terms.dto.response.TermsResponse">
+		SELECT terms_id     AS termsId,
+		       title,
+		       content,
+		       version,
+		       is_mandatory  AS isMandatory
+		FROM terms
+		ORDER BY terms_id
+	</select>
+
+	<!-- 앱코드+약관 단위 동의 이력 UPSERT -->
+	<insert id="upsertTermsAgreement">
+		INSERT INTO mo_terms_agreement (app_code_id, terms_id, terms_version, agreed, agreed_at, created_at)
+		VALUES (#{appCodeId}, #{termsId}, #{termsVersion}, TRUE, now(), now())
+		ON CONFLICT (app_code_id, terms_id)
+		DO UPDATE SET terms_version = EXCLUDED.terms_version,
+		              agreed        = TRUE,
+		              agreed_at     = now(),
+		              updated_at    = now()
+	</insert>
+
+</mapper>

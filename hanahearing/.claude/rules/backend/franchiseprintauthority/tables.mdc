@@ -1,0 +1,28 @@
+---
+description: "가맹점 출력권한 모듈에서 참조하는 DB 테이블 목록"
+globs: "hanahearing_backend/**/franchiseprintauthority/**/*.java","hanahearing_backend/**/resources/mapper/franchiseprintauthority/**/*.xml"
+alwaysApply: false
+---
+
+# 가맹점 출력권한 — 테이블 참조
+
+본 모듈의 Mapper XML에서 참조하는 DB 테이블 목록입니다. (모듈 내 영향 범위 파악용)
+
+## 테이블 목록
+
+| 테이블명 | 참조 위치 | 용도(한 줄) |
+|----------|-----------|-------------|
+| franchise_print_authority | FranchisePrintAuthorityMapper.xml (`getFranchisePrintAuthority`, `deleteFranchisePrintAuthority`, `createFranchisePrintAuthority`) | 가맹점별 출력 권한 행 조회·전부 삭제·개별 삽입 |
+
+---
+
+## 코드 동기화 (근거)
+
+| 항목 | 내용 |
+|------|------|
+| 검증일 | 2026-04-18 |
+| Mapper 정본 | `hanahearing_backend/src/main/resources/mapper/franchiseprintauthority/FranchisePrintAuthorityMapper.xml` |
+| 추출 기준 | 위 파일의 `FROM` / `INSERT INTO` 에 등장하는 테이블명 |
+| 결과 | `franchise_print_authority` 단일 테이블 |
+
+**타 모듈 참고**: 동일 테이블은 `mapper/common/AuthValidatorMapper.xml` 의 `validateFranchisePrintAuthority` 에서 **조회 전용**(COUNT)으로도 사용된다. 상세·보안 분기는 [`guide.mdc`](guide.mdc).

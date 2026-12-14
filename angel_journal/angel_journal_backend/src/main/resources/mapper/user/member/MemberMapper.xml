@@ -1,0 +1,418 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.healingsam.angeljournal.user.member.mapper.MemberMapper">
+
+    <select id="selectByOid">
+        SELECT *
+        FROM member
+        WHERE oid = #{oid}
+    </select>
+
+    <select id="selectByMemberOidAndSchoolOid">
+        SELECT *
+        FROM member_school
+        WHERE member_oid = #{memberOid}
+          AND school_oid = #{schoolOid}
+    </select>
+
+    <select id="selectByLoginId">
+        SELECT *
+        FROM member
+        WHERE member_id = #{loginId}
+    </select>
+
+
+    <select id="checkBelong" resultType="boolean">
+        SELECT COUNT(*) > 0
+        FROM member_school
+        WHERE member_oid = #{memberOid}
+        AND school_oid = #{schoolOid}
+        AND approved_yn = 'Y'
+        <if test="schoolSub != null">
+            AND school_sub LIKE CONCAT('%', #{schoolSub}, '%')
+        </if>
+    </select>
+
+  <resultMap id="memberMap" type="com.healingsam.angeljournal.user.member.dto.res.MemberRes" autoMapping="true">
+        <id column="oid" property="oid"/>
+        <result column="bang_1004_member_oid" property="bang1004MemberOid"/>
+
+        <collection property="schoolList"
+            javaType="com.healingsam.angeljournal.user.member.dto.res.MemberRes$SchoolInfo"
+            columnPrefix="school_" autoMapping="true">
+            <id column="oid" property="oid"/>
+        </collection>
+    </resultMap>
+
+    <select id="selectMemberDetail" resultMap="memberMap">
+        SELECT m.oid,
+               m.bang_1004_member_oid,
+               m.oid,
+               m.member_id,
+               m.auth_level,
+               m.level,
+               m.admin_memo,
+               AES_DECRYPT(UNHEX(m.member_name),
+                           '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}') AS name,
+               AES_DECRYPT(UNHEX(m.tel),
+                           '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}') AS mobile_phone,
+               m.email,
+               ms.school_oid,
+               s.school_name                                                            AS school_name,
+               s.type                                                                   AS school_school_type,
+               s.business_num                                                           AS school_business_num,
+               ms.zip                                                                   AS school_zip,
+               ms.addr1                                                                 AS school_addr1,
+               ms.addr2                                                                 AS school_addr2,
+               ms.room_tel                                                              AS school_room_tel,
+               ms.admin_yn                                                              AS school_admin_yn,
+               ms.school_sub                                                            AS school_sub,
+               s.school_sub                                                             AS school_sub_origin,
+               ms.approved_yn                                                           AS school_approved_yn,
+               IF(ms.oid IS NOT NULL, 'N', NULL)                                        AS school_admin_waiting_yn
+        FROM member m
+                 LEFT JOIN member_school ms ON m.oid = ms.member_oid
+                 LEFT JOIN school s
+                           ON ms.school_oid = s.oid
+        WHERE m.oid = #{memberOid}
+          AND m.integrate_yn = 'Y'
+
+        UNION
+
+        SELECT m.oid,
+               m.bang_1004_member_oid,
+               m.oid,
+               m.member_id,
+               m.auth_level,
+               m.level,
+               m.admin_memo,
+               AES_DECRYPT(UNHEX(m.member_name),
+                           '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}') AS name,
+               AES_DECRYPT(UNHEX(m.tel),
+                           '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}') AS mobile_phone,
+               m.email,
+               msw.school_oid,
+               s.school_name                                                            AS school_name,
+               s.type                                                                   AS school_school_type,
+               s.business_num                                                           AS school_business_num,
+               msw.zip                                                                  AS school_zip,
+               msw.addr1                                                                AS school_addr1,
+               msw.addr2                                                                AS school_addr2,
+               msw.room_tel                                                             AS school_room_tel,
+               IF(msw.oid IS NOT NULL, 'N', NULL)                                       AS school_admin_yn,
+               msw.school_sub                                                           AS school_sub,
+               s.school_sub                                                             AS school_sub_origin,
+               IF(msw.oid IS NOT NULL, 'N', NULL)                                       AS school_approved_yn,
+               IF(msw.oid IS NOT NULL, 'Y', NULL)                                        AS school_admin_waiting_yn
+        FROM member m
+                 LEFT JOIN member_school_waiting msw ON m.oid = msw.member_oid
+                 LEFT JOIN school s ON s.oid = msw.school_oid
+        WHERE m.oid = #{memberOid}
+          AND m.integrate_yn = 'Y'
+    </select>
+
+    <!-- 작성자 정보 일괄 조회 (Q&A 목록 등 N+1 방지) — selectMemberDetail과 동일 조건, IN 절만 다름 -->
+    <select id="selectMemberDetailsByOids" resultMap="memberMap">
+        SELECT m.oid,
+               m.bang_1004_member_oid,
+               m.oid,
+               m.member_id,
+               m.auth_level,
+               m.level,
+               m.admin_memo,
+               AES_DECRYPT(UNHEX(m.member_name),
+                           '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}') AS name,
+               AES_DECRYPT(UNHEX(m.tel),
+                           '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}') AS mobile_phone,
+               m.email,
+               ms.school_oid,
+               s.school_name                                                            AS school_name,
+               s.type                                                                   AS school_school_type,
+               s.business_num                                                           AS school_business_num,
+               ms.zip                                                                   AS school_zip,
+               ms.addr1                                                                 AS school_addr1,
+               ms.addr2                                                                 AS school_addr2,
+               ms.room_tel                                                              AS school_room_tel,
+               ms.admin_yn                                                              AS school_admin_yn,
+               ms.school_sub                                                            AS school_sub,
+               s.school_sub                                                             AS school_sub_origin,
+               ms.approved_yn                                                           AS school_approved_yn,
+               IF(ms.oid IS NOT NULL, 'N', NULL)                                        AS school_admin_waiting_yn
+        FROM member m
+                 LEFT JOIN member_school ms ON m.oid = ms.member_oid
+                 LEFT JOIN school s
+                           ON ms.school_oid = s.oid
+        WHERE m.oid IN
+        <foreach collection="memberOids" item="oid" open="(" separator="," close=")">
+            #{oid}
+        </foreach>
+          AND m.integrate_yn = 'Y'
+
+        UNION
+
+        SELECT m.oid,
+               m.bang_1004_member_oid,
+               m.oid,
+               m.member_id,
+               m.auth_level,
+               m.level,
+               m.admin_memo,
+               AES_DECRYPT(UNHEX(m.member_name),
+                           '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}') AS name,
+               AES_DECRYPT(UNHEX(m.tel),
+                           '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}') AS mobile_phone,
+               m.email,
+               msw.school_oid,
+               s.school_name                                                            AS school_name,
+               s.type                                                                   AS school_school_type,
+               s.business_num                                                           AS school_business_num,
+               msw.zip                                                                  AS school_zip,
+               msw.addr1                                                                AS school_addr1,
+               msw.addr2                                                                AS school_addr2,
+               msw.room_tel                                                             AS school_room_tel,
+               IF(msw.oid IS NOT NULL, 'N', NULL)                                       AS school_admin_yn,
+               msw.school_sub                                                           AS school_sub,
+               s.school_sub                                                             AS school_sub_origin,
+               IF(msw.oid IS NOT NULL, 'N', NULL)                                       AS school_approved_yn,
+               IF(msw.oid IS NOT NULL, 'Y', NULL)                                        AS school_admin_waiting_yn
+        FROM member m
+                 LEFT JOIN member_school_waiting msw ON m.oid = msw.member_oid
+                 LEFT JOIN school s ON s.oid = msw.school_oid
+        WHERE m.oid IN
+        <foreach collection="memberOids" item="oid" open="(" separator="," close=")">
+            #{oid}
+        </foreach>
+          AND m.integrate_yn = 'Y'
+    </select>
+
+    <select id="selectMemberLoginLog">
+        SELECT
+        l.login_ip AS ip,
+        c3.code_value AS region,
+        l.login_dt AS date,
+        c2.code_value AS browser
+        FROM login_log l
+        JOIN member m ON m.member_id = l.member_id
+        LEFT JOIN commcode c1 ON c1.idx = l.country_code_oid
+        LEFT JOIN commcode c2 ON c2.idx = l.browser_code_oid
+        LEFT JOIN commcode c3 ON c3.idx = l.region_code_oid
+        WHERE l.login_result = '1'
+            AND m.oid = #{request.memberOid}
+        <if test='request.startDate != null'>
+            AND DATE(l.login_dt) >= DATE(#{request.startDate})
+        </if>
+        <if test='request.endDate != null'>
+            AND DATE(#{request.endDate}) >= DATE(l.login_dt)
+        </if>
+        ORDER BY l.login_dt DESC
+        <if test='page.limit != null'>
+            limit #{page.limit}
+        </if>
+        <if test='page.offset != null'>
+            offset #{page.offset}
+        </if>
+    </select>
+
+    <insert id="insertQuitFeedback">
+        INSERT INTO quit_feedback(bang_1004_member_oid, feedback, regist_dt, update_dt)
+        VALUES (#{bang1004MemberOid}, #{feedback}, NOW(), NOW())
+    </insert>
+
+    <update id="updateMember">
+        UPDATE member
+        SET member_name    = HEX(AES_ENCRYPT(#{memberName}, '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}')),
+            email          = #{email},
+            tel            = HEX(AES_ENCRYPT(#{tel}, '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}')),
+            member_pass    = #{memberPass},
+            member_pass_enc= #{memberPassEnc}
+        WHERE oid = #{oid}
+    </update>
+
+    <delete id="deleteByMemberOid">
+        DELETE
+        FROM member
+        WHERE oid = #{oid}
+    </delete>
+
+    <update id="updateAll">
+        UPDATE ilg1004.member
+        SET member_id            = #{memberId},
+            member_pass          = #{memberPass},
+            member_name          = HEX(AES_ENCRYPT(#{memberName},
+                                    '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}')),
+            school_oid           = #{schoolOid},
+            auth_level           = #{authLevel},
+            zip                  = #{zip},
+            addr1                = #{addr1},
+            addr2                = #{addr2},
+            email                = #{email},
+            tel                  = HEX(AES_ENCRYPT(#{tel},
+                                    '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}')),
+            regist_dt            = #{registDt},
+            approved_yn          = #{approvedYn},
+            member_pass_enc      = #{memberPassEnc},
+            bang_1004_member_oid = #{bang1004MemberOid},
+            integrate_yn         = #{integrateYn},
+            admin_yn             = #{adminYn},
+            dbsts                = #{dbsts}
+            <if test="privacyAgreeYn != null">
+                , privacy_agree_yn = #{privacyAgreeYn}
+            </if>
+        WHERE oid = #{oid}
+    </update>
+
+    <update id="updateAdminMemo">
+        UPDATE member
+        SET admin_memo = #{adminMemo},
+            update_dt  = NOW()
+        WHERE oid = #{oid}
+    </update>
+
+    <update id="updateMemberState">
+        UPDATE member
+        SET update_dt = NOW(),
+            dbsts     = #{state}
+        WHERE oid = #{oid}
+    </update>
+
+    <update id="updateUsingMenu">
+        UPDATE ilg1004.member
+        SET using_menu = #{usingMenu},
+            update_dt = NOW()
+        WHERE oid = #{oid}
+    </update>
+
+    <!-- 시스템 관리자 목록 조회 (전화번호 복호화 포함) -->
+    <select id="selectSystemAdmins" resultType="com.healingsam.angeljournal.user.domain.Member">
+        SELECT oid,
+               member_id,
+               member_name,
+               CONVERT(
+			    AES_DECRYPT(
+			        UNHEX(tel),
+			        '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+			    )
+			USING utf8mb4) AS tel,
+               email,
+               admin_yn,
+               school_oid
+        FROM member
+        WHERE admin_yn = 'Y'
+          AND tel IS NOT NULL
+          AND tel != ''
+        ORDER BY oid
+    </select>
+
+    <!-- 온라인 상태인 회원 목록 조회 -->
+    <select id="selectOnlineMembers" resultType="com.healingsam.angeljournal.user.domain.Member">
+        SELECT oid,
+               member_id,
+               member_name,
+               lastview_dt,
+               loginsts,
+               school_oid
+        FROM member
+        WHERE loginsts = 'Y'
+          AND lastview_dt >= DATE_SUB(NOW(), INTERVAL #{thresholdMinutes} MINUTE)
+        ORDER BY lastview_dt DESC
+    </select>
+
+    <!-- 하트비트용 회원 상태 업데이트 -->
+    <update id="updateMemberHeartbeat">
+        UPDATE member
+        SET lastview_dt = NOW(),
+            loginsts = 'Y',
+            update_dt = NOW()
+        WHERE oid = #{memberOid}
+    </update>
+
+    <!-- 로그아웃용 회원 상태 업데이트 -->
+    <update id="updateMemberLogout">
+        UPDATE member
+        SET logout_dt = NOW(),
+            loginsts = 'N',
+            using_menu = NULL,
+            update_dt = NOW()
+        WHERE oid = #{memberOid}
+    </update>
+
+    <!-- 오프라인 상태로 회원 상태 업데이트 -->
+    <update id="updateMemberOffline">
+        UPDATE member
+        SET loginsts = 'N',
+            using_menu = NULL,
+            update_dt = NOW()
+        WHERE oid = #{memberOid}
+    </update>
+
+    <!-- 비활성 사용자 목록 조회 (DB 기반) -->
+    <select id="selectInactiveMembers" resultType="com.healingsam.angeljournal.user.domain.Member">
+        SELECT oid,
+               member_id,
+               member_name,
+               lastview_dt,
+               loginsts,
+               using_menu
+        FROM member
+        WHERE loginsts = 'Y'
+          AND lastview_dt &lt; DATE_SUB(NOW(), INTERVAL #{thresholdMinutes} MINUTE)
+    </select>
+
+    <!-- 비활성 사용자들을 일괄 오프라인 처리 -->
+    <update id="updateInactiveMembersToOffline">
+        UPDATE member
+        SET loginsts = 'N',
+            using_menu = NULL,
+            update_dt = NOW()
+        WHERE loginsts = 'Y'
+          AND lastview_dt &lt; DATE_SUB(NOW(), INTERVAL #{thresholdMinutes} MINUTE)
+    </update>
+
+    <!-- 테스트용: 모든 사용자의 상태 조회 -->
+    <select id="selectAllMembersForDebug" resultType="com.healingsam.angeljournal.user.domain.Member">
+        SELECT oid,
+               member_id,
+               member_name,
+               lastview_dt,
+               loginsts,
+               using_menu,
+               approved_yn,
+               TIMESTAMPDIFF(MINUTE, lastview_dt, NOW()) as minutes_since_last_activity
+        FROM member
+        WHERE lastview_dt IS NOT NULL
+        ORDER BY lastview_dt DESC
+        LIMIT 10
+    </select>
+
+    <!--  메인페이지 출력 옵션 생성  -->
+    <insert id="insertMainExcelOption">
+        INSERT INTO main_excel_option(member_oid)
+        VALUES (#{memberOid})
+    </insert>
+
+    <!--  메인페이지 출력 옵션 조회  -->
+    <select id="selectMainExcelOption">
+        SELECT *
+        FROM main_excel_option
+        WHERE member_oid = #{memberOid}
+    </select>
+
+    <!--  메인페이지 출력 옵션 업데이트  -->
+    <insert id="updateMainExcelOption">
+        UPDATE main_excel_option
+        SET personnel = #{personnel},
+            entry_time_yn = #{entryTimeYn},
+            treater_yn = #{treaterYn},
+            worker_yn = #{workerYn},
+            approval_count = #{approvalCount},
+            approval_first = #{approvalFirst},
+            approval_second = #{approvalSecond},
+            approval_third = #{approvalThird},
+            update_dt = NOW()
+        WHERE member_oid = #{memberOid}
+    </insert>
+
+</mapper>

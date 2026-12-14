@@ -1,0 +1,110 @@
+.container {
+  width: 100%;
+  max-width: 1641px;
+  margin: 0 auto;
+  padding: 20px;
+  font-family: 'Pretendard', sans-serif;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.title {
+  font-size: 22px;
+  font-weight: 600;
+  margin-right: 10px;
+}
+
+.section {
+  margin-bottom: 30px;
+  border: 1px solid rgba(191, 191, 191, 1);
+  border-radius: 4px;
+  background-color: white;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  padding: 15px 20px;
+  border-bottom: 1px solid rgba(0, 119, 194, 1);
+}
+
+.sectionTitle {
+  font-size: 18px;
+  font-weight: 600;
+  color: rgba(34, 34, 34, 1);
+  margin-right: 10px;
+}
+
+.tableWrapper {
+  width: 100%;
+}
+
+.tableHeaderRow,
+.tableRow,
+.tableFooterRow {
+  display: flex;
+  border-bottom: 1px solid rgba(217, 217, 217, 1);
+}
+
+.tableHeaderCell {
+  padding: 12px 15px;
+  font-size: 15px;
+  font-weight: 500;
+  color: rgba(34, 34, 34, 1);
+  background-color: rgba(229, 241, 249, 1);
+  flex: 1;
+  text-align: left;
+}
+
+.tableCell {
+  padding: 12px 15px;
+  font-size: 15px;
+  color: rgba(34, 34, 34, 1);
+  flex: 1;
+  text-align: left;
+}
+
+.tableFooterRow {
+  background-color: rgba(229, 234, 249, 1);
+}
+
+.tableFooterCell {
+  padding: 12px 15px;
+  font-size: 15px;
+  font-weight: 600;
+  color: rgba(34, 34, 34, 1);
+  flex: 1;
+  text-align: left;
+}
+
+.buttonGroup {
+  display: flex;
+  justify-content: space-between;
+  padding: 20px;
+}
+
+.listButton {
+  padding: 10px 20px;
+  background-color: rgba(229, 241, 249, 1);
+  color: rgba(0, 119, 194, 1);
+  border: none;
+  border-radius: 4px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.cancelButton {
+  padding: 10px 20px;
+  background-color: rgba(232, 249, 247, 1);
+  color: rgba(34, 197, 173, 1);
+  border: 1px solid rgba(232, 249, 247, 1);
+  border-radius: 4px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}

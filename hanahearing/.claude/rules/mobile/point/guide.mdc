@@ -1,0 +1,225 @@
+---
+description: "모바일 포인트·기프트(point) — 잔액·이력·교환 도메인 모델·비즈니스 규칙·구현 상태"
+globs: "hanahearing_mobile/backend/**/point/**/*.java","hanahearing_mobile/backend/**/resources/mapper/point*.xml","hanahearing_mobile/backend/docs/**"
+alwaysApply: false
+---
+
+# 모바일 point — 포인트·기프트 (L1)
+
+근거 코드: `com.hanahearing_mobile.point.domain.*`  
+스키마 정본: [`hanahearing_mobile/backend/docs/mo-ema-erd.md`](../../../hanahearing_mobile/backend/docs/mo-ema-erd.md) §4 포인트·기프트  
+테이블 목록: [`tables.mdc`](tables.mdc)
+
+---
+
+## 1. 구현 상태 (2026-06)
+
+| 계층          | 상태       | 비고                                                   |
+| ------------- | ---------- | ------------------------------------------------------ |
+| `domain/`     | ✅ 6클래스 | POJO + 팩토리·검증 메서드                              |
+| `mapper/`     | ✅         | `PointMapper` + `point.xml`                            |
+| `service/`    | ✅         | `PointService` — 조회·적립·사용                        |
+| `controller/` | ✅         | `PointController` — `GET /api/point/my`                |
+| `dto/`        | ✅         | `GetMyPointResponse`                                   |
+| `event/`      | ✅         | `PointEarnCommand`, `PointUseCommand`                  |
+| `listener/`   | ✅         | `PointCommandListener` — `AFTER_COMMIT`                |
+| `exception/`  | ✅         | `PointExceptionCode` — `point.exception` (E050001~003) |
+
+**후속**: `GET /api/point/history`, 기프트 API·Mapper, EMA 발행처 연동.
+
+---
+
+## 2. 패키지·파일
+
+```
+com.hanahearing_mobile.point/
+├── domain/
+│   ├── PointBalance.java    → mo_point_balance
+│   ├── PointHistory.java    → mo_point_history
+│   ├── Gift.java            → mo_gift
+│   ├── GiftCoupon.java      → (테이블 DDL 미확정)
+│   ├── GiftCouponHistory.java
+│   └── GiftFile.java
+├── event/
+│   ├── PointEarnCommand.java
+│   └── PointUseCommand.java
+├── listener/
+│   └── PointCommandListener.java
+├── exception/               PointExceptionCode.java
+├── mapper/                  PointMapper.java
+├── service/                 PointService.java
+├── controller/              PointController.java
+└── dto/response/            GetMyPointResponse.java
+```
+
+---
+
+## 3. 데이터 모델 ↔ 테이블
+
+### 3.1 관계 (앱 코드 중심)
+
+```mermaid
+flowchart LR
+    mo_app_code --> mo_point_balance
+    mo_app_code --> mo_point_history
+    mo_gift
+    mo_point_history -.->|gift_coupon_id FK 미정의| GiftCoupon
+```
+
+- **집계 단위**: `mo_app_code` (고객 1명당 앱 코드; `customer_id`는 `mo_app_code` 경유).
+- **잔액 정본**: `mo_point_balance.balance` — 앱 코드당 **1행** (`app_code_id` UK).
+- **이력**: 모든 증감은 `mo_point_history`에 append. `before_balance` / `after_balance` / `changed_amount`로 감사 추적.
+- **기프트 카탈로그**: `mo_gift` — 전역 마스터(FK 없음). `code` UK.
+- **발급 쿠폰**: `GiftCoupon` Java 모델만 존재. `mo_point_history.gift_coupon_id` 컬럼은 있으나 **FK·쿠폰 테이블 DDL 미제공** — 마이그레이션 확정 후 맞춘다.
+
+### 3.2 클래스 요약
+
+| 클래스         | 테이블                        | 핵심 필드·메서드                                                        |
+| -------------- | ----------------------------- | ----------------------------------------------------------------------- |
+| `PointBalance` | `mo_point_balance`            | `balance`, `canDeduct`, `balanceAfterAddition`, `balanceAfterDeduction` |
+| `PointHistory` | `mo_point_history`            | `purpose`, `detail`, `forEarn`, `forRedeem`, `isEarn`, `isRedeem`       |
+| `Gift`         | `mo_gift`                     | `code`, `price`, `isRedeemableWith`                                     |
+| `GiftCoupon`   | `mo_gift_coupon` (DDL 미제공) | `code`, `usedAt`, `expiredAt`, `isUsed`, `isAvailableAt`                |
+
+---
+
+## 4. 비즈니스 규칙 (도메인 코드 기준)
+
+### 4.1 적립 (`PointHistory.forEarn`)
+
+- `earnAmount > 0` 필수.
+- `afterBalance = beforeBalance + earnAmount`, `changedAmount = +earnAmount`.
+- `giftCouponId` 없음.
+
+### 4.2 기프트 교환 (`PointHistory.forRedeem`)
+
+- `redeemAmount > 0`, `beforeBalance >= redeemAmount`.
+- `afterBalance = beforeBalance - redeemAmount`, `changedAmount = -redeemAmount`.
+- `giftCouponId` 설정 (발급된 쿠폰과 이력 연결).
+
+### 4.3 잔액 (`PointBalance`)
+
+- 차감 전 `canDeduct(amount)` 또는 `balanceAfterDeduction`으로 부족 시 `IllegalArgumentException`.
+- **도메인 객체는 DB를 갱신하지 않음** — 잔액 반영·이력 INSERT는 Service + Mapper 트랜잭션에서 수행.
+
+### 4.4 기프트 교환 가능 여부 (`Gift.isRedeemableWith`)
+
+- `price > 0` 이고 `pointBalance >= price`.
+
+### 4.5 서비스 레이어에서 보장할 것
+
+| 규칙      | 상태 | 설명                                                                                                                                                                                                                 |
+| --------- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 트랜잭션  | ✅   | `earn`/`use`: 잔액 갱신 + `mo_point_history` INSERT를 한 트랜잭션                                                                                                                                                    |
+| 동시성    | ✅   | `selectBalanceForUpdate` (`FOR UPDATE`)                                                                                                                                                                              |
+| 최초 잔액 | ✅   | `mo_point_balance` 없으면 0으로 INSERT 후 처리 (`lockOrCreateBalance`)                                                                                                                                               |
+| 멱등      | ❌   | 동일 교환 요청 중복 방지 키는 API 설계 시 추가                                                                                                                                                                       |
+| `purpose` | —    | 사유 코드 문자열 — enum·코드표 **미정** (적립: EMA 완료 등, 차감: `GIFT_REDEEM` 등 후보)                                                                                                                             |
+| 예외      | ✅   | `CommonException` + `PointExceptionCode` / `CommonExceptionCode` — [`GlobalExceptionHandler`](../../../hanahearing_mobile/backend/src/main/java/com/hanahearing_mobile/common/exception/GlobalExceptionHandler.java) |
+
+**예외 구조** — 정본 [`../core/exception-guide.mdc`](../core/exception-guide.mdc)
+
+| 구분      | 위치                                         | 역할                                                                 |
+| --------- | -------------------------------------------- | -------------------------------------------------------------------- |
+| interface | `common.exception.enums.ExceptionCode`       | 부모 interface — 도메인 enum은 `{domain}.exception`에서 `implements` |
+| 공통      | `common.exception.enums.CommonExceptionCode` | E000xxx 인프라·DB 오류                                               |
+| 도메인    | `point.exception.PointExceptionCode`         | E050001~003                                                          |
+| 검증      | `common.exception.failure.FieldViolation`    | `CommonException.of(code, FieldViolation)`                           |
+
+**`PointService` throw 패턴**
+
+| 상황       | 코드                                                                             |
+| ---------- | -------------------------------------------------------------------------------- |
+| amount ≤ 0 | `CommonException.of(PointExceptionCode.INVALID_AMOUNT, FieldViolation...)`       |
+| 잔액 부족  | `CommonException.of(PointExceptionCode.INSUFFICIENT_BALANCE, FieldViolation...)` |
+| DB 실패    | `new CommonException(CommonExceptionCode.INTERNAL_SERVER_ERROR)`                 |
+
+미인증(토큰 없음·invalid)은 컨트롤러·서비스가 아닌 Spring Security — [`../core/auth.mdc`](../core/auth.mdc).
+
+**`PointExceptionCode`**
+
+| 코드    | enum                     | FieldViolation / 비고                                          |
+| ------- | ------------------------ | -------------------------------------------------------------- |
+| E050001 | `INVALID_AMOUNT`         | `invalidFormat("amount", …)`                                   |
+| E050002 | `INSUFFICIENT_BALANCE`   | `insufficientBalance(필요, 보유)`                              |
+| E050003 | `INVALID_AUTHENTICATION` | 예약 — 미인증은 EntryPoint `CommonExceptionCode.INVALID_TOKEN` |
+
+---
+
+## 5. API
+
+인증은 앱 코드 JWT 가정. 응답은 **DTO 직접 반환** (래퍼 없음).
+
+| 메서드 | 경로                        | 요약                           | 상태 |
+| ------ | --------------------------- | ------------------------------ | ---- |
+| GET    | `/api/point/my`             | 내 포인트 조회 (`balance`)     | ✅   |
+| GET    | `/api/point/history`        | 이력 목록 (페이지네이션 TBD)   | 예정 |
+| GET    | `/api/gift`                 | 교환 가능 기프트 카탈로그      | 예정 |
+| POST   | `/api/gift/{giftId}/redeem` | 포인트 차감 + 쿠폰 발급 + 이력 | 예정 |
+
+`GET /api/point/my` 응답 예:
+
+```json
+{ "balance": 1200 }
+```
+
+인증 Principal은 `@AuthenticationPrincipal MobileAppPrincipal` — JWT 필터가 SecurityContext에 주입. 미인증은 컨트롤러 진입 전 `AuthenticationEntryPoint` (`E000012`) — [`../core/auth.mdc`](../core/auth.mdc).
+
+---
+
+## 6. 이벤트 기반 적립·사용
+
+타 모듈(EMA 등)은 `PointService`를 직접 호출하지 않고 **명령 이벤트 발행** → `PointCommandListener` → `PointService.earn()` / `use()`.
+
+```mermaid
+sequenceDiagram
+    participant Ext as 타도메인
+    participant Pub as EventPublisher
+    participant Lst as PointCommandListener
+    participant Svc as PointService
+
+    Ext->>Pub: publish PointEarnCommand
+    Note over Ext: 트랜잭션 commit
+    Pub->>Lst: AFTER_COMMIT onEarn
+    Lst->>Svc: earn
+```
+
+| 이벤트             | 필드                                             | 처리                           |
+| ------------------ | ------------------------------------------------ | ------------------------------ |
+| `PointEarnCommand` | appCodeId, amount, purpose, detail               | 잠금 → 잔액 증가 → 이력 INSERT |
+| `PointUseCommand`  | appCodeId, amount, purpose, detail, giftCouponId | 잠금 → 잔액 차감 → 이력 INSERT |
+
+발행 예 (EMA 완료 트랜잭션 내):
+
+```java
+eventPublisher.publishEvent(new PointEarnCommand(
+    appCodeId, earnPoints, "EMA_COMPLETE", "emaId=" + emaId));
+```
+
+---
+
+## 7. Mapper (`point.xml`)
+
+- 경로: `resources/mapper/point.xml`
+- namespace: `com.hanahearing_mobile.point.mapper.PointMapper`
+- 구현된 query id: `selectBalanceByAppCodeId`, `selectBalanceForUpdate`, `insertBalance`, `updateBalance`, `insertHistory`
+- 후속(미구현): `selectGiftList`, `selectGiftById` 등 기프트 카탈로그
+- 테이블·컬럼명은 ERD snake_case, Java는 camelCase (MyBatis `mapUnderscoreToCamelCase`)
+
+---
+
+## 8. 미결정·주의
+
+| 항목                | 내용                                                                           |
+| ------------------- | ------------------------------------------------------------------------------ |
+| `mo_gift_coupon`    | DDL 없음. `GiftCoupon`은 `usedAt`/`expiredAt` 기반 — `status` 필드 없음        |
+| `gift_coupon_id` FK | ERD상 FK 미정의 — 이력만 nullable FK로 둘지, 나중에 제약 추가할지 결정 필요    |
+| EMA 연동            | EMA 완료 시 `PointEarnCommand` **이벤트 발행** (`PointService` 직접 호출 금지) |
+| 메인 백엔드 예치금  | `deposit`/`account`와 **무관** — 모바일 앱 전용 포인트                         |
+
+---
+
+## 9. 관련 링크
+
+- 모바일 공통: [`../core/guide.mdc`](../core/guide.mdc)
+- 프로젝트 척추: [`hanahearing_mobile/CLAUDE.md`](../../../hanahearing_mobile/CLAUDE.md)

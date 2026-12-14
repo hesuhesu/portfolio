@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.material.purchase.mapper.PurchaseHistoryMapper">
+    <insert id="insertPurchaseHistory" useGeneratedKeys="true" keyProperty="historyId">
+        INSERT INTO purchase_request_history (
+                                              purchase_request_id,
+                                              change_date,
+                                              changer,
+                                              status,
+                                              comment,
+                                              changer_uid
+        )
+        VALUES (#{purchaseRequestId},
+                #{changeDate},
+                #{changer},
+                #{status},
+                #{comment},
+                #{changerUid})
+    </insert>
+
+    <insert id="insertBatchPurchaseHistory">
+        INSERT INTO purchase_request_history (
+        purchase_request_id,
+        change_date,
+        changer,
+        status,
+        comment,
+        changer_uid
+        )
+        VALUES
+        <foreach collection="purchaseRequestList" item="p" separator=",">
+            (
+            #{p.purchaseRequestId},
+            #{p.changeDate},
+            #{p.changer},
+            #{p.status},
+            #{p.comment},
+            #{p.changerUid}
+            )
+        </foreach>
+    </insert>
+</mapper>

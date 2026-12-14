@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper
+    namespace="com.healingsam.angeljournal.user.health.room.pass.mapper.HealthRoomPassMapper">
+
+    <resultMap id="baseMap" type="com.healingsam.angeljournal.user.domain.HealthRoomPass">
+        <result property="className" column="class"/>
+    </resultMap>
+
+    <select id="selectByOid" resultMap="baseMap">
+        SELECT *
+        FROM health_room_pass
+        WHERE oid = #{oid}
+    </select>
+
+    <select id="selectByDiaryLogOid" resultMap="baseMap">
+        SELECT *
+        FROM health_room_pass
+        WHERE diary_log_oid = #{diaryLogOid}
+    </select>
+
+    <insert id="insertHealthRoomPass" useGeneratedKeys="true" keyProperty="oid">
+        INSERT INTO ilg1004.health_room_pass (diary_log_oid,
+                                              grade,
+                                              class,
+                                              name,
+                                              symptom,
+                                              treatment,
+                                              using_month,
+                                              using_day,
+                                              using_start_time,
+                                              using_end_time,
+                                              teacher_name,
+                                              regist_dt,
+                                              update_dt)
+        VALUES (#{diaryLogOid},
+                #{grade},
+                #{className},
+                #{name},
+                #{symptom},
+                #{treatment},
+                #{usingMonth},
+                #{usingDay},
+                #{usingStartTime},
+                #{usingEndTime},
+                #{teacherName},
+                NOW(),
+                NOW())
+    </insert>
+
+    <update id="updateHealthRoomPass">
+        UPDATE ilg1004.health_room_pass
+        SET grade            = #{grade},
+            `class`          = #{className},
+            name             = #{name},
+            symptom          = #{symptom},
+            treatment        = #{treatment},
+            using_month      = #{usingMonth},
+            using_day        = #{usingDay},
+            using_start_time = #{usingStartTime},
+            using_end_time   = #{usingEndTime},
+            update_dt        = NOW()
+        WHERE oid = #{oid}
+    </update>
+
+</mapper>

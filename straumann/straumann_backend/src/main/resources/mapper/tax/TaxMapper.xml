@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.straumann.tax.mapper.TaxMapper">
+    <insert id="insertTax">
+        INSERT INTO tax(
+                        code,
+                        invoice_date,
+                        doc_amount,
+                        base_amount,
+                        tax_amount,
+                        identify_key,
+                        invoice_no,
+                        crcy
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.code},
+                #{item.invoiceDate},
+                #{item.docAmount},
+                #{item.baseAmount},
+                #{item.taxAmount},
+                #{item.identifyKey},
+                #{item.invoiceNo},
+                #{item.crcy}
+            )
+        </foreach>
+    </insert>
+
+    <select id="countTaxWithCodeAndYear" resultType="long">
+        SELECT COUNT(*)
+        FROM tax t
+        <if test="user.role == 2">
+            JOIN vendor v ON v.code = t.code AND v.manager_id = #{user.uid}
+        </if>
+        <if test="user.role == 4">
+            JOIN vendor v ON v.code = t.code
+                AND (
+                    v.manager_id = #{user.uid}
+                    OR v.manager_id IN (
+                        SELECT m.member_sgrp
+                        FROM sales_team_member m
+                        INNER JOIN sales_team t ON t.team_code = m.team_code
+                        WHERE t.leader_sgrp = #{user.uid}
+                    )
+                )
+        </if>
+
+        WHERE 1=1
+        <if test="req.code != null and req.code != ''">
+            AND t.code = #{req.code}
+        </if>
+        AND t.invoice_date >= CONCAT(#{req.year}, '-01-01')
+        AND t.invoice_date &lt;  CONCAT(#{req.year} + 1, '-01-01')
+    </select>
+
+    <select id="selectTaxWithCodeAndYear">
+        SELECT
+            t.id AS id,
+            t.code AS code,
+            t.invoice_date AS invoiceDate,
+            t.doc_amount  AS docAmount,
+            t.base_amount AS baseAmount,
+            t.tax_amount AS taxAmount,
+            t.created_at AS createdAt,
+            t.identify_key AS identifyKey
+        FROM tax t
+        <if test="user.role == 2">
+            JOIN vendor v ON v.code = t.code AND v.manager_id = #{user.uid}
+        </if>
+        <if test="user.role == 4">
+            JOIN vendor v ON v.code = t.code
+                AND (
+                    v.manager_id = #{user.uid}
+                    OR v.manager_id IN (
+                        SELECT m.member_sgrp
+                        FROM sales_team_member m
+                        INNER JOIN sales_team t ON t.team_code = m.team_code
+                        WHERE t.leader_sgrp = #{user.uid}
+                    )
+                )
+        </if>
+        WHERE 1=1
+        <if test="req.code != null and req.code != ''">
+            AND t.code = #{req.code}
+        </if>
+        AND t.invoice_date >= CONCAT(#{req.year}, '-01-01')
+        AND t.invoice_date &lt;  CONCAT(#{req.year} + 1, '-01-01')
+        ORDER BY t.invoice_date DESC
+        LIMIT #{req.limit} OFFSET #{req.offset}
+    </select>
+
+    <delete id="deleteTax">
+        DELETE FROM tax
+        WHERE id = #{req.id}
+    </delete>
+
+    <delete id="deleteTaxPerIdentifyKey">
+        DELETE FROM tax
+        WHERE identify_key = #{req.identifyKey}
+    </delete>
+
+</mapper>

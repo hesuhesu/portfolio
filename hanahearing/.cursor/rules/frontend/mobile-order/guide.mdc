@@ -1,0 +1,80 @@
+---
+description: mobile-order — 모바일 레이아웃 주문관리·주문조회(mobile/order/*)·api/order 재사용·가맹(franchiseIdAtom) vs 본부(useFranchiseIdForFilter)
+globs: "hanahearing_frontend/src/page/mobile-order/**/*.tsx","hanahearing_frontend/src/page/mobile-order/**/*.ts","hanahearing_frontend/src/api/order/**/*.ts"
+alwaysApply: false
+---
+
+# mobile-order — 프론트엔드 가이드
+
+**라우트**: [`RouterConfig.tsx`](../../../../hanahearing_frontend/src/router/RouterConfig.tsx) — `MobileLayout` 하위 `mobile/order/*` → [`page/mobile-order/MobileOrder.tsx`](../../../../hanahearing_frontend/src/page/mobile-order/MobileOrder.tsx).  
+**접근 제어**: [`routeAccess/index.ts`](../../../../hanahearing_frontend/src/common/utils/routeAccess/index.ts) — `getMobileDefaultHomePathForRole`·`isMobilePrivatePathAllowed` 에서 주문 전용 계정(`isOrderOnlyFranchiseAccount`)·`role === '1'` 이 `mobile/order` 와 `mobile/customer`(전용 시) 위주.
+
+**정본 교차**:
+
+- HTTP·백엔드 엔드포인트 근거는 **[`backend/orders/guide.mdc`](../../backend/orders/guide.mdc)** — 프론트는 `api/orders` 를 [`orderManagementController.ts`](../../../../hanahearing_frontend/src/api/order/orderManagementController.ts) 로 호출한다.
+- 데스크톱 동일 도메인: **[`frontend/order/guide.mdc`](../order/guide.mdc)** — 동일 API 모듈·`page/order/interface/*` 타입을 공유한다. 등록·PG·상품 분기 변경 시 **`src/page/order/interface`** 와 모바일 `interface/*.ts` 정합을 함께 본다.
+
+---
+
+## 1. `MobileOrder` 라우트 표
+
+`<Routes>` 베이스는 부모 경로 `.../mobile/order` + 아래 `path` (선행 `/` 상대).
+
+| 상대 path                            | 컴포넌트                                                                                                                                  | 용도                                              |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `management`                         | [`management/Management.tsx`](../../../../hanahearing_frontend/src/page/mobile-order/management/Management.tsx)                           | 가맹 **주문관리** 목록                            |
+| `management/detail/:franchiseId/:id` | [`management_detail/ManagementDetail.tsx`](../../../../hanahearing_frontend/src/page/mobile-order/management_detail/ManagementDetail.tsx) | 주문관리 상세 (`franchiseId`·`ordersId`는 Base64) |
+| `search`                             | [`search/Search.tsx`](../../../../hanahearing_frontend/src/page/mobile-order/search/Search.tsx)                                           | 본부 스타일 **주문 조회**                         |
+| `detail/search/:franchiseId/:id`     | [`detail_search/DetailSearch.tsx`](../../../../hanahearing_frontend/src/page/mobile-order/detail_search/DetailSearch.tsx)                 | 조회 플로우 상세                                  |
+| `*`                                  | `<Navigate … not_found />`                                                                                                                | 미매칭                                            |
+
+**등록 화면**: [`management/features/OrderList.tsx`](../../../../hanahearing_frontend/src/page/mobile-order/management/features/OrderList.tsx) 에 `goToNavigation('mobile/order/register')` 와 「주문 등록」 버튼 로직이 **주석 처리**되어 있고, `MobileOrder.tsx` 에 **`/register` 라우트가 없음** — 활성화 시 라우트·화면 추가 필요.
+
+---
+
+## 2. 목록·필터 — 가맹 vs 조회
+
+| 화면                      | 가맹 ID 소스                                                                                                                                                                                                                      | 목록 API 훅                                                                                                                                                 | `enabled` 조건               |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| **주문관리** `management` | [`franchiseIdAtom`](../../../../hanahearing_frontend/src/common/state/index.ts) (`Management.tsx`)                                                                                                                                | [`management/hooks/useGetOrdersFranchiseIdList.ts`](../../../../hanahearing_frontend/src/page/mobile-order/management/hooks/useGetOrdersFranchiseIdList.ts) | `data?.franchiseId !== null` |
+| **주문 조회** `search`    | [`useFranchiseIdForFilter`](../../../../hanahearing_frontend/src/common/hooks/useFranchiseIdForFilter.ts) + [`useGetFranchise`](../../../../hanahearing_frontend/src/page/franchise/main/hooks/useGetFranchise.ts) (`Search.tsx`) | [`search/hooks/useGetOrdersFranchiseIdList.ts`](../../../../hanahearing_frontend/src/page/mobile-order/search/hooks/useGetOrdersFranchiseIdList.ts)         | `!!data?.franchiseId`        |
+
+공통 API: `getOrdersFranchiseIdListApi` → `GET api/orders/{franchiseId}/list`. 쿼리 폼 기본값은 [`interface/management.ts`](../../../../hanahearing_frontend/src/page/mobile-order/interface/management.ts) 의 `defaultGetOrdersFranchiseIdListApiForm`.
+
+---
+
+## 3. 상세·문서·처리
+
+| 용도                        | 훅                                                                                                                    | API 래퍼 (`orderManagementController.ts`)                                                                               |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| 상세 단건                   | `useGetOrdersFranchiseIdOrdersId` (management_detail / detail_search 각각)                                            | `getOrdersFranchiseIdOrdersIdApi` → `GET api/orders/{franchiseId}/{ordersId}`                                           |
+| 라인별 서류                 | `useGetOrdersFranchiseIdOrdersIdOrdersItemIdDocument`                                                                 | `getOrdersFranchiseIdOrdersIdOrdersItemIdDocumentApi` → `GET .../{ordersItemId}/document`                               |
+| 조회 목록에서 「주문 처리」 | [`usePostOrdersIdCheck`](../../../../hanahearing_frontend/src/page/mobile-order/search/hooks/usePostOrdersIdCheck.ts) | `postOrdersIdCheckApi` → `POST api/orders/{ordersId}/check` — 성공 시 `invalidateQueries(['getOrdersFranchiseIdList'])` |
+
+`BasicInfo`·`OrderHistory`·`PaymentInfo`는 관리/조회 상세 양쪽에 이름이 같고, **뒤로가기**: 관리 상세는 `mobile/order/management`, 조회 상세는 `goToNavigation(-1)` ([`detail_search/.../PaymentInfo.tsx`](../../../../hanahearing_frontend/src/page/mobile-order/detail_search/features/PaymentInfo.tsx)).
+
+---
+
+## 4. 결제·모달 (`mod/`)
+
+- [`hooks/usePostOrderDepositPayment.ts`](../../../../hanahearing_frontend/src/page/mobile-order/hooks/usePostOrderDepositPayment.ts) → `postOrderDepositPaymentApi` → `POST api/orders/{franchiseId}/{ordersId}/deposit-payment`.
+- [`mod/hooks/useDepositPayment.ts`](../../../../hanahearing_frontend/src/page/mobile-order/mod/hooks/useDepositPayment.ts) — 예치금 잔액·직영 `franchiseCode === 'HH'` 예외·`localStorage` `order_ordersId` 등; 스크립트 로더·정리는 `usePaymentScriptLoader`·`usePaymentCleanup`.
+- 주문 초안·성공 플로우 유틸: [`utils/orderDraftStorage.ts`](../../../../hanahearing_frontend/src/page/mobile-order/utils/orderDraftStorage.ts).
+
+등록용 모달·[`INIStdPayForm.tsx`](../../../../hanahearing_frontend/src/page/mobile-order/mod/INIStdPayForm.tsx) 등은 **라우트가 주석/미구현**인 등록 플로우와 연결될 수 있으므로, 동작 변경 시 상단 「등록 화면」 참고.
+
+---
+
+## 5. 내비·테스트·퍼블
+
+- 모바일 헤더 햄버거: [`mobile/Header.tsx`](../../../../hanahearing_frontend/src/common/layout/mobile/Header.tsx) — 「주문 관리」→ `mobile/order/management`.
+- 로그인 후 분기: [`usePostAuthLogin.ts`](../../../../hanahearing_frontend/src/page/login/main/hooks/usePostAuthLogin.ts) — 특정 조건에서 `mobile/order/search`.
+- 레이아웃 샘플(퍼블): `src/publishing/mobile/OrdersManagePublishMobile.jsx`, `OrdersDetailsPublishMobile.jsx` — 운영 라우트와 별개.
+
+---
+
+## 6. 관련 규칙
+
+- 가맹 ID: [`frontend/core/franchise-id-flow.mdc`](../core/franchise-id-flow.mdc)
+- 백엔드 주문 도메인: [`backend/orders/guide.mdc`](../../backend/orders/guide.mdc)
+- 예치금·계정 도메인(교차): [`backend/account/guide.mdc`](../../backend/account/guide.mdc)

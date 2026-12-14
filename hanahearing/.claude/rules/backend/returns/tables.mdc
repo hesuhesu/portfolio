@@ -1,0 +1,34 @@
+---
+description: "반품 모듈에서 참조하는 DB 테이블 목록"
+globs: "hanahearing_backend/**/returns/**/*.java","hanahearing_backend/**/resources/mapper/returns/**/*.xml"
+alwaysApply: false
+---
+
+# 반품 — 테이블 참조
+
+본 모듈의 Mapper XML에서 참조하는 DB 테이블 목록입니다. (모듈 내 영향 범위 파악용)
+
+## 테이블 목록
+
+| 테이블명 | 참조 위치 | 용도(한 줄) |
+|----------|-----------|-------------|
+| returns | ReturnsMapper.xml (insertReturns, getReturnsDetail, updateReturnsStatus 등) | 반품 마스터·상태·판매 연결 |
+| returns_item | ReturnsMapper.xml (insertReturnsItem, getReturnsDetail, getReturns 등) | 반품 품목·재고 연결 |
+| user | ReturnsMapper.xml (getReturnsDetail, getReturns) | 담당자·처리자명 |
+| sale | ReturnsMapper.xml (getReturnsDetail, getReturnsFragment) | 반품 대상 판매·고객 연결 |
+| franchise | ReturnsMapper.xml (getReturnsDetail, getReturnsFragment) | 가맹점명 |
+| inventory | ReturnsMapper.xml (getReturnsDetail, getReturnsInventory 등) | 반품 재고·시리얼·주문품목 |
+| orders_item | ReturnsMapper.xml (getReturnsDetail, getReturnsFragment 등) | 단가·로열티·수량 |
+| orders | ReturnsMapper.xml (getReturnsDetail, getReturnsInventory 등) | 주문 ID |
+| customer | ReturnsMapper.xml (getReturnsFragment) | 반품 고객명 검색 |
+| product | ReturnsMapper.xml (getReturnsFragment) | 반품 품목명·보청기 필터 |
+
+### Mapper·SQL 검증 근거
+
+- **등록** — `insertReturns`: `INSERT INTO returns`; `insertReturnsItem`: `INSERT INTO returns_item`.
+- **상세** — `getReturnsDetail`: `returns` → `user`(담당/처리), `sale`, `franchise`, `returns_item`, `inventory`, `orders_item`, `orders`.
+- **목록/카운트** — `getReturns` / `getReturnsCount` + `getReturnsFragment`: `returns` → `user`, `sale`, `customer`, `returns_item`, `inventory`, `orders_item`, `product`, `franchise`; 키워드·보청기 필터는 서브쿼리로 `returns_item`·`inventory`·`orders_item`·`product` 재참조.
+- **상태** — `updateReturnsStatus`: `UPDATE returns` only.
+- **재고 단건(등록 UI)** — `getReturnsInventory`: `inventory` → `orders_item`, `orders`.
+- **은행 조회코드** — `updateReturnsBankTransferInquiryCode`: `UPDATE returns`; **Java 호출부 없음**(미연결).
+- **활성 반품 조회** — `findActiveReturnsByOrdersItemId`: `returns` JOIN `returns_item` JOIN `inventory` (`orders_item_id` 매칭, 취소·거절 제외).

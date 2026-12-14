@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ctl.ocr.mapper.InvoiceOcrMapper">
+
+    <sql id="invoiceOcrHeaderColumns">
+        id,
+        invoice_no AS invoiceNo,
+        invoice_total AS invoiceTotal,
+        exporter,
+        consignee,
+        shipping_documents_id AS shippingDocumentsId
+    </sql>
+
+    <select id="findHeaderByInvoiceNo" resultType="com.ctl.common.entity.InvoiceOcr">
+        SELECT
+        <include refid="invoiceOcrHeaderColumns"/>
+        FROM invoice_ocr
+        WHERE invoice_no = #{invoiceNo}
+        ORDER BY id DESC
+        LIMIT 1
+    </select>
+
+    <insert id="insertInvoiceOcr" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO invoice_ocr (
+            invoice_no,
+            invoice_total,
+            exporter,
+            consignee,
+            shipping_documents_id
+        ) VALUES (
+            #{invoiceNo},
+            #{invoiceTotal},
+            #{exporter},
+            #{consignee},
+            #{shippingDocumentsId}
+        )
+    </insert>
+
+    <update id="updateInvoiceOcrHeader">
+        UPDATE invoice_ocr
+        SET
+            invoice_no = #{invoiceNo},
+            invoice_total = #{invoiceTotal},
+            exporter = #{exporter},
+            consignee = #{consignee},
+            shipping_documents_id = #{shippingDocumentsId}
+        WHERE id = #{id}
+    </update>
+</mapper>

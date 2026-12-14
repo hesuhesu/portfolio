@@ -1,0 +1,114 @@
+---
+description: "account 패키지 — 예치금·후입금 비즈니스 로직 요약 (코드 근거)"
+globs: "hanahearing_backend/**/account/**/*.java","hanahearing_backend/**/resources/mapper/account/**/*.xml"
+alwaysApply: false
+---
+
+# account — 비즈니스 로직 가이드
+
+**근거 코드**: `com.hanahearing.account.deposit.*`, `com.hanahearing.account.postpaid.*`  
+**테이블 정본**: 동일 폴더 [`tables.mdc`](tables.mdc)
+
+패키지는 **예치금(Deposit)** 과 **후입금·본사 청구(Postpaid / hq_invoice 연동)** 로 나뉜다. 외부 연동은 **신한 예치금 환불(`BankService`)**, **본사 청구(`HqInvoiceMapper`)**, **주문(`OrdersMapper`)** 이 핵심이다.
+
+---
+
+## 1. 예치금 — API 표면 (`DepositController`)
+
+| 메서드 | 경로 | 요약 |
+|--------|------|------|
+| POST | `/api/deposit/spend` | 예치금 사용 (`spendDeposit`) |
+| GET | `/api/deposit/` | 입출금 내역 필터·페이징 (`findDepositHistoryFiltered`) |
+| POST | `/api/deposit/balance` | 잔액 조회 (`getDepositBalance`) |
+| GET | `/api/deposit/{depositId}` | 단건 상세 (`getDepositDetail`) — **참조 원장에 따라 주문/후입금 청구 상세 분기** |
+| POST | `/api/deposit/remarks` | 비고 수정 (`updateDepositRemarks`) |
+| GET | `/api/deposit/excel-download` | 엑셀 (인쇄 권한 `@PreAuthorize`) |
+| POST | `/api/deposit/refund` | 관리자 예치금 환불(신한) — `refundDeposit` → `refundDepositBanking` 2단 |
+
+---
+
+## 2. 예치금 — 핵심 서비스 로직 (`DepositService`)
+
+### 2.1 사용 `spendDeposit(DepositSpendRequest)`
+
+1. `findDepositBalance(franchiseId)` 로 현재 잔액 조회.
+2. 잔액 부족 시 `INSUFFICIENT_BALANCE`.
+3. `upsertDepositBalance` 로 차감 후 잔액 반영.
+4. `insertDepositTransaction` — 거래 유형·`ref_table_name` / `ref_table_pk`(복수 시 콤마 연결)·`balance` 스냅샷 저장.
+
+### 2.2 반품 환불 입금 `addRefundDeposit`
+
+- 유형 **`REFUND`**, `ref_table_name = "returns"`, 금액만큼 잔액 증가 + 거래 행 삽입. (다른 모듈에서 호출되는 형태)
+
+### 2.3 잔액 조회 `getDepositBalance`
+
+- 잔액 null 이면 가맹점 존재 시 **`deposit_balance` 초기 0** upsert 후 0 반환.
+
+### 2.4 상세 `getDepositDetail(depositTransactionId)`
+
+- `ref_table_name` 기준 분기:
+  - **`orders`**: `OrdersMapper` 로 주문·라인 아이템 → 상세 리스트(주문결제).
+  - **`postpaid`**: `ref_table_pk`를 **청구서 ID 목록**으로 파싱 → `hqInvoiceMapper.selectInvoicesByIds` → 후입금결제 표시용 상세.
+  - 그 외: `NO_REF_TABLE`.
+
+### 2.5 관리자 환불 `refundDeposit` + `refundDepositBanking`
+
+- 유형 **`CANCEL_DEPOSIT`**, 잔액·거래 행 먼저 반영 후 은행 이체 요청 객체 반환.
+- 이체 실패 시 **`increaseDepositBalance` + `deleteDepositTransaction`** 으로 롤백 시도; 실패 시 별도 예외 코드.
+
+---
+
+## 3. 후입금 — API 표면 (`PostpaidController`)
+
+| 메서드 | 경로 | 요약 |
+|--------|------|------|
+| GET | `/api/postpaid/amount/{franchiseId}` | 가맹점 미수금 합계 (`hq_invoice` 기반 Mapper) |
+| GET | `/api/postpaid/{franchiseId}` | 후입금(청구) 목록 검색 |
+| GET | `/api/postpaid/postpaid/{hqInvoiceId}` | 청구 상세 — **본문은 `HqInvoiceService.getHqInvoiceDetail`** (account 밖) |
+| POST | `/api/postpaid/payOffPostPaid` | **예치금으로 본사 청구 납부** (`payoffPostpaidByDeposit`) |
+| GET | `/api/postpaid/{franchiseId}/excel-download` | 목록 엑셀 (인쇄 권한) |
+
+**주의**: 동일 파일에 **PG 초기화·승인·한도 체크·postpaid 단건 상세** 등 다수 엔드포인트가 **주석 처리**되어 있다. 현재 운영 노출 API는 위 표 위주이며, PG 관련 메서드는 `PostpaidService`·`PostpaidKgInicisManager`에 남아 있음.
+
+---
+
+## 4. 후입금 — 핵심 서비스 로직 (`PostpaidService`)
+
+### 4.1 목록 `getPostPaidList`
+
+- 데이터 소스는 Mapper 상 **`hq_invoice` + `franchise` 조인** (미납 청구 목록 UI).
+
+### 4.2 미수금 납부 `payoffPostpaidByDeposit(PostPaidReq)`
+
+1. `hqInvoiceIds` 로 청구서 로드; 건수·가맹점 일치·**전부 미납** 검증.
+2. 청구 금액 합 = `req.amount` 검증 (`INVALID_POSTPAID_AMOUNT`).
+3. `DepositSpendRequest.forPostpaid(...)` 로 예치금 차감 요청 구성 → **`DepositService.spendDeposit`**.
+4. 성공 후 **`hqInvoiceMapper.batchMarkInvoicesPaid(hqInvoiceIds)`**.
+
+### 4.3 기타 (코드 존재·일부 API 비노출)
+
+- `requestPostpaid`: 수리 존재 확인 후 `postpaid` 행 삽입.
+- `updatePostpaidCompleted`: postpaid ID 목록 완납 처리.
+- `checkLimit(franchiseId)`: `checkPostpaid` Mapper — **30일 미납 조건** 등 주문 가능 여부용.
+- `getPostpaidDetail`: 수리·제품 조인 상세 (별도 GET은 컨트롤러 주석).
+- PG: `initializePgRequest`, `controlPgPaymentApproval` — 승인 저장 실패 시 망취소·실패 로그 (`PostpaidPgPaymentService`).
+
+---
+
+## 5. 타 모듈 의존 (에이전트가 코드 수정 시 함께 볼 경로)
+
+| 의존 | 용도 |
+|------|------|
+| `com.hanahearing.bank.service.BankService` | 예치금 환불 이체 |
+| `com.hanahearing.orders.mapper.OrdersMapper` | 예치금 상세 `orders` 분기 |
+| `com.hanahearing.hqinvoice.mapper.HqInvoiceMapper` | 청구서 조회·납부 처리 |
+| `com.hanahearing.franchise.mapper.FranchiseMapper` | 잔액 초기화 시 가맹점 존재 확인 |
+
+---
+
+## 6. 코드 동기화
+
+| 항목 | 내용 |
+|------|------|
+| 검증일 | 2026-04-18 |
+| 근거 | `DepositController.java`, `DepositService.java`, `PostpaidController.java`, `PostpaidService.java` |

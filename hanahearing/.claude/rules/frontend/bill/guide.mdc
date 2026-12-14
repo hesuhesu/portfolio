@@ -1,0 +1,108 @@
+---
+description: bill — 청구서·명세서 조회·의료보험 급여관리 라우트·API·백엔드 hqInvoiceStatement/tradestatement/insurance 교차 참조
+globs: "hanahearing_frontend/src/page/bill/**/*.tsx","hanahearing_frontend/src/page/bill/**/*.ts","hanahearing_frontend/src/api/bill/**/*.ts"
+alwaysApply: false
+---
+
+# bill — 프론트엔드 가이드
+
+**라우트**: `RouterConfig.tsx` 에서 Private 하위 `bill/*` → `page/bill/Bill.tsx`.  
+**네비게이션**: [`menuList.ts`](../../../../hanahearing_frontend/src/common/utils/menuList.ts) — 「청구서/명세서 조회」(`bill/search/invoice`|`spec`), 「의료보험 급여관리」(`bill/insurance`).
+
+**정본 교차**:
+
+- 월별 본부 청구서 생성 UI는 **`page/hq_invoice`** 가 `bill/search/hooks`(POST 생성)를 **재사용**한다 — 변경 시 해당 헤더 동작도 확인.
+- 모바일 대응은 **`page/mobile-bill`** · `mobile/bill/*`(별 트리; 상세 [`frontend/mobile-bill/guide.mdc`](../mobile-bill/guide.mdc)) — 본 규칙 주 경로는 데스크톱 `bill`.
+
+---
+
+## 1. 라우팅·탭
+
+| 경로 | 컴포넌트 | 화면 제목·역할 |
+|------|-----------|----------------|
+| `bill/search/invoice` | `search/invoice/BillSearchInvoice.tsx` | **청구서 목록** — `HqInvoiceStatement` 목록·상세 모달 |
+| `bill/search/spec` | `search/spec/BillSearchSpec.tsx` | **명세서 목록** — 거래명세(`tradestatment`)·미리보기·세금 발행/취소·PDF/XLSX |
+| `bill/insurance` | `management/BillInsurance.tsx` | **의료보험 급여관리** — 적합차수 검색·문서 CRUD |
+
+- `Bill.tsx`: 위 3경로만 매핑, 그 외 `*` → `not_found`.
+- 청구/명세 탭: `tabs/BillSearchTab.tsx` — `invoice` / `spec` 전환 시 `goToNavigation('bill/search/{path}', …)`.
+
+---
+
+## 2. API — `src/api/bill/search.ts`
+
+| 함수 | HTTP | 경로 | 비고 |
+|------|------|------|------|
+| `getHqInvoiceStatementApi` | GET | `api/hqInvoiceStatement` | 청구서 목록 검색(params: franchiseId, 기간, 페이징) |
+| `getHqInvoiceStatementHqInvoiceStatementIdApi` | GET | `api/hqInvoiceStatement/{id}` | 청구서 상세(헤더·라인) |
+| `postHqInvoiceStatementFranchiseIdApi` | POST | `api/hqInvoiceStatement/{franchiseId}` | 가맹 월별 청구서 생성(body에 statementMonth 등) |
+| `postHqInvoiceStatementAllFranchiseApi` | POST | `api/hqInvoiceStatement/allFranchise` | 전체 가맹 생성 |
+| `getBillSpecListApi` | GET | `api/tradestatment` | 명세서 목록(query params — URL 철자는 백엔드와 동일 `tradestatment`) |
+| `getBillSpecDetailApi` | GET | `api/tradestatment/{id}/preview` | 명세서 미리보기(모달 본문) |
+| `getBillSpecRealDetailApi` | GET | `api/tradestatment/{id}` | (훅에서 보조 조회 가능) |
+| `getBillSpecExcelApi` | GET | `api/tradestatment/{id}/pdf` | PDF blob |
+| `getBillSpecExcel2Api` | GET | `api/tradestatment/{id}/excel` | Excel blob |
+| `postTradeStatmentTradeStatementIdIssueTaxInvoiceApi` | POST | `api/tradestatment/{id}/IssueTaxInvoice` | 세금계산서 발행 |
+| `postTradeStatmentTradeStatementIdIssueTaxInvoiceCancelApi` | POST | `api/tradestatment/{id}/IssueTaxInvoiceCancel` | 발행 취소 |
+| `getBillInvoiceListApi` | POST | `api/invoice/list` | 레거시 스택 — **데스크톱 bill 화면 미사용**(훅만 존재) |
+| `getBillInvoiceDetailApi` | GET | `api/invoice/{id}` | 동상 — 현재 bill 목록 플로우에는 미연결 |
+| `getBillInvoiceExcelApi` | POST | `api/invoice/{id}` blob | 동상 |
+
+백엔드 근거: [`backend/hqinvoicestatement/guide.mdc`](../../backend/hqinvoicestatement/guide.mdc), [`backend/tradestatement/guide.mdc`](../../backend/tradestatement/guide.mdc).
+
+---
+
+## 3. API — `src/api/bill/management.ts`
+
+`basePath`: `api/insurance/fitting-order-management`
+
+| 함수 | HTTP | 경로 | 용도 |
+|------|------|------|------|
+| `getFittingOrderManagementIdApi` | GET | `/{insuranceAccessoryId}` | 단건 |
+| `getFittingOrderManagementCustomerIdApi` | GET | `/customer/{customerId}/purchased-products` | 고객 구매 제품 |
+| `postFittingOrderManagementSearchApi` | POST | `/insurance-documents/search` | 목록 검색(페이지네이션) |
+| `postFittingOrderManagementDocumentsApi` | POST | `/insurance-documents` | 문서 등록 |
+| `putFittingOrderManagementDocumentApi` | PUT | `/insurance-documents` | 일괄 수정 |
+| `deleteFittingOrderManagementDocumentApi` | DELETE | `/insurance-documents` | `{ list: id[] }` |
+
+백엔드 근거: [`backend/insurance/guide.mdc`](../../backend/insurance/guide.mdc).
+
+---
+
+## 4. React Query 훅 (페이지별)
+
+**청구서 조회** (`search/hooks/`): `useGetHqInvoiceStatement`, `useGetHqInvoiceStatementHqInvoiceStatementId`, `usePostHqInvoiceStatementFranchiseId`, `usePostHqInvoiceStatementAllFranchise`.
+
+**명세서** (`search/hooks/`): `useGetBillSpecList`, `useGetBillSpecDetail`, `useGetBillSpecExcel`, `useGetBillSpecExcel2`, `usePostTradeStatmentTradeStatementIdIssueTaxInvoice`, `usePostTradeStatmentTradeStatementIdIssueTaxInvoiceCancel`.
+
+**레거시 invoice 훅**(파일만 존재·데스크톱 미연결): `useGetBillInvoiceList`, `useGetBillInvoiceDetail`, `useGetBillInvoiceExcel`.
+
+**급여관리** (`page/bill/hooks/`): `usePostFittingOrderManagementSearch`, `useGetFittingOrderManagementId`, `usePostFittingOrderManagementDocuments`, `usePutFittingOrderManagementDocument`, `useDeleteFittingOrderManagementDocument`.
+
+---
+
+## 5. 화면 요약
+
+### 5.1 청구서 (`BillSearchInvoice`)
+
+- URL 쿼리: `useDynamicSearchParams` + `GetHqInvoiceStatementApiForm` (`interface/search.ts`).
+- `franchiseIdAtom` 과 동기화 — 가맹 필터 변경 시 검색 파라미터 갱신.
+- 목록·모달: `search/invoice/features/List.tsx` → `BillInvoiceDetailInner` — 상세는 `hqInvoiceStatementId` 로 상세 API 조회.
+
+### 5.2 명세서 (`BillSearchSpec`)
+
+- 검색: `BillListSearchParamSchema`(zod) 검증 후 `bill/search/spec` 로 네비게이션.
+- 목록 `issuedFlag` 표시; 모달 `BillSpecDetailInner` — 미리보기·PDF/Excel 다운로드·세금 발행/취소(확인 모달·mutation).
+
+### 5.3 의료보험 급여관리 (`BillInsurance`)
+
+- 탭 `TabContainer`: status `0` 전체 / `1` 완료 / `2` 미완료 — **수정 모드(`listMode!==1`)에서는 탭 전환 시 경고 모달**.
+- `listMode` 1: `List` — 검색 결과·삭제·상세 모달(`InsuranceDocumentModal`) 등.
+- `listMode` 2: `ListModify` — 일괄 수정 UI.
+
+---
+
+## 6. 관련 규칙
+
+- 가맹 ID·필터: [`frontend/core/franchise-id-flow.mdc`](../core/franchise-id-flow.mdc)
+- 세금·거래명세 백엔드: [`backend/tradestatement/guide.mdc`](../../backend/tradestatement/guide.mdc), [`backend/taxinvoice/guide.mdc`](../../backend/taxinvoice/guide.mdc)

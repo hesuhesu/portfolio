@@ -1,0 +1,6 @@
+# doc-gen 엔진 의존성·빌드 (npm install / npm run build 로 재생성)
+package/node_modules/
+package/dist/
+
+# OpenAPI 스냅샷 캐시
+.cache/

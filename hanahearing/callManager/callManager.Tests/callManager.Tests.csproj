@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>callManager.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <!-- WinExe/COM 로드 없이 sticky·메인번호 규칙만 검증 -->
+  <ItemGroup>
+    <Compile Include="..\callManager\WebServer\Services\KTComBridge\Recordings\CidAnswerTracker.cs" Link="CidAnswerTracker.cs" />
+    <Compile Include="..\callManager\WebServer\Services\KTComBridge\MainExternalPhoneSelector.cs" Link="MainExternalPhoneSelector.cs" />
+  </ItemGroup>
+
+</Project>

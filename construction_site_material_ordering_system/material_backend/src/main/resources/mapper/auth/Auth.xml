@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.material.user.auth.mapper.AuthMapper">
+
+    <select id="signInWithKakao">
+        select * from user where uid = #{uid}
+    </select>
+    
+    <insert id="signUpWithKakao">
+        INSERT INTO user (
+            uid,
+            uemail,
+            uname,
+            uphone
+        ) VALUES (
+            #{uid},
+            #{uemail},
+            #{uname},
+            #{uphone}
+        )
+    </insert>
+    
+    <select id="checkUserHasCompany">
+        SELECT
+	    (SELECT COUNT(*) FROM company WHERE uid = #{uid} AND status = '1')
+	  + (SELECT COUNT(*) FROM account_site WHERE user_id = #{uid})
+	  + (SELECT COUNT(*) FROM account_team WHERE user_id = #{uid})
+    AS total_cnt;
+    </select>
+    
+    <select id="checkUserUstatus">
+        SELECT 
+		    *
+		FROM user u
+		WHERE u.uid = #{uid}
+    </select>
+    
+    <select id="MyData">
+	   	(
+		SELECT u.uid AS user_id, c.company_id, c.company_name, NULL AS site_id, NULL AS site_name, NULL AS team_id, NULL AS team_name, 'OWNER' AS role, 1 AS level
+		FROM user u
+		JOIN company c ON c.uid = u.uid
+		WHERE u.uid = #{uid}
+		)
+		UNION ALL
+		(
+		SELECT u.uid AS user_id, c.company_id, c.company_name, s.site_id, s.site_name, NULL AS team_id, NULL AS team_name, acs.role AS role, 2 AS level
+		FROM user u
+		JOIN account_site acs ON acs.user_id = u.uid
+		JOIN site s ON s.site_id = acs.site_id
+		JOIN company c ON c.company_id = s.company_id
+		WHERE u.uid = #{uid}
+		)
+		UNION ALL
+		(
+		SELECT u.uid AS user_id, c.company_id, c.company_name, s.site_id, s.site_name, t.team_id, t.team_name
+		FROM user u
+		JOIN account_team act ON act.user_id = u.uid
+		JOIN team t ON t.team_id = act.team_id
+		JOIN site s ON s.site_id = t.site_id
+		JOIN company c ON c.company_id = s.company_id
+		WHERE u.uid = #{uid}
+		)
+		ORDER BY company_id, site_id, team_id;
+    </select>
+
+</mapper>

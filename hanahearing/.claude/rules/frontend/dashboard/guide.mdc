@@ -1,0 +1,88 @@
+---
+description: 데스크톱 대시보드 — 캘린더·메모·예약 생성·mainpage/call/board API·백엔드 mainpage 교차 참조
+globs: "hanahearing_frontend/src/page/dashboard/**/*.tsx","hanahearing_frontend/src/page/dashboard/**/*.ts","hanahearing_frontend/src/api/dashboard/**/*.ts"
+alwaysApply: false
+---
+
+# dashboard — 프론트엔드 가이드
+
+**라우트**: `RouterConfig.tsx` 에서 `PrivateLayout` 하위 `dashboard/*` → `page/dashboard/Dashboard.tsx` (`/` 만 `main/Main.tsx`, 나머지 `not_found`).  
+**백엔드 근거**: 캘린더·메모 API는 [`backend/mainpage/guide.mdc`](../../backend/mainpage/guide.mdc) (`MainpageController` `/api/mainpage/*`). 예약 등록은 고객 중간탭과 동일하게 **`api/reserve`** POST ([`backend/reserve/guide.mdc`](../../backend/reserve/guide.mdc) 참고).
+
+**모바일 대시보드**: [`frontend/mobile-dashboard/guide.mdc`](../mobile-dashboard/guide.mdc) — `api/dashboard` 공유·화면은 `page/mobile-dashboard/` (메모 미연동·일간 뷰 등). 본 문서는 **데스크톱 `page/dashboard/`** 기준.
+
+---
+
+## 1. 진입·상태
+
+| 파일 | 역할 |
+|------|------|
+| `Dashboard.tsx` | `<Routes>` — `/` → `Main`, `*` → `Navigate` `not_found` |
+| `main/Main.tsx` | 제목 「대시보드」·`franchiseIdAtom` / `franchiseNameAtom` · `useDynamicSearchParams` (`defaultPostScheduleCalendarApiForm`) · `usePostMainpageCalendar` · `useGetMainpageMemo` → `DashboardCalendar` |
+
+- 사이드 **`Drawer`** (`drawer/Drawer.tsx`)는 `Main.tsx` 에서 **주석 처리**되어 렌더되지 않음. 통화·판매·수리·공지 드로어 코드는 폴더에 남아 있으며, 유사 패턴이 `common/component/Drawer/` 에도 존재한다.
+
+---
+
+## 2. API — `src/api/dashboard/`
+
+### 2.1 `dashboard.ts` (`basePath`: `api/mainpage`)
+
+| 함수 | HTTP | 경로 | 사용처 요약 |
+|------|------|------|-------------|
+| `postMainpageCalendarApi` | POST | `/calendar` | `usePostMainpageCalendar` — 날짜별 `reserveList` |
+| `getMainpageMemoApi` | GET | `/memo` | `useGetMainpageMemo` |
+| `getMainpageMemoDetailApi` | GET | `/memo/detail` | `DashboardCalendar` 메모 상세 모달 |
+| `postMainpageMemoCheckApi` | POST | `/memo/check` | `usePostMainpageMemoCheck` — 확인 후 `getMainpageMemo` 무효화 |
+| `postMainpageMemoUncheckApi` | POST | `/memo/uncheck` | `usePostMainpageMemoUncheck` — 미확인 후 `getMainpageMemo` 무효화 |
+
+### 2.2 `call_history.ts` (`basePath`: `api/call-history`)
+
+드로어·일정 우측 카드 등에서 재사용. `firstCallApi` / `callAgainApi` 는 **`REACT_APP_CALL_TEST`** 로 직접 axios (백엔드 `baseApi` 아님).
+
+### 2.3 `announcement.ts` (`basePath`: `api/board/notice`)
+
+`postDrawerNoticeListApi` → `POST .../list` — 공지 목록(드로어 공지 탭).
+
+### 2.4 예약 저장 (페이지 폴더 밖)
+
+`mod/DashboardReserve.tsx` → `hooks/usePostMainpageReserve.tsx` → **`api/customer/middleReserve.ts`** `postCustomerMiddleReserveApi` → **`POST api/reserve`**. 성공 시 `invalidateQueries({ queryKey: ['postMainpageCalendar', customerId] })` — 실제 캘린더 쿼리 키는 `['postMainpageCalendar', queryData]` 형태라 **부분 일치 무효화**에 의존한다.
+
+---
+
+## 3. React Query 훅 (`page/dashboard/hooks/`)
+
+| 훅 | queryKey / 조건 | 비고 |
+|------|-----------------|------|
+| `usePostMainpageCalendar` | `['postMainpageCalendar', queryData]` · `enabled: !!queryData.franchiseId` | 본문에 `franchiseIdAtom` 으로 `0` 치환해 전달 |
+| `useGetMainpageMemo` | `['getMainpageMemo', …]` · `enabled: !!franchiseId` | 기간은 캘린더 `searchParams` 와 동기 |
+| `usePostMainpageMemoCheck` | mutation | 성공 `code === '0000'` 이면 `getMainpageMemo` 무효화 |
+| `usePostMainpageMemoUncheck` | mutation | 미확인 처리, 동일 무효화·모달 닫기 |
+| `usePostMainpageReserve` | mutation | 예약 POST 후 모달·쿼리 무효화 |
+
+---
+
+## 4. 화면 — `features/DashboardCalendar.tsx`
+
+- **FullCalendar** (`dayGrid`·`timeGrid`·interaction). `searchParams.mode === 1` 일 때만 **예약 이벤트 + 메모 이벤트** 병합; 그 외 모드에서는 예약만 표시.
+- **예약 이벤트**: 응답 `reserveList[]` → `reserveDataList` 를 `convertEventList` 로 칠하기(상태별 `bg`, 동일 시각 `slotCount`).
+- **메모 이벤트**: `convertMemoEventList` — 날짜별 정렬 후 **07:00~08:00** 두 줄로 번갈아 배치, `kind: 'dashboardMemo'`.
+- **날짜 클릭** (`handleDateClick`): 주/일 뷰에서 **08:00 미만** 슬롯은 예약 모달 미오픈. 그 외 `DashboardReserve` 모달.
+- **이벤트 클릭** (`handleEventClick`): 메모 → 상세 모달(`getMainpageMemoDetailApi`)·확인 `memo/check`·미확인 `memo/uncheck`; 예약 → `customer/management/{customerId}?rs={reserveId}`.
+- **툴팁·슬롯 높이**: 메모 상세 선조회 캐시, `.fc-timegrid-slot-lane` 동적 높이 조정.
+
+---
+
+## 5. 타입·기본값 — `interface/index.tsx`
+
+- `PostMainpageCalendarApiForm`: `franchiseId`, `startDate`, `endDate`, `renderKey`, `mode`, `viewDate`.
+- `defaultPostScheduleCalendarApiForm`: **주 시작~끝+1일** 범위, `mode: 1`.
+- `MainpageMemo`: 메모 목록/상세 DTO (`memoId`, `date`, `isCheck` 등).
+
+---
+
+## 6. 관련 규칙
+
+- 백엔드 메인페이지·메모 위임: [`backend/mainpage/guide.mdc`](../../backend/mainpage/guide.mdc), 고객 메모 상세: [`backend/customer/guide.mdc`](../../backend/customer/guide.mdc)
+- 가맹 ID 전역: [`frontend/core/franchise-id-flow.mdc`](../core/franchise-id-flow.mdc)
+- 통화 기록·보드 공지는 각각 [`backend/call/guide.mdc`](../../backend/call/guide.mdc), [`backend/board/guide.mdc`](../../backend/board/guide.mdc)

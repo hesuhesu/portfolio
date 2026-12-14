@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>씨티엘 ERD</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f4f6f8;
+        --card: #ffffff;
+        --text: #1f2937;
+        --muted: #6b7280;
+        --line: #d1d5db;
+        --accent: #2563eb;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: "Pretendard", "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+      }
+      header, main { max-width: 1400px; margin: 0 auto; padding: 24px; }
+      header h1 { margin: 0 0 8px; font-size: 28px; }
+      header p { margin: 4px 0; color: var(--muted); }
+      .stats { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+      .stat {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 12px 16px;
+        min-width: 120px;
+      }
+      .stat strong { display: block; font-size: 20px; }
+      .panel {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 20px;
+      }
+      .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+      .tab {
+        border: 1px solid var(--line);
+        background: #fff;
+        border-radius: 999px;
+        padding: 8px 14px;
+        cursor: pointer;
+      }
+      .tab.active {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+      .diagram-intro {
+        margin: 0 0 12px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .diagram-viewport {
+        position: relative;
+        overflow: hidden;
+        border: 1px dashed var(--line);
+        border-radius: 10px;
+        min-height: 480px;
+        height: min(70vh, 640px);
+        background:
+          linear-gradient(#fff 24px, transparent 24px) 0 0 / 24px 24px,
+          linear-gradient(90deg, #fff 24px, #f8fafc 24px) 0 0 / 24px 24px;
+        cursor: grab;
+        touch-action: none;
+        user-select: none;
+      }
+      .diagram-viewport.is-dragging { cursor: grabbing; }
+      .diagram-canvas {
+        width: 100%;
+        height: 100%;
+        padding: 0;
+      }
+      .diagram-canvas .mermaid {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .diagram-canvas svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        max-width: none;
+      }
+      .diagram-viewport.is-static {
+        cursor: default;
+        overflow: auto;
+        touch-action: auto;
+      }
+      .diagram-viewport.is-static .diagram-canvas {
+        height: auto;
+        min-height: 100%;
+      }
+      .erd-static-overview {
+        padding: 20px 24px 28px;
+      }
+      .erd-static-note {
+        margin: 0 0 16px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .erd-static-tables {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 20px;
+      }
+      .erd-static-chip {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        background: #fff;
+        font-family: Consolas, monospace;
+        font-size: 13px;
+      }
+      .erd-static-relations {
+        margin: 0;
+        padding-left: 20px;
+        font-size: 14px;
+        line-height: 1.7;
+      }
+      .erd-static-relations .muted {
+        color: var(--muted);
+        list-style: none;
+        margin-left: -20px;
+      }
+      .diagram-zoom-toolbar {
+        position: absolute;
+        left: 12px;
+        top: 12px;
+        z-index: 3;
+        display: flex;
+        gap: 6px;
+      }
+      .diagram-zoom-toolbar button {
+        min-width: 36px;
+        height: 36px;
+        padding: 0 10px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.95);
+        font-size: 16px;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .diagram-zoom-toolbar button:hover {
+        background: #eff6ff;
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .diagram-viewport.is-static .diagram-zoom-toolbar {
+        display: none;
+      }
+      .diagram-hint {
+        position: absolute;
+        right: 12px;
+        bottom: 12px;
+        z-index: 2;
+        font-size: 12px;
+        color: var(--muted);
+        background: rgba(255, 255, 255, 0.92);
+        padding: 6px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        pointer-events: none;
+      }
+      .search {
+        width: 100%;
+        max-width: 360px;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        margin-bottom: 16px;
+      }
+      .table-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 16px;
+      }
+      .table-card {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 14px;
+        background: #fff;
+      }
+      .table-card h3 { margin: 0 0 8px; }
+      .table-card .meta { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
+      table { width: 100%; border-collapse: collapse; font-size: 14px; }
+      th, td { border-bottom: 1px solid var(--line); padding: 8px; text-align: left; vertical-align: top; }
+      th { background: #f9fafb; }
+      code { font-family: Consolas, monospace; font-size: 13px; }
+      .badge {
+        display: inline-block;
+        margin-left: 6px;
+        padding: 1px 6px;
+        border-radius: 999px;
+        background: #eff6ff;
+        color: #1d4ed8;
+        font-size: 11px;
+      }
+      .hidden { display: none !important; }
+      .portal-back {
+        display: inline-flex;
+        align-items: center;
+        margin-bottom: 14px;
+        padding: 8px 12px;
+        border-radius: 8px;
+        background: #fff;
+        color: var(--text);
+        text-decoration: none;
+        font-size: 13px;
+        border: 1px solid var(--line);
+      }
+      .portal-back:hover {
+        background: #eff6ff;
+        border-color: #2563eb;
+        color: #2563eb;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a class="portal-back portal-back--light" href="index.html">← 문서 포털</a>
+      <h1>씨티엘 ERD</h1>
+      <p>생성일: 2026-07-01</p>
+      <p>MariaDB straumann@192.168.0.6 — information_schema 실제 테이블·FK 기준 문서입니다.</p>
+      <div class="stats">
+        <div class="stat"><span>물리 테이블</span><strong>13</strong></div>
+        <div class="stat"><span>FK 관계</span><strong>1</strong></div>
+        <div class="stat"><span>mapper</span><strong>1</strong></div>
+      </div>
+    </header>
+    <main>
+      <section class="panel">
+        <h2>ERD 다이어그램</h2>
+        <p class="diagram-intro">전체 탭은 모든 물리 테이블·컬럼·FK 관계입니다. 도메인 탭은 접두사별 축소 보기입니다.</p>
+        <div class="tabs"><button type="button" class="tab active" data-target="all">전체</button><button type="button" class="tab" data-target="auth">Auth</button><button type="button" class="tab" data-target="core">Core</button><button type="button" class="tab" data-target="board">Board</button><button type="button" class="tab" data-target="payment">Payment</button><button type="button" class="tab" data-target="sale">Sale</button><button type="button" class="tab" data-target="sales">Sales</button><button type="button" class="tab" data-target="transaction">Transaction</button><button type="button" class="tab" data-target="user">User</button></div>
+        <div id="diagram" class="diagram-viewport">
+          <div class="diagram-canvas"></div>
+          <div class="diagram-zoom-toolbar">
+            <button type="button" id="diagram-zoom-out" title="축소" aria-label="축소">−</button>
+            <button type="button" id="diagram-zoom-in" title="확대" aria-label="확대">+</button>
+            <button type="button" id="diagram-zoom-reset" title="전체 보기" aria-label="전체 보기">맞춤</button>
+          </div>
+          <div class="diagram-hint">드래그: 이동 · 휠/+−: 확대/축소 · SVG viewBox</div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>관계 목록</h2>
+        <table>
+          <thead><tr><th>From</th><th>Column</th><th>To</th><th>To Column</th><th>출처</th></tr></thead>
+          <tbody><tr><td>board_file</td><td>board_id</td><td>board</td><td>id</td><td>FK board_file_board_FK</td></tr></tbody>
+        </table>
+      </section>
+
+      <section class="panel">
+        <h2>테이블 상세</h2>
+        <input id="table-search" class="search" type="search" placeholder="테이블명 검색..." />
+        <div class="table-grid" id="table-grid"><article class="table-card" data-name="auth_log">
+        <h3>auth_log</h3>
+        <p class="meta">mapper: mariadb:information_schema</p>
+        <table><thead><tr><th>컬럼</th><th>타입</th><th>설명</th></tr></thead><tbody><tr><td><code>id</code><span class="badge">PK</span></td><td>string</td><td>-</td></tr><tr><td><code>login_date</code></td><td>date</td><td>-</td></tr><tr><td><code>login_time</code></td><td>datetime</td><td>-</td></tr><tr><td><code>uid</code></td><td>string</td><td>-</td></tr></tbody></table>
+      </article><article class="table-card" data-name="balance">
+        <h3>balance</h3>
+        <p class="meta">mapper: mariadb:information_schema</p>
+        <table><thead><tr><th>컬럼</th><th>타입</th><th>설명</th></tr></thead><tbody><tr><td><code>account</code></td><td>string</td><td>-</td></tr><tr><td><code>base_date</code></td><td>datetime</td><td>-</td></tr><tr><td><code>id</code><span class="badge">PK</span></td><td>string</td><td>-</td></tr><tr><td><code>xAmount_in_local_currency</code></td><td>string</td><td>-</td></tr></tbody></table>
+      </article><article class="table-card" data-name="banner">
+        <h3>banner</h3>
+        <p class="meta">mapper: mariadb:information_schema</p>
+        <table><thead><tr><th>컬럼</th><th>타입</th><th>설명</th></tr></thead><tbody><tr><td><code>connect_address</code></td><td>string</td><td>-</td></tr><tr><td><code>id</code><span class="badge">PK</span></td><td>string</td><td>-</td></tr><tr><td><code>is_use</code></td><td>string</td><td>-</td></tr><tr><td><code>original_file_name</code></td><td>string</td><td>-</td></tr><tr><td><code>url</code></td><td>string</td><td>-</td></tr></tbody></table>
+      </article><article class="table-card" data-name="board">
+        <h3>board</h3>
+        <p class="meta">mapper: mariadb:information_schema</p>
+        <table><thead><tr><th>컬럼</th><th>타입</th><th>설명</th></tr></thead><tbody><tr><td><code>content</code></td><td>string</td><td>-</td></tr><tr><td><code>created_at</code></td><td>datetime</td><td>-</td></tr><tr><td><code>id</code><span class="badge">PK</span></td><td>string</td><td>-</td></tr><tr><td><code>title</code></td><td>string</td><td>-</td></tr><tr><td><code>view_count</code></td><td>string</td><td>-</td></tr></tbody></table>
+      </article><article class="table-card" data-name="board_file">
+        <h3>board_file</h3>
+        <p class="meta">mapper: mariadb:information_schema</p>
+        <table><thead><tr><th>컬럼</th><th>타입</th><th>설명</th></tr></thead><tbody><tr><td><code>board_id</code><span class="badge">FK</span></td><td>string</td><td>-</td></tr><tr><td><code>id</code><span class="badge">PK</span></td><td>string</td><td>-</td></tr><tr><td><code>original_name</code></td><td>string</td><td>-</td></tr><tr><td><code>url</code></td><td>string</td><td>-</td></tr></tbody></table>
+      </article><article class="table-card" data-name="contract">
+        <h3>contract</h3>
+        <p class="meta">mapper: mariadb:information_schema</p>
+        <table><thead><tr><th>컬럼</th><th>타입</th><th>설명</th></tr></thead><tbody><tr><td><code>code</code></td><td>string</td><td>-</td></tr><tr><td><code>contract_amount</code></td><td>string</td><td>-</td></tr><tr><td><code>contract_date</code></td><td>date</td><td>-</td></tr><tr><td><code>id</code><span class="badge">PK</span></td><td>string</td><td>-</td></tr><tr><td><code>kind_of_package</code></td><td>string</td><td>-</td></tr><tr><td><code>original_image_name</code></td><td>string</td><td>-</td></tr><tr><td><code>url</code></td><td>string</td><td>-</td></tr></tbody></table>
+      </article><article class="table-card" data-name="payment_history">
+        <h3>payment_history</h3>
+        <p class="meta">mapper: mariadb:information_schema</p>
+        <table><thead><tr><th>컬럼</th><th>타입</th><th>설명</th></tr></thead><tbody><tr><td><code>account</code></td><td>string</td><td>-</td></tr><tr><td><code>amount_in_local_currency</code></td><td>string</td><td>-</td></tr><tr><td><code>document_date</code></td><td>datetime</td><td>-</td></tr><tr><td><code>id</code><span class="badge">PK</span></td><td>string</td><td>-</td></tr></tbody></table>
+      </article><article class="table-card" data-name="sale_history">
+        <h3>sale_history</h3>
+        <p class="meta">mapper: mariadb:information_schema</p>
+        <table><thead><tr><th>컬럼</th><th>타입</th><th>설명</th></tr></thead><tbody><tr><td><code>created_on</code></td><td>datetime</td><td>-</td></tr><tr><td><code>description</code></td><td>string</td><td>-</td></tr><tr><td><code>id</code><span class="badge">PK</span></td><td>string</td><td>-</td></tr><tr><td><code>material</code></td><td>string</td><td>-</td></tr><tr><td><code>net_price</code></td><td>string</td><td>-</td></tr><tr><td><code>net_value</code></td><td>string</td><td>-</td></tr><tr><td><code>order_quantity</code></td><td>string</td><td>-</td></tr><tr><td><code>sold_to_party</code></td><td>string</td><td>-</td></tr></tbody></table>
+      </article><article class="table-card" data-name="sales_user">
+        <h3>sales_user</h3>
+        <p class="meta">mapper: mariadb:information_schema</p>
+        <table><thead><tr><th>컬럼</th><th>타입</th><th>설명</th></tr></thead><tbody><tr><td><code>created_at</code></td><td>datetime</td><td>-</td></tr><tr><td><code>id</code><span class="badge">PK</span></td><td>bigint</td><td>-</td></tr><tr><td><code>name</code></td><td>string</td><td>-</td></tr><tr><td><code>sgrp_code</code></td><td>string</td><td>-</td></tr><tr><td><code>updated_at</code></td><td>datetime</td><td>-</td></tr></tbody></table>
+      </article><article class="table-card" data-name="tax">
+        <h3>tax</h3>
+        <p class="meta">mapper: mariadb:information_schema</p>
+        <table><thead><tr><th>컬럼</th><th>타입</th><th>설명</th></tr></thead><tbody><tr><td><code>base_amount</code></td><td>string</td><td>-</td></tr><tr><td><code>code</code></td><td>string</td><td>-</td></tr><tr><td><code>doc_amount</code></td><td>string</td><td>-</td></tr><tr><td><code>id</code><span class="badge">PK</span></td><td>string</td><td>-</td></tr><tr><td><code>invoice_date</code></td><td>date</td><td>-</td></tr><tr><td><code>tax_amount</code></td><td>string</td><td>-</td></tr></tbody></table>
+      </article><article class="table-card" data-name="transaction_balance">
+        <h3>transaction_balance</h3>
+        <p class="meta">mapper: mariadb:information_schema</p>
+        <table><thead><tr><th>컬럼</th><th>타입</th><th>설명</th></tr></thead><tbody><tr><td><code>base_date</code></td><td>datetime</td><td>-</td></tr><tr><td><code>code</code></td><td>string</td><td>-</td></tr><tr><td><code>days_121_150_balance</code></td><td>string</td><td>-</td></tr><tr><td><code>days_151_180_balance</code></td><td>string</td><td>-</td></tr><tr><td><code>days_181_210_balance</code></td><td>string</td><td>-</td></tr><tr><td><code>days_91_120_balance</code></td><td>string</td><td>-</td></tr><tr><td><code>id</code><span class="badge">PK</span></td><td>bigint</td><td>-</td></tr><tr><td><code>over_211_days_balance</code></td><td>string</td><td>-</td></tr><tr><td><code>total_balance</code></td><td>string</td><td>-</td></tr><tr><td><code>within_90_days</code></td><td>string</td><td>-</td></tr></tbody></table>
+      </article><article class="table-card" data-name="user_account">
+        <h3>user_account</h3>
+        <p class="meta">mapper: mariadb:information_schema</p>
+        <table><thead><tr><th>컬럼</th><th>타입</th><th>설명</th></tr></thead><tbody><tr><td><code>auth_code</code></td><td>string</td><td>-</td></tr><tr><td><code>auth_code_issued_time</code></td><td>datetime</td><td>-</td></tr><tr><td><code>created_at</code></td><td>datetime</td><td>-</td></tr><tr><td><code>id</code><span class="badge">PK</span></td><td>bigint</td><td>-</td></tr><tr><td><code>is_password_initialized</code></td><td>bool</td><td>-</td></tr><tr><td><code>password</code></td><td>string</td><td>-</td></tr><tr><td><code>password_code_issued_time</code></td><td>datetime</td><td>-</td></tr><tr><td><code>role</code></td><td>int</td><td>-</td></tr><tr><td><code>uid</code></td><td>string</td><td>-</td></tr><tr><td><code>updated_at</code></td><td>datetime</td><td>-</td></tr></tbody></table>
+      </article><article class="table-card" data-name="vendor">
+        <h3>vendor</h3>
+        <p class="meta">mapper: mariadb:information_schema</p>
+        <table><thead><tr><th>컬럼</th><th>타입</th><th>설명</th></tr></thead><tbody><tr><td><code>biz_number</code></td><td>string</td><td>-</td></tr><tr><td><code>city</code></td><td>string</td><td>-</td></tr><tr><td><code>code</code></td><td>string</td><td>-</td></tr><tr><td><code>contact</code></td><td>string</td><td>-</td></tr><tr><td><code>created_at</code></td><td>datetime</td><td>-</td></tr><tr><td><code>id</code><span class="badge">PK</span></td><td>bigint</td><td>-</td></tr><tr><td><code>manager_id</code></td><td>string</td><td>-</td></tr><tr><td><code>name</code></td><td>string</td><td>-</td></tr><tr><td><code>representative</code></td><td>string</td><td>-</td></tr><tr><td><code>street1</code></td><td>string</td><td>-</td></tr><tr><td><code>street2</code></td><td>string</td><td>-</td></tr><tr><td><code>type_of_business</code></td><td>string</td><td>-</td></tr><tr><td><code>type_of_industry</code></td><td>string</td><td>-</td></tr><tr><td><code>uemail</code></td><td>string</td><td>-</td></tr><tr><td><code>updated_at</code></td><td>datetime</td><td>-</td></tr></tbody></table>
+      </article></div>
+      </section>
+    </main>
+
+    <script id="erd-diagrams" type="application/json">[{"id":"all","title":"전체","mermaid":"erDiagram\n    board ||--o{ board_file : \"board_id\"\n    auth_log {\n        string id \"PK\"\n        date login_date\n        datetime login_time\n        string uid\n    }\n    balance {\n        string account\n        datetime base_date\n        string id \"PK\"\n        string xamount_in_local_currency\n    }\n    banner {\n        string connect_address\n        string id \"PK\"\n        string is_use\n        string original_file_name\n        string url\n    }\n    board {\n        string content\n        datetime created_at\n        string id \"PK\"\n        string title\n        string view_count\n    }\n    board_file {\n        string board_id \"FK\"\n        string id \"PK\"\n        string original_name\n        string url\n    }\n    contract {\n        string code\n        string contract_amount\n        date contract_date\n        string id \"PK\"\n        string kind_of_package\n        string original_image_name\n        string url\n    }\n    payment_history {\n        string account\n        string amount_in_local_currency\n        datetime document_date\n        string id \"PK\"\n    }\n    sale_history {\n        datetime created_on\n        string description\n        string id \"PK\"\n        string material\n        string net_price\n        string net_value\n        string order_quantity\n        string sold_to_party\n    }\n    sales_user {\n        datetime created_at\n        bigint id \"PK\"\n        string name\n        string sgrp_code\n        datetime updated_at\n    }\n    tax {\n        string base_amount\n        string code\n        string doc_amount\n        string id \"PK\"\n        date invoice_date\n        string tax_amount\n    }\n    transaction_balance {\n        datetime base_date\n        string code\n        string days_121_150_balance\n        string days_151_180_balance\n        string days_181_210_balance\n        string days_91_120_balance\n        bigint id \"PK\"\n        string over_211_days_balance\n        string total_balance\n        string within_90_days\n    }\n    user_account {\n        string auth_code\n        datetime auth_code_issued_time\n        datetime created_at\n        bigint id \"PK\"\n        bool is_password_initialized\n        string password\n        datetime password_code_issued_time\n        int role\n        string uid\n        datetime updated_at\n    }\n    vendor {\n        string biz_number\n        string city\n        string code\n        string contact\n        datetime created_at\n        bigint id \"PK\"\n        string manager_id\n        string name\n        string representative\n        string street1\n        string street2\n        string type_of_business\n        string type_of_industry\n        string uemail\n        datetime updated_at\n    }\n","fallbackMermaid":"erDiagram\n    board ||--o{ board_file : \"board_id\"\n    auth_log {\n        string _\n    }\n    balance {\n        string _\n    }\n    banner {\n        string _\n    }\n    board {\n        string _\n    }\n    board_file {\n        string _\n    }\n    contract {\n        string _\n    }\n    payment_history {\n        string _\n    }\n    sale_history {\n        string _\n    }\n    sales_user {\n        string _\n    }\n    tax {\n        string _\n    }\n    transaction_balance {\n        string _\n    }\n    user_account {\n        string _\n    }\n    vendor {\n        string _\n    }\n","staticFallback":"\u003cdiv class=\"erd-static-overview\"\u003e\n    \u003cp class=\"erd-static-note\"\u003eMermaid 렌더 대체 · mapper 물리 테이블 \u003cstrong\u003e13\u003c/strong\u003e개 · FK 관계 \u003cstrong\u003e1\u003c/strong\u003e개\u003c/p\u003e\n    \u003cdiv class=\"erd-static-tables\"\u003e\u003cspan class=\"erd-static-chip\" title=\"mariadb:information_schema\"\u003eauth_log\u003c/span\u003e\u003cspan class=\"erd-static-chip\" title=\"mariadb:information_schema\"\u003ebalance\u003c/span\u003e\u003cspan class=\"erd-static-chip\" title=\"mariadb:information_schema\"\u003ebanner\u003c/span\u003e\u003cspan class=\"erd-static-chip\" title=\"mariadb:information_schema\"\u003eboard\u003c/span\u003e\u003cspan class=\"erd-static-chip\" title=\"mariadb:information_schema\"\u003eboard_file\u003c/span\u003e\u003cspan class=\"erd-static-chip\" title=\"mariadb:information_schema\"\u003econtract\u003c/span\u003e\u003cspan class=\"erd-static-chip\" title=\"mariadb:information_schema\"\u003epayment_history\u003c/span\u003e\u003cspan class=\"erd-static-chip\" title=\"mariadb:information_schema\"\u003esale_history\u003c/span\u003e\u003cspan class=\"erd-static-chip\" title=\"mariadb:information_schema\"\u003esales_user\u003c/span\u003e\u003cspan class=\"erd-static-chip\" title=\"mariadb:information_schema\"\u003etax\u003c/span\u003e\u003cspan class=\"erd-static-chip\" title=\"mariadb:information_schema\"\u003etransaction_balance\u003c/span\u003e\u003cspan class=\"erd-static-chip\" title=\"mariadb:information_schema\"\u003euser_account\u003c/span\u003e\u003cspan class=\"erd-static-chip\" title=\"mariadb:information_schema\"\u003evendor\u003c/span\u003e\u003c/div\u003e\n    \u003cul class=\"erd-static-relations\"\u003e\u003cli\u003e\u003ccode\u003eboard_file\u003c/code\u003e.\u003ccode\u003eboard_id\u003c/code\u003e → \u003ccode\u003eboard\u003c/code\u003e.\u003ccode\u003eid\u003c/code\u003e\u003c/li\u003e\u003c/ul\u003e\n  \u003c/div\u003e"},{"id":"auth","title":"Auth","mermaid":"erDiagram\n    auth_log {\n        string id \"PK\"\n        date login_date\n        datetime login_time\n        string uid\n    }\n"},{"id":"core","title":"Core","mermaid":"erDiagram\n    balance {\n        string account\n        datetime base_date\n        string id \"PK\"\n        string xamount_in_local_currency\n    }\n    banner {\n        string connect_address\n        string id \"PK\"\n        string is_use\n        string original_file_name\n        string url\n    }\n    board {\n        string content\n        datetime created_at\n        string id \"PK\"\n        string title\n        string view_count\n    }\n    contract {\n        string code\n        string contract_amount\n        date contract_date\n        string id \"PK\"\n        string kind_of_package\n        string original_image_name\n        string url\n    }\n    tax {\n        string base_amount\n        string code\n        string doc_amount\n        string id \"PK\"\n        date invoice_date\n        string tax_amount\n    }\n    vendor {\n        string biz_number\n        string city\n        string code\n        string contact\n        datetime created_at\n        bigint id \"PK\"\n        string manager_id\n        string name\n        string representative\n        string street1\n        string street2\n        string type_of_business\n        string type_of_industry\n        string uemail\n        datetime updated_at\n    }\n"},{"id":"board","title":"Board","mermaid":"erDiagram\n    board_file {\n        string board_id \"FK\"\n        string id \"PK\"\n        string original_name\n        string url\n    }\n"},{"id":"payment","title":"Payment","mermaid":"erDiagram\n    payment_history {\n        string account\n        string amount_in_local_currency\n        datetime document_date\n        string id \"PK\"\n    }\n"},{"id":"sale","title":"Sale","mermaid":"erDiagram\n    sale_history {\n        datetime created_on\n        string description\n        string id \"PK\"\n        string material\n        string net_price\n        string net_value\n        string order_quantity\n        string sold_to_party\n    }\n"},{"id":"sales","title":"Sales","mermaid":"erDiagram\n    sales_user {\n        datetime created_at\n        bigint id \"PK\"\n        string name\n        string sgrp_code\n        datetime updated_at\n    }\n"},{"id":"transaction","title":"Transaction","mermaid":"erDiagram\n    transaction_balance {\n        datetime base_date\n        string code\n        string days_121_150_balance\n        string days_151_180_balance\n        string days_181_210_balance\n        string days_91_120_balance\n        bigint id \"PK\"\n        string over_211_days_balance\n        string total_balance\n        string within_90_days\n    }\n"},{"id":"user","title":"User","mermaid":"erDiagram\n    user_account {\n        string auth_code\n        datetime auth_code_issued_time\n        datetime created_at\n        bigint id \"PK\"\n        bool is_password_initialized\n        string password\n        datetime password_code_issued_time\n        int role\n        string uid\n        datetime updated_at\n    }\n"}]</script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+    <script>
+      const diagrams = JSON.parse(document.getElementById('erd-diagrams').textContent);
+      const diagramViewport = document.getElementById('diagram');
+      const diagramCanvas = diagramViewport.querySelector('.diagram-canvas');
+      const diagramHint = diagramViewport.querySelector('.diagram-hint');
+      const tabs = [...document.querySelectorAll('.tab')];
+      let renderSeed = 0;
+
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: 'default',
+        er: { useMaxWidth: false },
+      });
+
+      function setupSvgPanZoom(viewport, hintEl) {
+        let svg = null;
+        let base = null;
+        let current = null;
+        let isDragging = false;
+        let lastClientX = 0;
+        let lastClientY = 0;
+        const MIN_ZOOM = 0.2;
+        const MAX_ZOOM = 12;
+        const ZOOM_SENSITIVITY = 0.0014;
+        const BUTTON_ZOOM_FACTOR = 1.35;
+
+        function readViewBox(svgEl) {
+          const vb = svgEl.viewBox.baseVal;
+          if (vb.width > 0 && vb.height > 0) {
+            return { x: vb.x, y: vb.y, w: vb.width, h: vb.height };
+          }
+          const bbox = svgEl.getBBox();
+          const pad = 24;
+          return {
+            x: bbox.x - pad,
+            y: bbox.y - pad,
+            w: bbox.width + pad * 2,
+            h: bbox.height + pad * 2,
+          };
+        }
+
+        function applyViewBox(state) {
+          if (!svg) return;
+          svg.setAttribute(
+            'viewBox',
+            state.x + ' ' + state.y + ' ' + state.w + ' ' + state.h,
+          );
+        }
+
+        function zoomPercent() {
+          if (!base || !current) return 100;
+          return Math.round((base.w / current.w) * 100);
+        }
+
+        function updateHint() {
+          if (!hintEl) return;
+          hintEl.textContent =
+            '드래그: 이동 · 휠/+−: 확대/축소 (' +
+            zoomPercent() +
+            '% · 최대 ' +
+            MAX_ZOOM * 100 +
+            '%) · 탭 전환 시 초기화';
+        }
+
+        function applyZoomAt(factor, sx, sy) {
+          if (!svg || !current || !base) return;
+
+          const aspect = current.h / current.w;
+          let newW = current.w / factor;
+          let newH = newW * aspect;
+          let zoomLevel = base.w / newW;
+
+          if (zoomLevel > MAX_ZOOM) {
+            newW = base.w / MAX_ZOOM;
+            newH = newW * aspect;
+          } else if (zoomLevel < MIN_ZOOM) {
+            newW = base.w / MIN_ZOOM;
+            newH = newW * aspect;
+          }
+
+          const newX = current.x + sx * current.w - sx * newW;
+          const newY = current.y + sy * current.h - sy * newH;
+
+          current = { x: newX, y: newY, w: newW, h: newH };
+          applyViewBox(current);
+          updateHint();
+        }
+
+        function zoomAtViewportCenter(factor) {
+          applyZoomAt(factor, 0.5, 0.5);
+        }
+
+        function resetView() {
+          isDragging = false;
+          viewport.classList.remove('is-dragging');
+          if (base) {
+            current = { x: base.x, y: base.y, w: base.w, h: base.h };
+            applyViewBox(current);
+          }
+          updateHint();
+        }
+
+        function bindSvg(svgEl) {
+          svg = svgEl;
+          svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+          svg.setAttribute('width', '100%');
+          svg.setAttribute('height', '100%');
+          svg.style.maxWidth = 'none';
+          base = readViewBox(svg);
+          current = { x: base.x, y: base.y, w: base.w, h: base.h };
+          applyViewBox(current);
+          updateHint();
+        }
+
+        viewport.addEventListener(
+          'wheel',
+          (event) => {
+            if (!svg || !current || !base) return;
+            event.preventDefault();
+
+            const rect = svg.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+
+            const sx = (event.clientX - rect.left) / rect.width;
+            const sy = (event.clientY - rect.top) / rect.height;
+            const factor = Math.exp(-event.deltaY * ZOOM_SENSITIVITY);
+            applyZoomAt(factor, sx, sy);
+          },
+          { passive: false },
+        );
+
+        viewport.onpointerdown = (event) => {
+          if (!svg || !current || event.button !== 0) return;
+          isDragging = true;
+          viewport.classList.add('is-dragging');
+          lastClientX = event.clientX;
+          lastClientY = event.clientY;
+          viewport.setPointerCapture(event.pointerId);
+          event.preventDefault();
+        };
+
+        viewport.onpointermove = (event) => {
+          if (!isDragging || !svg || !current) return;
+          const rect = svg.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+
+          const dx = (event.clientX - lastClientX) * (current.w / rect.width);
+          const dy = (event.clientY - lastClientY) * (current.h / rect.height);
+          lastClientX = event.clientX;
+          lastClientY = event.clientY;
+
+          current = {
+            x: current.x - dx,
+            y: current.y - dy,
+            w: current.w,
+            h: current.h,
+          };
+          applyViewBox(current);
+          event.preventDefault();
+        };
+
+        const endDrag = (event) => {
+          if (!isDragging) return;
+          isDragging = false;
+          viewport.classList.remove('is-dragging');
+          if (viewport.hasPointerCapture(event.pointerId)) {
+            viewport.releasePointerCapture(event.pointerId);
+          }
+        };
+
+        viewport.onpointerup = endDrag;
+        viewport.onpointercancel = endDrag;
+        viewport.onlostpointercapture = () => {
+          isDragging = false;
+          viewport.classList.remove('is-dragging');
+        };
+
+        updateHint();
+        return {
+          resetView,
+          bindSvg,
+          zoomIn: () => zoomAtViewportCenter(BUTTON_ZOOM_FACTOR),
+          zoomOut: () => zoomAtViewportCenter(1 / BUTTON_ZOOM_FACTOR),
+        };
+      }
+
+      const viewportControl = setupSvgPanZoom(diagramViewport, diagramHint);
+
+      document.getElementById('diagram-zoom-in')?.addEventListener('click', () => {
+        viewportControl.zoomIn();
+      });
+      document.getElementById('diagram-zoom-out')?.addEventListener('click', () => {
+        viewportControl.zoomOut();
+      });
+      document.getElementById('diagram-zoom-reset')?.addEventListener('click', () => {
+        viewportControl.resetView();
+      });
+
+      function showStaticFallback(html) {
+        diagramViewport.classList.add('is-static');
+        diagramCanvas.innerHTML = html;
+        if (diagramHint) {
+          diagramHint.textContent = '정적 요약 보기 · 아래 관계 목록·테이블 상세 참고';
+        }
+      }
+
+      async function tryRenderMermaid(mermaidText) {
+        diagramViewport.classList.remove('is-static');
+        diagramCanvas.innerHTML = '<pre class="mermaid"></pre>';
+        const node = diagramCanvas.querySelector('.mermaid');
+        node.textContent = mermaidText.trim();
+        await mermaid.run({ nodes: [node] });
+        return diagramCanvas.querySelector('svg');
+      }
+
+      async function renderDiagram(id) {
+        const target = diagrams.find((item) => item.id === id) ?? diagrams[0];
+        renderSeed += 1;
+        const current = renderSeed;
+        viewportControl.resetView();
+
+        const attempts = [target.mermaid];
+        if (target.fallbackMermaid) {
+          attempts.push(target.fallbackMermaid);
+        }
+
+        for (const mermaidText of attempts) {
+          try {
+            const svg = await tryRenderMermaid(mermaidText);
+            if (current !== renderSeed) return;
+            if (svg) {
+              viewportControl.bindSvg(svg);
+              return;
+            }
+          } catch (error) {
+            console.warn('Mermaid render attempt failed', error);
+          }
+        }
+
+        if (current !== renderSeed) return;
+
+        if (target.staticFallback) {
+          showStaticFallback(target.staticFallback);
+          return;
+        }
+
+        diagramViewport.classList.remove('is-static');
+        diagramCanvas.innerHTML =
+          '<p style="padding:16px;">다이어그램 렌더링 실패. erd.mmd 또는 아래 관계 목록을 참고하세요.</p>';
+      }
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          tabs.forEach((item) => item.classList.remove('active'));
+          tab.classList.add('active');
+          renderDiagram(tab.dataset.target);
+        });
+      });
+
+      renderDiagram('all');
+
+      const search = document.getElementById('table-search');
+      const cards = [...document.querySelectorAll('.table-card')];
+      search?.addEventListener('input', () => {
+        const keyword = search.value.trim().toLowerCase();
+        cards.forEach((card) => {
+          const name = card.dataset.name?.toLowerCase() ?? '';
+          card.classList.toggle('hidden', keyword.length > 0 && !name.includes(keyword));
+        });
+      });
+    </script>
+  </body>
+</html>

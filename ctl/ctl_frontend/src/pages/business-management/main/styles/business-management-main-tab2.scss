@@ -1,0 +1,46 @@
+@use '../../../../styles/common/variables' as *;
+@use '../../../../styles/common/mixins' as *;
+
+// Tab2 — 파트마스터 동적 컬럼 목록 테이블
+.business-management-main-tab2 {
+  .part-master-list-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  table.my_table.part-master-list-table {
+    width: max-content;
+    min-width: 100%;
+    table-layout: auto;
+
+    thead th:first-child,
+    tbody td:first-child {
+      min-width: 60px;
+      width: 60px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    thead th:not(:first-child):not(:last-child),
+    tbody td:not(:first-child):not(:last-child) {
+      min-width: 180px;
+      max-width: 340px;
+      white-space: normal;
+      word-break: break-word;
+      overflow-wrap: break-word;
+      vertical-align: middle;
+    }
+
+    thead th:last-child,
+    tbody td:last-child {
+      min-width: 180px;
+      max-width: 340px;
+      white-space: normal;
+      word-break: break-word;
+      overflow-wrap: break-word;
+      vertical-align: middle;
+    }
+  }
+}

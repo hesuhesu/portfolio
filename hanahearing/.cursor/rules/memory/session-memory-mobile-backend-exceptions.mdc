@@ -1,0 +1,18 @@
+---
+description: hanahearing_mobile backend 예외·응답 — 정본은 mobile/core/exception-guide.mdc
+globs: "hanahearing_mobile/backend/**/*.java","hanahearing_mobile/backend/**/resources/**/*.yml","hanahearing_mobile/backend/**/resources/**/*.xml"
+alwaysApply: false
+---
+
+# Mobile Backend 예외·응답 메모
+
+**정본**: [`.cursor/rules/mobile/core/exception-guide.mdc`](../mobile/core/exception-guide.mdc)
+
+## 변경 요약 (2026-06)
+
+- `ExceptionCode` — **interface** (`common.exception.enums`)
+- `CommonExceptionCode` — 공통 enum (E000xxx, 인증 E000010~015) — **common에만**
+- `PointExceptionCode` — `ExceptionCode` implements, `point.exception`
+- `CommonException` — `ExceptionCode` interface 수용; 도메인 throw는 `{Domain}ExceptionCode`
+
+JWT·미인증: [`mobile/core/auth.mdc`](../mobile/core/auth.mdc)

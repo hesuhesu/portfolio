@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.healingsam.angeljournal.owner.adminsettings.room.mapper.AdminRoomMapper">
+
+    <!-- N+1 최적화: 모든 대상의 보건실 이용현황 통계를 단일 쿼리로 조회 -->
+    <select id="selectRoomUsageDataForAllTargets" resultType="com.healingsam.angeljournal.owner.adminsettings.room.dto.res.AdminRoomDiaryLogDto">
+        SELECT
+            dl.oid,
+            CASE
+                WHEN dl.flag = 'W' THEN w.gender
+                ELSE st.gender
+            END AS gender,
+            sl.symp_catcode AS sympCatcode,
+
+            <!-- ===== 핵심: 8개 Boolean 플래그 ===== -->
+            (d.school_sub = 'K') AS isK,
+            (d.school_sub = 'E') AS isE,
+            (d.school_sub = 'M') AS isM,
+            (d.school_sub = 'H') AS isH,
+            (st.special_yn = 'Y' AND d.school_sub IN ('K','E','M','H')) AS isSpecial,
+            ((dl.flag = 'S' AND st.tocare_yn = 'Y')
+             OR (dl.flag = 'W' AND w.tocare_yn = 'Y')) AS isToCare,
+            (dl.flag = 'W') AS isW,
+            (d.school_sub = 'C') AS isC
+
+        FROM diary_log dl
+        INNER JOIN diary d ON dl.diary_oid = d.oid
+        INNER JOIN school sc ON d.school_oid = sc.oid
+        LEFT JOIN student st ON dl.patient_oid = st.oid AND dl.flag = 'S'
+        LEFT JOIN worker w ON dl.patient_oid = w.oid AND dl.flag = 'W'
+        LEFT JOIN symptom_log sl ON sl.diarylog_oid = dl.oid
+        LEFT JOIN treatment_log tl ON tl.diarylog_oid = dl.oid
+
+        WHERE dl.dbsts = 'A'
+            AND d.ddate BETWEEN STR_TO_DATE(#{request.startDate}, '%Y%m%d') AND STR_TO_DATE(#{request.endDate}, '%Y%m%d')
+
+            <!-- ===== 핵심: 요청된 Target만 조회 (동적 필터링) ===== -->
+            AND (
+                <foreach collection="request.targets" item="target" separator=" OR ">
+                    <choose>
+                        <when test='target == "K"'>d.school_sub = 'K'</when>
+                        <when test='target == "E"'>d.school_sub = 'E'</when>
+                        <when test='target == "M"'>d.school_sub = 'M'</when>
+                        <when test='target == "H"'>d.school_sub = 'H'</when>
+                        <when test='target == "SPECIAL"'>
+                            st.special_yn = 'Y' AND d.school_sub IN ('K', 'E', 'M', 'H')
+                        </when>
+                        <when test='target == "TOCARE"'>
+                            ((dl.flag = 'S' AND st.tocare_yn = 'Y')
+                             OR (dl.flag = 'W' AND w.tocare_yn = 'Y'))
+                        </when>
+                        <when test='target == "W"'>dl.flag = 'W'</when>
+                        <when test='target == "C"'>d.school_sub = 'C'</when>
+                    </choose>
+                </foreach>
+            )
+
+            <!-- 지역 필터링 (기존과 동일) -->
+            <if test='request.region != null and request.region != "ALL" and request.region != ""'>
+                AND sc.region01 LIKE CONCAT('%', (
+                    SELECT code_value
+                    FROM commcode cmc
+                    WHERE cmc.category = 'REGION'
+                        AND cmc.code = #{request.region}
+                ), '%')
+            </if>
+            <if test='request.regionKeyword != null and request.regionKeyword != ""'>
+                AND (sc.region01 LIKE CONCAT('%', #{request.regionKeyword}, '%')
+                     OR sc.region02 LIKE CONCAT('%', #{request.regionKeyword}, '%'))
+            </if>
+
+        GROUP BY dl.oid, sl.symp_catcode
+        ORDER BY dl.oid
+    </select>
+
+
+    <!-- 증상 카테고리 목록 조회 -->
+    <select id="selectSymptomCategories" resultType="com.healingsam.angeljournal.owner.adminsettings.room.dto.res.AdminRoomSymptomCategoryRes">
+        SELECT
+            code,
+            code_value AS codeValue
+        FROM commcode
+        WHERE category = 'SC'
+        ORDER BY idx
+    </select>
+
+    <!-- 보건실 이용 기록이 있는 학교 수 조회 -->
+    <select id="selectSchoolCountByUsage" resultType="int">
+        SELECT COUNT(DISTINCT sc.oid)
+        FROM diary_log dl
+        INNER JOIN diary d ON dl.diary_oid = d.oid
+        INNER JOIN school sc ON d.school_oid = sc.oid
+        WHERE dl.dbsts = 'A'
+            AND d.ddate BETWEEN STR_TO_DATE(#{request.startDate}, '%Y%m%d') AND STR_TO_DATE(#{request.endDate}, '%Y%m%d')
+            <!-- 지역 필터링 -->
+            <if test='request.region != null and request.region != "ALL" and request.region != ""'>
+                AND sc.region01 LIKE CONCAT('%', (
+                    SELECT code_value
+                    FROM commcode cmc
+                    WHERE cmc.category = 'REGION'
+                    AND cmc.code = #{request.region}
+                ), '%')
+            </if>
+            <if test='request.regionKeyword != null and request.regionKeyword != ""'>
+                AND (sc.region01 LIKE CONCAT('%', #{request.regionKeyword}, '%')
+                     OR sc.region02 LIKE CONCAT('%', #{request.regionKeyword}, '%'))
+            </if>
+    </select>
+
+    <!-- 보건실 이용 학생 수를 성별로 조회 -->
+    <select id="selectStudentCountByGender" resultType="com.healingsam.angeljournal.owner.adminsettings.room.dto.res.StudentCountByGenderRes">
+        SELECT
+            COALESCE(SUM(CASE WHEN sub.gender = 'M' THEN sub.cnt ELSE 0 END), 0) AS maleCount,
+            COALESCE(SUM(CASE WHEN sub.gender = 'F' THEN sub.cnt ELSE 0 END), 0) AS femaleCount
+        FROM (
+            SELECT
+                st.gender,
+                COUNT(DISTINCT st.oid) AS cnt
+            FROM diary_log dl
+            INNER JOIN diary d ON dl.diary_oid = d.oid
+            INNER JOIN school sc ON d.school_oid = sc.oid
+            INNER JOIN student st ON dl.patient_oid = st.oid AND dl.flag = 'S'
+            WHERE dl.dbsts = 'A'
+                AND d.ddate BETWEEN STR_TO_DATE(#{request.startDate}, '%Y%m%d') AND STR_TO_DATE(#{request.endDate}, '%Y%m%d')
+                <!-- 지역 필터링 -->
+                <if test='request.region != null and request.region != "ALL" and request.region != ""'>
+                    AND sc.region01 LIKE CONCAT('%', (
+                        SELECT code_value
+                        FROM commcode cmc
+                        WHERE cmc.category = 'REGION'
+                        AND cmc.code = #{request.region}
+                    ), '%')
+                </if>
+                <if test='request.regionKeyword != null and request.regionKeyword != ""'>
+                    AND (sc.region01 LIKE CONCAT('%', #{request.regionKeyword}, '%')
+                         OR sc.region02 LIKE CONCAT('%', #{request.regionKeyword}, '%'))
+                </if>
+            GROUP BY st.gender
+        ) sub
+    </select>
+
+</mapper>

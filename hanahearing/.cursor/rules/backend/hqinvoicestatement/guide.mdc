@@ -1,0 +1,77 @@
+---
+description: "본사 청구서 명세(hqinvoicestatement) — API·발행 플로우·미납 스냅샷·프론트 진입점 요약"
+globs: "hanahearing_backend/**/hqinvoicestatement/**/*.java","hanahearing_backend/**/domain/HqInvoiceStatement*.java","hanahearing_backend/**/resources/mapper/hqinvoicestatement/**/*.xml","hanahearing_frontend/**/api/bill/search.ts","hanahearing_frontend/**/page/bill/search/**/*","hanahearing_frontend/**/page/hq_invoice/**/*","hanahearing_frontend/**/page/mobile-bill/search/**/*"
+alwaysApply: false
+---
+
+# 본사 청구서 명세(hqinvoicestatement) — 로직 요약 (L1)
+
+근거 코드: `com.hanahearing.hqinvoicestatement`, 엔티티 `com.hanahearing.domain.HqInvoiceStatement` · `HqInvoiceStatementItem`, Mapper `HqInvoiceStatementMapper.xml`.
+
+**타 백엔드 모듈에서 이 서비스를 주입 호출하는 코드는 없음** (REST·프론트만 사용).
+
+---
+
+## 1. REST API (`HqInvoiceStatementController`)
+
+기본 경로: `/api/hqInvoiceStatement`.
+
+| 메서드 | 경로 | 서비스 메서드 |
+|--------|------|----------------|
+| GET | `/api/hqInvoiceStatement` | `getInvoiceStatementList(SearchInvoiceReq)` — 쿼리 파라미터 객체 (`@ParameterObject`) |
+| GET | `/api/hqInvoiceStatement/{hqInvoiceStatementId}` | `getInvoiceStatementDetail(Long)` |
+| POST | `/api/hqInvoiceStatement/{franchiseId}` | `issueFranchiseMonthlyInvoice(IssueMonthlyInvoiceSingleReq)` — 스웨거 설명상 `statementMonth`는 **해당 달 1일** (예: 2025-09-01) |
+| POST | `/api/hqInvoiceStatement/allFranchise` | `issueAllFranchisesMonthlyInvoice(IssueMonthlyInvoiceAllReq)` |
+
+**구현 참고**: 단건 발행 POST는 경로 변수 `franchiseId`가 있으나, 서비스는 **`IssueMonthlyInvoiceSingleReq` 본문의 `franchiseId`** 만 사용한다.
+
+---
+
+## 2. `HqInvoiceStatementService`
+
+### 2.1 목록·카운트
+
+- **`getInvoiceStatementList`** — `getInvoiceStatementList` + `getInvoiceStatementListCount` (`SearchInvoiceReq`: `franchiseId` 선택, `fromDate`/`toDate` **필수**, 페이지네이션은 `PaginationReq`).
+
+### 2.2 월별 명세 발행 (단건)
+
+- **`issueFranchiseMonthlyInvoice`** (`@Transactional`)
+  - `statementMonth`는 **`withDayOfMonth(1)`** 로 정규화.
+  - **멱등 처리**: `existsStatementFor(franchiseId, statementMonth)` 로 기존 명세가 있으면  
+    `deleteStatementItem` → `deleteStatement` 후 재발행. `deleteStatement` 결과가 **1이 아니면** `CommonException(ExceptionCode.ERROR_OCCURRED_INVOICE_STATEMENT)` (`E210007`).
+  - 미납 원천: **`selectUnpaidInvoicesForMonth`** — `hq_invoice` 에서 해당 가맹·미결제·미삭제 행을 읽어 스냅샷 생성.
+  - 미납이 **비어 있으면** `null` 반환 (발행 없음).
+  - 헤더 `insertInvoiceStatement` 후 `hq_invoice_statement_id` 로 항목 `insertInvoiceStatementItems`; 마지막에 **`getInvoiceStatementDetail`** 로 상세 반환.
+
+### 2.3 전 가맹 일괄 발행
+
+- **`issueAllFranchisesMonthlyInvoice`** (`@Transactional`)
+  - `selectActiveFranchiseIdsExcept9999()` — `franchise` 에서 **삭제 아님·`franchise_id != 9999`**.
+  - 각 `franchiseId`에 대해 단건과 동일하게 기존 명세가 있으면 삭제 후 **`issueFranchiseMonthlyInvoice`** 재호출; 결과가 `null`이 아닌 것만 리스트에 추가.
+
+### 2.4 상세
+
+- **`getInvoiceStatementDetail`** — `selectStatementHeader` 없으면 `null`; 있으면 `selectStatementItems` 후 `InvoiceStatementDetailRes` 조립.
+
+---
+
+## 3. Mapper 정책 요약 (`HqInvoiceStatementMapper.xml`)
+
+- **`selectUnpaidInvoicesForMonth`**: `hq_invoice` — `delete_flag = false`, `paid_flag = false`, 가맹 일치, **`invoice_date < statementMonth + 1 month`** (월 경계는 XML 주석과 동일).
+- **`existsStatementFor`**: `hq_invoice_statement` 에서 **`delete_flag = false`** 인 행만 존재로 간주.
+
+전체 테이블·쿼리 id: 동일 폴더 [`tables.mdc`](tables.mdc).
+
+**연관 도메인**: 원청구 데이터 모델·청구 CRUD는 **`hqinvoice`** 모듈 규칙을 참고 (`hq_invoice` 행 스냅샷만 이 모듈에서 읽음).
+
+---
+
+## 4. 프론트 진입점
+
+| 영역 | 근거 |
+|------|------|
+| API 래퍼 | `hanahearing_frontend/src/api/bill/search.ts` — `api/hqInvoiceStatement` GET·POST |
+| 청구서 검색·상세 | `page/bill/search/invoice/` · `page/mobile-bill/search/invoice/` (`useGetHqInvoiceStatement`, `useGetHqInvoiceStatementHqInvoiceStatementId`, 발행 mutation 훅) |
+| HQ 청구 헤더에서 일괄 발행 | `page/hq_invoice/main/features/Header.tsx` — `usePostHqInvoiceStatementFranchiseId`, `usePostHqInvoiceStatementAllFranchise` |
+
+프론트 전용 규칙 폴더는 `bill`·`hq_invoice`·`mobile-bill` 로 분산되어 있으며, 본 파일은 백엔드 근거 중심으로 연결만 명시한다.

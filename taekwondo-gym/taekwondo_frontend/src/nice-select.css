@@ -1,0 +1,57 @@
+.nice-select {
+  cursor: pointer;
+  position: relative !important;
+}
+
+/* Dropdown list styles */
+.nice-select .list {
+  background-color: #fff;
+  border-radius: 5px;
+  box-shadow: 0 0 0 1px rgba(68, 68, 68, 0.11);
+  margin-top: 4px;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  transform-origin: 50% 0;
+  transform: scale(0.75) translateY(-21px);
+  transition: all 0.2s cubic-bezier(0.5, 0, 0, 1.25), opacity 0.15s ease-out;
+  z-index: 9;
+  max-height: 170px;
+  overflow-y: auto;
+  width: 100%;
+}
+
+.nice-select.open .list {
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1) translateY(0);
+}
+
+/* Option styles */
+.nice-select .option {
+  cursor: pointer;
+  line-height: 40px;
+  min-height: 40px;
+  padding: 0;
+  transition: all 0.2s;
+  white-space: nowrap;
+  text-align: left;
+  padding-left: 14px;
+}
+
+.nice-select .option:hover {
+  background-color: #F5F7FB;
+}
+
+.nice-select .option.selected {
+  /* font-weight: bold; */
+  background-color: #2B73FB;
+  color: #ffffff;
+}
+
+.nice-select ul, .nice-select ul li{
+  padding: 0;
+}

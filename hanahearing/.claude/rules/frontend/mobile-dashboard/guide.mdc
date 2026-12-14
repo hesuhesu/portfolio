@@ -1,0 +1,56 @@
+---
+description: mobile-dashboard — MobileLayout(mobile/dashboard/*)·캘린더 전용·api/dashboard·데스크톱 dashboard·mainpage/reserve 교차
+globs: "hanahearing_frontend/src/page/mobile-dashboard/**/*.tsx","hanahearing_frontend/src/page/mobile-dashboard/**/*.ts","hanahearing_frontend/src/api/dashboard/**/*.ts"
+alwaysApply: false
+---
+
+# mobile-dashboard — 프론트엔드 가이드
+
+**라우트**: `RouterConfig.tsx` — `MobileLayout` 하위 `mobile/dashboard/*` → [`page/mobile-dashboard/MobileDashboard.tsx`](../../../../hanahearing_frontend/src/page/mobile-dashboard/MobileDashboard.tsx) (`/` → `main/Main.tsx`, `*` → `not_found`).  
+**접근·기본 홈**: [`routeAccess/index.ts`](../../../../hanahearing_frontend/src/common/utils/routeAccess/index.ts) — `getMobileDefaultHomePathForRole`·`isMobilePrivatePathAllowed` 가 `mobile/dashboard` 포함; [`usePostAuthLogin.ts`](../../../../hanahearing_frontend/src/page/login/main/hooks/usePostAuthLogin.ts) 모바일 로그인 성공 시 `goToNavigation('mobile/dashboard', …)`.
+
+**정본 교차** (API·엔드포인트·백엔드·메모/예약 흐름):
+
+- **[`frontend/dashboard/guide.mdc`](../dashboard/guide.mdc)** — `src/api/dashboard/*` (`postMainpageCalendarApi` → `api/mainpage` POST `/calendar`)·FullCalendar·`usePostMainpageReserve` → `api/customer/middleReserve`·`api/reserve`·[`backend/mainpage/guide.mdc`](../../backend/mainpage/guide.mdc)·[`backend/reserve/guide.mdc`](../../backend/reserve/guide.mdc).
+- 본 도메인은 **캘린더·예약 UI만** `page/mobile-dashboard/` 에 두고, **HTTP 모듈은 데스크톱과 동일 파일**을 import 한다.
+
+---
+
+## 1. 데스크톱 대비 차이 (요약)
+
+| 항목             | 데스크톱 [`page/dashboard/`](../../../../hanahearing_frontend/src/page/dashboard/) | 모바일 [`page/mobile-dashboard/`](../../../../hanahearing_frontend/src/page/mobile-dashboard/) |
+| ---------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| 메모             | `useGetMainpageMemo`·메모 이벤트 병합 (`DashboardCalendar`)                        | **메모 훅 없음** — 예약(`reserveList`)만 표시                                                  |
+| 초기 검색 구간   | `defaultPostScheduleCalendarApiForm` (주 단위)                                     | `main/Main.tsx` 에서 **`startDate`/`endDate`를 당일~익일** 등으로 덮어씀 (`dayjs`)             |
+| 기본 뷰          | 데스크톱 캘린더 설정과 상이 가능                                                   | **`initialView="timeGridDay"`**, `mobile_fullcalendar.module.css`                              |
+| 날짜 클릭 예약   | `DashboardReserve` 모달 연결 (조건부)                                              | `handleDateClick` 본문 **주석 처리** — 당일 탭으로 신규 예약 모달 **미연결**                   |
+| 이벤트 클릭 네비 | `customer/management/...` (데스크톱 경로)                                          | `goToNavigation(\`mobile/customer/management/${customerId}?rs=...\`)`                          |
+
+---
+
+## 2. 파일 구조
+
+| 파일                                      | 역할                                                                                                                                                                                                                                                                        |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `MobileDashboard.tsx`                     | `<Routes>` — `/` → `Main`, `*` → `Navigate` `not_found`                                                                                                                                                                                                                     |
+| `main/Main.tsx`                           | 제목 「대시보드」·`franchiseIdAtom`/`franchiseNameAtom`·`useDynamicSearchParams`·`usePostMainpageCalendar` → `DashboardCalendar`                                                                                                                                            |
+| `features/DashboardCalendar.tsx`          | FullCalendar (`timeGridDay` 등)·`convertEventList`·`handleEventClick`·툴팁 state(호출부는 일부 주석)·`datesSet`/`highlightTodayColumn`                                                                                                                                      |
+| `mod/DashboardReserve.tsx`                | 예약 모달 UI — 데스크톱과 동일 패턴 (`ScheduleCustomerSearch`, `ConsultationSelectOwnedHearingAidInner`, `useDashboardReserve`); **캘린더에서 현재 미호출**                                                                                                                 |
+| `hooks/usePostMainpageCalendar.ts`        | `postMainpageCalendarApi` (`api/dashboard/dashboard.ts`) · `queryKey: ['postMainpageCalendar', queryData]` · `enabled: !!franchiseId`                                                                                                                                       |
+| `hooks/usePostMainpageReserve.tsx`        | `postCustomerMiddleReserveApi` — 성공 시 `invalidateQueries({ queryKey: ['postMainpageCalendar', customerId] })` · `customerId`는 **`useParams().id`** (대시보드 라우트에 `:id` 없으면 `undefined`) — 데스크톱 [`dashboard/guide.mdc`](../dashboard/guide.mdc) 와 동일 함정 |
+| `hooks/functions/useDashboardReserve.tsx` | `btnReserveSave` 검증 후 `mutatePostMainpageReserve`                                                                                                                                                                                                                        |
+| `interface/index.tsx`                     | `PostMainpageCalendarApiForm`·`defaultPostScheduleCalendarApiForm`·`PostReserveApiForm` (데스크톱 폴더와 유사)                                                                                                                                                              |
+| `features/RangeTimepicker.tsx`            | 존재하나 **레포 내 다른 파일에서 import 되지 않음** (데스크톱 동명 파일과 동일 성격의 미연결 코드 가능)                                                                                                                                                                     |
+
+---
+
+## 3. 네비·헤더
+
+- [`mobile/Header.tsx`](../../../../hanahearing_frontend/src/common/layout/mobile/Header.tsx)·[`HqHeader.tsx`](../../../../hanahearing_frontend/src/common/layout/mobile/HqHeader.tsx) — 홈/대시보드 진입 시 `goToNavigation('mobile/dashboard', …)` 패턴.
+- [`NotFound.tsx`](../../../../hanahearing_frontend/src/page/NotFound.tsx) — 모바일이면 복귀 경로 `${path}/mobile/dashboard`.
+
+---
+
+## 4. 퍼블 라우트 (프로덕션 앱과 별도)
+
+`RouterConfig.tsx` 의 `publishWithoutMenuRouteList` 에 `path: 'mobile_dashboard'` → `DashboardPublishMobile` — **디자인 퍼블용**; 실제 앱 모바일 대시보드는 위 `mobile/dashboard/*` 이다.

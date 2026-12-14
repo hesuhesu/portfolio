@@ -1,0 +1,73 @@
+.detail-scroll-fab {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 9000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.detail-scroll-fab__btn {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  background: #3d4a63;
+  box-shadow:
+    0 4px 12px rgba(61, 74, 99, 0.32),
+    0 1px 4px rgba(0, 0, 0, 0.1);
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &:hover {
+    background: #4a5a75;
+    box-shadow:
+      0 6px 16px rgba(61, 74, 99, 0.4),
+      0 2px 6px rgba(0, 0, 0, 0.12);
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: translateY(0);
+    background: #354055;
+    box-shadow: 0 3px 10px rgba(61, 74, 99, 0.28);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+
+  &__icon {
+    display: block;
+    width: 10px;
+    height: 10px;
+    margin: 0 auto;
+    border-right: 2px solid #fff;
+    border-bottom: 2px solid #fff;
+    transform: rotate(-135deg);
+    margin-top: 4px;
+  }
+
+  &__icon--down {
+    transform: rotate(45deg);
+    margin-top: 0;
+    margin-bottom: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail-scroll-fab__btn {
+    transition: none;
+
+    &:hover {
+      transform: none;
+    }
+  }
+}

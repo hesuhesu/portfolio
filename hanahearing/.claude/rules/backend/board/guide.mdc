@@ -1,0 +1,109 @@
+---
+description: "게시판(board) 도메인 — 공지·자료실·1대1문의 API·서비스·Mapper·파일·알림 연동 요약 (L1)"
+globs: "hanahearing_backend/**/board/**/*.java","hanahearing_backend/**/resources/mapper/board/**/*.xml","hanahearing_backend/**/alert/controller/AlertController.java","hanahearing_backend/**/alert/mapper/AlertMapper.java","hanahearing_backend/**/hqprocesshistory/service/HqProcessHistoryService.java","hanahearing_backend/**/filemanagement/**/*.java"
+alwaysApply: false
+---
+
+# 게시판(board) — 로직 요약 (L1)
+
+근거 코드: `com.hanahearing.board` 패키지, 단일 Mapper `BoardMapper.xml`, 공통 첨부 처리 `BoardUtil`.
+
+**공지(notices) 차단 계정·알림 SQL·프론트 라우트 심화**는 [`notices-api.mdc`](notices-api.mdc) 정본을 따른다.
+
+---
+
+## 1. 구조 한눈에
+
+| 영역 | Controller·베이스 경로 | Service |
+|------|------------------------|---------|
+| 공지 | `NoticesController` — `/api/board/notice/` | `NoticesService` |
+| 자료실 | `ResourcesController` — `/api/board/resource/` | `ResourcesService` |
+| 1대1 문의 | `InquiryController` — `/api/board/inquiry` | `InquiryService` |
+
+- **영속성**: `hanahearing_backend/src/main/resources/mapper/board/BoardMapper.xml` (공지·자료실·문의 전부).
+- **첨부파일**: `BoardUtil`이 `boardType` 문자열 `notices` | `resources` | `inquiry`에 따라 `CommonFileManager.saveFile`/`deleteFile` 후 각 `*_file` 테이블에 메타 저장·삭제.
+
+---
+
+## 2. REST API
+
+### 2.1 공지 (`NoticesController`)
+
+| 메서드 | 경로 | Service |
+|--------|------|---------|
+| POST | `list` | `findNotices` — `NoticeAccessPolicy.isBlocked` 시 빈 목록·0건 (Mapper 미호출) |
+| GET | `{noticesId}` | `getNoticesDetail` — 차단 시 내용 없음; 그 외 조회수 증가, 본부(role=1)는 확인/미확인 가맹·확인자 목록 포함 응답 |
+| POST | `` (multipart) | `createNotices` — 본부만(`validateUserOfHQRole`); 알림 `AlertService.createAlert(..., "N", …)` |
+| PUT | `{noticesId}` (multipart) | `updateNotices` |
+| DELETE | `{noticesId}` | `deleteNotices` |
+| GET | `unread` | `getUnreadNotices` — `AlertMapper.getUnreadNoticeIdsByUserId` 후 `findNoticesByIds` |
+| POST | `{noticesId}/read` | `markNoticeAsRead` → `AlertMapper.updateAlertReadByNoticesAndUser` |
+
+### 2.2 자료실 (`ResourcesController`)
+
+| 메서드 | 경로 | Service |
+|--------|------|---------|
+| POST | `list` | `findResourceList` |
+| GET | `{resourcesId}` | `getResourceDetail` — 조회수 증가 |
+| POST | `` (multipart) | `createResource` — 본부만 |
+| PUT | `{resourcesId}` (multipart) | `updateResource` |
+| DELETE | `{resourcesId}` | `deleteResource` |
+
+### 2.3 1대1 문의 (`InquiryController`)
+
+| 메서드 | 경로 | Service |
+|--------|------|---------|
+| GET | `` (query: `FindInquiryReq`) | `findInquiry` |
+| GET | `{inquiryId}` | `getInquiry` — 댓글·첨부 포함 |
+| POST | `` (multipart, `franchiseId` param) | `createInquiry` |
+| PUT | `{inquiryId}` (multipart, `franchiseId`) | `updateInquiry` |
+| DELETE | `{inquiryId}` | `deleteInquiry` — 첨부 삭제 후 댓글 일괄 소프트 삭제·문의 소프트 삭제 |
+| POST | `comment` | `createInquiryComment` |
+| PUT | `comment/{inquiryCommentId}` | `updateInquiryComment` |
+| DELETE | `comment/{inquiryCommentId}` | `deleteInquiryComment` |
+
+---
+
+## 3. 서비스별 핵심 규칙
+
+### 3.1 `NoticesService`
+
+- **권한**: 등록·수정·삭제는 `validateUserOfHQRole`(본점). 주석: 가맹점은 조회 위주.
+- **알림**: `createNotices`에서 `excludeStaff`가 true면 `alertService.getAlertTargetExcludeStaff("N")`, 아니면 `getAlertTarget("N")` 후 `createAlert(noticesId, "N", title, userList)`.
+- **상세(본부)**: `getNoticesDetail`에서 role=1이면 `franchiseMapper.findAllActiveFranchises`, `alertMapper.findConfirmedFranchiseListByNoticesId`, `alertMapper.findAllConfirmersByNoticesId`로 확인/미확인·확인자 목록 조립.
+- **상세(가맹)**: role≠1이면 `alertMapper.updateAlertReadByNoticesAndUser`로 읽음 처리.
+- **목록 SQL**: `findNoticesList` — `userRole == "3"`이면 `exclude_staff=true` 공지 제외. 서브쿼리로 `alert`·`user`·`user_franchise`·`franchise`를 사용해 확인/미확인 카운트(상세 규칙은 `BoardMapper.xml` 주석·조건 참고).
+- **차단 정책**: `NoticeAccessPolicy`(`app.notice.blocked-franchise-ids`) — 상세는 `notices-api.mdc` 및 `backend/alert/guide.mdc` §5 연계.
+
+### 3.2 `ResourcesService`
+
+- CUD는 본부만. 조회는 인증 없이 목록·상세 가능(`ResourcesController` 시그니처 기준).
+
+### 3.3 `InquiryService`
+
+- **목록 필터**: `BoardMapper.findInquiryList` / `findInquiryListCount` — `FindInquiryReq`의 `franchiseId`가 null이 아니고 -1·9999가 아니면 `inquiry.franchise_id` 매칭; `userId`가 있으면 작성자만.
+- **권한**: `BoardExceptionHandler` — 댓글 작성 시 본부(role=1)는 통과; 그 외는 요청 `franchiseId`와 게시글 `franchise_id` 일치 및 사용자 소속 가맹 검증. 수정은 본인만. 삭제는 작성자 또는 본부(role=1).
+- **본부 처리 내역**: 댓글 생성·수정 시 `HqProcessHistoryService.toHqProcessHistory(franchiseId, "4", userId, inquiryId)` (문자 코드 `"4"`는 hqprocesshistory 도메인 정본 참고).
+
+---
+
+## 4. 타 모듈 연동
+
+| 방향 | 내용 |
+|------|------|
+| board → alert | 공지 등록 시 `AlertService`; 미읽음·읽음·본부 확인 목록은 `AlertMapper` (메서드: `getUnreadNoticeIdsByUserId`, `updateAlertReadByNoticesAndUser`, `findConfirmedFranchiseListByNoticesId`, `findAllConfirmersByNoticesId` 등). |
+| alert → board DTO | `AlertMapper.java`가 `ConfirmerData`, `FranchiseConfirmationData`를 import — 공지 확인 UI용. |
+| alert → policy | `AlertController`가 `NoticeAccessPolicy`로 공지 알림 SQL 제외 플래그 설정 — [`backend/alert/guide.mdc`](../alert/guide.mdc). |
+| board → franchise | `NoticesService`가 본부 상세에서 `FranchiseMapper.findAllActiveFranchises` 사용. |
+| board → filemanagement | `BoardUtil` → `CommonFileManager`. |
+| board → hqprocesshistory | 문의 댓글 CUD 일부 경로에서 `HqProcessHistoryService`. |
+
+---
+
+## 5. Mapper·테이블 정본
+
+- 테이블·JOIN 목록: 동일 폴더 [`tables.mdc`](tables.mdc).
+
+---
+
+**검증일**: 2026-04-18 — `NoticesController`, `ResourcesController`, `InquiryController`, 각 `*Service`, `BoardMapper.xml`, `NoticeAccessPolicy`, `BoardUtil`, `BoardExceptionHandler` 기준.

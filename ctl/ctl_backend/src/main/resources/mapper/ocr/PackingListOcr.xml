@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ctl.ocr.mapper.PackingListOcrMapper">
+
+    <select id="findByInvoiceNo" resultType="com.ctl.common.entity.PackingListOcr">
+        SELECT
+            id,
+            invoice_no AS invoiceNo,
+            pieces,
+            shipping_documents_id AS shippingDocumentsId
+        FROM packing_list_ocr
+        WHERE invoice_no = #{invoiceNo}
+        ORDER BY id DESC
+        LIMIT 1
+    </select>
+
+    <insert id="insertPackingListOcr" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO packing_list_ocr (
+            invoice_no,
+            pieces,
+            shipping_documents_id
+        ) VALUES (
+            #{invoiceNo},
+            #{pieces},
+            #{shippingDocumentsId}
+        )
+    </insert>
+
+    <update id="updatePackingListOcr">
+        UPDATE packing_list_ocr
+        SET
+            invoice_no = #{invoiceNo},
+            pieces = #{pieces},
+            shipping_documents_id = #{shippingDocumentsId}
+        WHERE id = #{id}
+    </update>
+</mapper>

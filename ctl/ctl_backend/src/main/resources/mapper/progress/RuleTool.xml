@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ctl.progress.mapper.RuleToolMapper">
+
+    <select id="findInvoiceOcrByInvoiceNo" resultType="com.ctl.common.entity.InvoiceOcr">
+        SELECT
+            iom.id,
+            io.id AS invoiceOcrId,
+            io.invoice_no AS invoiceNo,
+            iom.material_no AS materialNo,
+            iom.quantity,
+            iom.uom,
+            iom.unit_price AS unitPrice,
+            iom.extended_price AS extendedPrice,
+            iom.coo,
+            io.invoice_total AS invoiceTotal,
+            iom.hs_code AS hsCode,
+            io.exporter,
+            io.consignee,
+            iom.line_no AS lineNo,
+            io.shipping_documents_id AS shippingDocumentsId
+        FROM invoice_ocr io
+        INNER JOIN invoice_ocr_material iom ON iom.invoice_ocr_id = io.id
+        WHERE io.invoice_no = #{invoiceNo}
+        ORDER BY iom.line_no, iom.id
+    </select>
+
+    <select id="findDailyReportByDeliveryNo" resultType="com.ctl.common.entity.DailyReportData">
+        SELECT
+            id,
+            delivery_no AS deliveryNo,
+            line_no AS lineNo,
+            order_no AS orderNo,
+            material_no AS materialNo,
+            description,
+            qty,
+            uom,
+            unit_price AS unitPrice,
+            extended_price AS extendedPrice,
+            coo,
+            hts,
+            track_number AS trackNumber,
+            ship_to_name AS shipToName,
+            inco_term AS incoTerm
+        FROM daily_report_data
+        WHERE delivery_no = #{deliveryNo}
+        ORDER BY id ASC
+    </select>
+
+    <select id="findImportDeclarationByComponent1"
+            resultType="com.ctl.progress.dto.ImportDeclarationCompareSource">
+        SELECT
+            s.id,
+            s.management_no AS managementNo,
+            s.line_no AS lineNo,
+            s.row_no AS rowNo,
+            s.spec_1 AS materialNo,
+            s.component_1 AS component1,
+            s.item_quantity AS itemQuantity,
+            s.item_quantity_unit AS itemQuantityUnit,
+            s.unit_price AS unitPrice,
+            s.amount AS amount,
+            h.approval_date AS approvalDate,
+            l.origin_country_code AS originCountryCode,
+            l.hs_code AS hsCode
+        FROM import_declaration_spec s
+        INNER JOIN import_declaration_header h
+            ON h.file_id = s.file_id
+           AND h.management_no = s.management_no
+           AND h.line_no = s.line_no
+           AND h.row_no = s.row_no
+        INNER JOIN import_declaration_line l
+            ON l.file_id = s.file_id
+           AND l.management_no = s.management_no
+           AND l.line_no = s.line_no
+           AND l.row_no = s.row_no
+        WHERE s.component_1 = #{invoiceNo}
+        ORDER BY
+            COALESCE(
+                CASE
+                    WHEN h.approval_date REGEXP '^[0-9]{8}$'
+                        THEN STR_TO_DATE(h.approval_date, '%Y%m%d')
+                    ELSE NULL
+                END,
+                DATE(h.created_at),
+                DATE(s.created_at)
+            ) DESC,
+            s.id DESC
+    </select>
+
+    <select id="findPartMasterHsByCompanyIdAndPartNumbers"
+            resultType="com.ctl.progress.dto.PartMasterHsCompareSource">
+        SELECT
+            pn.value AS partNumber,
+            hs.value AS hsCode
+        FROM part_master pm
+        INNER JOIN part_master_row r
+            ON r.part_master_id = pm.id
+        INNER JOIN part_master_column_def pn_cd
+            ON pn_cd.part_master_id = pm.id
+           AND pn_cd.label = #{partNumberLabel}
+        INNER JOIN part_master_value pn
+            ON pn.part_master_row_id = r.id
+           AND pn.column_def_id = pn_cd.id
+        LEFT JOIN part_master_column_def hs_cd
+            ON hs_cd.part_master_id = pm.id
+           AND hs_cd.label = #{hsCodeLabel}
+        LEFT JOIN part_master_value hs
+            ON hs.part_master_row_id = r.id
+           AND hs.column_def_id = hs_cd.id
+        WHERE pm.company_id = #{companyId}
+          AND pn.value IN
+          <foreach collection="partNumbers" item="partNumber" open="(" separator="," close=")">
+              #{partNumber}
+          </foreach>
+        ORDER BY r.id ASC
+    </select>
+
+    <!-- TODO: 신규 EAV part_master 스키마 전환 후 재구현
+    <select id="findPartMastersByCompanyIdAndMaterialNumbers"
+            resultType="com.ctl.common.entity.PartMaster">
+        SELECT
+            id,
+            company_id AS companyId,
+            material_number AS materialNumber,
+            material_name AS materialName,
+            hs,
+            status,
+            notes
+        FROM part_master
+        WHERE company_id = #{companyId}
+          AND material_number IN
+        <foreach collection="materialNumbers" item="materialNumber" open="(" separator="," close=")">
+            #{materialNumber}
+        </foreach>
+    </select>
+    -->
+
+    <select id="findCompanyNameById" resultType="string">
+        SELECT name
+        FROM company
+        WHERE id = #{companyId}
+        LIMIT 1
+    </select>
+
+    <select id="findExistingSeriesBasesInImportDeclaration" resultType="string">
+        SELECT DISTINCT
+            CASE
+                WHEN CHAR_LENGTH(TRIM(spec_1)) > 4 THEN LEFT(TRIM(spec_1), CHAR_LENGTH(TRIM(spec_1)) - 4)
+                ELSE ''
+            END
+        FROM import_declaration_spec
+        WHERE
+            CASE
+                WHEN CHAR_LENGTH(TRIM(spec_1)) > 4 THEN LEFT(TRIM(spec_1), CHAR_LENGTH(TRIM(spec_1)) - 4)
+                ELSE ''
+            END IN
+        <foreach collection="seriesBases" item="seriesBase" open="(" separator="," close=")">
+            #{seriesBase}
+        </foreach>
+    </select>
+
+    <select id="findExistingSeriesBasesInPartMaster" resultType="string">
+        SELECT DISTINCT
+            CASE
+                WHEN CHAR_LENGTH(TRIM(pn.value)) > 4 THEN LEFT(TRIM(pn.value), CHAR_LENGTH(TRIM(pn.value)) - 4)
+                ELSE ''
+            END
+        FROM part_master pm
+        INNER JOIN part_master_row r
+            ON r.part_master_id = pm.id
+        INNER JOIN part_master_column_def pn_cd
+            ON pn_cd.part_master_id = pm.id
+           AND pn_cd.label = #{partNumberLabel}
+        INNER JOIN part_master_value pn
+            ON pn.part_master_row_id = r.id
+           AND pn.column_def_id = pn_cd.id
+        WHERE pm.company_id = #{companyId}
+          AND CASE
+                WHEN CHAR_LENGTH(TRIM(pn.value)) > 4 THEN LEFT(TRIM(pn.value), CHAR_LENGTH(TRIM(pn.value)) - 4)
+                ELSE ''
+              END IN
+        <foreach collection="seriesBases" item="seriesBase" open="(" separator="," close=")">
+            #{seriesBase}
+        </foreach>
+    </select>
+
+</mapper>

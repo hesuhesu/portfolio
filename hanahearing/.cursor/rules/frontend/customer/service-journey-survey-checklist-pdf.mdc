@@ -1,0 +1,71 @@
+---
+description: 서비스 여정 설문형 체크리스트의 PDF 보기 버튼/미리보기/다운로드 정책
+globs:
+  - "hanahearing_frontend/src/page/customer/detail/middle/features/serviceJourney/**/*.tsx"
+  - "hanahearing_frontend/src/page/customer/detail/middle/features/modal/serviceJourney/**/*.tsx"
+  - "hanahearing_frontend/src/page/customer/detail/middle/features/modal/serviceJourney/**/*.ts"
+  - "hanahearing_frontend/src/api/customer/kAphabFormA.ts"
+  - "hanahearing_frontend/src/api/customer/kAphabBenefitProfile.ts"
+alwaysApply: false
+---
+
+# 서비스 여정 설문형 체크리스트 PDF 정책
+
+## 목적
+
+- 서비스 여정 체크리스트의 설문형 항목에서 `보기` 버튼 표시 정책을 통일한다.
+- K-APHAB(Form A)는 PDF 자동 생성 후 미리보기/다운로드를 제공한다.
+- K-APHAB **Benefit Profile**(청각편익 부록)은 스텝8·스텝12에서 동일 API(`k-aphab/benefit-profile`)를 쓰되, **모달 모드**와 **PDF layout** 쿼리로 초기상담(EARLY) 포함 여부를 분기한다.
+- API 미구현 설문은 같은 위치에 버튼을 노출하되 비활성/안내 상태를 유지한다.
+
+## 설문형 항목 분류(현재)
+
+- STEP 2: `K-APHAB baseline (Form A)` — **활성**
+- STEP 8: `K-APHAB 청각편익 프로파일 (24문항 부록)` — **활성** — 입력: 초기상담 문진 + **미착용(Wo) 24문항**; 미리보기/다운로드: `?layout=STEP8_BUNDLE`(초기상담 + PAGE_170 + PAGE_171, 최대 3페이지)
+- STEP 12: `K-APHAB post (보청기 사용 시)` — **활성** — 동일 `KAphabBenefitProfileModalInner`에 `mode=step12`: Wo는 읽기 전용, **착용(W)만** 편집; 미리보기/다운로드: `?layout=KAPHAB_ONLY`(PAGE_170+171만, 2페이지)
+- STEP 12: `K-IOI-HA (최종 만족도·사용결과)` — **준비중(비활성)** (정책상; 구현 상태는 코드 기준)
+
+> 항목 식별은 `item_label` 텍스트 기반 분기이며, 추후 백엔드 템플릿 ID가 안정화되면 `template_item_id` 기반 분기로 이관 가능하다.
+
+## UI 배치 규칙
+
+- `보기` 버튼은 **체크리스트 우측 점수 텍스트의 왼쪽**에 배치한다.
+- 설문형 항목이 아니면 버튼을 렌더링하지 않는다.
+- 준비중 항목은 버튼 비활성 + `PDF/API 준비중` 안내(`title`)를 노출한다.
+
+## PDF 미리보기 렌더링 규칙
+
+- 서비스 여정 설문형 PDF 미리보기 모달에서는 **`iframe` 사용을 금지**한다.
+- PDF 미리보기는 모달 본문에서 **`img` 태그 기반 렌더링**을 기본으로 사용한다.
+- 적용 대상: `features/modal/serviceJourney/KAphabPdfPreviewModalInner.tsx`, `KAphabBenefitProfilePdfPreviewModalInner.tsx` (동일 계열 PDF 미리보기 모달에도 동일 원칙 적용).
+- 이유: 브라우저/보안정책 차이에 따른 `iframe` 렌더링 편차를 줄이고, 모달 내부 미리보기 UX를 일관되게 유지한다.
+
+## K-APHAB Form A 동작 규칙
+
+1. `보기` 클릭
+2. `GET /api/customer/{customerId}/k-aphab/form-a` 조회
+3. `pdfFileKey`가 없으면 현재 답안으로 `PUT /k-aphab/form-a` 재저장하여 PDF 자동 생성
+4. `GET /api/customer/{customerId}/k-aphab/form-a/pdf` 호출
+5. 미리보기 모달에서 PDF 표시 + 우측 하단 `다운로드` 버튼 제공
+
+## K-APHAB Benefit Profile(스텝8 / 스텝12 post) 동작 규칙
+
+1. `보기` 클릭 → `GET .../k-aphab/benefit-profile` 로 캐시 확보 후 `GET .../preview-print?layout=` 호출.
+2. **layout**: 스텝8 부록 체크리스트는 `STEP8_BUNDLE`, 스텝12 `K-APHAB post`는 `KAPHAB_ONLY` (`kAphabBenefitProfile.ts` 상수와 백엔드 동일 문자열).
+3. 미리보기는 **DB 스냅샷 기준 즉시 렌더**가 기본이며, Form A와 달리 `pdfFileKey` 유무로 사전 `PUT`을 강제하지 않는다.
+4. `GET .../pdf?layout=` 다운로드도 동일 layout 규칙을 따른다(layout 생략 시에는 서버가 **저장된 PDF 파일**을 반환하는 경로가 될 수 있음).
+
+## 구현 경계
+
+- 아코디언 분기/이벤트: `features/serviceJourney/hooks/useServiceJourneyStepAccordionLogic.ts`
+- row UI: `features/serviceJourney/ServiceJourneyChecklistItemRow.tsx`
+- K-APHAB Form A PDF API: `api/customer/kAphabFormA.ts`
+- K-APHAB Benefit Profile API: `api/customer/kAphabBenefitProfile.ts`
+- PDF 모달/훅(Form A): `features/modal/serviceJourney/KAphabPdfPreviewModalInner.tsx`, `hooks/useKAphabPdfPreview.ts`
+- 입력·PDF 모달(Benefit Profile): `KAphabBenefitProfileModalInner.tsx`, `EarlyConsultBenefitFormSection.tsx`, `KAphabBenefitProfilePdfPreviewModalInner.tsx`, `hooks/useKAphabBenefitProfileState.ts`, `hooks/useKAphabBenefitProfilePdfPreview.ts`
+- 모달 오프너: `features/modal/serviceJourney/view/serviceJourneyModalOpeners.tsx`
+
+## 확장 체크리스트
+
+- [ ] STEP 12 K-IOI-HA: `previewEnabled` 전환 및 PDF 경로 정리
+- [ ] 다운로드 파일명 규칙 도메인별 확정

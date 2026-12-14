@@ -1,0 +1,114 @@
+---
+description: "common 패키지 — SPA 진입·@PreAuthorize 권한 검증(AuthValidator)·횡단 유틸·캐시 요약"
+globs: "hanahearing_backend/**/*.java","hanahearing_backend/**/resources/mapper/**/*.xml"
+alwaysApply: false
+---
+
+# common — 로직 요약 (L1)
+
+근거 코드: `com.hanahearing.common` (하위 `valid/`, `utils/`, 루트 컨트롤러/응답/캐시), `resources/mapper/common/*.xml`.
+
+**역할**: DB에 전담 비즈니스 엔티티를 두지 않는 **횡단 모듈** — (1) 프론트 SPA로의 싱글 엔트리, (2) Spring Security SpEL(`@PreAuthorize`)용 **가맹·고객·주문·보험문서** 소유 검증, (3) 응답 래퍼·페이징 베이스·암호화·엑셀·날짜 등 공용 유틸, (4) Caffeine 정적 캐시.
+
+인증·JWT 흐름 자체는 [`../authentication/guide.mdc`](../authentication/guide.mdc) 참고.
+
+---
+
+## 1. `IndexController` — SPA 라우팅 진입
+
+클래스: `com.hanahearing.common.IndexController`.
+
+| 항목 | 내용                                                                                                                  |
+| ---- | --------------------------------------------------------------------------------------------------------------------- |
+| 매핑 | `@GetMapping` — `/`, `/login`, `/dashboard/**`, `/customer/**`, `/order/**`, `/deposit/**`, … (프론트 주요 경로 전부) |
+| 반환 | 항상 뷰 이름 `"index"` — React 등 SPA 정적 호스트용                                                                   |
+| 보안 | 주석: 신규 경로 추가 시 `SecurityConfig`·프론트 `RouterConfig` 동기화 필요                                            |
+
+---
+
+## 2. `AuthValidator` — `@PreAuthorize` SpEL 빈
+
+클래스: `com.hanahearing.common.valid.AuthValidator` (`@Service`). Spring Security에서 `@authValidator.<메서드>` 로 주입.
+
+### 2.1 관리자·가맹 스코프 공통 규칙
+
+| 규칙                   | 설명                                                                                                                                                                                                            |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **role `"1"`**         | 관리자로 간주하여 대부분의 DB 검증을 **건너뜀** (`validateAuthCustomerId`, `validateAuthOrderId`, `validateAuthInsuranceDocumentId`, `validateAuthInsuranceDocumentIds`, `validateFranchisePrintAuthority` 등). |
+| **franchiseId `9999`** | `user_franchise` 에 매핑된 **전체 가맹(본부)** 스코프 — `validateCustomerId` 쿼리·`validateOrderId`·`validateFranchiseId(s)` 에서 예외적으로 허용.                                                              |
+| **프린트 권한**        | `validateFranchisePrintAuthority` — 관리자·`9999` 소속이면 통과, 아니면 `franchise_print_authority` 존재 여부로 검증. `FranchisePrintAuthorityEnum.isValidCode` 로 코드 유효성 확인.                            |
+
+### 2.2 메서드 ↔ Mapper / 타 모듈
+
+| 메서드                                         | 검증 방식                                                                                                              |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `validateAuthCustomerId`                       | `AuthValidatorMapper.validateCustomerId` — `user`·`user_franchise`·`franchise`·`customer` 조인으로 고객 접근 가능 여부 |
+| `validateAuthOrderId`                          | `validateOrderId` — 주문의 `orders.franchise_id` 와 사용자 가맹 매칭 (`9999` 단축 경로 포함)                           |
+| `validateFranchiseId` / `validateFranchiseIds` | JWT에 실린 `user.getFranchiseIds()` 만 사용 (Mapper 없음)                                                              |
+| `validateAuthInsuranceDocumentId`              | 먼저 `getFranchiseIdByInsuranceDocumentId` → 없으면 **true**(관대한 분기)·있으면 `validateFranchiseId`                 |
+| `validateAuthInsuranceDocumentIds`             | `validateInsuranceDocumentIds` — 목록 크기와 DISTINCT 일치 시 true                                                     |
+| `validateFranchisePrintAuthority`              | Mapper + 위 공통 규칙                                                                                                  |
+| `validateMemoId`                               | **`CustomerMapper.selectMemo(memoId)`** 로 `customerId` 조회 후 `validateAuthCustomerId` (cross-module)                |
+| `validateIsAdmin`                              | `user.getRole()` equals `"1"`                                                                                          |
+
+**XML·Java 불일치(정리)**:
+
+- `AuthValidatorMapper.xml` 의 `validateinsuranceDocumentId`(소문자 i) 쿼리는 **Java 인터페이스에 대응 메서드 없음** — 현재 SpEL에서도 미사용( dead fragment ).
+- `validateInsuranceDeviceId` 는 Mapper에 정의되어 있으나 **`AuthValidator` 에서 호출 없음**.
+
+---
+
+## 3. `@authValidator` 사용처 (대표만)
+
+실제 호출은 grep 기준 다수 컨트롤러에 분산. 패턴별 예:
+
+| SpEL 패턴                                                              | 대표 진입                                                                                                                        |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `validateAuthCustomerId`                                               | `CustomerController`, `CustomerServiceJourneyController`, `CustomerKAphabFormAController`, `FittingOrderManagementController` 등 |
+| `validateAuthOrderId`                                                  | `OrdersController`                                                                                                               |
+| `validateAuthInsuranceDocumentId` / `validateAuthInsuranceDocumentIds` | `InsuranceAccessoryController`, `InsuranceDeviceController`, `FittingOrderManagementController`, `FaxController` 등              |
+| `validateFranchisePrintAuthority(..., "EXCEL")`                        | `OrdersController`, `PostpaidController`, `SaleController`, `RepairController`, `DepositController`, `InventoryController` 등    |
+| `validateIsAdmin`                                                      | `DepositController`, `IncomingController`                                                                                        |
+| `validateMemoId`                                                       | `CustomerController` (메모 수정 등)                                                                                              |
+
+---
+
+## 4. Mapper — `mapper/common/`
+
+| 파일                                     | 내용                                                                                                                                                         |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `AuthValidatorMapper.xml`                | 위 권한 검증 SELECT. 테이블 목록은 [`tables.mdc`](tables.mdc).                                                                                               |
+| `CommonMapper.xml` (`CommonCountMapper`) | `readDocumentCountOfDay` — `FROM ${targetTable}` 로 **테이블명 동적 바인딩**(SQL injection 위험 가능 — 호출부가 안전한 리터럴만 넘기는지 코드 리뷰 시 확인). |
+
+**`CommonCountMapper`**: 인터페이스·XML만 존재하고, **현재 Java 소스에서 `readDocumentCountOfDay` 호출부 없음**(2026-04-18 레포 검색). 사용 시 호출 지점을 본 문서에 링크하는 것을 권장.
+
+---
+
+## 5. 유틸·인프라 (전역 참조만)
+
+| 구분                | 클래스                                                                                                                                                 | 용도(한 줄)                                                                                  |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| 응답 래퍼           | `DefaultRes`                                                                                                                                           | `ResponseEntity` 빌더·공통 메시지                                                            |
+| 페이징              | `PaginationReq`                                                                                                                                        | 목록 요청 베이스 클래스                                                                      |
+| 캐시                | `CaffeineCacheManager`                                                                                                                                 | 정적 캐시 — `authCodeCache`(5분), `authUUIDCache`(10분), `bankAccessTokenCache`(1일·최대 10) |
+| 인증 코드           | `AuthCodeManager`                                                                                                                                      | 이메일 인증번호/UUID를 `authCodeCache`·`authUUIDCache` 에 저장·검증                          |
+| 엑셀·파일명         | `ExcelUtils`                                                                                                                                           | 다수 컨트롤러에서 다운로드 파일명·스트림 응답                                                |
+| 날짜·문자열·세금 등 | `DateUtils`, `StringProcessingUtils`, `PhoneNumberUtils`, `TaxCalc`, `CalculateUtils`, `ParsingUtils`, `RequestUtils`, `TradeCodes`, `CreateCodeUtils` | 도메인 서비스·컨트롤러에서 직접 import                                                       |
+| 암호화              | `AESEncryptUtils`                                                                                                                                      | 설정값 복호화 등(`BankService` 등)                                                           |
+| 기타                | `MailSendManager`, `PageHelperUtils`, `SmsTextUtils`, `BarobilFax` 등                                                                                  | 각기 메일·페이징·SMS·팩스 연동                                                               |
+
+세부 API는 해당 호출 도메인 규칙과 함께 추적하는 것이 좋다.
+
+### 5.1 util 재사용/승격 기준
+
+- **신규 util 생성 전 기존 검색 필수**: `com.hanahearing.common.utils` 및 대상 도메인 `support/helper`에 동일 책임 함수가 있으면 기존 확장 우선.
+- **승격 기준**: 도메인 내부 helper가 2개 이상 도메인에서 재사용되면 `common/utils`로 승격해 SSOT를 만든다.
+- **정규화 함수 계약 명시**: `String/Date/Phone` 정규화는 메서드 주석에 입력/출력 계약(예: `null/blank` 처리, fallback)을 반드시 남긴다.
+- **래퍼 남발 금지**: 공용 util을 단순 전달만 하는 얇은 공개 API는 신규 추가하지 않는다(레거시 호환 목적은 예외). 코드 enum 표시명을 DTO getter로 한 번 더 감싸지 않는다 — [`../core/enum-label.mdc`](../core/enum-label.mdc).
+
+---
+
+## 6. 연관 규칙
+
+- 테이블 참조(`AuthValidatorMapper`): [`tables.mdc`](tables.mdc)
+- 사용자·JWT: [`../user/tables.mdc`](../user/tables.mdc), [`../authentication/guide.mdc`](../authentication/guide.mdc)

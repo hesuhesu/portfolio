@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ctl.daily.mapper.DailyReportMapper">
+
+    <select id="findMemberNameByMemberId" resultType="string">
+        SELECT mi.name
+        FROM member m
+        INNER JOIN member_info mi ON m.member_info_id = mi.id
+        WHERE m.id = #{memberId}
+    </select>
+
+    <select id="findMemberIdByEmail" resultType="java.lang.Long">
+        SELECT m.id
+        FROM member m
+        INNER JOIN member_info mi ON m.member_info_id = mi.id
+        WHERE mi.email = #{email}
+        LIMIT 1
+    </select>
+
+    <select id="findByDeliveryNoAndLineNos" resultType="com.ctl.common.entity.DailyReportData">
+        SELECT
+            id,
+            delivery_no AS deliveryNo,
+            line_no AS lineNo
+        FROM daily_report_data
+        WHERE
+        <foreach collection="rows" item="row" separator=" OR ">
+            (
+                delivery_no = #{row.deliveryNo}
+                <choose>
+                    <when test="row.lineNo != null">
+                        AND line_no = #{row.lineNo}
+                    </when>
+                    <otherwise>
+                        AND line_no IS NULL
+                    </otherwise>
+                </choose>
+            )
+        </foreach>
+    </select>
+
+    <sql id="dailyReportListWhereClause">
+        <where>
+            <if test="searchKeyword != null and searchKeyword != ''">
+                AND (
+                    drd.delivery_no LIKE CONCAT('%', #{searchKeyword}, '%')
+                    OR drd.line_no LIKE CONCAT('%', #{searchKeyword}, '%')
+                    OR drd.order_no LIKE CONCAT('%', #{searchKeyword}, '%')
+                    OR drd.material_no LIKE CONCAT('%', #{searchKeyword}, '%')
+                    OR drd.description LIKE CONCAT('%', #{searchKeyword}, '%')
+                    OR CAST(drd.qty AS CHAR) LIKE CONCAT('%', #{searchKeyword}, '%')
+                    OR drd.uom LIKE CONCAT('%', #{searchKeyword}, '%')
+                    OR CAST(drd.unit_price AS CHAR) LIKE CONCAT('%', #{searchKeyword}, '%')
+                    OR CAST(drd.extended_price AS CHAR) LIKE CONCAT('%', #{searchKeyword}, '%')
+                    OR drd.coo LIKE CONCAT('%', #{searchKeyword}, '%')
+                    OR drd.hts_2000 LIKE CONCAT('%', #{searchKeyword}, '%')
+                    OR drd.track_number LIKE CONCAT('%', #{searchKeyword}, '%')
+                )
+            </if>
+            <if test="searchFields != null and searchFields.size() &gt; 0">
+                <foreach collection="searchFields" item="field">
+                    AND ${field.column} LIKE CONCAT('%', #{field.value}, '%')
+                </foreach>
+            </if>
+        </where>
+    </sql>
+
+    <sql id="dailyReportListColumns">
+        drd.id,
+        drd.delivery_no AS deliveryNo,
+        drd.line_no AS lineNo,
+        drd.order_no AS orderNo,
+        drd.material_no AS materialNo,
+        drd.description,
+        drd.qty,
+        drd.uom,
+        drd.unit_price AS unitPrice,
+        drd.extended_price AS extendedPrice,
+        drd.coo,
+        drd.hts_2000 AS hts2000,
+        drd.track_number AS trackNumber
+    </sql>
+
+    <sql id="dailyReportDataColumns">
+        uploader_id,
+        delivery_no,
+        line_no,
+        order_no,
+        material_no,
+        description,
+        qty,
+        uom,
+        unit_price,
+        extended_price,
+        coo,
+        hts,
+        track_number,
+        agi,
+        inv_date,
+        plant,
+        ship_cntry,
+        sloc,
+        shipping_point,
+        shipping_point_name,
+        item_no,
+        ship_to_no,
+        ship_to_name,
+        street,
+        inco_term,
+        city,
+        region,
+        `postalCode`,
+        country,
+        carrier,
+        `reportRegion`,
+        shipping_plnt_std_cost,
+        hts_2000,
+        net_weight,
+        weight_unit,
+        eccn,
+        d_prio,
+        regist_by,
+        update_by
+    </sql>
+
+    <select id="countDailyReports" resultType="int">
+        SELECT COUNT(*)
+        FROM daily_report_data drd
+        <include refid="dailyReportListWhereClause"/>
+    </select>
+
+    <select id="findDailyReports" resultType="com.ctl.daily.dto.res.DailyReportListItemRes">
+        SELECT
+        <include refid="dailyReportListColumns"/>
+        FROM daily_report_data drd
+        <include refid="dailyReportListWhereClause"/>
+        ORDER BY ${orderBy}
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <insert id="insertDailyReportData">
+        INSERT INTO daily_report_data (
+        <include refid="dailyReportDataColumns"/>
+        ) VALUES
+        <foreach collection="rows" item="row" separator=",">
+            (
+                #{row.uploaderId},
+                #{row.deliveryNo},
+                #{row.lineNo},
+                #{row.orderNo},
+                #{row.materialNo},
+                #{row.description},
+                #{row.qty},
+                #{row.uom},
+                #{row.unitPrice},
+                #{row.extendedPrice},
+                #{row.coo},
+                #{row.hts},
+                #{row.trackNumber},
+                #{row.agi},
+                #{row.invDate},
+                #{row.plant},
+                #{row.shipCntry},
+                #{row.sloc},
+                #{row.shippingPoint},
+                #{row.shippingPointName},
+                #{row.itemNo},
+                #{row.shipToNo},
+                #{row.shipToName},
+                #{row.street},
+                #{row.incoTerm},
+                #{row.city},
+                #{row.region},
+                #{row.postalCode},
+                #{row.country},
+                #{row.carrier},
+                #{row.reportRegion},
+                #{row.shippingPlntStdCost},
+                #{row.hts2000},
+                #{row.netWeight},
+                #{row.weightUnit},
+                #{row.eccn},
+                #{row.dPrio},
+                #{row.createdBy},
+                #{row.updatedBy}
+            )
+        </foreach>
+    </insert>
+
+    <update id="updateDailyReportData">
+        UPDATE daily_report_data
+        SET
+            uploader_id = #{uploaderId},
+            delivery_no = #{deliveryNo},
+            line_no = #{lineNo},
+            order_no = #{orderNo},
+            material_no = #{materialNo},
+            description = #{description},
+            qty = #{qty},
+            uom = #{uom},
+            unit_price = #{unitPrice},
+            extended_price = #{extendedPrice},
+            coo = #{coo},
+            hts = #{hts},
+            track_number = #{trackNumber},
+            agi = #{agi},
+            inv_date = #{invDate},
+            plant = #{plant},
+            ship_cntry = #{shipCntry},
+            sloc = #{sloc},
+            shipping_point = #{shippingPoint},
+            shipping_point_name = #{shippingPointName},
+            item_no = #{itemNo},
+            ship_to_no = #{shipToNo},
+            ship_to_name = #{shipToName},
+            street = #{street},
+            inco_term = #{incoTerm},
+            city = #{city},
+            region = #{region},
+            `postalCode` = #{postalCode},
+            country = #{country},
+            carrier = #{carrier},
+            `reportRegion` = #{reportRegion},
+            shipping_plnt_std_cost = #{shippingPlntStdCost},
+            hts_2000 = #{hts2000},
+            net_weight = #{netWeight},
+            weight_unit = #{weightUnit},
+            eccn = #{eccn},
+            d_prio = #{dPrio},
+            update_by = #{updatedBy},
+            update_dt = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+</mapper>

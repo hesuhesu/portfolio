@@ -1,0 +1,55 @@
+---
+description: Frontend Jest (CRA), serviceJourney invalidateQueries tests, react-router-dom resolution
+alwaysApply: false
+---
+
+# Frontend Jest memo — service journey invalidation tests
+
+## Commands
+
+- One-shot / CI: from `hanahearing_frontend`, run `npm test -- --watchAll=false`
+- 설문 모달 관련만: `npm test -- --watchAll=false --testPathPattern="surveyPromptQuery|usePutSurveySurveyIdAnswer|SurveyPromptChecker"`
+- See `hanahearing_frontend/README.md` (npm test section)
+
+## react-router-dom v7 + Jest
+
+- `jest.mock('react-router-dom')` may fail to resolve because of package `exports`.
+- Canonical fix: `hanahearing_frontend/package.json` → `jest.moduleNameMapper` maps `^react-router-dom$` to `<rootDir>/node_modules/react-router-dom/dist/index.js`.
+- **설문 `SurveyPromptChecker` 테스트**: `MemoryRouter`·`Routes` 전체 import 대신 **`useSearchParams`만 mock**하는 편이 안전하다(`SurveyPromptChecker.test.tsx`). 전체 `react-router-dom` import 시 일부 환경에서 `react-router/dom` 모듈 not found가 난다.
+
+## Shared util
+
+- `hanahearing_frontend/src/test/createTestQueryClient.ts` — `QueryClient` with retries disabled for hook tests.
+
+## Test files (`serviceJourney` invalidation)
+
+Paths relative to `hanahearing_frontend/src/`:
+
+| Area                    | File                                                                                                                                               |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Audiogram POST          | `page/customer/detail/right/audiogramModal/hooks/usePostAudiogram.test.tsx`                                                                        |
+| Audiogram PUT/DELETE    | `page/customer/detail/right/audiogramModal/hooks/serviceJourneyInvalidation.audiogramPutDelete.test.tsx`                                           |
+| Sign                    | `page/customer/detail/left/default/hooks/usePostCustomerSignCustomerId.test.tsx`                                                                   |
+| Reserve POST/PUT/status | `page/customer/detail/middle/hooks/serviceJourneyInvalidation.middleReserve.test.tsx`                                                              |
+| SMS                     | `page/customer/management/hooks/usePostSmsSend.test.tsx`, `page/customer/detail/right/features/SmsSendServiceJourneyCallback.test.tsx`             |
+| PanelView date fallback | `page/customer/detail/middle/features/serviceJourney/__tests__/serviceJourneyPanelView.test.ts`                                                    |
+| 설문 모달·쿼리·제출 훅  | `common/component/survey/surveyPromptQuery.test.ts`, `SurveyPromptChecker.test.tsx`, `page/board/survey/hooks/usePutSurveySurveyIdAnswer.test.tsx` |
+
+- Assert `invalidateQueries` is called with `queryKey: ['serviceJourney', numericCustomerId]`.
+- Reserve hooks need URL `id`: use `jest.mock('react-router-dom', () => ({ useParams: () => ({ id: '42' }) }))` alongside the `moduleNameMapper` above.
+
+## routeAccess (폴더 모듈·페이지 가드)
+
+- **경로**: `hanahearing_frontend/src/common/utils/routeAccess/` — 공개 API는 **`index.ts`** 재export. `menuList.ts`와 동기화한 pathname 허용·주문전용/공지차단/신규통계 userId 등은 내부 파일(`desktopAccess.ts`, `mobileAccess.ts`, `franchiseRouteBlocks.ts`, `menuPrefixes.ts`, `envPolicy.ts` 등)로 분리됨.
+- **소비자**: `PrivateLayout` → `RoleBasedRouteGuard`; 모바일 → `MobileRouteGuard`; `Menu.tsx`에서 공지·주문전용과 같이 **`isNewStatisticsBlockedByUserId`**(barrel `index.ts` export)로 신규 통계 서브메뉴·`activeUrls` 제거 — 가드와 동일 env. import는 `../utils/routeAccess`(디렉터리 → `index.ts`).
+- **테스트**: `routeAccess/routeAccess.test.ts` — `jest.resetModules()` 후 **`import('./index')`** 로 모듈 재로드(환경변수 시나리오별 검증).
+- **신규 통계 userId**: `isNewStatisticsBlockedByUserId`는 JWT `claims.userId`가 **숫자**로 올 수 있으므로 `String(userId).trim()`으로 정규화 후 화이트리스트(`REACT_APP_NEW_STATISTICS_ALLOWED_USER_IDS`)와 비교한다(`envPolicy.ts`; `Menu`·`desktopAccess` 공통).
+- **order-only env fallback**: `REACT_APP_ORDER_ONLY_FRANCHISE_IDS`가 비어 있으면 CSV 소스는 **`20008958`** 단일 ID로 폴백 — 구현은 `envPolicy.ts` + `franchiseAccount.ts`, 주석·`routeAccess/routeAccess.test.ts`와 정합.
+
+## Domain contract
+
+- Invalidate after successful mutations: `['serviceJourney', customerId]` — `.cursor/rules/patient-journey/service-journey-implementation.mdc` §5.
+- K-APHAB Benefit Profile PUT(`usePutCustomerKAphabBenefitProfile`): 성공 시 **`benefitProfileQueryKey(customerId)`**(`['kAphabBenefitProfile', customerId]`)와 `['serviceJourney', customerId]` **이중 무효화** — 구현: `page/customer/detail/middle/hooks/serviceJourney/usePutCustomerKAphabBenefitProfile.ts`. 선택적 Jest는 `serviceJourneyInvalidation.*.test.tsx` 패턴으로 동일 이중 stale 검증 가능.
+- Service Journey 모달 내부 훅은 라우트 컨텍스트가 없을 수 있으므로, `useParams` 의존 대신 **numeric `customerId`를 props로 주입**해 mutation 훅에 전달한다(강제완료 모달 케이스).
+- 스텝 메모 blur 자동저장(`usePatchServiceJourneyStepMemo`)·강제완료(`usePatchServiceJourneyForceComplete`) 모두 성공/실패 후 동일하게 `['serviceJourney', customerId]` 무효화.
+- 타임라인 날짜 fallback 유틸(`serviceJourneyPanelView`)은 스텝별 예정일 fallback(예: step10/11/12)을 Jest로 고정해 회귀를 방지한다.

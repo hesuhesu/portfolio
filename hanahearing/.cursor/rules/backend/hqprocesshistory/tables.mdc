@@ -1,0 +1,25 @@
+---
+description: "본부 처리이력 모듈에서 참조하는 DB 테이블 목록"
+globs: "hanahearing_backend/**/hqprocesshistory/**/*.java","hanahearing_backend/**/resources/mapper/hqprocesshistory/**/*.xml"
+alwaysApply: false
+---
+
+# 본부 처리이력 — 테이블 참조
+
+본 모듈의 Mapper XML에서 참조하는 DB 테이블 목록입니다. (모듈 내 영향 범위 파악용)
+
+## 테이블 목록
+
+| 테이블명 | 참조 위치 | 용도(한 줄) |
+|----------|-----------|-------------|
+| hq_process_history | HqProcessHistoryMapper.xml (`getHqProcessHistoryList`, `getHqProcessHistoryListCount`, `insertHqProcessHistory`) | 본부 처리 이력 마스터 |
+| franchise | HqProcessHistoryMapper.xml (목록·건수 SELECT, `LEFT JOIN`) | 가맹점명(`center_name`) 조회 |
+| "user" | HqProcessHistoryMapper.xml (`getHqProcessHistoryList`, `LEFT JOIN`) | 담당자명(`charge_name`) 조회 |
+
+## Mapper 근거 (검증용)
+
+`HqProcessHistoryMapper.xml`:
+
+- **목록**: `FROM hq_process_history h` · `LEFT JOIN franchise f` · `LEFT JOIN "user" u`
+- **건수**: `FROM hq_process_history h` · `LEFT JOIN franchise f` (user 조인 없음)
+- **등록**: `INSERT INTO hq_process_history (franchise_id, type, charge_id, type_pk, created_at)`

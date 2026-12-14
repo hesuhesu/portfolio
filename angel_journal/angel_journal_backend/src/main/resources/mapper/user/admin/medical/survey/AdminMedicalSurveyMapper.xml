@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper
+    namespace="com.healingsam.angeljournal.user.admin.medical.survey.mapper.AdminMedicalSurveyMapper">
+
+    <resultMap id="AdminMedicalSurveyResMap"
+        type="com.healingsam.angeljournal.user.admin.medical.survey.dto.res.AdminMedicalSurveyRes">
+
+        <!-- PK -->
+        <id property="oid" column="oid"/>
+
+        <!-- 학년별 사용 여부 -->
+        <result property="grade1UseYn" column="grade1_use_yn"/>
+        <result property="grade2UseYn" column="grade2_use_yn"/>
+        <result property="grade3UseYn" column="grade3_use_yn"/>
+        <result property="grade4UseYn" column="grade4_use_yn"/>
+        <result property="grade5UseYn" column="grade5_use_yn"/>
+        <result property="grade6UseYn" column="grade6_use_yn"/>
+
+        <!-- 1~3번 질문 -->
+        <result property="no1Type" column="no1_type"/>
+        <result property="no1Question" column="no1_question"/>
+        <result property="no1UseYn" column="no1_use_yn"/>
+
+        <result property="no2Type" column="no2_type"/>
+        <result property="no2Question" column="no2_question"/>
+        <result property="no2UseYn" column="no2_use_yn"/>
+
+        <result property="no3Type" column="no3_type"/>
+        <result property="no3Question" column="no3_question"/>
+        <result property="no3UseYn" column="no3_use_yn"/>
+
+        <!-- 4번 질문 -->
+        <result property="no4Type" column="no4_type"/>
+        <result property="no4Question" column="no4_question"/>
+        <result property="no4UseYn" column="no4_use_yn"/>
+
+        <!-- 메타 정보 -->
+        <result property="registDt" column="regist_dt"/>
+        <result property="updateDt" column="update_dt"/>
+        <result property="schoolOid" column="school_oid"/>
+
+
+        <!-- 5번 질문 -->
+        <result property="no5Type" column="no5_type"/>
+        <result property="no5Question" column="no5_question"/>
+        <result property="no5UseYn" column="no5_use_yn"/>
+
+
+        <!-- 6번 질문 -->
+        <result property="no6Type" column="no6_type"/>
+        <result property="no6Question" column="no6_question"/>
+        <result property="no6UseYn" column="no6_use_yn"/>
+
+
+        <!-- 4번 질문 옵션 -->
+        <collection property="no4Options"
+            ofType="com.healingsam.angeljournal.user.admin.medical.survey.dto.res.AdminMedicalSurveyOptionRes">
+            <result property="oid" column="no4_option_oid"/>
+            <result property="adminMedicalSurveyOid" column="no4_admin_medical_survey_oid"/>
+            <result property="surveyNumber" column="no4_survey_number"/>
+            <result property="content" column="no4_option_content"/>
+            <result property="order" column="no4_option_order"/>
+            <!--            <result property="registDt" column="no4_regist_dt"/>-->
+            <!--            <result property="updateDt" column="no4_update_dt"/>-->
+        </collection>
+
+        <!-- 5번 질문 옵션 -->
+        <collection property="no5Options"
+            ofType="com.healingsam.angeljournal.user.admin.medical.survey.dto.res.AdminMedicalSurveyOptionRes">
+            <result property="oid" column="no5_option_oid"/>
+            <result property="adminMedicalSurveyOid" column="no5_admin_medical_survey_oid"/>
+            <result property="surveyNumber" column="no5_survey_number"/>
+            <result property="content" column="no5_option_content"/>
+            <result property="order" column="no5_option_order"/>
+            <!--            <result property="registDt" column="no5_regist_dt"/>-->
+            <!--            <result property="updateDt" column="no5_update_dt"/>-->
+        </collection>
+
+        <!-- 6번 질문 옵션 -->
+        <collection property="no6Options"
+            ofType="com.healingsam.angeljournal.user.admin.medical.survey.dto.res.AdminMedicalSurveyOptionRes">
+            <result property="oid" column="no6_option_oid"/>
+            <result property="adminMedicalSurveyOid" column="no6_admin_medical_survey_oid"/>
+            <result property="surveyNumber" column="no6_survey_number"/>
+            <result property="content" column="no6_option_content"/>
+            <result property="order" column="no6_option_order"/>
+            <!--            <result property="registDt" column="no6_regist_dt"/>-->
+            <!--            <result property="updateDt" column="no6_update_dt"/>-->
+        </collection>
+    </resultMap>
+
+    <select id="selectByOid">
+        SELECT *
+        FROM admin_medical_survey
+        WHERE oid = #{oid}
+    </select>
+
+    <select id="selectBySchoolOid">
+        SELECT *
+        FROM admin_medical_survey
+        WHERE school_oid = #{schoolOid}
+    </select>
+
+    <select id="selectByOidAndSchoolOid">
+        SELECT *
+        FROM admin_medical_survey
+        WHERE school_oid = #{schoolOid}
+          AND oid = #{oid}
+    </select>
+
+    <select id="selectDetails" resultMap="AdminMedicalSurveyResMap">
+        SELECT a.*,
+               a.*,
+               -- 4번 옵션
+               CASE WHEN ao.survey_number = 4 THEN ao.oid END           AS no4_option_oid,
+               CASE
+                   WHEN ao.survey_number = 4
+                       THEN ao.admin_medical_survey_oid END             AS no4_admin_medical_survey_oid,
+               CASE WHEN ao.survey_number = 4 THEN ao.survey_number END AS no4_survey_number,
+               CASE WHEN ao.survey_number = 4 THEN ao.content END       AS no4_option_content,
+               CASE WHEN ao.survey_number = 4 THEN ao.`order` END       AS no4_option_order,
+               CASE WHEN ao.survey_number = 4 THEN ao.regist_dt END     AS no4_regist_dt,
+               CASE WHEN ao.survey_number = 4 THEN ao.update_dt END     AS no4_update_dt,
+
+               -- 5번 옵션
+               CASE WHEN ao.survey_number = 5 THEN ao.oid END           AS no5_option_oid,
+               CASE
+                   WHEN ao.survey_number = 5
+                       THEN ao.admin_medical_survey_oid END             AS no5_admin_medical_survey_oid,
+               CASE WHEN ao.survey_number = 5 THEN ao.survey_number END AS no5_survey_number,
+               CASE WHEN ao.survey_number = 5 THEN ao.content END       AS no5_option_content,
+               CASE WHEN ao.survey_number = 5 THEN ao.`order` END       AS no5_option_order,
+               CASE WHEN ao.survey_number = 5 THEN ao.regist_dt END     AS no5_regist_dt,
+               CASE WHEN ao.survey_number = 5 THEN ao.update_dt END     AS no5_update_dt,
+
+               -- 6번 옵션
+               CASE WHEN ao.survey_number = 6 THEN ao.oid END           AS no6_option_oid,
+               CASE
+                   WHEN ao.survey_number = 6
+                       THEN ao.admin_medical_survey_oid END             AS no6_admin_medical_survey_oid,
+               CASE WHEN ao.survey_number = 6 THEN ao.survey_number END AS no6_survey_number,
+               CASE WHEN ao.survey_number = 6 THEN ao.content END       AS no6_option_content,
+               CASE WHEN ao.survey_number = 6 THEN ao.`order` END       AS no6_option_order,
+               CASE WHEN ao.survey_number = 6 THEN ao.regist_dt END     AS no6_regist_dt,
+               CASE WHEN ao.survey_number = 6 THEN ao.update_dt END     AS no6_update_dt,
+               using_detail                                             AS using_detail_json
+        FROM admin_medical_survey a
+                 LEFT JOIN admin_medical_survey_option ao ON a.oid = ao.admin_medical_survey_oid
+        WHERE school_oid = #{schoolOid}
+    </select>
+
+    <select id="selectDetails2">
+        SELECT *
+        FROM admin_medical_survey
+        WHERE school_oid = #{schoolOid}
+    </select>
+
+    <insert id="insertAdminMedicalSurvey2" useGeneratedKeys="true" keyProperty="oid">
+        INSERT INTO admin_medical_survey(using_detail, school_oid, regist_dt, update_dt)
+        VALUES (#{usingDetail}, #{schoolOid}, NOW(), NOW())
+    </insert>
+
+    <update id="updateAdminMedicalSurvey2">
+        UPDATE admin_medical_survey
+        SET using_detail = #{usingDetail},
+            update_dt    = NOW(),
+            no1_use_yn   = #{no1UseYn},
+            no2_use_yn   = #{no2UseYn},
+            no3_use_yn   = #{no3UseYn},
+            no4_use_yn   = #{no4UseYn},
+            no5_use_yn   = #{no5UseYn},
+            no6_use_yn   = #{no6UseYn}
+        WHERE oid = #{oid}
+          AND school_oid = #{schoolOid}
+    </update>
+</mapper>

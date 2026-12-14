@@ -1,0 +1,81 @@
+---
+description: DTO 폴더 구조 규칙 - 요청/응답 기능별 계층화
+globs: ["**/dto/**/*.java"]
+alwaysApply: false
+---
+
+# DTO 폴더 구조 규칙
+
+DTO 파일을 요청/응답 기능별로 계층화된 폴더에 분리하는 규칙
+
+## 📋 폴더 구조
+
+### 표준 패턴
+
+```
+[domain]/dto/
+├── request/              # 요청 DTO (Post, Put 등)
+│   ├── [Domain]Request.java
+│   ├── Create[Domain]Request.java
+│   └── Update[Domain]Request.java
+├── response/             # 응답 DTO (Get 등)
+│   ├── [Domain]Response.java
+│   └── [Domain]DetailResponse.java
+└── [SharedDTO].java      # 공유 DTO (여러 API에서 재사용)
+    └── UserDTO.java      # 예: 사용자 정보
+```
+
+### 원칙
+
+1. **Request/Response 분리**: `/request`, `/response` 폴더로 명확히 구분
+2. **공유 DTO 루트**: 여러 도메인에서 재사용하는 DTO는 `/dto/` 루트에 배치
+3. **명확한 네이밍**:
+   - Request: `[Domain]Request.java`, `Create[Domain]Request.java`
+   - Response: `[Domain]Response.java`, `[Domain]DetailResponse.java`
+   - 공유: `[Shared]DTO.java`
+
+## 📦 패키지 구조
+
+```java
+// Request
+package com.project.[domain].dto.request;
+public class LoginRequest { ... }
+
+// Response
+package com.project.[domain].dto.response;
+public class LoginResponse { ... }
+
+// Shared DTO (도메인 dto 패키지)
+package com.project.[domain].dto;
+public class UserDTO { ... }
+```
+
+## ✅ 체크리스트
+
+DTO 추가/수정 시:
+
+- **요청 DTO**: `/dto/request/` 폴더에 위치
+- **응답 DTO**: `/dto/response/` 폴더에 위치
+- **공유 DTO**: `/dto/` 루트에 위치
+- **패키지명**: 폴더 경로와 일치
+- **네이밍**: `[Domain]Request/Response` 또는 `[Shared]DTO`
+
+## 📝 예제
+
+### Before (안좋은 예)
+```
+[domain]/dto/
+├── LoginRequest.java        ← 폴더 분리 안 됨
+├── LoginResponse.java       ← 폴더 분리 안 됨
+└── UserDTO.java            ← 혼재됨
+```
+
+### After (좋은 예)
+```
+[domain]/dto/
+├── request/
+│   └── LoginRequest.java
+├── response/
+│   └── LoginResponse.java
+└── UserDTO.java            ← 공유 DTO
+```

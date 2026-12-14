@@ -1,0 +1,16 @@
+---
+description: "backend/exception — Mapper·DB 테이블 없음 (예외 타입·전역 핸들러 전용 패키지)"
+globs: "hanahearing_backend/**/com/hanahearing/exception/**/*.java",".cursor/rules/backend/exception/**/*.mdc"
+alwaysApply: false
+---
+
+# exception — 테이블 참조 (L0)
+
+**`com.hanahearing.exception`** 은 비즈니스 저장소 계층이 아니며, `resources/mapper/**` 아래 **exception 전용 Mapper XML 경로는 없습니다.** (2026-04-18, `mapper/exception`·`ExceptionMapper` 부재 확인.)
+
+예외 코드·메시지 정본은 Java enum 및 핸들러 코드로 관리합니다.
+
+- 코드·메시지 일원화: `ExceptionCode` (`exception/enums/ExceptionCode.java`)
+- 바로빌 음수 코드 매핑: `BarobillExceptionCode` (`exception/enums/BarobillExceptionCode.java`)
+
+**관련 로직 문서**: [`guide.mdc`](guide.mdc)

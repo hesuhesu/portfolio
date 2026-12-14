@@ -1,0 +1,2072 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.healingsam.angeljournal.user.diary.log.mapper.DiaryLogMapper">
+
+    <select id="selectByDate">
+        SELECT dl.oid,
+               diary_oid,
+               flag,
+               patient_oid,
+               l_time,
+               treater,
+               dl.regist_dt,
+               dl.update_dt,
+               dl.regist_memoid,
+               dl.update_memoid,
+               dbsts,
+               exit_time,
+               d.school_sub
+        FROM diary_log dl
+                 JOIN diary d ON d.oid = dl.diary_oid
+        WHERE d.school_oid = #{schoolOid}
+          AND d.ddate = #{date}
+          AND dl.dbsts = 'A'
+    </select>
+
+    <resultMap id="treatmentHistoryMap"
+        type="com.healingsam.angeljournal.user.diary.log.dto.res.DiaryLogSummaryRes"
+        autoMapping="true">
+        <id property="oid" column="oid"/>
+        <result property="myTreatmentYn" column="my_treatment_yn"/>
+        <!--        <result property="diaryOid" column="diary_oid"/>-->
+        <!--        <result property="lTime" column="l_time"/>-->
+        <!--        <result property="exitTime" column="exit_time"/>-->
+        <!--        <result property="treater" column="treater"/>-->
+        <!--        <result property="registDt" column="regist_dt"/>-->
+        <!--        <result property="caution" column="caution"/>-->
+        <!--        <result property="healthMemo" column="health_memo"/>-->
+        <!--        <result property="specialYn" column="special_yn"/>-->
+        <!--        <result property="tocareYn" column="tocare_yn"/>-->
+        <!--        <result property="grade" column="grade"/>-->
+        <!--        <result property="className" column="class_name"/>-->
+
+        <association property="healthRoomPass"
+            columnPrefix="health_room_pass_" autoMapping="true">
+        </association>
+
+        <association property="healthManagementMethod"
+            columnPrefix="health_management_method_" autoMapping="true">
+        </association>
+
+        <collection property="symptomList"
+            ofType="com.healingsam.angeljournal.user.symptom.dto.res.SymptomInfoRes"
+            autoMapping="true">
+            <id property="symptomLogOid" column="symptom_log_oid"/>
+            <result property="symptomCommcodeOid" column="symptom_commcode_oid"/>
+            <result property="name" column="symptom_name"/>
+            <result property="code" column="symptom_code"/>
+        </collection>
+
+        <collection property="treatmentList"
+            ofType="com.healingsam.angeljournal.user.treatment.log.dto.res.TreatmentInfoRes"
+            autoMapping="false">
+            <id property="treatmentLogOid" column="treatment_log_oid"/>
+            <result property="medicineOid" column="medicine_oid"/>
+            <result property="treatmentCode" column="treatment_code"/>
+            <result property="treatment" column="treatment"/>
+            <result property="treatmentDetailJson" column="treatment_detail_json"/>
+        </collection>
+
+        <collection property="imageList"
+            ofType="com.healingsam.angeljournal.user.diary.log.file.dto.res.DiaryLogFileRes"
+            autoMapping="false">
+            <id property="oid" column="diary_log_file_oid"/>
+            <result property="diaryLogOid" column="diary_log_file_diary_log_oid"/>
+            <result property="name" column="diary_log_file_name"/>
+            <result property="originName" column="diary_log_file_origin_name"/>
+            <result property="path" column="diary_log_file_path"/>
+            <result property="registDt" column="diary_log_file_regist_dt"/>
+            <result property="updateDt" column="diary_log_file_update_dt"/>
+            <result property="type" column="diary_log_file_type"/>
+        </collection>
+
+    </resultMap>
+
+    <!--  교직원 치료 이력: 페이징 OID + order_no + 상세 (단일 SQL, JDBC 1회) -->
+    <select id="selectWorkerTreatmentHistory" resultMap="treatmentHistoryMap">
+        WITH paged_oids AS (
+        SELECT log.oid
+        FROM diary_log log
+        JOIN worker w ON w.oid = log.patient_oid
+        JOIN diary d ON d.oid = log.diary_oid
+        WHERE log.dbsts = 'A'
+        AND log.flag = 'W'
+        AND d.school_oid = w.school_oid
+        AND w.oid = #{workerOid}
+        <if test="startDate != null and endDate != null">
+            AND d.ddate BETWEEN #{startDate} AND #{endDate}
+        </if>
+        ORDER BY log.oid DESC
+        <if test="page.limit != null and page.offset != null">
+            LIMIT #{page.limit}
+            OFFSET #{page.offset}
+        </if>
+        )
+        SELECT
+--         log_order.order_no AS order_no,
+        log.oid,
+        log.diary_oid,
+        log.flag,
+        log.patient_oid,
+        log.l_time,
+        log.exit_time,
+        log.treater,
+        IFNULL(log.my_treatment_yn, 'N') AS my_treatment_yn,
+
+        NULL AS grade,
+        NULL AS class_name,
+
+        CAST(
+        AES_DECRYPT(
+        UNHEX(works.name),
+        '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+        ) AS CHAR(10000) CHARACTER SET utf8
+        ) AS name,
+
+        works.gender,
+        works.tocare_yn,
+        NULL AS special_yn,
+        works.health_memo,
+
+        d.ddate AS regist_dt,
+
+        -- sl.idx AS symptom_log_oid,
+        -- sl.symp_catcode AS symptom_code,
+        -- sl.symptom AS symptom_name,
+        (SELECT GROUP_CONCAT(symptom ORDER BY regist_dt SEPARATOR ', ') FROM symptom_log WHERE diarylog_oid = log.oid
+        AND
+        log.dbsts = 'A' AND dbsts = 'A') AS symptoms,
+
+        -- s.oid AS symptom_oid,
+        -- ss.oid AS symptom_base_oid,
+
+        -- s.oid AS symptom_oid,
+        -- ss.oid AS symptom_base_oid,
+        --
+        -- c.idx AS symptom_commcode_oid,
+        --
+        -- tl.idx AS treatment_log_oid,
+        -- tl.treat_cd AS treatment_code,
+        -- tl.medicine_oid,
+        -- tl.treatment,
+        -- tl.treatment_detail AS treatment_detail_json,
+        (SELECT GROUP_CONCAT(treatment ORDER BY regist_dt SEPARATOR ', ') FROM treatment_log WHERE diarylog_oid =
+        log.oid
+        AND
+        log.dbsts = 'A' AND dbsts = 'A') AS treatments,
+
+        dlf.oid AS diary_log_file_oid,
+        dlf.diarylog_oid AS diary_log_file_diary_log_oid,
+        dlf.name AS diary_log_file_name,
+        dlf.origin_name AS diary_log_file_origin_name,
+        dlf.path AS diary_log_file_path,
+        dlf.regist_dt AS diary_log_file_regist_dt,
+        dlf.update_dt AS diary_log_file_update_dt,
+        dlf.type AS diary_log_file_type,
+
+        -- 보건실 입실 확인증
+        hrp.oid AS health_room_pass_oid,
+        hrp.diary_log_oid AS health_room_pass_diary_log_oid,
+        hrp.grade AS health_room_pass_grade,
+        hrp.class AS health_room_pass_class_name,
+        hrp.name AS health_room_pass_name,
+        hrp.symptom AS health_room_pass_symptom,
+        hrp.treatment AS health_room_pass_treatment,
+        hrp.using_month AS health_room_pass_using_month,
+        hrp.using_day AS health_room_pass_using_day,
+        hrp.using_start_time AS health_room_pass_using_start_time,
+        hrp.using_end_time AS health_room_pass_using_end_time,
+        hrp.teacher_name AS health_room_pass_teacher_name,
+        hrp.regist_dt AS health_room_pass_regist_dt,
+        hrp.update_dt AS health_room_pass_update_dt,
+
+        -- 보건실 입실 확인증 파일(서명)
+        hrpf.oid AS health_room_pass_sign_file_oid,
+        hrpf.type AS health_room_pass_sign_file_type,
+
+        -- 건강관리 쪽지
+        hmm.oid AS health_management_method_oid,
+        hmm.diary_log_oid AS health_management_method_diary_log_oid,
+        hmm.grade AS health_management_method_grade,
+        hmm.class AS health_management_method_class_name,
+        hmm.name AS health_management_method_name,
+        hmm.symptom AS health_management_method_symptom,
+        hmm.treatment AS health_management_method_treatment,
+        hmm.method AS health_management_method_method,
+        hmm.teacher_name AS health_management_method_teacher_name,
+        hmm.regist_dt AS health_management_method_regist_dt,
+        hmm.update_dt AS health_management_method_update_dt,
+
+        -- 보건실 입실 확인증 파일(서명)
+        hmmf.oid AS health_management_method_sign_file_oid,
+        hmmf.type AS health_management_method_sign_file_type,
+
+        d.ddate AS date,
+
+        works.health_memo,
+        works.caution
+
+        FROM diary_log log
+        INNER JOIN paged_oids pg ON pg.oid = log.oid
+--         INNER JOIN (
+--             SELECT dl.oid,
+--                    ROW_NUMBER() OVER (
+--                        PARTITION BY dl.patient_oid, d_ord.ddate
+--                        ORDER BY dl.regist_dt ASC, dl.oid ASC
+--                    ) AS order_no
+--             FROM diary_log dl
+--             INNER JOIN diary d_ord ON d_ord.oid = dl.diary_oid
+--             WHERE dl.dbsts != 'D'
+--               AND (dl.patient_oid, d_ord.ddate) IN (
+--                   SELECT DISTINCT log_p.patient_oid, d_p.ddate
+--                   FROM diary_log log_p
+--                   INNER JOIN diary d_p ON d_p.oid = log_p.diary_oid
+--                   WHERE log_p.oid IN (SELECT oid FROM paged_oids)
+--                   AND log_p.dbsts != 'D'
+--               )
+--         ) log_order ON log_order.oid = log.oid
+
+        JOIN worker works ON works.oid = log.patient_oid
+        LEFT JOIN diary d ON d.oid = log.diary_oid
+        -- LEFT JOIN symptom_log sl ON sl.dbsts = 'A' AND log.oid = sl.diarylog_oid
+        -- LEFT JOIN symptom s ON s.school_oid = 0 AND s.symp_catecode = sl.symp_catcode
+        -- LEFT JOIN commcode c ON sl.symptom_oid = c.idx
+        -- LEFT JOIN symptom ss ON ss.school_oid = d.school_oid AND ss.symp_catecode =
+        -- sl.symp_catcode
+        -- LEFT JOIN treatment_log tl ON tl.dbsts = 'A' AND tl.diarylog_oid = log.oid
+        LEFT JOIN diary_log_file dlf ON log.oid = dlf.diarylog_oid
+        LEFT JOIN health_room_pass hrp ON hrp.diary_log_oid = log.oid
+        LEFT JOIN health_room_pass_file hrpf ON hrpf.health_room_pass_oid = hrp.oid
+        LEFT JOIN health_management_method hmm ON hmm.diary_log_oid = log.oid
+        LEFT JOIN health_management_method_file hmmf ON hmmf.health_management_method_oid = hmm.oid
+
+        WHERE log.dbsts = 'A'
+        AND log.flag = 'W'
+
+        ORDER BY d.ddate DESC
+    </select>
+
+    <!--  학생 치료 이력: 페이징 OID + order_no + 상세 (단일 SQL) -->
+    <select id="selectStudentTreatmentHistory" resultMap="treatmentHistoryMap">
+        WITH paged_oids AS (
+        SELECT log.oid
+        FROM diary_log log
+        JOIN diary d ON d.oid = log.diary_oid
+        JOIN student stdt ON stdt.oid = log.patient_oid
+        LEFT JOIN student stdt2 ON stdt.oid = stdt2.oid OR
+            (stdt.stdIdfy_No = stdt2.stdIdfy_No and stdt2.stdIdfy_No != '' and stdt2.stdIdfy_No != 'undefined' and stdt.school_oid = stdt2.school_oid and stdt.year != stdt2.year and stdt.name = stdt2.name and stdt.gender = stdt2.gender)
+        WHERE log.dbsts = 'A'
+        AND log.flag = 'S'
+        AND stdt2.oid = #{student.oid}
+        AND d.school_oid = stdt.school_oid
+        AND d.school_sub = stdt.school_sub
+        <if test="request.startDate != null and request.endDate != null">
+            AND d.ddate BETWEEN #{request.startDate} AND #{request.endDate}
+        </if>
+        ORDER BY log.oid DESC
+        <if test="page.limit != null and page.offset != null">
+            LIMIT #{page.limit}
+            OFFSET #{page.offset}
+        </if>
+        )
+        SELECT
+--         log_order.order_no AS order_no,
+        log.oid,
+        log.diary_oid,
+        log.flag,
+        log.patient_oid,
+        log.l_time,
+        log.exit_time,
+        log.treater,
+        IFNULL(log.my_treatment_yn, 'N') AS my_treatment_yn,
+        stdt.grade,
+        stdt.class AS class_name,
+        CAST(
+        AES_DECRYPT(
+        UNHEX(stdt.name),
+        '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+        ) AS CHAR(10000) CHARACTER SET utf8
+        ) AS name,
+        stdt.gender,
+        stdt.tocare_yn,
+        stdt.special_yn,
+        stdt.health_memo,
+        d.ddate AS regist_dt,
+
+        -- sl.idx AS symptom_log_oid,
+        -- sl.symp_catcode AS symptom_code,
+        -- sl.symptom AS symptom_name,
+
+        (SELECT GROUP_CONCAT(symptom ORDER BY regist_dt SEPARATOR ', ') FROM symptom_log WHERE diarylog_oid = log.oid
+        AND
+        log.dbsts = 'A' AND dbsts = 'A') AS symptoms,
+        --
+        -- s.oid AS symptom_oid,
+        -- ss.oid AS symptom_base_oid,
+        -- c.idx AS symptom_commcode_oid,
+
+
+        -- tl.idx AS treatment_log_oid,
+        -- tl.treat_cd AS treatment_code,
+        -- tl.medicine_oid,
+        -- tl.treatment,
+        -- tl.treatment_detail AS treatment_detail_json,
+
+        (SELECT GROUP_CONCAT(treatment ORDER BY regist_dt SEPARATOR ', ') FROM treatment_log WHERE diarylog_oid =
+        log.oid
+        AND
+        log.dbsts = 'A' AND dbsts = 'A') AS treatments,
+
+        dlf.oid AS diary_log_file_oid,
+        dlf.diarylog_oid AS diary_log_file_diary_log_oid,
+        dlf.name AS diary_log_file_name,
+        dlf.origin_name AS diary_log_file_origin_name,
+        dlf.path AS diary_log_file_path,
+        dlf.regist_dt AS diary_log_file_regist_dt,
+        dlf.update_dt AS diary_log_file_update_dt,
+        dlf.type AS diary_log_file_type,
+
+
+        -- 보건실 입실 확인증
+        hrp.oid AS health_room_pass_oid,
+        hrp.diary_log_oid AS health_room_pass_diary_log_oid,
+        hrp.grade AS health_room_pass_grade,
+        hrp.class AS health_room_pass_class_name,
+        hrp.name AS health_room_pass_name,
+        hrp.symptom AS health_room_pass_symptom,
+        hrp.treatment AS health_room_pass_treatment,
+        hrp.using_month AS health_room_pass_using_month,
+        hrp.using_day AS health_room_pass_using_day,
+        hrp.using_start_time AS health_room_pass_using_start_time,
+        hrp.using_end_time AS health_room_pass_using_end_time,
+        hrp.teacher_name AS health_room_pass_teacher_name,
+        hrp.regist_dt AS health_room_pass_regist_dt,
+        hrp.update_dt AS health_room_pass_update_dt,
+
+        -- 보건실 입실 확인증 파일(서명)
+        hrpf.oid AS health_room_pass_sign_file_oid,
+        hrpf.type AS health_room_pass_sign_file_type,
+
+        -- 건강관리 쪽지
+        hmm.oid AS health_management_method_oid,
+        hmm.diary_log_oid AS health_management_method_diary_log_oid,
+        hmm.grade AS health_management_method_grade,
+        hmm.class AS health_management_method_class_name,
+        hmm.name AS health_management_method_name,
+        hmm.symptom AS health_management_method_symptom,
+        hmm.treatment AS health_management_method_treatment,
+        hmm.method AS health_management_method_method,
+        hmm.teacher_name AS health_management_method_teacher_name,
+        hmm.regist_dt AS health_management_method_regist_dt,
+        hmm.update_dt AS health_management_method_update_dt,
+
+        -- 보건실 입실 확인증 파일(서명)
+        hmmf.oid AS health_management_method_sign_file_oid,
+        hmmf.type AS health_management_method_sign_file_type,
+
+        d.ddate AS date,
+
+
+        stdt.health_memo,
+        stdt.caution
+
+        FROM diary_log log
+        INNER JOIN paged_oids pg ON pg.oid = log.oid
+--         INNER JOIN (
+--             SELECT dl.oid,
+--                    ROW_NUMBER() OVER (
+--                        PARTITION BY dl.patient_oid, d_ord.ddate
+--                        ORDER BY dl.regist_dt ASC, dl.oid ASC
+--                    ) AS order_no
+--             FROM diary_log dl
+--             INNER JOIN diary d_ord ON d_ord.oid = dl.diary_oid
+--             WHERE dl.dbsts != 'D'
+--               AND (dl.patient_oid, d_ord.ddate) IN (
+--                   SELECT DISTINCT log_p.patient_oid, d_p.ddate
+--                   FROM diary_log log_p
+--                   INNER JOIN diary d_p ON d_p.oid = log_p.diary_oid
+--                   WHERE log_p.oid IN (SELECT oid FROM paged_oids)
+--                   AND log_p.dbsts != 'D'
+--               )
+--         ) log_order ON log_order.oid = log.oid
+
+        JOIN student stdt ON stdt.oid = log.patient_oid
+        LEFT JOIN diary d ON d.oid = log.diary_oid
+        -- LEFT JOIN symptom_log sl ON sl.dbsts = 'A' AND log.oid = sl.diarylog_oid
+        -- LEFT JOIN symptom s ON s.school_oid = 0 AND s.symp_catecode = sl.symp_catcode
+        -- LEFT JOIN commcode c ON sl.symptom_oid = c.idx
+        -- LEFT JOIN symptom ss ON ss.school_oid = d.school_oid AND ss.symp_catecode =
+        -- sl.symp_catcode
+        -- LEFT JOIN treatment_log tl ON tl.dbsts = 'A' AND tl.diarylog_oid = log.oid
+        LEFT JOIN diary_log_file dlf ON log.oid = dlf.diarylog_oid
+        LEFT JOIN health_room_pass hrp ON hrp.diary_log_oid = log.oid
+        LEFT JOIN health_room_pass_file hrpf ON hrpf.health_room_pass_oid = hrp.oid
+        LEFT JOIN health_management_method hmm ON hmm.diary_log_oid = log.oid
+        LEFT JOIN health_management_method_file hmmf ON hmmf.health_management_method_oid = hmm.oid
+
+        WHERE log.dbsts = 'A'
+        AND log.flag = 'S'
+        ORDER BY d.ddate DESC, log.l_time DESC;
+
+    </select>
+
+    <!--  외부학생/기타외부인 이력: 페이징 OID + order_no + 상세 (단일 SQL) -->
+    <select id="selectExternalTreatmentHistory" resultMap="treatmentHistoryMap">
+        WITH paged_oids AS (
+        SELECT log.oid
+        FROM diary_log log
+        JOIN ilg1004.external_person ep ON ep.oid = log.patient_oid
+        JOIN diary d ON d.oid = log.diary_oid
+        WHERE log.dbsts = 'A'
+        AND log.flag IN ('EP', 'ES')
+        AND d.school_oid = ep.school_oid
+        AND d.school_sub = ep.school_sub
+        AND ep.oid = #{externalPersonOid}
+        <if test="startDate != null and endDate != null">
+            AND d.ddate BETWEEN #{startDate} AND #{endDate}
+        </if>
+        ORDER BY log.oid DESC
+        <if test="page.limit != null and page.offset != null">
+            LIMIT #{page.limit}
+            OFFSET #{page.offset}
+        </if>
+        )
+        SELECT
+--         log_order.order_no AS order_no,
+        log.oid,
+        log.diary_oid,
+        log.flag,
+        log.patient_oid,
+        log.l_time,
+        log.exit_time,
+        log.treater,
+        IFNULL(log.my_treatment_yn, 'N') AS my_treatment_yn,
+
+        ep.grade,
+        ep.class AS class_name,
+        CONVERT(
+        AES_DECRYPT(
+        UNHEX(ep.name),
+        '${@com.healingsam.angeljournal.common.utils.AesUtils@KEY}'
+        )
+        USING utf8mb3) AS name,
+        ep.gender,
+        ep.tocare_yn,
+        ep.special_yn,
+        ep.health_memo AS health_memo,
+
+        d.ddate AS regist_dt,
+
+        (SELECT GROUP_CONCAT(symptom ORDER BY regist_dt SEPARATOR ', ') FROM symptom_log WHERE diarylog_oid = log.oid
+        AND
+        log.dbsts = 'A' AND dbsts = 'A') AS symptoms,
+
+        -- sl.idx AS symptom_log_oid,
+        -- sl.symp_catcode AS symptom_code,
+        -- sl.symptom AS symptom_name,
+        --
+        -- s.oid AS symptom_oid,
+        -- ss.oid AS symptom_base_oid,
+
+        -- c.idx AS symptom_commcode_oid,
+
+        -- tl.idx AS treatment_log_oid,
+        -- tl.treat_cd AS treatment_code,
+        -- tl.medicine_oid,
+        -- tl.treatment,
+        -- tl.treatment_detail AS treatment_detail_json,
+
+        (SELECT GROUP_CONCAT(treatment ORDER BY regist_dt SEPARATOR ', ') FROM treatment_log WHERE diarylog_oid =
+        log.oid
+        AND
+        log.dbsts = 'A' AND dbsts = 'A') AS treatments,
+
+        dlf.oid AS diary_log_file_oid,
+        dlf.diarylog_oid AS diary_log_file_diary_log_oid,
+        dlf.name AS diary_log_file_name,
+        dlf.origin_name AS diary_log_file_origin_name,
+        dlf.path AS diary_log_file_path,
+        dlf.regist_dt AS diary_log_file_regist_dt,
+        dlf.update_dt AS diary_log_file_update_dt,
+        dlf.type AS diary_log_file_type,
+
+        -- 보건실 입실 확인증
+        hrp.oid AS health_room_pass_oid,
+        hrp.diary_log_oid AS health_room_pass_diary_log_oid,
+        hrp.grade AS health_room_pass_grade,
+        hrp.class AS health_room_pass_class_name,
+        hrp.name AS health_room_pass_name,
+        hrp.symptom AS health_room_pass_symptom,
+        hrp.treatment AS health_room_pass_treatment,
+        hrp.using_month AS health_room_pass_using_month,
+        hrp.using_day AS health_room_pass_using_day,
+        hrp.using_start_time AS health_room_pass_using_start_time,
+        hrp.using_end_time AS health_room_pass_using_end_time,
+        hrp.teacher_name AS health_room_pass_teacher_name,
+        hrp.regist_dt AS health_room_pass_regist_dt,
+        hrp.update_dt AS health_room_pass_update_dt,
+
+        -- 보건실 입실 확인증 파일(서명)
+        hrpf.oid AS health_room_pass_sign_file_oid,
+        hrpf.type AS health_room_pass_sign_file_type,
+
+        -- 건강관리 쪽지
+        hmm.oid AS health_management_method_oid,
+        hmm.diary_log_oid AS health_management_method_diary_log_oid,
+        hmm.grade AS health_management_method_grade,
+        hmm.class AS health_management_method_class_name,
+        hmm.name AS health_management_method_name,
+        hmm.symptom AS health_management_method_symptom,
+        hmm.treatment AS health_management_method_treatment,
+        hmm.method AS health_management_method_method,
+        hmm.teacher_name AS health_management_method_teacher_name,
+        hmm.regist_dt AS health_management_method_regist_dt,
+        hmm.update_dt AS health_management_method_update_dt,
+
+        -- 보건실 입실 확인증 파일(서명)
+        hmmf.oid AS health_management_method_sign_file_oid,
+        hmmf.type AS health_management_method_sign_file_type,
+
+        d.ddate AS date,
+
+        ep.health_memo,
+        ep.caution
+
+        FROM diary_log log
+        INNER JOIN paged_oids pg ON pg.oid = log.oid
+--         INNER JOIN (
+--             SELECT dl.oid,
+--                    ROW_NUMBER() OVER (
+--                        PARTITION BY dl.patient_oid, d_ord.ddate
+--                        ORDER BY dl.regist_dt ASC, dl.oid ASC
+--                    ) AS order_no
+--             FROM diary_log dl
+--             INNER JOIN diary d_ord ON d_ord.oid = dl.diary_oid
+--             WHERE dl.dbsts != 'D'
+--               AND (dl.patient_oid, d_ord.ddate) IN (
+--                   SELECT DISTINCT log_p.patient_oid, d_p.ddate
+--                   FROM diary_log log_p
+--                   INNER JOIN diary d_p ON d_p.oid = log_p.diary_oid
+--                   WHERE log_p.oid IN (SELECT oid FROM paged_oids)
+--                   AND log_p.dbsts != 'D'
+--               )
+--         ) log_order ON log_order.oid = log.oid
+
+        JOIN ilg1004.external_person ep ON ep.oid = log.patient_oid
+        LEFT JOIN diary d ON d.oid = log.diary_oid
+        -- LEFT JOIN symptom_log sl ON sl.dbsts = 'A' AND log.oid = sl.diarylog_oid
+        -- LEFT JOIN symptom s ON s.school_oid = 0 AND s.symp_catecode = sl.symp_catcode
+        -- LEFT JOIN commcode c ON sl.symptom_oid = c.idx
+        -- LEFT JOIN symptom ss ON ss.school_oid = d.school_oid AND ss.symp_catecode =
+        -- sl.symp_catcode
+        -- LEFT JOIN treatment_log tl ON tl.dbsts = 'A' AND tl.diarylog_oid = log.oid
+        LEFT JOIN diary_log_file dlf ON log.oid = dlf.diarylog_oid
+        LEFT JOIN health_room_pass hrp ON hrp.diary_log_oid = log.oid
+        LEFT JOIN health_room_pass_file hrpf ON hrpf.health_room_pass_oid = hrp.oid
+        LEFT JOIN health_management_method hmm ON hmm.diary_log_oid = log.oid
+        LEFT JOIN health_management_method_file hmmf ON hmmf.health_management_method_oid = hmm.oid
+
+        WHERE log.dbsts = 'A'
+        AND log.flag IN ('EP', 'ES')
+
+        ORDER BY d.ddate DESC
+    </select>
+
+    <resultMap id="mainLogMap"
+        type="com.healingsam.angeljournal.user.diary.log.dto.res.MainDiaryLogRes"
+        autoMapping="true">
+        <id property="oid" column="oid"/>
+
+        <association property="healthRoomPass"
+            columnPrefix="health_room_pass_" autoMapping="true">
+        </association>
+
+        <association property="healthManagementMethod"
+            columnPrefix="health_management_method_" autoMapping="true">
+        </association>
+
+        <collection property="symptomList"
+            ofType="com.healingsam.angeljournal.user.symptom.dto.res.SymptomInfoRes"
+            autoMapping="true">
+            <id property="symptomLogOid" column="symptom_log_oid"/>
+            <result property="symptomCommcodeOid" column="symptom_commcode_oid"/>
+            <result property="name" column="symptom_name"/>
+            <result property="code" column="symptom_code"/>
+            <result property="symptomHandwritingYn" column="symptom_handwriting_yn"/>
+        </collection>
+
+        <collection property="treatmentList"
+            ofType="com.healingsam.angeljournal.user.treatment.log.dto.res.TreatmentInfoRes"
+            autoMapping="false">
+            <id property="treatmentLogOid" column="treatment_log_oid"/>
+            <result property="medicineOid" column="medicine_oid"/>
+            <result property="treatmentCode" column="treatment_code"/>
+            <result property="treatment" column="treatment"/>
+            <result property="treatmentDetailJson" column="treatment_detail_json"/>
+            <result property="treatmentHandwritingYn" column="treatment_handwriting_yn"/>
+        </collection>
+
+        <collection property="imageList"
+            ofType="com.healingsam.angeljournal.user.diary.log.file.dto.res.DiaryLogFileRes"
+            autoMapping="false">
+            <id property="oid" column="diary_log_file_oid"/>
+            <result property="diaryLogOid" column="diary_log_file_diary_log_oid"/>
+            <result property="name" column="diary_log_file_name"/>
+            <result property="originName" column="diary_log_file_origin_name"/>
+            <result property="path" column="diary_log_file_path"/>
+            <result property="registDt" column="diary_log_file_regist_dt"/>
+            <result property="updateDt" column="diary_log_file_update_dt"/>
+            <result property="type" column="diary_log_file_type"/>
+        </collection>
+    </resultMap>
+
+    <select id="selectMainDiaryLogList" resultMap="mainLogMap">
+        SELECT * FROM (SELECT log.oid, log.diary_oid, log.flag, log.patient_oid,
+        CAST(log.l_time AS CHAR) AS lTime, log.treater,
+        log.regist_dt, log.update_dt,
+        IFNULL(log.my_treatment_yn, 'N') AS my_treatment_yn,
+        stdt.grade AS grade, stdt.class AS class_name,
+        CONVERT(
+        AES_DECRYPT(UNHEX(stdt.std_no), 'ilg1004')
+        USING utf8mb3) AS stdNo,
+        CONVERT(
+        AES_DECRYPT(UNHEX(stdt.name), 'ilg1004')
+        USING utf8mb3)
+        AS name,
+        stdt.gender,
+        stdt.tocare_yn AS tocare_yn,
+        stdt.special_yn AS special_yn,
+        log.exit_time,
+        sl.idx AS symptom_log_oid,
+        sl.symp_catcode AS symptom_code,
+        sl.symptom AS symptom_name,
+        sl.handwriting_yn AS symptom_handwriting_yn,
+        s.oid AS symptom_oid,
+        ss.oid AS symptom_base_oid,
+
+        c.idx AS symptom_commcode_oid,
+
+        tl.idx AS treatment_log_oid,
+        tl.treat_cd AS treatment_code,
+        tl.medicine_oid,
+        tl.treatment,
+        tl.treatment_detail AS treatment_detail_json,
+        tl.handwriting_yn AS treatment_handwriting_yn,
+
+        dlf.oid AS diary_log_file_oid,
+        dlf.diarylog_oid AS diary_log_file_diary_log_oid,
+        dlf.name AS diary_log_file_name,
+        dlf.origin_name AS diary_log_file_origin_name,
+        dlf.path AS diary_log_file_path,
+        dlf.regist_dt AS diary_log_file_regist_dt,
+        dlf.update_dt AS diary_log_file_update_dt,
+        dlf.type AS diary_log_file_type,
+
+        d.school_sub,
+
+        -- 보건실 입실 확인증
+        hrp.oid AS health_room_pass_oid,
+        hrp.diary_log_oid AS health_room_pass_diary_log_oid,
+        hrp.grade AS health_room_pass_grade,
+        hrp.class AS health_room_pass_class_name,
+        hrp.name AS health_room_pass_name,
+        hrp.symptom AS health_room_pass_symptom,
+        hrp.treatment AS health_room_pass_treatment,
+        hrp.using_month AS health_room_pass_using_month,
+        hrp.using_day AS health_room_pass_using_day,
+        hrp.using_start_time AS health_room_pass_using_start_time,
+        hrp.using_end_time AS health_room_pass_using_end_time,
+        hrp.teacher_name AS health_room_pass_teacher_name,
+        hrp.regist_dt AS health_room_pass_regist_dt,
+        hrp.update_dt AS health_room_pass_update_dt,
+
+        -- 보건실 입실 확인증 파일(서명)
+        hrpf.oid AS health_room_pass_sign_file_oid,
+        hrpf.type AS health_room_pass_sign_file_type,
+
+        -- 건강관리 쪽지
+        hmm.oid AS health_management_method_oid,
+        hmm.diary_log_oid AS health_management_method_diary_log_oid,
+        hmm.grade AS health_management_method_grade,
+        hmm.class AS health_management_method_class_name,
+        hmm.name AS health_management_method_name,
+        hmm.symptom AS health_management_method_symptom,
+        hmm.treatment AS health_management_method_treatment,
+        hmm.method AS health_management_method_method,
+        hmm.teacher_name AS health_management_method_teacher_name,
+        hmm.regist_dt AS health_management_method_regist_dt,
+        hmm.update_dt AS health_management_method_update_dt,
+
+        -- 보건실 입실 확인증 파일(서명)
+        hmmf.oid AS health_management_method_sign_file_oid,
+        hmmf.type AS health_management_method_sign_file_type,
+
+        d.ddate AS date,
+
+        stdt.health_memo,
+        stdt.caution,
+
+        ms.oid AS medical_survey_oid,
+
+        hcc.oid AS health_consultation_card_oid,
+
+        ht.oid AS hospital_transfer_oid
+
+        FROM ilg1004.diary_log log
+        JOIN ilg1004.student stdt
+        ON stdt.oid = log.patient_oid
+        LEFT JOIN symptom_log sl ON sl.dbsts = 'A' AND log.oid = sl.diarylog_oid
+        LEFT JOIN symptom s ON s.school_oid = 0 AND s.symp_catecode = sl.symp_catcode
+        LEFT JOIN commcode c ON sl.symptom_oid = c.idx AND log.flag = 'S'
+        LEFT JOIN diary d on d.oid = log.diary_oid
+        LEFT JOIN symptom ss ON ss.school_oid = d.school_oid AND ss.symptom = (SELECT symptom FROM
+        symptom WHERE oid = sl.symptom_oid )
+        LEFT JOIN treatment_log tl ON tl.dbsts = 'A' AND tl.diarylog_oid = log.oid
+        LEFT JOIN diary_log_file dlf ON log.oid = dlf.diarylog_oid
+        LEFT JOIN health_room_pass hrp ON hrp.diary_log_oid = log.oid
+        LEFT JOIN health_room_pass_file hrpf ON hrpf.health_room_pass_oid = hrp.oid
+        LEFT JOIN health_management_method hmm ON hmm.diary_log_oid = log.oid
+        LEFT JOIN health_management_method_file hmmf ON hmmf.health_management_method_oid = hmm.oid
+        LEFT JOIN medical_survey ms ON ms.diary_log_oid = log.oid
+        LEFT JOIN health_consultation_card hcc ON hcc.diary_log_oid = log.oid
+        LEFT JOIN hospital_transfer ht ON ht.diary_log_oid = log.oid
+        WHERE log.diary_oid = #{diaryOid}
+        AND log.dbsts = 'A'
+        AND log.flag = 'S'
+        AND d.school_oid = stdt.school_oid
+        AND d.school_sub = stdt.school_sub
+
+        UNION
+
+        SELECT log.oid, log.diary_oid, log.flag, log.patient_oid,
+        CAST(log.l_time AS CHAR) AS lTime, log.treater,
+        log.regist_dt, log.update_dt,
+        IFNULL(log.my_treatment_yn, 'N') AS my_treatment_yn,
+        '' AS grade,
+        CASE
+        WHEN works.category = 'T' THEN '교원'
+        WHEN works.category = 'E' THEN '직원'
+        ELSE ''
+        END AS class_name,
+        NULL AS stdNo,
+        CONVERT(
+        AES_DECRYPT(UNHEX(works.name), 'ilg1004')
+        USING utf8mb3) AS name,
+        works.gender,
+
+        works.tocare_yn,
+        'N' AS special_yn,
+        log.exit_time,
+
+        sl.idx AS symptom_log_oid,
+        sl.symp_catcode AS symptom_code,
+        sl.symptom AS symptom_name,
+        sl.handwriting_yn AS symptom_handwriting_yn,
+        s.oid AS symptom_oid,
+        ss.oid AS symptom_base_oid,
+
+        c.idx AS symptom_commcode_oid,
+
+        tl.idx AS treatment_log_oid,
+        tl.treat_cd AS treatment_code,
+        tl.medicine_oid,
+        tl.treatment,
+        tl.treatment_detail AS treatment_detail_json,
+        tl.handwriting_yn AS treatment_handwriting_yn,
+
+
+        dlf.oid AS diary_log_file_oid,
+        dlf.diarylog_oid AS diary_log_file_diary_log_oid,
+        dlf.name AS diary_log_file_name,
+        dlf.origin_name AS diary_log_file_origin_name,
+        dlf.path AS diary_log_file_path,
+        dlf.regist_dt AS diary_log_file_regist_dt,
+        dlf.update_dt AS diary_log_file_update_dt,
+        dlf.type AS diary_log_file_type,
+
+        d.school_sub,
+
+        -- 보건실 입실 확인증
+        hrp.oid AS health_room_pass_oid,
+        hrp.diary_log_oid AS health_room_pass_diary_log_oid,
+        hrp.grade AS health_room_pass_grade,
+        hrp.class AS health_room_pass_class_name,
+        hrp.name AS health_room_pass_name,
+        hrp.symptom AS health_room_pass_symptom,
+        hrp.treatment AS health_room_pass_treatment,
+        hrp.using_month AS health_room_pass_using_month,
+        hrp.using_day AS health_room_pass_using_day,
+        hrp.using_start_time AS health_room_pass_using_start_time,
+        hrp.using_end_time AS health_room_pass_using_end_time,
+        hrp.teacher_name AS health_room_pass_teacher_name,
+        hrp.regist_dt AS health_room_pass_regist_dt,
+        hrp.update_dt AS health_room_pass_update_dt,
+
+        -- 보건실 입실 확인증 파일(서명)
+        hrpf.oid AS health_room_pass_sign_file_oid,
+        hrpf.type AS health_room_pass_sign_file_type,
+
+        -- 건강관리 쪽지
+        hmm.oid AS health_management_method_oid,
+        hmm.diary_log_oid AS health_management_method_diary_log_oid,
+        hmm.grade AS health_management_method_grade,
+        hmm.class AS health_management_method_class_name,
+        hmm.name AS health_management_method_name,
+        hmm.symptom AS health_management_method_symptom,
+        hmm.treatment AS health_management_method_treatment,
+        hmm.method AS health_management_method_method,
+        hmm.teacher_name AS health_management_method_teacher_name,
+        hmm.regist_dt AS health_management_method_regist_dt,
+        hmm.update_dt AS health_management_method_update_dt,
+
+        -- 보건실 입실 확인증 파일(서명)
+        hmmf.oid AS health_management_method_sign_file_oid,
+        hmmf.type AS health_management_method_sign_file_type,
+
+        d.ddate AS date,
+
+        works.health_memo,
+        works.caution,
+
+        ms.oid AS medical_survey_oid,
+
+        hcc.oid AS health_consultation_card_oid,
+
+        ht.oid AS hospital_transfer_oid
+
+        FROM ilg1004.diary_log log
+        JOIN ilg1004.worker works
+        ON works.oid = log.patient_oid
+        LEFT JOIN symptom_log sl ON sl.dbsts = 'A' AND log.oid = sl.diarylog_oid
+        LEFT JOIN symptom s ON s.school_oid = 0 AND s.symp_catecode = sl.symp_catcode
+        LEFT JOIN commcode c ON sl.symptom_oid = c.idx
+        LEFT JOIN diary d on d.oid = log.diary_oid AND log.flag = 'W'
+        LEFT JOIN symptom ss ON ss.school_oid = d.school_oid AND ss.symp_catecode = sl.symp_catcode
+        LEFT JOIN treatment_log tl ON tl.dbsts = 'A' AND tl.diarylog_oid = log.oid
+        LEFT JOIN diary_log_file dlf ON log.oid = dlf.diarylog_oid
+        LEFT JOIN health_room_pass hrp ON hrp.diary_log_oid = log.oid
+        LEFT JOIN health_room_pass_file hrpf ON hrpf.health_room_pass_oid = hrp.oid
+        LEFT JOIN health_management_method hmm ON hmm.diary_log_oid = log.oid
+        LEFT JOIN health_management_method_file hmmf ON hmmf.health_management_method_oid = hmm.oid
+        LEFT JOIN medical_survey ms ON ms.diary_log_oid = log.oid
+        LEFT JOIN health_consultation_card hcc ON hcc.diary_log_oid = log.oid
+        LEFT JOIN hospital_transfer ht ON ht.diary_log_oid = log.oid
+        WHERE log.diary_oid = #{diaryOid}
+        AND log.dbsts = 'A'
+        AND log.flag = 'W'
+        AND works.school_oid = d.school_oid
+
+        UNION
+
+        SELECT log.oid, log.diary_oid, log.flag, log.patient_oid,
+        CAST(log.l_time AS CHAR) AS lTime, log.treater,
+        log.regist_dt, log.update_dt,
+        IFNULL(log.my_treatment_yn, 'N') AS my_treatment_yn,
+        IFNULL(ep.grade, '') AS grade,
+        CASE
+        WHEN ep.type = 'S' THEN ep.class
+        WHEN ep.type = 'P' THEN null
+        ELSE ''
+        END AS class_name,
+        NULL AS stdNo,
+        CONVERT(
+        AES_DECRYPT(UNHEX(ep.name), 'ilg1004')
+        USING utf8mb3) AS name,
+        ep.gender,
+
+        ep.tocare_yn,
+        ep.special_yn,
+        log.exit_time,
+
+        sl.idx AS symptom_log_oid,
+        sl.symp_catcode AS symptom_code,
+        sl.symptom AS symptom_name,
+        sl.handwriting_yn AS symptom_handwriting_yn,
+        s.oid AS symptom_oid,
+        ss.oid AS symptom_base_oid,
+
+        c.idx AS symptom_commcode_oid,
+
+        tl.idx AS treatment_log_oid,
+        tl.treat_cd AS treatment_code,
+        tl.medicine_oid,
+        tl.treatment,
+        tl.treatment_detail AS treatment_detail_json,
+        tl.handwriting_yn AS treatment_handwriting_yn,
+
+        dlf.oid AS diary_log_file_oid,
+        dlf.diarylog_oid AS diary_log_file_diary_log_oid,
+        dlf.name AS diary_log_file_name,
+        dlf.origin_name AS diary_log_file_origin_name,
+        dlf.path AS diary_log_file_path,
+        dlf.regist_dt AS diary_log_file_regist_dt,
+        dlf.update_dt AS diary_log_file_update_dt,
+        dlf.type AS diary_log_file_type,
+
+        d.school_sub,
+
+        -- 보건실 입실 확인증
+        hrp.oid AS health_room_pass_oid,
+        hrp.diary_log_oid AS health_room_pass_diary_log_oid,
+        hrp.grade AS health_room_pass_grade,
+        hrp.class AS health_room_pass_class_name,
+        hrp.name AS health_room_pass_name,
+        hrp.symptom AS health_room_pass_symptom,
+        hrp.treatment AS health_room_pass_treatment,
+        hrp.using_month AS health_room_pass_using_month,
+        hrp.using_day AS health_room_pass_using_day,
+        hrp.using_start_time AS health_room_pass_using_start_time,
+        hrp.using_end_time AS health_room_pass_using_end_time,
+        hrp.teacher_name AS health_room_pass_teacher_name,
+        hrp.regist_dt AS health_room_pass_regist_dt,
+        hrp.update_dt AS health_room_pass_update_dt,
+
+        -- 보건실 입실 확인증 파일(서명)
+        hrpf.oid AS health_room_pass_sign_file_oid,
+        hrpf.type AS health_room_pass_sign_file_type,
+
+        -- 건강관리 쪽지
+        hmm.oid AS health_management_method_oid,
+        hmm.diary_log_oid AS health_management_method_diary_log_oid,
+        hmm.grade AS health_management_method_grade,
+        hmm.class AS health_management_method_class_name,
+        hmm.name AS health_management_method_name,
+        hmm.symptom AS health_management_method_symptom,
+        hmm.treatment AS health_management_method_treatment,
+        hmm.method AS health_management_method_method,
+        hmm.teacher_name AS health_management_method_teacher_name,
+        hmm.regist_dt AS health_management_method_regist_dt,
+        hmm.update_dt AS health_management_method_update_dt,
+
+        -- 보건실 입실 확인증 파일(서명)
+        hmmf.oid AS health_management_method_sign_file_oid,
+        hmmf.type AS health_management_method_sign_file_type,
+
+        d.ddate AS date,
+
+        ep.health_memo,
+        ep.caution,
+
+        ms.oid AS medical_survey_oid,
+
+        hcc.oid AS health_consultation_card_oid,
+
+        ht.oid AS hospital_transfer_oid
+
+        FROM ilg1004.diary_log log
+        JOIN ilg1004.external_person ep
+        ON ep.oid = log.patient_oid
+        LEFT JOIN symptom_log sl ON sl.dbsts = 'A' AND log.oid = sl.diarylog_oid
+        LEFT JOIN symptom s ON s.school_oid = 0 AND s.symp_catecode = sl.symp_catcode
+        LEFT JOIN commcode c ON sl.symptom_oid = c.idx
+        LEFT JOIN diary d on d.oid = log.diary_oid AND log.flag in ('ES', 'EP')
+        LEFT JOIN symptom ss ON ss.school_oid = d.school_oid AND ss.symp_catecode = sl.symp_catcode
+        LEFT JOIN treatment_log tl ON tl.dbsts = 'A' AND tl.diarylog_oid = log.oid
+        LEFT JOIN diary_log_file dlf ON log.oid = dlf.diarylog_oid
+        LEFT JOIN health_room_pass hrp ON hrp.diary_log_oid = log.oid
+        LEFT JOIN health_room_pass_file hrpf ON hrpf.health_room_pass_oid = hrp.oid
+        LEFT JOIN health_management_method hmm ON hmm.diary_log_oid = log.oid
+        LEFT JOIN health_management_method_file hmmf ON hmmf.health_management_method_oid = hmm.oid
+        LEFT JOIN medical_survey ms ON ms.diary_log_oid = log.oid
+        LEFT JOIN health_consultation_card hcc ON hcc.diary_log_oid = log.oid
+        LEFT JOIN hospital_transfer ht ON ht.diary_log_oid = log.oid
+        WHERE log.diary_oid = #{diaryOid}
+        AND log.dbsts = 'A'
+        AND log.flag IN ('EP', 'ES')
+        AND d.school_oid = ep.school_oid
+        AND d.school_sub = ep.school_sub
+        ) r
+        WHERE 1 = 1
+        <if test='diaryLogOid != null'>
+            AND r.oid = #{diaryLogOid}
+        </if>
+        <if test='schoolSub != null'>
+            AND r.school_sub = #{schoolSub}
+        </if>
+        <if test='hasWorker != null and hasWorker == false'>
+            AND r.flag NOT IN ('W')
+        </if>
+        <choose>
+            <when test='orderby == "desc"'>
+                ORDER BY r.grade DESC, r.class_name DESC
+            </when>
+            <when test='orderby == "asc"'>
+                ORDER BY r.grade ASC, r.class_name ASC
+            </when>
+            <otherwise>
+                ORDER BY lTime ASC, oid ASC
+            </otherwise>
+        </choose>
+        ,r.symptom_log_oid,  r.treatment_log_oid
+
+    </select>
+
+    <select id="selectMainDiaryLogListOnly" resultMap="mainLogMap">
+        SELECT * FROM (SELECT log.oid, log.diary_oid, log.flag, log.patient_oid,
+        CAST(log.l_time AS CHAR) AS lTime, log.treater,
+        log.regist_dt, log.update_dt,
+        IFNULL(log.my_treatment_yn, 'N') AS my_treatment_yn,
+        stdt.grade AS grade, stdt.class AS class_name,
+        CONVERT(
+        AES_DECRYPT(UNHEX(stdt.std_no), 'ilg1004')
+        USING utf8mb3) AS stdNo,
+        CONVERT(
+        AES_DECRYPT(UNHEX(stdt.name), 'ilg1004')
+        USING utf8mb3)
+        AS name,
+        stdt.gender,
+        stdt.tocare_yn AS tocare_yn,
+        stdt.special_yn AS special_yn,
+        log.exit_time,
+        sl.idx AS symptom_log_oid,
+        sl.symp_catcode AS symptom_code,
+        sl.symptom AS symptom_name,
+        sl.handwriting_yn AS symptom_handwriting_yn,
+        s.oid AS symptom_oid,
+
+        c.idx AS symptom_commcode_oid,
+
+        tl.idx AS treatment_log_oid,
+        tl.treat_cd AS treatment_code,
+        tl.medicine_oid,
+        tl.treatment,
+        tl.treatment_detail AS treatment_detail_json,
+        tl.handwriting_yn AS treatment_handwriting_yn,
+
+        d.school_sub,
+
+        d.ddate AS date,
+
+        stdt.health_memo,
+        stdt.caution
+
+        FROM ilg1004.diary_log log
+        JOIN ilg1004.student stdt
+        ON stdt.oid = log.patient_oid
+        LEFT JOIN symptom_log sl ON sl.dbsts = 'A' AND log.oid = sl.diarylog_oid
+        LEFT JOIN symptom s ON s.school_oid = 0 AND s.symp_catecode = sl.symp_catcode
+        LEFT JOIN commcode c ON sl.symptom_oid = c.idx AND log.flag = 'S'
+        LEFT JOIN diary d on d.oid = log.diary_oid
+        LEFT JOIN treatment_log tl ON tl.dbsts = 'A' AND tl.diarylog_oid = log.oid
+        WHERE log.diary_oid = #{diaryOid}
+        AND log.dbsts = 'A'
+        AND stdt.school_oid = d.school_oid
+        AND stdt.school_sub = d.school_sub
+
+        UNION
+
+        SELECT log.oid, log.diary_oid, log.flag, log.patient_oid,
+        CAST(log.l_time AS CHAR) AS lTime, log.treater,
+        log.regist_dt, log.update_dt,
+        IFNULL(log.my_treatment_yn, 'N') AS my_treatment_yn,
+        '' AS grade,
+        CASE
+        WHEN works.category = 'T' THEN '교원'
+        WHEN works.category = 'E' THEN '직원'
+        ELSE ''
+        END AS class_name,
+        NULL AS stdNo,
+        CONVERT(
+        AES_DECRYPT(UNHEX(works.name), 'ilg1004')
+        USING utf8mb3) AS name,
+        works.gender,
+
+        works.tocare_yn,
+        'N' AS special_yn,
+        log.exit_time,
+
+        sl.idx AS symptom_log_oid,
+        sl.symp_catcode AS symptom_code,
+        sl.symptom AS symptom_name,
+        sl.handwriting_yn AS symptom_handwriting_yn,
+        s.oid AS symptom_oid,
+
+        c.idx AS symptom_commcode_oid,
+
+        tl.idx AS treatment_log_oid,
+        tl.treat_cd AS treatment_code,
+        tl.medicine_oid,
+        tl.treatment,
+        tl.treatment_detail AS treatment_detail_json,
+        tl.handwriting_yn AS treatment_handwriting_yn,
+
+        d.school_sub,
+
+        d.ddate AS date,
+
+        works.health_memo,
+        works.caution
+
+        FROM ilg1004.diary_log log
+        JOIN ilg1004.worker works
+        ON works.oid = log.patient_oid
+        LEFT JOIN symptom_log sl ON sl.dbsts = 'A' AND log.oid = sl.diarylog_oid
+        LEFT JOIN symptom s ON s.school_oid = 0 AND s.symp_catecode = sl.symp_catcode
+        LEFT JOIN commcode c ON sl.symptom_oid = c.idx
+        LEFT JOIN diary d on d.oid = log.diary_oid AND log.flag = 'W'
+        LEFT JOIN treatment_log tl ON tl.dbsts = 'A' AND tl.diarylog_oid = log.oid
+        WHERE log.diary_oid = #{diaryOid}
+        AND log.dbsts = 'A'
+        AND works.school_oid = d.school_oid
+
+        UNION
+
+        SELECT log.oid, log.diary_oid, log.flag, log.patient_oid,
+        CAST(log.l_time AS CHAR) AS lTime, log.treater,
+        log.regist_dt, log.update_dt,
+        IFNULL(log.my_treatment_yn, 'N') AS my_treatment_yn,
+        '' AS grade,
+        CASE
+        WHEN ep.type = 'S' THEN ep.class
+        WHEN ep.type = 'P' THEN null
+        ELSE ''
+        END AS class_name,
+        NULL AS stdNo,
+        CONVERT(
+        AES_DECRYPT(UNHEX(ep.name), 'ilg1004')
+        USING utf8mb3) AS name,
+        ep.gender,
+
+        ep.tocare_yn,
+        ep.special_yn,
+        log.exit_time,
+
+        sl.idx AS symptom_log_oid,
+        sl.symp_catcode AS symptom_code,
+        sl.symptom AS symptom_name,
+        sl.handwriting_yn AS symptom_handwriting_yn,
+        s.oid AS symptom_oid,
+
+        c.idx AS symptom_commcode_oid,
+
+        tl.idx AS treatment_log_oid,
+        tl.treat_cd AS treatment_code,
+        tl.medicine_oid,
+        tl.treatment,
+        tl.treatment_detail AS treatment_detail_json,
+        tl.handwriting_yn AS treatment_handwriting_yn,
+
+        d.school_sub,
+
+        d.ddate AS date,
+
+        ep.health_memo,
+        ep.caution
+
+        FROM ilg1004.diary_log log
+        JOIN ilg1004.external_person ep
+        ON ep.oid = log.patient_oid
+        LEFT JOIN symptom_log sl ON sl.dbsts = 'A' AND log.oid = sl.diarylog_oid
+        LEFT JOIN symptom s ON s.school_oid = 0 AND s.symp_catecode = sl.symp_catcode
+        LEFT JOIN commcode c ON sl.symptom_oid = c.idx
+        LEFT JOIN diary d on d.oid = log.diary_oid AND log.flag in ('ES', 'EP')
+        LEFT JOIN treatment_log tl ON tl.dbsts = 'A' AND tl.diarylog_oid = log.oid
+        WHERE log.diary_oid = #{diaryOid}
+        AND log.dbsts = 'A'
+        AND ep.school_oid = d.school_oid
+        AND ep.school_sub = d.school_sub
+        ) r
+        WHERE 1 = 1
+        <if test='diaryLogOid != null'>
+            AND r.oid = #{diaryLogOid}
+        </if>
+        <if test='schoolSub != null'>
+            AND r.school_sub = #{schoolSub}
+        </if>
+        <if test='hasWorker != null and hasWorker == false'>
+            AND r.flag NOT IN ('W')
+        </if>
+        <choose>
+            <when test='orderby == "desc"'>
+                ORDER BY r.grade DESC, r.class_name DESC
+            </when>
+            <when test='orderby == "asc"'>
+                ORDER BY r.grade ASC, r.class_name ASC
+            </when>
+            <otherwise>
+                ORDER BY lTime ASC, oid ASC
+            </otherwise>
+        </choose>
+
+    </select>
+
+    <select id="selectMainDiaryLogByDiaryList" resultMap="mainLogMap">
+        SELECT * FROM (SELECT log.oid, log.diary_oid, log.flag, log.patient_oid,
+        CAST(log.l_time AS CHAR) AS lTime, log.treater,
+        log.regist_dt, log.update_dt,
+        IFNULL(log.my_treatment_yn, 'N') AS my_treatment_yn,
+        stdt.grade AS grade, stdt.class AS class_name,
+        CONVERT(
+        AES_DECRYPT(UNHEX(stdt.std_no), 'ilg1004')
+        USING utf8mb3) AS stdNo,
+        CONVERT(
+        AES_DECRYPT(UNHEX(stdt.name), 'ilg1004')
+        USING utf8mb3)
+        AS name,
+        stdt.gender,
+        stdt.tocare_yn AS tocare_yn,
+        stdt.special_yn AS special_yn,
+        log.exit_time,
+        sl.idx AS symptom_log_oid,
+        sl.symp_catcode AS symptom_code,
+        sl.symptom AS symptom_name,
+        sl.handwriting_yn AS symptom_handwriting_yn,
+        s.oid AS symptom_oid,
+
+        c.idx AS symptom_commcode_oid,
+
+        tl.idx AS treatment_log_oid,
+        tl.treat_cd AS treatment_code,
+        tl.medicine_oid,
+        tl.treatment,
+        tl.treatment_detail AS treatment_detail_json,
+        tl.handwriting_yn AS treatment_handwriting_yn,
+
+        d.school_sub,
+
+        d.ddate AS date,
+        log.l_time AS l_time,
+
+        stdt.health_memo,
+        stdt.caution,
+        NULL AS category
+
+        FROM ilg1004.diary_log log
+        JOIN ilg1004.student stdt
+        ON stdt.oid = log.patient_oid AND log.flag = 'S'
+        LEFT JOIN symptom_log sl ON sl.dbsts = 'A' AND log.oid = sl.diarylog_oid
+        LEFT JOIN symptom s ON s.school_oid = 0 AND s.symp_catecode = sl.symp_catcode
+        LEFT JOIN commcode c ON sl.symptom_oid = c.idx AND log.flag = 'S'
+        LEFT JOIN diary d on d.oid = log.diary_oid
+        LEFT JOIN treatment_log tl ON tl.dbsts = 'A' AND tl.diarylog_oid = log.oid
+        WHERE log.diary_oid IN
+        <foreach collection="diaryOidList" item="i" separator="," close=")" open="(">
+            #{i}
+        </foreach>
+        AND log.dbsts = 'A'
+        AND stdt.school_oid = d.school_oid
+        AND stdt.school_sub = d.school_sub
+
+        UNION
+
+        SELECT log.oid, log.diary_oid, log.flag, log.patient_oid,
+        CAST(log.l_time AS CHAR) AS lTime, log.treater,
+        log.regist_dt, log.update_dt,
+        IFNULL(log.my_treatment_yn, 'N') AS my_treatment_yn,
+        '' AS grade,
+        CASE
+        WHEN works.category = 'T' THEN '교원'
+        WHEN works.category = 'E' THEN '직원'
+        ELSE ''
+        END AS class_name,
+        NULL AS stdNo,
+        CONVERT(
+        AES_DECRYPT(UNHEX(works.name), 'ilg1004')
+        USING utf8mb3) AS name,
+        works.gender,
+
+        works.tocare_yn,
+        'N' AS special_yn,
+        log.exit_time,
+
+        sl.idx AS symptom_log_oid,
+        sl.symp_catcode AS symptom_code,
+        sl.symptom AS symptom_name,
+        sl.handwriting_yn AS symptom_handwriting_yn,
+        s.oid AS symptom_oid,
+
+        c.idx AS symptom_commcode_oid,
+
+        tl.idx AS treatment_log_oid,
+        tl.treat_cd AS treatment_code,
+        tl.medicine_oid,
+        tl.treatment,
+        tl.treatment_detail AS treatment_detail_json,
+        tl.handwriting_yn AS treatment_handwriting_yn,
+
+        d.school_sub,
+
+        d.ddate AS date,
+        log.l_time AS l_time,
+
+        works.health_memo,
+        works.caution,
+        works.category
+
+        FROM ilg1004.diary_log log
+        JOIN ilg1004.worker works
+        ON works.oid = log.patient_oid AND log.flag = 'W'
+        LEFT JOIN symptom_log sl ON sl.dbsts = 'A' AND log.oid = sl.diarylog_oid
+        LEFT JOIN symptom s ON s.school_oid = 0 AND s.symp_catecode = sl.symp_catcode
+        LEFT JOIN commcode c ON sl.symptom_oid = c.idx
+        LEFT JOIN diary d on d.oid = log.diary_oid AND log.flag = 'W'
+        LEFT JOIN treatment_log tl ON tl.dbsts = 'A' AND tl.diarylog_oid = log.oid
+        WHERE log.diary_oid IN
+        <foreach collection="diaryOidList" item="i" separator="," close=")" open="(">
+            #{i}
+        </foreach>
+        AND log.dbsts = 'A'
+        AND works.school_oid = d.school_oid
+
+        UNION
+
+        SELECT log.oid, log.diary_oid, log.flag, log.patient_oid,
+        CAST(log.l_time AS CHAR) AS lTime, log.treater,
+        log.regist_dt, log.update_dt,
+        IFNULL(log.my_treatment_yn, 'N') AS my_treatment_yn,
+        IFNULL(ep.grade, '') AS grade,
+        CASE
+        WHEN ep.type = 'S' THEN ep.class
+        WHEN ep.type = 'P' THEN null
+        ELSE ''
+        END AS class_name,
+        NULL AS stdNo,
+        CONVERT(
+        AES_DECRYPT(UNHEX(ep.name), 'ilg1004')
+        USING utf8mb3) AS name,
+        ep.gender,
+
+        ep.tocare_yn,
+        ep.special_yn,
+        log.exit_time,
+
+        sl.idx AS symptom_log_oid,
+        sl.symp_catcode AS symptom_code,
+        sl.symptom AS symptom_name,
+        sl.handwriting_yn AS symptom_handwriting_yn,
+        s.oid AS symptom_oid,
+
+        c.idx AS symptom_commcode_oid,
+
+        tl.idx AS treatment_log_oid,
+        tl.treat_cd AS treatment_code,
+        tl.medicine_oid,
+        tl.treatment,
+        tl.treatment_detail AS treatment_detail_json,
+        tl.handwriting_yn AS treatment_handwriting_yn,
+
+        d.school_sub,
+
+        d.ddate AS date,
+        log.l_time AS l_time,
+
+        ep.health_memo,
+        ep.caution,
+        NULL AS category
+
+        FROM ilg1004.diary_log log
+        JOIN ilg1004.external_person ep
+        ON ep.oid = log.patient_oid AND log.flag IN ('EP', 'ES')
+        LEFT JOIN symptom_log sl ON sl.dbsts = 'A' AND log.oid = sl.diarylog_oid
+        LEFT JOIN symptom s ON s.school_oid = 0 AND s.symp_catecode = sl.symp_catcode
+        LEFT JOIN commcode c ON sl.symptom_oid = c.idx
+        LEFT JOIN diary d on d.oid = log.diary_oid AND log.flag in ('ES', 'EP')
+        LEFT JOIN treatment_log tl ON tl.dbsts = 'A' AND tl.diarylog_oid = log.oid
+        WHERE log.diary_oid IN
+        <foreach collection="diaryOidList" item="i" separator="," close=")" open="(">
+            #{i}
+        </foreach>
+        AND log.dbsts = 'A'
+        AND ep.school_oid = d.school_oid
+        AND ep.school_sub = d.school_sub
+        ) r
+        WHERE 1 = 1
+        <if test='diaryLogOid != null'>
+            AND r.oid = #{diaryLogOid}
+        </if>
+        <if test='schoolSub != null'>
+            AND r.school_sub = #{schoolSub}
+        </if>
+        <if test='hasWorker != null and hasWorker == false'>
+            AND r.flag NOT IN ('W')
+        </if>
+        ORDER BY date, l_time
+
+    </select>
+
+
+    <select id="selectByOid">
+        SELECT *
+        FROM diary_log dl
+                 JOIN diary d ON dl.diary_oid = d.oid
+        WHERE dl.oid = #{oid}
+          AND dbsts = 'A'
+    </select>
+
+    <select id="selectByOid2">
+        SELECT dl.oid,
+               diary_oid,
+               flag,
+               patient_oid,
+               l_time,
+               treater,
+               dl.regist_dt,
+               dl.update_dt,
+               dl.regist_memoid,
+               dl.update_memoid,
+               dbsts,
+               exit_time,
+               d.school_sub
+        FROM diary_log dl
+                 JOIN diary d ON dl.diary_oid = d.oid
+        WHERE dl.oid = #{oid}
+          AND dbsts = 'A'
+    </select>
+
+    <select id="selectByOidAndSchoolOid">
+        SELECT *
+        FROM diary_log dl
+                 JOIN diary d ON dl.diary_oid = d.oid
+        WHERE dl.oid = #{oid}
+          AND d.school_oid = #{schoolOid} LIMIT 1
+    </select>
+
+    <!-- 일지 마감여부 확인 -->
+    <select id="findClosedYearIfExists">
+        SELECT dc.year
+        FROM ilg1004.diary_closing dc
+                 INNER JOIN ilg1004.diary di ON dc.school_oid = di.school_oid
+        WHERE di.oid = #{diaryOid}
+          AND dc.year = YEAR (di.ddate)
+          AND dc.isClosed = 'Y'
+            LIMIT 1
+    </select>
+
+    <!-- 일지 기록 신규 등록 -->
+    <insert id="insertDiaryLog" useGeneratedKeys="true" keyProperty="diaryLogOid">
+        INSERT INTO ilg1004.diary_log (diary_oid,
+                                       flag,
+                                       patient_oid,
+                                       l_time,
+                                       exit_time,
+                                       treater, dbsts, regist_memoid, update_memoid)
+        VALUES (#{diaryOid},
+                #{flag},
+                #{patientOid},
+                #{entryTime},
+                #{exitTime},
+                #{treater}, 'A', #{memberOid}, #{memberOid})
+    </insert>
+
+    <insert id="insertDiaryLog2" useGeneratedKeys="true" keyProperty="oid">
+        INSERT INTO ilg1004.diary_log (diary_oid,
+                                       flag,
+                                       patient_oid,
+                                       l_time,
+                                       treater,
+                                       regist_dt,
+                                       update_dt,
+                                       regist_memoid,
+                                       update_memoid,
+                                       dbsts,
+                                       exit_time)
+        VALUES (#{diaryOid},
+                #{flag},
+                #{patientOid},
+                #{lTime},
+                #{treater},
+                NOW(),
+                NOW(),
+                #{registMemoid},
+                #{updateMemoid},
+                #{dbsts},
+                #{exitTime})
+    </insert>
+
+    <!-- 일지 기록 수정 -->
+    <update id="updateDiaryLog">
+        UPDATE ilg1004.diary_log
+        SET l_time      = #{entryTime},
+            exit_time   = #{exitTime},
+            treater     = #{treater},
+            patient_oid = #{patientOid},
+            flag        = #{flag},
+            update_dt   = NOW()
+        WHERE oid = #{diaryLogOid}
+    </update>
+
+    <update id="updateDiaryLog2">
+        UPDATE ilg1004.diary_log
+        SET ${column} = #{data},
+            update_dt = NOW()
+        WHERE oid = #{diaryLogOid}
+    </update>
+
+    <!--  일지 기록 삭제 상태로 업데이트  -->
+    <update id="updateStateAsDelete">
+        UPDATE ilg1004.diary_log
+        SET dbsts = 'D'
+        WHERE oid = #{oid}
+    </update>
+
+    <!--  일지 기록 활성화 상태로 업데이트  -->
+    <update id="updateStateAsActive">
+        UPDATE ilg1004.diary_log
+        SET dbsts = 'A'
+        WHERE oid = #{oid}
+    </update>
+
+    <select id="selectYearCount">
+        SELECT *
+        FROM (
+        SELECT COUNT(*) AS m_count
+        FROM (
+        SELECT oid, (
+        SELECT symptom_oid
+        FROM ilg1004.symptom_log sl
+        WHERE sl.diarylog_oid = dl.oid
+        ORDER BY sl.idx ASC
+        LIMIT 1
+        ) AS symptom_oid
+        FROM ilg1004.diary_log dl
+        WHERE dl.diary_oid IN (
+        SELECT oid
+        FROM ilg1004.diary
+        WHERE YEAR(DATE_ADD(ddate, INTERVAL -2 MONTH)) = YEAR(DATE_ADD(#{date}, INTERVAL -2 MONTH))
+        AND #{date} >= ddate
+        AND school_oid = #{schoolOid}
+        )
+        AND (
+        (dl.flag = 'S' AND dl.patient_oid IN (
+        SELECT oid
+        FROM ilg1004.student
+        WHERE school_oid = #{schoolOid}
+        AND gender = 'M'
+        ))
+        <if test='hasWorker != null and hasWorker = true'>
+            OR (dl.flag = 'W' AND dl.patient_oid IN (
+            SELECT oid
+            FROM ilg1004.worker
+            WHERE school_oid = #{schoolOid}
+            AND gender = 'M'
+            ))
+        </if>
+        )
+        AND dl.dbsts = 'A'
+        ) t
+        WHERE t.symptom_oid = #{symptomOid}
+        ) AS a,
+        (
+        SELECT COUNT(*) AS f_count
+        FROM (
+        SELECT oid, (
+        SELECT symptom_oid
+        FROM ilg1004.symptom_log sl
+        WHERE sl.diarylog_oid = dl.oid
+        ORDER BY sl.idx ASC
+        LIMIT 1
+        ) AS symptom_oid
+        FROM ilg1004.diary_log dl
+        WHERE dl.diary_oid IN (
+        SELECT oid
+        FROM ilg1004.diary
+        WHERE YEAR(DATE_ADD(ddate, INTERVAL -2 MONTH)) = YEAR(DATE_ADD(#{date}, INTERVAL -2 MONTH))
+        AND #{date} >= ddate
+        AND school_oid = #{schoolOid}
+        )
+        AND (
+        (dl.flag = 'S' AND dl.patient_oid IN (
+        SELECT oid
+        FROM ilg1004.student
+        WHERE school_oid = #{schoolOid}
+        AND gender = 'F'
+        ))
+        <if test='hasWorker != null and hasWorker = true'>
+            OR (dl.flag = 'W' AND dl.patient_oid IN (
+            SELECT oid
+            FROM ilg1004.worker
+            WHERE school_oid = #{schoolOid}
+            AND gender = 'F'
+            ))
+        </if>
+        )
+        AND dl.dbsts = 'A'
+        ) t
+        WHERE t.symptom_oid = #{symptomOid}
+        ) AS b
+    </select>
+
+    <select id="selectMonthCount">
+        SELECT *
+        FROM (
+        SELECT COUNT(*) AS m_count
+        FROM (
+        SELECT oid, (
+        SELECT symptom_oid
+        FROM ilg1004.symptom_log sl
+        WHERE sl.diarylog_oid = dl.oid
+        ORDER BY sl.idx ASC
+        LIMIT 1
+        ) AS symptom_oid
+        FROM ilg1004.diary_log dl
+        WHERE dl.diary_oid IN (
+        SELECT oid
+        FROM ilg1004.diary
+        WHERE MONTH(ddate) = MONTH(#{date})
+        AND YEAR(ddate) = YEAR(#{date})
+        AND #{date} >= ddate
+        AND school_oid = #{schoolOid}
+        )
+        AND (
+        (dl.flag = 'S' AND dl.patient_oid IN (
+        SELECT oid
+        FROM ilg1004.student
+        WHERE school_oid = #{schoolOid}
+        AND gender = 'M'
+        ))
+        <if test='hasWorker != null and hasWorker == true'>
+            OR (dl.flag = 'W' AND dl.patient_oid IN (
+            SELECT oid
+            FROM ilg1004.worker
+            WHERE school_oid = #{schoolOid}
+            AND gender = 'M'
+            ))
+        </if>
+        )
+        AND dl.dbsts = 'A'
+        ) t
+        WHERE t.symptom_oid = #{symptomOid}
+        ) AS a,
+        (
+        SELECT COUNT(*) AS f_count
+        FROM (
+        SELECT oid, (
+        SELECT symptom_oid
+        FROM ilg1004.symptom_log sl
+        WHERE sl.diarylog_oid = dl.oid
+        ORDER BY sl.idx ASC
+        LIMIT 1
+        ) AS symptom_oid
+        FROM ilg1004.diary_log dl
+        WHERE dl.diary_oid IN (
+        SELECT oid
+        FROM ilg1004.diary
+        WHERE MONTH(ddate) = MONTH(#{date})
+        AND YEAR(ddate) = YEAR(#{date})
+        AND #{date} >= ddate
+        AND school_oid = #{schoolOid}
+        )
+        AND (
+        (dl.flag = 'S' AND dl.patient_oid IN (
+        SELECT oid
+        FROM ilg1004.student
+        WHERE school_oid = #{schoolOid}
+        AND gender = 'F'
+        ))
+        <if test='hasWorker != null and hasWorker == true'>
+            OR (dl.flag = 'W' AND dl.patient_oid IN (
+            SELECT oid
+            FROM ilg1004.worker
+            WHERE school_oid = #{schoolOid}
+            AND gender = 'F'
+            ))
+        </if>
+        )
+        AND dl.dbsts = 'A'
+        ) t
+        WHERE t.symptom_oid = #{symptomOid}
+        ) AS b
+    </select>
+
+    <select id="selectDayCount">
+        SELECT *
+        FROM (SELECT COUNT(*) AS m_count
+        FROM (SELECT oid,
+        (SELECT symptom_oid
+        FROM ilg1004.symptom_log sl
+        WHERE sl.diarylog_oid = dl.oid
+        ORDER BY sl.idx ASC
+        LIMIT 1) AS symptom_oid FROM ilg1004.diary_log dl
+        WHERE dl.diary_oid IN (
+        SELECT oid
+        FROM ilg1004.diary
+        WHERE ddate = #{date}
+        AND school_oid = #{schoolOid}
+        )
+        AND (
+        (dl.flag = 'S'
+        AND dl.patient_oid IN (
+        SELECT oid
+        FROM ilg1004.student
+        WHERE school_oid = #{schoolOid}
+        AND gender = 'M'
+        ))
+        <if test='hasWorker != null and hasWorker == true'>
+            OR (dl.flag = 'W' AND dl.patient_oid IN (
+            SELECT oid
+            FROM ilg1004.worker
+            WHERE school_oid = #{schoolOid}
+            AND gender = 'M'
+            ))
+        </if>
+        )
+        AND dl.dbsts = 'A') t
+        WHERE t.symptom_oid = #{symptomOid} ) AS a,
+        (
+        SELECT COUNT(*) AS f_count
+        FROM (
+        SELECT oid, (
+        SELECT symptom_oid
+        FROM ilg1004.symptom_log sl
+        WHERE sl.diarylog_oid = dl.oid
+        ORDER BY sl.idx ASC
+        LIMIT 1
+        ) AS symptom_oid
+        FROM ilg1004.diary_log dl
+        WHERE dl.diary_oid IN (
+        SELECT oid
+        FROM ilg1004.diary
+        WHERE ddate = #{date}
+        AND school_oid = #{schoolOid}
+        )
+        AND (
+        (dl.flag = 'S' AND dl.patient_oid IN (
+        SELECT oid
+        FROM ilg1004.student
+        WHERE school_oid = #{schoolOid}
+        AND gender = 'F'
+        ))
+        <if test='hasWorker != null and hasWorker == true'>
+            OR (dl.flag = 'W' AND dl.patient_oid IN (
+            SELECT oid
+            FROM ilg1004.worker
+            WHERE school_oid = #{schoolOid}
+            AND gender = 'F'
+            ))
+        </if>
+        )
+        AND dl.dbsts = 'A'
+        ) t
+        WHERE t.symptom_oid = #{symptomOid}
+        ) AS b
+    </select>
+
+    <resultMap id="statusListMap"
+        type="com.healingsam.angeljournal.user.diary.log.dto.res.DiaryStatusListRes"
+        autoMapping="true">
+        <id property="oid" column="oid"/>
+
+        <collection
+            ofType="com.healingsam.angeljournal.user.diary.log.file.dto.res.DiaryLogFileRes"
+            columnPrefix="image_" autoMapping="true" property="imageList">
+            <id property="oid" column="oid"/>
+        </collection>
+
+    </resultMap>
+
+    <select id="selectDiaryStatusList" resultMap="statusListMap">
+        SELECT r.*,
+            dlf.oid AS image_oid,
+            dlf.diarylog_oid AS image_diary_log_oid,
+            dlf.name AS image_name,
+            dlf.origin_name AS image_origin_name,
+            dlf.path AS image_path,
+            dlf.regist_dt AS image_regist_dt,
+            dlf.update_dt AS image_update_dt,
+            dlf.type AS image_type
+        FROM (
+        SELECT
+        dl.oid,
+        dl.flag,
+
+        CASE
+        WHEN dl.flag = 'S' THEN IFNULL(st.stdIdfy_No, '')
+--         WHEN dl.flag IN ('EP', 'ES') THEN NULL
+        ELSE IFNULL(wk.idfy_no, '')
+        END AS person_number,
+
+        CASE
+        WHEN dl.flag = 'S' THEN IFNULL(st.grade, '')
+--         WHEN dl.flag IN ('EP', 'ES') THEN IFNULL(ep.grade, '')
+        ELSE IFNULL(wk.grade, '')
+        END AS grade,
+
+        CASE
+        WHEN dl.flag = 'S' THEN IFNULL(st.`class`, '')
+--         WHEN dl.flag IN ('EP', 'ES') THEN IFNULL(ep.`class`, '')
+        ELSE IFNULL(wk.`class`, '')
+        END AS class_name,
+
+        CASE
+        WHEN dl.flag = 'S' THEN
+        CONVERT(
+        AES_DECRYPT(UNHEX(st.name), 'ilg1004')
+        USING utf8mb3)
+--         WHEN dl.flag IN ('EP', 'ES') THEN
+--         CONVERT(
+--         AES_DECRYPT(UNHEX(ep.name), 'ilg1004')
+--         USING utf8mb3)
+        ELSE
+        CONVERT(
+        AES_DECRYPT(UNHEX(wk.name), 'ilg1004')
+        USING utf8mb3)
+        END AS name,
+
+        (
+            SELECT GROUP_CONCAT(sl.symptom ORDER BY sl.idx, sl.regist_dt SEPARATOR ', ')
+            FROM ilg1004.symptom_log sl
+            WHERE sl.diarylog_oid = dl.oid
+              AND sl.dbsts = 'A'
+        ) AS symptom,
+        (
+            SELECT GROUP_CONCAT(tl.treatment ORDER BY tl.idx, tl.regist_dt SEPARATOR ', ')
+            FROM ilg1004.treatment_log tl
+            WHERE tl.diarylog_oid = dl.oid
+              AND tl.dbsts = 'A'
+        ) AS treatment,
+
+        dl.regist_dt AS `date`,
+
+--         CASE
+--         WHEN m.member_name IS NULL THEN NULL
+--         ELSE
+--         CONVERT(
+--         AES_DECRYPT(UNHEX(m.member_name), 'ilg1004')
+--         USING utf8mb3)
+--         END AS author,
+
+        dl.treater AS author,
+
+        CASE
+        WHEN dl.flag = 'S' THEN st.gender
+--         WHEN dl.flag IN ('EP', 'ES') THEN ep.gender
+        ELSE wk.gender
+        END AS gender,
+
+        CASE
+        WHEN dl.flag = 'S' THEN st.tocare_yn
+--         WHEN dl.flag IN ('EP', 'ES') THEN ep.tocare_yn
+        ELSE wk.tocare_yn
+        END AS tocare_yn,
+
+        CASE
+        WHEN dl.flag = 'S' THEN st.special_yn
+--         WHEN dl.flag IN ('EP', 'ES') THEN ep.special_yn
+        ELSE 'N'
+        END AS special_yn,
+
+        di.school_sub,
+        di.ddate,
+        dl.l_time AS lTime,
+
+        CASE
+        WHEN dl.flag = 'W' THEN wk.category
+        ELSE NULL
+        END AS category
+
+        FROM ilg1004.diary_log dl
+        INNER JOIN ilg1004.diary di
+        ON dl.diary_oid = di.oid
+        LEFT JOIN ilg1004.symptom_log sl
+            ON sl.diarylog_oid = dl.oid AND sl.dbsts = 'A'
+        LEFT JOIN ilg1004.treatment_log tl
+            ON tl.diarylog_oid = dl.oid AND tl.dbsts = 'A'
+        LEFT JOIN ilg1004.student st
+            ON dl.patient_oid = st.oid AND dl.flag = 'S' AND st.school_oid = di.school_oid AND st.school_sub = di.school_sub
+        LEFT JOIN ilg1004.worker wk
+            ON dl.patient_oid = wk.oid AND dl.flag = 'W' AND wk.school_oid = di.school_oid
+--         LEFT JOIN ilg1004.external_person ep
+--         ON dl.patient_oid = ep.oid AND dl.flag IN ('EP', 'ES')
+        LEFT JOIN ilg1004.member m
+        ON m.oid = dl.regist_memoid
+        WHERE dl.dbsts = 'A'
+        AND (st.name IS NOT NULL OR wk.name IS NOT NULL
+--                  OR ep.name IS NOT NULL
+            )
+        AND di.school_oid = #{schoolOid}
+        <if test='startDate != null and !startDate.equals("") and endDate != null and !endDate.equals("")'>
+            AND di.ddate BETWEEN #{startDate} AND #{endDate}
+        </if>
+        GROUP BY dl.oid
+        ) r
+        LEFT JOIN ilg1004.diary_log_file dlf
+            ON dlf.diarylog_oid = r.oid
+        WHERE 1 = 1
+        <if test="hasStudent == true or hasWorker == true">
+            AND r.flag IN
+            <choose>
+                <when test="hasStudent == true and hasWorker == true">
+                    ('S', 'W')
+                </when>
+                <when test="hasStudent == true">
+                    ('S')
+                </when>
+                <when test="hasWorker == true">
+                    ('W')
+                </when>
+            </choose>
+        </if>
+        <if test="hasToCare == true">
+            AND r.tocare_yn = 'Y'
+        </if>
+        <if test="hasSpecial == true">
+            AND r.special_yn = 'Y'
+        </if>
+        <choose>
+            <when test="schoolSub != null and hasWorker == false">
+                AND r.school_sub = #{schoolSub}
+            </when>
+            <otherwise>
+                AND #{originSchoolSub} LIKE CONCAT('%', r.school_sub , '%')
+            </otherwise>
+        </choose>
+        <if test='grade != null and !grade.equals("")'>
+            AND r.grade = #{grade}
+        </if>
+        <if test='className != null and !className.equals("")'>
+            AND r.class_name = #{className}
+        </if>
+        <if test='symptom != null and !symptom.equals("")'>
+            AND r.symptom LIKE CONCAT('%', #{symptom}, '%')
+        </if>
+        <if test='treatment != null and !treatment.equals("")'>
+            AND r.treatment LIKE CONCAT('%', #{treatment}, '%')
+        </if>
+        <if test='name != null and !name.equals("")'>
+            AND r.name LIKE CONCAT('%', #{name}, '%')
+        </if>
+        <if test='treater != null and !treater.equals("")'>
+            AND r.author LIKE CONCAT('%', #{treater}, '%')
+        </if>
+        ORDER BY ddate, ltime IS NULL, ltime, oid
+    </select>
+
+
+    <select id="selectDiaryLogFileByDiaryLogOid">
+        SELECT *
+        FROM diary_log_file
+        WHERE diarylog_oid = #{diaryLogOid}
+    </select>
+
+    <select id="selectHistoryOrderNo">
+        SELECT r.order_no
+        FROM (select dl.oid, ROW_NUMBER() OVER() AS order_no
+              from diary_log dl
+                       LEFT JOIN diary d ON d.oid = dl.diary_oid
+                       LEFT JOIN student s ON s.oid = dl.patient_oid
+                       LEFT JOIN worker w ON w.oid = dl.patient_oid
+                       LEFT JOIN external_person ep ON ep.oid = dl.patient_oid
+              WHERE dl.dbsts = 'A'
+                AND d.oid = #{diaryOid}
+                AND (w.oid IS NOT NULL OR s.oid IS NOT NULL OR ep.oid IS NOT NULL)
+              ORDER BY dl.l_time, dl.oid) r
+        WHERE r.oid = #{diaryLogOid}
+    </select>
+
+    <update id="updateMyTreatmentStatus">
+        UPDATE ilg1004.diary_log
+        SET update_dt       = NOW(),
+            update_memoid   = #{memberOid},
+            my_treatment_yn = 'Y'
+        WHERE oid = #{diaryLogOid}
+    </update>
+
+    <select id="selectCount">
+        SELECT COUNT(*) AS cnt,
+               r.gender,
+               r.symptom_category
+        FROM (SELECT CASE
+                         WHEN dl.flag = 'S' THEN st.gender
+                         WHEN dl.flag = 'W' THEN w.gender
+                         WHEN dl.flag IN ('EP', 'ES') THEN ep.gender
+                         ELSE NULL
+                         END         AS gender,
+                     sl.symp_catcode AS symptom_category
+              FROM ilg1004.diary_log dl
+                       JOIN ilg1004.diary d ON
+                  d.oid = dl.diary_oid
+                       LEFT JOIN ilg1004.student st ON
+                  st.oid = dl.patient_oid AND dl.flag = 'S'
+                       LEFT JOIN ilg1004.worker w ON
+                  w.oid = dl.patient_oid AND dl.flag = 'W'
+                       LEFT JOIN ilg1004.external_person ep ON
+                  ep.oid = dl.patient_oid AND dl.flag IN ('ES', 'EP')
+                       JOIN ilg1004.symptom_log sl ON
+                  sl.diarylog_oid = dl.oid
+                      AND sl.idx = (SELECT IFNULL(idx, -1)
+                                    FROM ilg1004.symptom_log sl2
+                                    WHERE sl2.diarylog_oid = dl.oid
+                                      AND sl2.dbsts = 'A'
+                                    ORDER BY sl2.idx ASC
+                  LIMIT 1)
+        WHERE DATE_FORMAT(d.ddate, '%Y-%m-%d') BETWEEN #{startDate} AND #{endDate}
+          AND d.school_oid = #{schoolOid}
+          AND d.school_sub = #{schoolSub}
+          AND dl.dbsts = 'A'
+            <if test="hasWorker == false">
+                AND dl.flag NOT IN ('W')
+            </if>
+            ) r
+        WHERE r.gender IN ('M', 'F')
+        GROUP BY r.gender,
+            r.symptom_category
+    </select>
+
+    <select id="selectStatisticByDateRange">
+        SELECT COUNT(*) AS cnt,
+               r.gender,
+               r.symptom_category,
+               r.date
+        FROM (SELECT CASE
+                         WHEN dl.flag = 'S' THEN st.gender
+                         WHEN dl.flag = 'W' THEN w.gender
+                         WHEN dl.flag IN ('EP', 'ES') THEN ep.gender
+                         ELSE NULL
+                         END         AS gender,
+                     sl.symp_catcode AS symptom_category,
+                     d.ddate AS date
+              FROM ilg1004.diary_log dl
+                  JOIN ilg1004.diary d ON
+                  d.oid = dl.diary_oid
+                  LEFT JOIN ilg1004.student st ON
+                  st.oid = dl.patient_oid AND dl.flag = 'S'
+                  LEFT JOIN ilg1004.worker w ON
+                  w.oid = dl.patient_oid AND dl.flag = 'W'
+                  LEFT JOIN ilg1004.external_person ep ON
+                  ep.oid = dl.patient_oid AND dl.flag IN ('ES', 'EP')
+                  JOIN ilg1004.symptom_log sl ON
+                  sl.diarylog_oid = dl.oid
+                  AND sl.idx = (SELECT IFNULL(idx, -1)
+                  FROM ilg1004.symptom_log sl2
+                  WHERE sl2.diarylog_oid = dl.oid
+                  AND sl2.dbsts = 'A'
+                  ORDER BY sl2.idx ASC
+                  LIMIT 1)
+              WHERE DATE_FORMAT(d.ddate, '%Y-%m-%d') BETWEEN #{startDate} AND #{endDate}
+                AND d.school_oid = #{schoolOid}
+                AND d.school_sub = #{schoolSub}
+                AND dl.dbsts = 'A'
+               <if test="hasWorker == false">
+                    AND dl.flag NOT IN ('W')
+                </if>
+             ) r
+        WHERE r.gender IN ('M', 'F')
+        GROUP BY r.gender,
+                 r.symptom_category, r.date
+        ORDER BY r.date, r.gender, r.symptom_category;
+    </select>
+
+    <update id="updateTime">
+        UPDATE diary_log
+        SET l_time    = #{lTime},
+            exit_time = #{exitTime}
+        WHERE oid = #{oid}
+    </update>
+
+    <select id="selectDiaryOidByOid">
+        SELECT diary_oid
+        FROM diary_log
+        WHERE oid = #{oid}
+    </select>
+
+    <select id="selectSchoolOidByOid">
+        SELECT d.school_oid
+        FROM diary_log dl
+        JOIN diary d
+            ON d.oid = dl.diary_oid
+        WHERE dl.oid = #{oid}
+    </select>
+</mapper>

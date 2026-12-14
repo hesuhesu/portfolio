@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.healingsam.angeljournal.user.bang1004.mapper.Bang1004Mapper">
+
+    <select id="selectById">
+        SELECT *
+        FROM g5_member
+        WHERE mb_no = #{mbNo}
+    </select>
+
+    <select id="selectByIdList">
+        SELECT *
+        FROM g5_member
+        WHERE mb_no IN
+        <foreach collection="list" item="i" open="(" close=")" separator=",">
+            #{i}
+        </foreach>
+    </select>
+
+    <!--  로그인 ID로 유저 조회  -->
+    <select id="selectByMemberId">
+        SELECT *
+        FROM g5_member
+        WHERE mb_id = #{memberId}
+        <if test="oid != null">
+            AND mb_no = #{oid}
+        </if>
+    </select>
+
+    <!--  최근 의약품 QnA 목록 조회  -->
+    <select id="selectRecentDrugQnaList">
+        SELECT *
+        FROM nhealingsam.g5_write_1004_drug
+        WHERE wr_id = wr_parent
+        ORDER BY wr_num, wr_datetime
+            LIMIT #{limit}
+    </select>
+
+    <select id="selectRecentPlanFormList">
+        SELECT *
+        FROm g5_write_1004_doc
+        WHERE wr_is_comment = 0
+        ORDER BY wr_id DESC LIMIT #{limit}
+    </select>
+
+    <!--  PASSWORD() 호출  -->
+    <select id="password">
+        SELECT PASSWORD(#{password})
+    </select>
+
+    <update id="updateInfo">
+        UPDATE nhealingsam.g5_member
+        SET mb_email     = #{mbEmail},
+            mb_hp        = #{mbHp},
+            mb_password  = #{mbPassword},
+            mb_password2 = #{mbPassword2}
+        WHERE mb_no = #{mbNo}
+    </update>
+
+    <!--  힐링생 상품 단일 조회  -->
+    <select id="selectShopItemByOid">
+        SELECT DISTINCT i.it_id                                                            AS oid,
+                        m.medic_11                                                         AS abbr_name,
+                        i.it_name                                                          AS name,
+                        i.it_size                                                          AS `size`,
+                        m.medic_5                                                          AS `usage`,
+                        m.medic_4                                                          AS effect,
+                        m.medic_7                                                          AS store_method,
+                        i.it_maker                                                         AS maker,
+                        CASE
+                            WHEN i.ca_id LIKE "10b0%" THEN "의약품"
+                            WHEN i.ca_id LIKE "10e0%" THEN "의약외품"
+                            ELSE NULL
+                            END                                                            AS type,
+                        m.medic_2                                                          AS form,
+                        CONCAT("https://www.healingsam.com/shop/item.php?it_id=", i.it_id) AS url
+        FROM g5_shop_item i
+                 LEFT JOIN g5_shop_medicine m ON i.it_id = m.it_id
+        WHERE i.it_id = #{oid}
+    </select>
+    <!--  힐링샘 의약품 목록 조회  -->
+
+
+    <select id="selectMedicineList">
+            SELECT
+                DISTINCT i.it_id      AS oid,
+                m.medic_11   AS abbr_name,
+                i.it_name    AS name,
+                i.it_size    AS `size`,
+                m.medic_5    AS `usage`,
+                m.medic_4    AS effect,
+                m.medic_7    AS store_method,
+                i.it_maker   AS maker,
+                CASE
+                    WHEN i.ca_id LIKE '10b0%' THEN '의약품'
+                    WHEN i.ca_id LIKE '10e0%' THEN '의약외품'
+                    ELSE NULL
+                END          AS type,
+                m.medic_2    AS form,
+                CONCAT(
+                    'https://www.healingsam.com/shop/item.php?it_id=',
+                    i.it_id
+                )            AS url
+            FROM g5_shop_item i
+            LEFT JOIN g5_shop_medicine m
+                ON i.it_id = m.it_id
+            WHERE 1 = 1
+
+            <choose>
+                <when test='req.type.name().equals("ALL")'>
+                    AND (
+                        i.ca_id LIKE '10b0%'
+                        OR i.ca_id LIKE '10e0%'
+                    )
+                </when>
+                <when test="req.type.name() == 'DRUG'">
+                    AND i.ca_id LIKE '10b0%'
+                </when>
+                <otherwise>
+                    AND i.ca_id LIKE '10e0%'
+                </otherwise>
+            </choose>
+
+            <if test="req.keyword != null and req.keyword != ''">
+                <choose>
+                    <when test="req.isChoseong == true">
+                        AND ( i.it_name &gt;= #{req.startStr}
+                            AND i.it_name &lt;  #{req.endStr} )
+                    </when>
+                    <otherwise>
+                        AND i.it_name LIKE CONCAT('%', #{req.keyword}, '%')
+                    </otherwise>
+
+                </choose>
+            </if>
+
+--             ORDER BY i.it_name ASC
+            ORDER BY
+              CASE
+                WHEN i.it_name REGEXP '^[^a-zA-Z0-9가-힣]' THEN 1
+                ELSE 0
+              END,
+              i.it_name ASC
+
+            <if test="page.limit != null">
+                LIMIT #{page.limit}
+            </if>
+
+            <if test="page.offset != null">
+                OFFSET #{page.offset}
+            </if>
+
+    </select>
+
+    <select id="selectMedicineListByOid">
+            SELECT
+                DISTINCT i.it_id      AS oid,
+                m.medic_11   AS abbr_name,
+                i.it_name    AS name,
+                i.it_size    AS `size`,
+                m.medic_5    AS `usage`,
+                m.medic_4    AS effect,
+                m.medic_7    AS store_method,
+                i.it_maker   AS maker,
+                CASE
+                    WHEN i.ca_id LIKE '10b0%' THEN '의약품'
+                    WHEN i.ca_id LIKE '10e0%' THEN '의약외품'
+                    ELSE NULL
+                END          AS type,
+                m.medic_2    AS form,
+                CONCAT(
+                    'https://www.healingsam.com/shop/item.php?it_id=',
+                    i.it_id
+                )            AS url
+            FROM g5_shop_item i
+            LEFT JOIN g5_shop_medicine m
+                ON i.it_id = m.it_id
+            WHERE i.it_id IN
+                <foreach collection="list" item="i" separator="," open="(" close=")">
+                    #{i}
+                </foreach>
+            ORDER BY i.it_name ASC
+    </select>
+
+</mapper>

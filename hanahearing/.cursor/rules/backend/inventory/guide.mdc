@@ -1,0 +1,155 @@
+---
+description: "재고(inventory) 도메인 — API·목록 필터·판매상태 코드·타모듈 진입점 요약 (L1)"
+globs: "hanahearing_backend/**/inventory/**/*.java","hanahearing_backend/**/resources/mapper/inventory/**/*.xml"
+alwaysApply: false
+---
+
+# 재고(inventory) — 로직 요약 (L1)
+
+근거 코드: `com.hanahearing.inventory`, `mapper/inventory/inventoryMapper.xml`, `InventoryMapper.java`(`@Select` 포함).  
+DB 테이블 목록은 [`tables.mdc`](tables.mdc).
+
+---
+
+## 1. 컨트롤러·베이스 경로
+
+| Controller            | `@RequestMapping` | Service            |
+| --------------------- | ----------------- | ------------------ |
+| `InventoryController` | `/api/inventory`  | `InventoryService` |
+
+---
+
+## 2. REST API 요약 (`InventoryController`)
+
+| 메서드 | 경로                     | 요약                                                                                                                                                            |
+| ------ | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | ``                       | 재고 목록(필터·페이지) `findInventoryFiltered` — 쿼리 [`FindInventoryFilteredReq`](#3-재고-목록-필터-findinventoryfilteredreq)                                  |
+| GET    | `/{inventoryId}/history` | 재고 상태 변경 이력 `findInventoryHistory` — `page`·`size`(기본 1·10)                                                                                           |
+| POST   | `/status`                | 재고 구분·색·시리얼 수정 `updateInventoryType` — 바디 [`InventoryUpdateTypeRequest`](#4-재고-구분-수정-inventoryupdatetyperequest)                              |
+| POST   | `/transfer`              | 재고 이동 `transferInventories` — 바디 [`InventoryTransferRequest`](#4b-재고-이동-inventorytransferrequest). 원본 status=`8`, 목적 센터 복사 INSERT + 이력 복사 |
+| GET    | `/excel-download`        | 재고 엑셀 다운로드 `inventoryExcelDownload` — **`@PreAuthorize`** `@authValidator.validateFranchisePrintAuthority(..., "EXCEL")`                                |
+| GET    | `/etc`                   | 기타품목(과세/영세) 메타 조회 `getEtc` — 쿼리 `etcType`: `T`(과세, `productId=99999999`) / `Z`(영세, `99999998`)                                                |
+
+프론트 호출 예: `hanahearing_frontend/src/api/inventory/inventory.ts` (`getInventoryApi`, `getInventoryHistoryApi`, `postInventoryStatusApi`, `getInventoryExcelDownloadApi`, `getEtcApi`). UI는 재고 관리·**재고 선택**(`InventorySearchMode`, `SaleInventorySearchParam`)이 `page/product/management/interface/inventory.ts`·`page/sales/interface` 를 참조한다. `chargingType` 교차: [`memory/session-memory-product-charging-type.mdc`](../memory/session-memory-product-charging-type.mdc).
+
+---
+
+## 3. 재고 목록 필터 (`FindInventoryFilteredReq`)
+
+컨트롤러가 서비스에 넘기는 플래그 매핑:
+
+| 요청 필드             | 서비스 인자              | 의미                                                                                                                           |
+| --------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `franchiseId`         | 동일                     | 가맹점(필수 성격 — Mapper `WHERE`)                                                                                             |
+| `manufacturerId`      | 동일                     | 제조사                                                                                                                         |
+| `inventoryType`       | 동일                     | 재고 구분 코드(`InventoryTypeEnum`)                                                                                            |
+| `inventoryStatusSale` | 동일                     | 판매 상태 코드(`InventoryStatusSaleEnum`) — 지정 시 `inventory_status_sale` 일치                                               |
+| `productName`         | 동일                     | 시리얼·상품명·별칭(`alias`)·한글명 검색                                                                                        |
+| `typeId`              | 동일                     | 보청기 형태(`pd.hearing_aid_type` 부분 일치)                                                                                   |
+| `isOnlyNormal`        | 동일                     | `true`면 재고 구분 `'1'`(일반)만                                                                                               |
+| `oic`                 | `isOnlyIncomingComplete` | `true`면 입고 상태 `'2'`(입고 완료)만                                                                                          |
+| `ip`                  | `isIncludePending`       | 재고 상태 필터 분기([아래 Mapper](#5-mapper-inventorymapperxml-핵심))                                                          |
+| `chargingType`        | 동일                     | 보청기 구분 `CH`/`BA` — `pd.charging_type = #{chargingType}` ([`product_hearing_aid_detail`](../product/tables.mdc) 기존 JOIN) |
+
+페이징: `page`·`size` → 오프셋 계산 후 `findInventoryDatas`/`countInventoryDatas`.
+
+엑셀: 같은 필터로 `findInventoryDatas(..., excel=true)` 전체 행 후 `ExcelUtils.ExcelBuilder`로 파일 생성.
+
+---
+
+## 4. 재고 구분 수정 (`InventoryUpdateTypeRequest`)
+
+필드: `inventoryId`, `inventoryType` (`InventoryTypeEnum.INVENTORY_TYPE_SCHEMA`), `color`, `serialNumber`.  
+Mapper `updateInventoryType`는 `inventory` 행의 `inventory_type`, `color`, `serial_number`만 갱신한다.
+
+---
+
+## 4b. 재고 이동 (`InventoryTransferRequest`)
+
+필드: `inventoryIds`(다건), `toFranchiseId`.  
+흐름(`InventoryService.transferInventories`, 단일 트랜잭션):
+
+1. 가드: 판매가능(`1`)만, 목적지 ≠ 본부(0/9999)/전체(-1)/동일센터, 활성 sale/experience 연결 없음.
+2. 목적 센터 `inventory` INSERT (`incoming_id`·`orders_item_id`=null, 입고완료`2`, 판매가능`1`).
+3. `copyInventoryHistory` — 원본 `inventory_history` 전건을 새 `inventory_id`로 복사(시각·상태 유지).
+4. 이동 이벤트 history(목적·원본) — `from_franchise_id` / `to_franchise_id` / `from_inventory_id`.
+5. 원본 `inventory_status_sale = 8`(이동 완료).
+
+Flyway: `V202607101800__inventory_transfer_history.sql`.  
+예외: `E130002`~`E130006`. 반품 등록 시 status`8` 거부. 입고 집계 `NOT IN ('4','5','8')`.
+
+---
+
+## 5. Mapper (`inventoryMapper.xml`) 핵심
+
+### 5.1 목록 SQL (`findInventoryDatasFragment`)
+
+- 다수 테이블 조인: `inventory`·`product`·`product_hearing_aid_detail`·`hearing_aid_type`·`incoming`·`manufacturer`·`orders_item`·`orders_item_document`·`sale_detail`·`sale`, 체험 고객명용 `experience_detail`/`experience`/`customer` lateral 서브쿼리, `hearing_aid_battery`.
+- **`isIncludePending`**
+  - `true`: `inventory_status_sale` 이 `'1','2','4','6','7'` 중 하나.
+  - `false`: `inventory_status_sale = '1'` 이고, 판매 연결 시 **`sale_detail` 없음** 또는 **`sale.sale_status = 'CANCELED'`** 인 경우만(판매 가능 재고 위주).
+
+### 5.2 판매 상태·갱신
+
+| Mapper id                                 | 용도                                                   |
+| ----------------------------------------- | ------------------------------------------------------ |
+| `updateInventorySaleStatus`               | `inventory.inventory_status_sale` 변경                 |
+| `updateInventorySide`                     | `ear_side`                                             |
+| `updateSerialNumber`                      | `serial_number` (판매·고객 카드 등에서 직접 호출 다수) |
+| `updateColor`                             | `color`                                                |
+| `clearIncomingId`                         | 반품 등에서 `incoming_id = NULL`                       |
+| `insertInventory` / `insertInventoryList` | 재고 행 생성                                           |
+| `copyInventoryHistory`                    | 재고 이동 시 이력 전건 복사                            |
+| `insertInventoryTransferHistory`          | 이동 이벤트 이력(from/to franchise)                    |
+| `countActiveSaleOrExperienceLinks`        | 이동 가드용 활성 판매·체험 연결                        |
+| `findInventoriesByOrdersItemId`           | 주문 품목별 재고(반품·제조사 취소 등)                  |
+| `selectEtcProduct`                        | 고정 `product_id`(과세·영세) 상품 조인 정보            |
+
+### 5.3 이력 (`inventory_history`)
+
+`findInventoryHistory`, `countInventoryHistory`, XML `insertInventoryHistory` 존재.  
+`InventoryService.updateInventorySaleStatus` 주석: **상태 변경 이력은 애플리케이션에서 `insertInventoryHistory`를 호출하지 않으며**, DB 트리거 등으로 적재된다고 가정한 구현이다(주석 처리된 호출 참고).
+
+### 5.4 `InventoryMapper.java` 어노테이션
+
+`getInventoryById`: `@Select("SELECT * FROM inventory WHERE inventory_id = #{inventoryId}")` — XML 없이 `inventory` 단일 조회.
+
+---
+
+## 6. 판매·입고 상태 코드 (`InventoryStatusSaleEnum`)
+
+코드 문자열과 설명은 enum·`INVENTORY_STATUS_SALE_SCHEMA`에 정의:  
+`1` 판매 가능, `2` 판매 대기, `3` 판매 완료, `4` 반품 대기, `5` 반품 완료, `6` 체험 대기, `7` 체험 중, `8` 이동 완료.
+
+`8`은 목록 whitelist(`1,2,4,6,7`)·판매선택(`1`)에 미포함. 반품·입고 집계에서는 비가용 취급.
+
+`InventoryService.updateInventorySaleStatus` 실패 시 `ExceptionCode.INVENTORY_FAILED_CHANGE_STATUS`.
+
+---
+
+## 7. 타 모듈 진입점
+
+### 7.1 `InventoryService` 주입
+
+| 호출처              | 주요 용도                                                                                                   |
+| ------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `IncomingService`   | 입고 확정 시 판매상태 갱신, 본부 입고 시 `insertInventoryList`                                              |
+| `OrdersService`     | 주문 결제 후 선결재 품목에 대해 신규 재고 연결 시 **`updateInventorySaleStatus(..., 2)`**(판매 대기)        |
+| `SaleService`       | 결제·환불·품목 교체 전반의 판매상태·방향·신규 재고 삽입 등                                                  |
+| `ExperienceService` | 체험 예약·진행·종료·취소에 따른 판매상태(`6`,`7`,`3`,`1` 등)·방향·색상                                      |
+| `ReturnsService`    | 반품 처리 시 상태(`4`,`5`,`1`)·`clearIncomingId`, 조회용 `getInventoryById`·`findInventoriesByOrdersItemId` |
+
+### 7.2 `InventoryMapper` 직접 호출
+
+| 호출처            | 용도                                                                                                                           |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `SaleService`     | `updateSerialNumber`, `updateColor`, `insertInventory` 등                                                                      |
+| `ReturnsService`  | `getInventoryById`, `findInventoriesByOrdersItemId`                                                                            |
+| `CustomerService` | 고객 유형 변경 시 보청기 동기화: `getInventoryById`(최신 시리얼), 판매 상세 수정 시 `updateSerialNumber`·`updateInventorySide` |
+
+---
+
+## 8. 심화·중복 문서
+
+- 입고와 재고 생성·연결 흐름: [`backend/incoming/guide.mdc`](../incoming/guide.mdc).
+- 판매·체험과 재고 상태 연동: [`backend/sale-experience/guide.mdc`](../sale-experience/guide.mdc).

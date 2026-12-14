@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.material.admin.company.mapper.AdmCompanyMapper">
+
+    <select id="getAdmCompanyList">
+	    SELECT 
+	        c.*,
+	        COUNT(s.site_id) AS site_count
+	    FROM company c
+	    LEFT JOIN site s 
+	        ON s.company_id = c.company_id
+	    WHERE 1=1
+	    <!-- 상태 조건 (0=전체이면 조건 제거) -->
+	    <if test="gubun != null and gubun != '' and gubun != '0'">
+	        AND c.status = #{gubun}
+	    </if>
+	    <!-- 검색 조건 -->
+	    <if test="keyword != null and keyword != ''">
+	        AND (
+	            c.company_name LIKE CONCAT('%', #{keyword}, '%')
+	            OR c.company_code LIKE CONCAT('%', #{keyword}, '%')
+	            OR c.ceo_name LIKE CONCAT('%', #{keyword}, '%')
+	        )
+	    </if>
+	    GROUP BY 
+	        c.company_id,
+	        c.company_name,
+	        c.company_code,
+	        c.ceo_name,
+	        c.status
+	    ORDER BY 
+	        c.company_id DESC
+	            LIMIT #{limit} OFFSET #{offset}
+    </select>
+    
+    <select id="getAdmCompanyListCount" resultType="int">
+	    SELECT 
+	        COUNT(DISTINCT c.company_id)
+	    FROM company c
+	    LEFT JOIN site s 
+	        ON s.company_id = c.company_id
+	    WHERE 1=1
+	    <!-- 상태 조건 (0이면 전체) -->
+	    <if test="gubun != null and gubun != '' and gubun != '0'">
+	        AND c.status = #{gubun}
+	    </if>
+	    <!-- 검색 조건 -->
+	    <if test="keyword != null and keyword != ''">
+	        AND (
+	            c.company_name LIKE CONCAT('%', #{keyword}, '%')
+	            OR c.company_code LIKE CONCAT('%', #{keyword}, '%')
+	            OR c.ceo_name LIKE CONCAT('%', #{keyword}, '%')
+	        )
+	    </if>
+	</select>
+    
+    <select id="getDetailCompany">
+	    SELECT
+	        *
+	    FROM company
+	    WHERE company_id = #{id}
+	</select>
+	
+	<select id="getHasOwnCompany">
+	    SELECT
+	        COUNT(*)
+	    FROM company
+	    WHERE uid = #{uid}
+	</select>
+	
+	<select id="getLastCompanyCode">
+	    SELECT company_code
+			FROM company
+			ORDER BY company_code DESC
+			LIMIT 1;
+	</select>
+	
+	
+	<insert id="insertCompany" useGeneratedKeys="true" keyProperty="companyId">
+	    INSERT INTO company (
+	        company_name,
+	        company_code,
+	        ceo_name,
+	        biz_number,
+	        zipcode,
+	        address,
+	        address_detail,
+	        phone,
+	        email,
+	        status,
+	        description,
+	        uid
+	    ) VALUES (
+	        #{companyName},
+	        #{companyCode},
+	        #{ceoName},
+	        #{bizNumber},
+	        #{zipcode},
+	        #{address},
+	        #{addressDetail},
+	        #{phone},
+	        #{email},
+	        '1',
+	        #{description},
+	        #{uid}
+	    )
+	</insert>
+	
+	<update id="updateCompany">
+	    UPDATE company
+	    <set>
+	        <if test="req.companyName != null and req.companyName != ''">
+	            company_name = #{req.companyName},
+	        </if>
+	        <if test="req.ceoName != null and req.ceoName != ''">
+	            ceo_name = #{req.ceoName},
+	        </if>
+	        <if test="req.bizNumber != null and req.bizNumber != ''">
+	            biz_number = #{req.bizNumber},
+	        </if>
+	        <if test="req.zipcode != null and req.zipcode != ''">
+	            zipcode = #{req.zipcode},
+	        </if>
+	        <if test="req.address != null and req.address != ''">
+	            address = #{req.address},
+	        </if>
+	        <if test="req.addressDetail != null and req.addressDetail != ''">
+	            address_detail = #{req.addressDetail},
+	        </if>
+	        <if test="req.phone != null and req.phone != ''">
+	            phone = #{req.phone},
+	        </if>
+	        <if test="req.email != null and req.email != ''">
+	            email = #{req.email},
+	        </if>
+	        <if test="req.description != null and req.description != ''">
+	            description = #{req.description},
+	        </if>
+	    </set>
+	    WHERE company_id = #{id}
+	</update>
+
+	<update id="updateStatusCompany">
+	    UPDATE company
+	    SET
+	        status = #{req.status}
+	    WHERE company_id = #{id}
+	</update>
+
+</mapper>

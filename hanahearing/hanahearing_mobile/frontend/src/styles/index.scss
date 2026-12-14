@@ -1,0 +1,10 @@
+/* common css */
+@forward './common/global';
+@forward './common/variables';
+@forward './common/mixins';
+@forward './common/utility';
+@forward './common/class_control';
+@forward './common/custom';
+
+@forward './pages/public.scss';
+@forward './pages/private.scss';

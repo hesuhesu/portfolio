@@ -1,0 +1,1146 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.customer.mapper.CustomerMapper">
+
+
+	<!-- 고객 검색 -->
+	<select id="getCustomerList">
+		SELECT
+		c.customer_id,
+		c.franchise_id,
+		c.name,
+		c.type,
+		c.birth,
+		c.remarks,
+		c.alias,
+		cp.number as default_number,
+		c.is_active,
+		f.center_name,
+		c.is_beneficiary,
+		(select
+		string_agg(p.product_name || '(' || ca.serial_number || ')', '\n')
+		from customer c1
+		left join customer_hearing_aid ca on ca.customer_id = c.customer_id and use_flag is true
+		left join product p on p.product_id = ca.product_id
+		where c1.customer_id = c.customer_id
+		group by c.customer_id
+		) as product_in_use,
+		(select
+		string_agg(p.product_name || '(' || ca.serial_number || ')', '\n')
+		from customer c1
+		left join customer_hearing_aid ca on ca.customer_id = c.customer_id and use_flag is false
+		left join product p on p.product_id = ca.product_id
+		where c1.customer_id = c.customer_id
+		group by c.customer_id
+		) as product_in_hold,
+		CASE
+		WHEN c.type = '1' THEN '구매'
+		WHEN c.type = '2' THEN '미구매'
+		WHEN c.type = '3' THEN '체험착용'
+		ELSE ''
+		END AS type_name,
+		ctg.agree_type AS agreeType,
+		EXISTS (
+			SELECT 1
+			FROM mo_app_code mac
+			WHERE mac.customer_id = c.customer_id
+		) AS has_mo_app_code
+		FROM customer c
+		LEFT JOIN franchise f ON f.franchise_id = c.franchise_id
+		LEFT JOIN customer_phone_number cp
+		ON cp.customer_id = c.customer_id AND cp.default_flag IS TRUE
+		LEFT JOIN customer_terms_agreement ctg
+		ON c.customer_id = ctg.customer_id
+		<where>
+
+			<if test="all != false or allFran != false">
+				AND c.franchise_id IN
+				<foreach item="id" collection="franchiseList" open="(" separator="," close=")">
+					#{id}
+				</foreach>
+			</if>
+			<if test="all != true or allFran != false">
+				<if test="franchiseId != null and franchiseId != 0 and franchiseId != 9999">
+					AND c.franchise_id = #{franchiseId}
+				</if>
+			</if>
+
+			<if test="term != false">
+				AND ctg.agree_type IS NOT NULL
+			</if>
+
+			<!-- nameKeyword는 Service에서 공백·하이픈 제거됨 → DB 쪽도 동일 정규화 후 비교 -->
+			<if test="nameKeyword != null and nameKeyword != ''">
+				AND (
+				replace(replace(c.alias, ' ', ''), '-', '') LIKE CONCAT('%', #{nameKeyword}, '%')
+				OR replace(replace(c.name, ' ', ''), '-', '') LIKE CONCAT('%', #{nameKeyword}, '%')
+				OR EXISTS (
+				SELECT 1
+				FROM customer_phone_number cn
+				WHERE cn.customer_id = c.customer_id
+				AND replace(replace(cn.number, ' ', ''), '-', '') LIKE CONCAT('%', #{nameKeyword}, '%')
+				)
+				OR EXISTS (
+				SELECT 1
+				FROM customer_hearing_aid cha
+				WHERE cha.customer_id = c.customer_id
+				AND replace(cha.serial_number,'-','') LIKE CONCAT('%', #{nameKeyword}, '%')
+				)
+				)
+			</if>
+
+			<if test="typeList != null and typeList.size() > 0">
+				AND c.type IN
+				<foreach item="type" collection="typeList" open="(" separator="," close=")">
+					#{type}
+				</foreach>
+			</if>
+
+			<if test="isActive != null">
+				AND c.is_active = #{isActive}
+			</if>
+		</where>
+		ORDER BY
+		<choose>
+			<when test="orderBy != null and orderBy != ''">
+				${orderBy}
+			</when>
+			<otherwise>
+				c.customer_id DESC
+			</otherwise>
+		</choose>
+		<if test="usePagination != null and usePagination == true">
+			LIMIT #{limit} OFFSET #{offset}
+		</if>
+	</select>
+
+	<select id="getCustomerListCount">
+		SELECT
+		count(*)
+		FROM customer c
+		LEFT JOIN franchise f ON f.franchise_id = c.franchise_id
+		LEFT JOIN customer_terms_agreement ctg
+		ON c.customer_id = ctg.customer_id
+		<where>
+
+			<if test="all != false or allFran != false">
+				AND c.franchise_id IN
+				<foreach item="id" collection="franchiseList" open="(" separator="," close=")">
+					#{id}
+				</foreach>
+			</if>
+			<if test="all != true or allFran != false">
+				<if test="franchiseId != null and franchiseId != 0 and franchiseId != 9999">
+					AND c.franchise_id = #{franchiseId}
+				</if>
+			</if>
+
+			<if test="term != false">
+				AND ctg.agree_type IS NOT NULL
+			</if>
+
+
+			<!-- nameKeyword는 Service에서 공백·하이픈 제거됨 → DB 쪽도 동일 정규화 후 비교 -->
+			<if test="nameKeyword != null and nameKeyword != ''">
+				AND (
+				replace(replace(c.alias, ' ', ''), '-', '') LIKE CONCAT('%', #{nameKeyword}, '%')
+				OR replace(replace(c.name, ' ', ''), '-', '') LIKE CONCAT('%', #{nameKeyword}, '%')
+				OR EXISTS (
+				SELECT 1
+				FROM customer_phone_number cn
+				WHERE cn.customer_id = c.customer_id
+				AND replace(replace(cn.number, ' ', ''), '-', '') LIKE CONCAT('%', #{nameKeyword}, '%')
+				)
+				OR EXISTS (
+				SELECT 1
+				FROM customer_hearing_aid cha
+				WHERE cha.customer_id = c.customer_id
+				AND cha.serial_number LIKE CONCAT('%', #{nameKeyword}, '%')
+				)
+				)
+			</if>
+
+			<if test="typeList != null and typeList.size() > 0">
+				AND c.type IN
+				<foreach item="type" collection="typeList" open="(" separator="," close=")">
+					#{type}
+				</foreach>
+			</if>
+
+			<if test="isActive != null">
+				AND c.is_active = #{isActive}
+			</if>
+		</where>
+
+	</select>
+
+
+	<!--고객 상세 조회 -->
+
+	<select id="selectCustomerById">
+		SELECT c.customer_id,
+		       c.franchise_id,
+		       c.code,
+		       c.name,
+		       c.alias,
+		       c.type,
+		       c.email,
+		       c.birth,
+		       c.gender,
+		       c.disability,
+		       c.is_beneficiary,
+		       c.remarks,
+		       c.referral_source,
+		       c.referral_source_detail,
+		       c.is_active                             AS isActive,
+		       c.charge_user_id,
+		       (select center_name
+		        from franchise f
+		        where f.franchise_id = c.franchise_id) as franchise_name,
+		       (select cat_id
+		        from franchise f
+		        where f.franchise_id = c.franchise_id) as franchise_cat_id,
+		       (select registration_number
+		        from franchise f
+		        where f.franchise_id = c.franchise_id) as registration_number,
+		       (select name
+		        from "user" u
+		        where u.user_id = c.charge_user_id)    as charge_user_name
+		FROM customer c
+		WHERE customer_id = #{customerId}
+	</select>
+
+	<select id="selectCustomerTodayBirth">
+		SELECT c.customer_id,
+		       c.franchise_id,
+		       c.code,
+		       c.name,
+		       c.type,
+		       c.email,
+		       c.birth,
+		       c.gender,
+		       c.disability,
+		       c.is_beneficiary,
+		       c.remarks,
+		       c.referral_source,
+		       c.referral_source_detail,
+		       c.is_active                             AS "isActive",
+		       c.charge_user_id,
+		       (SELECT f.center_name
+		        FROM franchise f
+		        WHERE f.franchise_id = c.franchise_id) AS franchise_name,
+		       (SELECT u.name
+		        FROM "user" u
+		        WHERE u.user_id = c.charge_user_id)    AS charge_user_name
+		FROM customer c
+		WHERE TO_CHAR(c.birth, 'MMDD') = TO_CHAR(CURRENT_DATE, 'MMDD')
+	</select>
+
+
+	<!-- 고객 등록 -->
+
+	<insert id="insertCustomer" useGeneratedKeys="true" keyProperty="customerId">
+		INSERT INTO customer (franchise_id, code, name, type,
+		                      birth, gender, disability, is_beneficiary,
+		                      referral_source, referral_source_detail,
+		                      remarks, is_active, charge_user_id, email, alias)
+		VALUES (#{franchiseId}, #{code}, #{name}, #{customerType},
+		        #{birth}, #{gender}, #{disability}, #{isBeneficiary},
+		        #{referralSource}, #{referralSourceDetail},
+		        #{remarks}, #{isActive}, #{chargeUserId}, #{email}, #{alias}) RETURNING customer_id
+	</insert>
+
+	<!--고객 수정 -->
+
+	<update id="updateCustomer">
+		UPDATE customer
+		SET franchise_id           = #{franchiseId},
+		    code                   = #{code},
+		    name                   = #{name},
+		    type                   = #{customerType},
+		    birth                  = #{birth},
+		    gender                 = #{gender},
+		    disability             = #{disability},
+		    is_beneficiary         = #{isBeneficiary},
+		    referral_source        = #{referralSource},
+		    referral_source_detail = #{referralSourceDetail},
+		    remarks                = #{remarks},
+		    is_active              = #{isActive},
+		    charge_user_id         = #{chargeUserId},
+		    email                  = #{email},
+		    alias                  = #{alias}
+		WHERE customer_id = #{customerId}
+	</update>
+
+	<update id="deleteCustomer">
+		update customer
+		set is_active = false
+		where customer_id = #{customerId}
+	</update>
+
+
+	<!--	연락처 -->
+
+
+	<select id="selectCustomerPhoneNumberList">
+		SELECT customer_phone_number_id,
+		       customer_id,
+		       phone_type,
+		       number,
+		       default_flag
+		FROM customer_phone_number
+		WHERE customer_id = #{customerId}
+			AND is_deleted = false
+	</select>
+
+	<!-- 전화번호로 고객 연락처 조회. franchiseId가 있으면 해당 가맹점 소속 고객만 (통화 AI: callee로 가맹점 확정 후 caller 조회 시 사용) -->
+	<select id="selectCustomerPhoneNumberListByPhoneNumber">
+		SELECT DISTINCT ON (c.customer_id)
+		cpn.customer_phone_number_id, c.customer_id, cpn.phone_type, cpn.number, cpn.default_flag,
+		c.franchise_id, f.center_name as franchise_txt, c.name
+		FROM customer_phone_number cpn
+		JOIN customer c ON cpn.customer_id = c.customer_id
+		JOIN franchise f on f.franchise_id = c.franchise_id
+		WHERE cpn.number = #{phoneNumber} AND cpn.is_deleted = false AND c.is_active = true
+		<if test="franchiseId != null">
+			AND c.franchise_id = #{franchiseId}
+		</if>
+	</select>
+
+	<select id="selectCustomerPhoneNumberById"
+		resultType="com.hanahearing.domain.CustomerPhoneNumber">
+		SELECT customer_phone_number_id, customer_id, phone_type, number, default_flag
+		FROM customer_phone_number
+		WHERE customer_phone_number_id = #{customerPhoneNumberId}
+	</select>
+
+	<!-- 연락처 id List customer_id로 조회 -->
+	<select id="selectPhoneNumberIdsByCustomerId" resultType="long">
+		SELECT customer_phone_number_id
+		FROM customer_phone_number
+		WHERE customer_id = #{customerId}
+	</select>
+
+	<!--연락처 등록 -->
+	<insert id="insertCustomerPhoneNumber">
+		INSERT INTO customer_phone_number (customer_id, phone_type, number, default_flag)
+		VALUES (#{customerId}, #{phoneNumber.phoneType}, #{phoneNumber.number},
+		        #{phoneNumber.defaultFlag})
+	</insert>
+
+	<!-- 고객 연락처 삭제 -->
+	<delete id="deletePhoneNumbersByIds">
+		DELETE FROM customer_phone_number
+		WHERE customer_phone_number_id IN
+		<foreach item="id" collection="idList" open="(" separator="," close=")">
+			#{id}
+		</foreach>
+	</delete>
+
+	<!-- 고객 연락처 UPSERT -->
+	<insert id="upsertCustomerPhoneNumber">
+		<choose>
+			<when test="phoneNumber.customerPhoneNumberId != null">
+				INSERT INTO customer_phone_number (
+				customer_phone_number_id,
+				customer_id,
+				phone_type,
+				number,
+				default_flag
+				) VALUES (
+				#{phoneNumber.customerPhoneNumberId},
+				#{customerId},
+				#{phoneNumber.phoneType},
+				#{phoneNumber.number},
+				#{phoneNumber.defaultFlag}
+				)
+				ON CONFLICT (customer_phone_number_id) DO UPDATE SET
+				phone_type = EXCLUDED.phone_type,
+				number = EXCLUDED.number,
+				default_flag = EXCLUDED.default_flag
+			</when>
+			<otherwise>
+				INSERT INTO customer_phone_number (
+				customer_id,
+				phone_type,
+				number,
+				default_flag
+				) VALUES (
+				#{customerId},
+				#{phoneNumber.phoneType},
+				#{phoneNumber.number},
+				#{phoneNumber.defaultFlag}
+				)
+			</otherwise>
+		</choose>
+	</insert>
+
+	<!-- 모든 default_flag를 false 처리 -->
+	<update id="clearDefaultPhoneFlag">
+		UPDATE customer_phone_number
+		SET default_flag = false
+		WHERE customer_id = #{customerId}
+	</update>
+
+
+	<!--고객 주소 -->
+
+	<select id="selectCustomerAddressList">
+		SELECT customer_address_id,
+		       address_type,
+		       address,
+		       zipcode,
+		       default_flag,
+		       mail_receivable_flag
+		FROM customer_address
+		WHERE customer_id = #{customerId}
+	</select>
+
+	<select id="selectAddressIdsByCustomerId" resultType="long">
+		SELECT customer_address_id
+		FROM customer_address
+		WHERE customer_id = #{customerId}
+	</select>
+
+	<!--고객 주소 등록 -->
+	<insert id="insertCustomerAddress">
+		INSERT INTO customer_address (customer_id, address_type, address, default_flag,
+		                              mail_receivable_flag, zipcode)
+		VALUES (#{customerId}, #{address.addressType}, #{address.address}, #{address.defaultFlag},
+		        #{address.mailReceivableFlag}, #{address.zipcode})
+	</insert>
+
+	<delete id="deleteAddressesByIds">
+		DELETE FROM customer_address
+		WHERE customer_address_id IN
+		<foreach item="id" collection="idList" open="(" separator="," close=")">
+			#{id}
+		</foreach>
+	</delete>
+
+	<insert id="upsertCustomerAddress">
+		<choose>
+			<when test="address.customerAddressId != null">
+				INSERT INTO customer_address (
+				customer_address_id,
+				customer_id,
+				address_type,
+				address,
+				default_flag,
+				mail_receivable_flag,
+				zipcode
+				) VALUES (
+				#{address.customerAddressId},
+				#{customerId},
+				#{address.addressType},
+				#{address.address},
+				#{address.defaultFlag},
+				#{address.mailReceivableFlag},
+				#{address.zipcode}
+				)
+				ON CONFLICT (customer_address_id) DO UPDATE SET
+				address_type = EXCLUDED.address_type,
+				address = EXCLUDED.address,
+				default_flag = EXCLUDED.default_flag,
+				mail_receivable_flag = EXCLUDED.mail_receivable_flag,
+				zipcode = EXCLUDED.zipcode
+			</when>
+			<otherwise>
+				INSERT INTO customer_address (
+				customer_id,
+				address_type,
+				address,
+				default_flag,
+				mail_receivable_flag,
+				zipcode
+				) VALUES (
+				#{customerId},
+				#{address.addressType},
+				#{address.address},
+				#{address.defaultFlag},
+				#{address.mailReceivableFlag},
+				#{address.zipcode}
+				)
+			</otherwise>
+		</choose>
+	</insert>
+
+	<!-- 보청기 -->
+
+	<resultMap id="CustomerHearingAidMap" type="com.hanahearing.domain.CustomerHearingAid">
+		<id column="customer_hearing_aid_id" property="customerHearingAidId"/>
+
+		<!-- customer_hearing_aid 기본 컬럼들 -->
+		<result column="product_id" property="productId"/>
+		<result column="customer_id" property="customerId"/>
+		<result column="serial_number" property="serialNumber"/>
+		<result column="side" property="side"/>
+		<result column="remarks" property="remarks"/>
+		<result column="use_flag" property="useFlag"/>
+		<result column="can_subsidy" property="canSubsidy"/>
+		<result column="sale_detail_id" property="saleDetailId"/>
+		<result column="experience_id" property="experienceId"/>
+		<result column="delete_flag" property="deleteFlag"/>
+
+		<!-- 조인 컬럼들 -->
+		<result column="pay_amount" property="salePrice"/>
+		<result column="sale_date" property="saleDate" jdbcType="DATE"/>
+		<result column="warranty_period" property="warrantyPeriod"/>
+	</resultMap>
+
+	<select id="selectCustomerHearingAidList" resultMap="CustomerHearingAidMap">
+		SELECT cha.*,
+		       COALESCE(sd.pay_amount, ed.pay_amount)                     AS pay_amount,
+		       COALESCE(sd.warranty_period ::integer, ed.warranty_period) AS warranty_period,
+		       COALESCE(s.sale_date, e.sale_at::date)                     AS sale_date
+		FROM customer_hearing_aid cha
+					 LEFT JOIN sale_detail sd ON sd.sale_detail_id = cha.sale_detail_id
+			     LEFT JOIN sale s ON s.sale_id = sd.sale_id
+			     LEFT JOIN experience e ON e.experience_id = cha.experience_id
+			     LEFT JOIN experience_detail ed
+										 ON ed.experience_id = cha.experience_id
+											 AND ed.product_id = cha.product_id
+											 AND ed.side = cha.side
+		WHERE cha.customer_id = #{customerId}
+			AND cha.delete_flag = false
+	</select>
+
+	<!--	<select id="selectCustomerHearingAidList">-->
+	<!--		SELECT *-->
+	<!--		FROM customer_hearing_aid-->
+	<!--		WHERE customer_id = #{customerId}-->
+	<!--			and delete_flag = false-->
+	<!--	</select>-->
+
+	<select id="selectCustomerHearingAid">
+		SELECT *
+		FROM customer_hearing_aid
+		WHERE customer_hearing_aid_id = #{customerHearingAidId}
+	</select>
+
+	<!-- 체험 판매 건: sale_detail 없이 experience_detail → inventory 동기화용 -->
+	<select id="selectInventoryIdsByExperienceProductSide" resultType="long">
+		SELECT ed.inventory_id
+		FROM experience_detail ed
+		WHERE ed.experience_id = #{experienceId}
+			AND ed.product_id = #{productId}
+			AND ed.side = #{side}
+			AND ed.inventory_id IS NOT NULL
+		ORDER BY ed.experience_detail_id
+	</select>
+
+
+	<select id="selectHearingAidIdsByCustomerId" resultType="long">
+		SELECT customer_hearing_aid_id
+		FROM customer_hearing_aid
+		WHERE customer_id = #{customerId}
+			and delete_flag = false
+	</select>
+
+
+	<insert id="insertCustomerHearingAid">
+		INSERT INTO customer_hearing_aid (customer_id,
+		                                  product_id,
+		                                  serial_number,
+		                                  side,
+		                                  remarks,
+		                                  use_flag,
+		                                  can_subsidy,
+		                                  sale_detail_id,
+		                                  experience_id)
+		VALUES (#{customerId},
+		        #{hearingAid.productId},
+		        #{hearingAid.serialNumber},
+		        #{hearingAid.side},
+		        #{hearingAid.remarks},
+		        #{hearingAid.useFlag},
+		        #{hearingAid.canSubsidy},
+		        #{hearingAid.saleDetailId},
+		        #{hearingAid.experienceId})
+	</insert>
+
+	<insert id="insertIndCustomerHearingAid">
+		INSERT INTO customer_hearing_aid (customer_id,
+		                                  product_id,
+		                                  serial_number,
+		                                  side,
+		                                  remarks,
+		                                  use_flag,
+		                                  can_subsidy,
+		                                  sale_detail_id)
+		VALUES (#{customerId},
+		        #{productId},
+		        #{serialNumber},
+		        #{side},
+		        #{remarks},
+		        #{useFlag},
+		        #{canSubsidy},
+		        #{saleDetailId})
+	</insert>
+
+
+	<update id="deleteHearingAidsByIds">
+		UPDATE customer_hearing_aid
+		SET delete_flag = true
+		WHERE customer_hearing_aid_id IN
+		<foreach item="id" collection="idList" open="(" separator="," close=")">
+			#{id}
+		</foreach>
+	</update>
+
+	<update id="deleteHearingAidsById">
+		UPDATE customer_hearing_aid
+		SET delete_flag = true
+		WHERE customer_hearing_aid_id = #{id}
+	</update>
+
+	<update id="deleteHearingAidsBySaleDetailId">
+		UPDATE customer_hearing_aid
+		SET delete_flag = true
+		WHERE sale_detail_id = #{saleDetailId}
+			AND delete_flag IS FALSE
+	</update>
+
+	<update id="deleteHearingAidsByExperienceId">
+		UPDATE customer_hearing_aid
+		SET delete_flag = true
+		WHERE experience_id = #{experienceId}
+			AND delete_flag IS FALSE
+	</update>
+
+	<insert id="upsertCustomerHearingAid">
+		<choose>
+			<when test="hearingAid.customerHearingAidId != null">
+				INSERT INTO customer_hearing_aid (
+				customer_hearing_aid_id,
+				customer_id,
+				product_id,
+				serial_number,
+				side,
+				remarks,
+				use_flag,
+				can_subsidy,
+				sale_detail_id
+				) VALUES (
+				#{hearingAid.customerHearingAidId},
+				#{customerId},
+				#{hearingAid.productId},
+				#{hearingAid.serialNumber},
+				#{hearingAid.side},
+				#{hearingAid.remarks},
+				#{hearingAid.useFlag},
+				#{hearingAid.canSubsidy},
+				#{hearingAid.saleDetailId}
+				)
+				ON CONFLICT (customer_hearing_aid_id) DO UPDATE SET
+				product_id = EXCLUDED.product_id,
+				serial_number = EXCLUDED.serial_number,
+				side = EXCLUDED.side,
+				remarks = EXCLUDED.remarks,
+				use_flag = EXCLUDED.use_flag,
+				can_subsidy = EXCLUDED.can_subsidy,
+				sale_detail_id = EXCLUDED.sale_detail_id
+			</when>
+			<otherwise>
+				INSERT INTO customer_hearing_aid (
+				customer_id,
+				product_id,
+				serial_number,
+				side,
+				remarks,
+				use_flag,
+				can_subsidy,
+				sale_detail_id
+				) VALUES (
+				#{customerId},
+				#{hearingAid.productId},
+				#{hearingAid.serialNumber},
+				#{hearingAid.side},
+				#{hearingAid.remarks},
+				#{hearingAid.useFlag},
+				#{hearingAid.canSubsidy},
+				#{hearingAid.saleDetailId}
+				)
+			</otherwise>
+		</choose>
+	</insert>
+
+	<update id="updateCustomerHearingAid">
+		UPDATE customer_hearing_aid
+		SET customer_id    = #{customerId},
+		    product_id     = #{productId},
+		    serial_number  = #{serialNumber},
+		    side           = #{side},
+		    remarks        = #{remarks},
+		    use_flag       = #{useFlag},
+		    can_subsidy    = #{canSubsidy},
+		    sale_detail_id = #{saleDetailId}
+		WHERE customer_hearing_aid_id = #{customerHearingAidId}
+
+	</update>
+
+
+	<!--	기타 사항 -->
+
+	<!-- 고객 ID로 기타사항 전체 조회 -->
+	<select id="selectExtraInfoList">
+		SELECT customer_extra_info_id AS customerExtraInfoId,
+		       info_value             AS infoValue
+		FROM customer_extra_info
+		WHERE customer_id = #{customerId}
+	</select>
+
+	<insert id="insertExtraInfo">
+		INSERT INTO customer_extra_info (customer_id, info_value)
+		VALUES (#{customerId}, #{extraInfo.infoValue})
+	</insert>
+
+
+	<!-- UPSERT -->
+	<insert id="upsertExtraInfo">
+		<choose>
+			<when test="extraInfo.customerExtraInfoId != null">
+				INSERT INTO customer_extra_info (
+				customer_extra_info_id,
+				customer_id,
+				info_value
+				) VALUES (
+				#{extraInfo.customerExtraInfoId},
+				#{customerId},
+				#{extraInfo.infoValue}
+				)
+				ON CONFLICT (customer_extra_info_id) DO UPDATE SET
+				info_value = EXCLUDED.info_value
+			</when>
+			<otherwise>
+				INSERT INTO customer_extra_info (
+				customer_id,
+				info_value
+				) VALUES (
+				#{customerId},
+				#{extraInfo.infoValue}
+				)
+			</otherwise>
+		</choose>
+	</insert>
+
+	<!-- 기존 ID 조회 -->
+	<select id="selectExtraInfoIdsByCustomerId" resultType="long">
+		SELECT customer_extra_info_id
+		FROM customer_extra_info
+		WHERE customer_id = #{customerId}
+	</select>
+
+	<!-- 요청에 없는 ID 삭제 -->
+	<delete id="deleteExtraInfoByIds">
+		DELETE FROM customer_extra_info
+		WHERE customer_extra_info_id IN
+		<foreach item="id" collection="idList" open="(" separator="," close=")">
+			#{id}
+		</foreach>
+	</delete>
+
+	<!--	첨부 파일 -->
+
+	<!--	유형별 조회 -->
+
+	<select id="selectCustomerFilesByType">
+		select *
+		from customer_file
+		where customer_id = #{customerId}
+			and file_type = #{fileType}
+	</select>
+
+	<!--	고객 프로필 사진 or 청음그래프, 서명 용도-->
+	<select id="selectCustomerFileByType">
+		SELECT customer_file_id, customer_id, file_key, file_url, file_orgname, file_type
+		FROM customer_file
+		WHERE customer_id = #{customerId}
+			AND file_type = #{fileType}
+		ORDER BY created_at DESC LIMIT 1
+	</select>
+
+
+	<select id="selectCustomerFileById">
+		select *
+		from customer_file
+		where customer_file_id = #{customerFileId}
+	</select>
+	<!-- 고객 파일 등록 -->
+
+	<insert id="createCustomerFile" useGeneratedKeys="true" keyProperty="customerFileId">
+		INSERT INTO customer_file (customer_id,
+		                           file_key,
+		                           file_url,
+		                           file_orgname,
+		                           file_type)
+		VALUES (#{customerId},
+		        #{fileKey},
+		        #{fileUrl},
+		        #{fileOrgname},
+		        #{fileType}) RETURNING customer_file_id
+	</insert>
+
+	<insert id="createCustomerFiles" useGeneratedKeys="true" keyProperty="customerFileId">
+		INSERT INTO customer_file (
+		customer_id,
+		file_key,
+		file_url,
+		file_orgname,
+		file_type
+		)
+		VALUES
+		<foreach collection="fileList" item="file" separator=",">
+			(
+			#{file.customerId},
+			#{file.fileKey},
+			#{file.fileUrl},
+			#{file.fileOrgname},
+			#{file.fileType}
+			)
+		</foreach>
+		RETURNING customer_file_id
+	</insert>
+
+	<delete id="deleteCustomerFilesByType">
+		DELETE
+		FROM customer_file
+		WHERE customer_id = #{customerId}
+			AND file_type = #{fileType}
+	</delete>
+
+
+	<delete id="deleteCustomerFileById">
+		DELETE
+		FROM customer_file
+		WHERE customer_file_id = #{customerFileId}
+	</delete>
+
+	<!-- 고객별	담당자 관련 추가-->
+
+	<select id="getFranchiseOwner">
+		SELECT u.user_id,
+		       u.login_id,
+		       u.name
+		FROM user_franchise uf
+					 LEFT JOIN "user" u ON uf.user_id = u.user_id
+		WHERE uf.franchise_id = #{franchiseId}
+--    AND u.role = '2'
+			AND u.is_deleted = false
+		ORDER BY COALESCE(uf.main_flag, false) DESC,
+		         u.registered_at DESC LIMIT 1;
+	</select>
+
+	<!-- 가맹점 직원 목록 -->
+	<select id="getChargeList">
+		SELECT u.user_id,
+		       u.login_id,
+		       u.name,
+		       u.mobile_phone,
+		       u.role,
+		       CASE
+						 WHEN (u.role = '1') THEN '관리자'
+			       WHEN (u.role = '2') THEN '가맹점주'
+			       WHEN (u.role = '3') THEN '직원'
+			       ELSE ''
+						 END AS role_name
+		FROM "user" u
+					 LEFT JOIN user_franchise uf ON uf.user_id = u.user_id
+		WHERE uf.franchise_id = #{franchiseId}
+			AND u.is_deleted = false
+		ORDER BY uf.user_franchise_id
+			limit #{limit}
+		offset #{offset}
+	</select>
+
+	<select id="getChargeListCount">
+		SELECT count(*)
+		FROM "user" u
+					 LEFT JOIN user_franchise uf ON uf.user_id = u.user_id
+		WHERE uf.franchise_id = #{franchiseId}
+			AND u.is_deleted = false
+	</select>
+
+	<!--	중복 조회-->
+
+	<select id="selectDuplicateCustomers">
+		SELECT DISTINCT ON (c.customer_id)
+		c.customer_id,
+		c.name,
+		c.birth,
+		pn.number AS phone_number
+		FROM customer c
+		JOIN customer_phone_number pn ON c.customer_id = pn.customer_id
+		WHERE c.is_active = true
+		and c.franchise_id = #{franchiseId}
+		AND (
+		(c.name = #{name} AND c.name &lt;&gt; '')
+		OR pn.number IN
+		<foreach collection="phoneList" item="phone" separator="," open="(" close=")">
+			#{phone.number}
+		</foreach>
+		)
+
+		ORDER BY c.customer_id, pn.default_flag DESC, pn.customer_phone_number_id ASC
+	</select>
+
+	<select id="selectDuplicateCustomersByNameOnly">
+		SELECT DISTINCT
+		ON (c.customer_id)
+			c.customer_id,
+			c.name,
+			c.birth,
+			pn.number AS phone_number
+		FROM customer c
+			JOIN customer_phone_number pn
+		ON c.customer_id = pn.customer_id
+		WHERE c.is_active = true
+			AND pn.is_deleted = FALSE
+			AND c.name = #{name}
+			AND c.name &lt;&gt; ''
+			and c.franchise_id = #{franchiseId}
+		ORDER BY c.customer_id, pn.default_flag DESC NULLS LAST, pn.created_at ASC
+	</select>
+
+	<update id="updateCustomerType">
+		update customer
+		set type = #{type}
+		where customer_id = #{customerId}
+
+	</update>
+
+
+	<!-- 개인 정보 동의 -->
+
+	<insert id="upsertCustomerTermsAgreement">
+		INSERT INTO customer_terms_agreement (customer_id,
+		                                      agreed_at,
+		                                      agree_type,
+		                                      require_agree,
+		                                      optional1_agree,
+		                                      optional2_agree)
+		VALUES (#{customerId},
+		        now(),
+		        #{agreeType},
+		        #{requireAgree},
+		        #{optional1Agree},
+		        #{optional2Agree}) ON CONFLICT (customer_id)
+			DO
+		UPDATE SET
+			agreed_at = now(),
+			agree_type = EXCLUDED.agree_type,
+			require_agree = EXCLUDED.require_agree,
+			optional1_agree = EXCLUDED.optional1_agree,
+			optional2_agree = EXCLUDED.optional2_agree
+	</insert>
+
+	<select id="getCustomerTermsAgreement">
+		select customer_terms_agreement_id,
+		       customer_id,
+		       agree_type,
+		       agreed_at,
+		       require_agree,
+		       optional1_agree,
+		       optional2_agree
+		from customer_terms_agreement
+		where customer_id = #{customerId}
+	</select>
+
+	<!-- 선택동의만 수정 (서명·필수·동의일시 유지) -->
+	<update id="updateCustomerTermsAgreementOptional">
+		UPDATE customer_terms_agreement
+		SET optional1_agree = #{optional1Agree},
+		    optional2_agree = #{optional2Agree}
+		WHERE customer_id = #{customerId}
+	</update>
+
+	<select id="checkSaleByCustomerId">
+		SELECT SUM(t.cnt)
+		FROM (SELECT COUNT(experience_id) AS cnt
+		      FROM experience
+		      WHERE customer_id = #{customerId}
+				    AND sale_at IS NOT NULL
+
+		      UNION ALL
+
+		      SELECT COUNT(sale_id) AS cnt
+		      FROM sale
+		      WHERE customer_id = #{customerId}
+				    AND sale_status = 'PAID') AS t
+	</select>
+
+	<select id="checkExperienceByCustomerId">
+		SELECT COUNT(experience_id)
+		FROM experience
+		WHERE customer_id = #{customerId}
+			AND paid_at IS NOT NULL
+	</select>
+
+	<!-- 고객 T착용: experience 조인 가상 목록. 회수·T취소는 retrieve_at/canceled_at 설정만으로 비노출(행 삭제 아님) — ExperienceService.retrieveExperience 주석 참고 -->
+	<select id="selectExperienceCustomerHearingAid">
+		SELECT ed.experience_detail_id AS experienceDetailId,
+		e.experience_id AS experienceId,
+		ed.product_id AS productId,
+		e.customer_id AS customerId,
+		COALESCE(ed.serial_number, i.serial_number) AS serialNumber,
+		ed.side AS side,
+		ed.warranty_period AS warrantyPeriod,
+		e.remark AS remarks,
+		e.sale_at AS saleDate,
+		(CASE WHEN e.sale_at IS NULL THEN null ELSE ed.pay_amount END) AS salePrice
+		FROM experience e
+		INNER JOIN experience_detail ed ON ed.experience_id = e.experience_id
+		LEFT JOIN inventory i ON i.inventory_id = ed.inventory_id
+		WHERE e.customer_id = #{customerId}
+		AND e.paid_at IS NOT NULL
+		<!-- 회수 완료 건은 T착용에서 제외 -->
+		AND e.retrieve_at IS NULL
+		<!-- T 취소(refundExperience) 건은 T착용에서 제외 -->
+		AND e.canceled_at IS NULL
+	</select>
+
+	<insert id="insertMemo" keyProperty="req.memoId" keyColumn="memo_id">
+		INSERT INTO customer_memo(date,
+		                          memo,
+		                          customer_id,
+		                          user_id,
+		                          franchise_id)
+		VALUES (#{req.date},
+		        #{req.memo},
+		        #{customerId},
+		        #{user.userId},
+		        #{req.franchiseId})
+	</insert>
+
+	<sql id="selectMemoJoin">
+		SELECT m.memo_id AS memoId,
+		       m.date AS date,
+					 m.date::timestamp AS dateTime,
+			m.memo AS memo,
+			m.customer_id AS customerId,
+			c.name AS customerName,
+			m.created_at AS createdAt,
+			m.user_id AS managerId,
+			u.name AS managerName,
+			m.franchise_id AS franchiseId,
+			f.center_name AS franchiseName,
+			m.is_check AS isCheck,
+			m.updated_at AS updatedAt
+		FROM customer_memo m
+			LEFT JOIN "user" u
+		ON u.user_id = m.user_id
+			LEFT JOIN customer c ON c.customer_id = m.customer_id
+			LEFT JOIN franchise f ON f.franchise_id = m.franchise_id
+	</sql>
+
+	<select id="selectMemo">
+		SELECT m.memo_id AS memoId,
+		       m.date AS date,
+		    m.memo AS memo,
+		    m.customer_id AS customerId,
+		    m.created_at AS createdAt,
+		    m.user_id AS userId,
+		    m.franchise_id AS franchiseId
+		FROM customer_memo m
+		WHERE m.memo_id = #{memoId}
+	</select>
+
+	<select id="getMemosForCustomMiddleService">
+		<include refid="selectMemoJoin"/>
+		WHERE m.customer_id = #{req.customerId}
+		<if test="req.franchiseId != null">
+			AND m.franchise_id = #{req.franchiseId}
+		</if>
+		<if test="req.startDate != null and req.endDate != null">
+			AND m.date BETWEEN #{req.startDate} AND #{req.endDate}
+		</if>
+		<if test="req.keyword != null and req.keyword != ''">
+			AND (
+			m.memo LIKE CONCAT('%', #{req.keyword}, '%')
+			OR f.name LIKE CONCAT('%', #{req.keyword}, '%')
+			OR u.name LIKE CONCAT('%', #{req.keyword}, '%')
+			)
+		</if>
+	</select>
+
+	<select id="selectMemoList">
+		<include refid="selectMemoJoin"/>
+		<where>
+			<if test="req.franchiseId != null">
+				AND m.franchise_id = #{req.franchiseId}
+			</if>
+			<if test="req.startDate != null and req.endDate != null">
+				AND m.date BETWEEN #{req.startDate} AND #{req.endDate}
+			</if>
+		</where>
+	</select>
+
+	<select id="getMainPageMemoList">
+		SELECT m.memo_id AS memoId,
+		       m.date AS date,
+			SUBSTRING(m.memo FROM 1 FOR 30) AS memo,
+			m.customer_id AS customerId,
+			c.name AS customerName,
+			m.created_at AS createdAt,
+			m.user_id AS managerId,
+			u.name AS managerName,
+			m.franchise_id AS franchiseId,
+			f.name AS franchiseName,
+			m.is_check AS isCheck
+		FROM customer_memo m
+			LEFT JOIN "user" u
+		ON u.user_id = m.user_id
+			LEFT JOIN customer c ON c.customer_id = m.customer_id
+			LEFT JOIN franchise f ON f.franchise_id = m.franchise_id
+		WHERE m.franchise_id = #{req.franchiseId}
+			AND m.date BETWEEN #{req.startDate}
+			AND #{req.endDate}
+	</select>
+
+	<select id="getMainPageMemoDetail">
+		<include refid="selectMemoJoin"/>
+		WHERE m.memo_id = #{req}
+	</select>
+
+	<update id="updateMemoIsCheck">
+		UPDATE customer_memo
+		SET is_check = true
+		WHERE memo_id = #{req}
+	</update>
+
+	<update id="updateMemoUncheck">
+		UPDATE customer_memo
+		SET is_check = false
+		WHERE memo_id = #{req}
+	</update>
+
+	<update id="updateMemo">
+		UPDATE customer_memo
+		SET memo         = #{req.memo},
+		    date         = #{req.date},
+		    user_id      = #{user.userId},
+		    franchise_id = #{req.franchiseId},
+		    updated_at   = NOW(),
+		    is_check     = false
+		WHERE memo_id = #{req.memoId}
+	</update>
+
+	<delete id="deleteMemo">
+		DELETE
+		FROM customer_memo
+		WHERE memo_id = #{req.memoId}
+	</delete>
+
+	<select id="getCustomerAppPointBalanceByAppCodeId">
+		SELECT balance
+		FROM mo_point_balance
+		WHERE app_code_id = #{appCodeId}
+	</select>
+<insert id="insertMemoForCopy">
+		INSERT INTO customer_memo(date, memo, customer_id, user_id, franchise_id)
+		VALUES (#{date}, #{memo}, #{customerId}, #{userId}, #{franchiseId})
+	</insert>
+</mapper>

@@ -1,0 +1,102 @@
+.container {
+  background-color: #ffffff;
+  position: relative;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px;
+}
+
+.title {
+  font-family: 'Pretendard';
+  font-weight: 600;
+  font-size: 16px;
+  color: #000000;
+}
+
+.closeButton {
+  width: 15px;
+  height: 15px;
+  position: relative;
+}
+
+.closeIcon {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  border: 1px solid #cccccc;
+}
+
+.divider {
+  height: 0;
+  border-top: 1px solid #d5d5d5;
+  margin: 0 15px;
+}
+
+.tableDivider {
+  height: 0;
+  border-top: 1px solid #d5d5d5;
+  margin: 15px;
+}
+
+.bottomDivider {
+  height: 0;
+  border-top: 1px solid #d5d5d5;
+  margin: 0;
+}
+
+.searchResult {
+  font-family: 'Pretendard';
+  font-weight: 600;
+  font-size: 15px;
+  margin: 15px;
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin: 32px 0;
+}
+
+.paginationItem {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border: 1px solid #e4e4e4;
+  border-radius: 4px;
+  background-color: #ffffff;
+  font-family: 'Pretendard';
+  font-size: 15px;
+  color: #404040;
+}
+
+.paginationItem.active {
+  border-color: #0073c2;
+  color: #0073c2;
+}
+
+.selectButton {
+  width: 60px;
+  height: 34px;
+  background-color: #004ec2;
+  border: 1px solid #004ec2;
+  border-radius: 4px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 15px;
+  float: right;
+}
+
+.selectButton span {
+  font-family: 'Pretendard';
+  font-size: 15px;
+  color: #ffffff;
+}

@@ -1,0 +1,35 @@
+---
+description: ctl_backend 공통 예외 — CommonExceptions·ExceptionEnum 패턴
+globs: ctl_backend/**/*.java
+alwaysApply: false
+---
+
+# 백엔드 예외 처리
+
+## 표준
+
+- API·서비스·인프라 검증 실패 → `throw new CommonExceptions(...)`
+- 코드·메시지는 **`ExceptionEnum`에만** 추가·관리 (`code`/`message` 문자열 직접 삽입 금지)
+- `GlobalExceptionHandler`가 `CommonExceptions`를 `{ code, message, result }` + HTTP 상태로 변환
+
+```java
+// ✅
+throw new CommonExceptions(DATA_NOT_FOUND);
+throw new CommonExceptions(INVALID_PARAMETER, " [sortBy]");
+throw new CommonExceptions(MAIL_SUBJECT_REQUIRED);
+
+// ❌ 금지
+throw new IllegalArgumentException("...");
+new CommonExceptions("E999999", "직접 메시지"); // @Deprecated 생성자
+// 모듈별 *ExceptionEnum 분리
+```
+
+## 계층별
+
+- **Controller DTO** — `@Valid` + Jakarta Validation → `MethodArgumentNotValidException` (별도 핸들러)
+- **Service / 유틸 / 값 객체** — `ExceptionEnum` + 필요 시 `additionalMessage`
+
+## 새 코드 추가 시
+
+1. `ExceptionEnum`에 적합한 항목이 있으면 재사용
+2. 없으면 구간에 맞게 추가: DB `E0`, 인증 `E1`, 검증 `E2`, 비즈니스 `E3`, 파일 `E4`, 외부 API `E5`, 메일 `E6`, 시스템 `E9`

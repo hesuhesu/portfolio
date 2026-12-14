@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ctl.declaration.prevalidation.mapper.DeclarationPrevalidationMapper">
+
+    <delete id="deleteItemsByProgressStatusId">
+        DELETE dpi
+        FROM declaration_prevalidation_item dpi
+        INNER JOIN declaration_prevalidation dp ON dp.id = dpi.prevalidation_id
+        WHERE dp.progress_status_id = #{progressStatusId}
+    </delete>
+
+    <delete id="deleteByProgressStatusId">
+        DELETE FROM declaration_prevalidation
+        WHERE progress_status_id = #{progressStatusId}
+    </delete>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO declaration_prevalidation (
+            progress_status_id,
+            declaration_no,
+            invoice_no,
+            file_id,
+            fully_matched,
+            created_at,
+            updated_at
+        ) VALUES (
+            #{progressStatusId},
+            #{declarationNo},
+            #{invoiceNo},
+            #{fileId},
+            COALESCE(#{fullyMatched}, 0),
+            NOW(),
+            NOW()
+        )
+    </insert>
+
+    <insert id="insertItem" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO declaration_prevalidation_item (
+            prevalidation_id,
+            section,
+            line_no,
+            row_no,
+            field_key,
+            field_label,
+            left_value,
+            right_value,
+            matched,
+            sort_order
+        ) VALUES (
+            #{prevalidationId},
+            #{section},
+            #{lineNo},
+            #{rowNo},
+            #{fieldKey},
+            #{fieldLabel},
+            #{leftValue},
+            #{rightValue},
+            COALESCE(#{matched}, 0),
+            COALESCE(#{sortOrder}, 0)
+        )
+    </insert>
+
+    <select id="findByProgressStatusId" resultType="com.ctl.common.entity.DeclarationPrevalidation">
+        SELECT
+            id,
+            progress_status_id AS progressStatusId,
+            declaration_no AS declarationNo,
+            invoice_no AS invoiceNo,
+            file_id AS fileId,
+            fully_matched AS fullyMatched,
+            created_at AS createdAt,
+            updated_at AS updatedAt
+        FROM declaration_prevalidation
+        WHERE progress_status_id = #{progressStatusId}
+        ORDER BY id DESC
+        LIMIT 1
+    </select>
+
+    <select id="findItemsByPrevalidationId" resultType="com.ctl.common.entity.DeclarationPrevalidationItem">
+        SELECT
+            id,
+            prevalidation_id AS prevalidationId,
+            section,
+            line_no AS lineNo,
+            row_no AS rowNo,
+            field_key AS fieldKey,
+            field_label AS fieldLabel,
+            left_value AS leftValue,
+            right_value AS rightValue,
+            matched,
+            sort_order AS sortOrder
+        FROM declaration_prevalidation_item
+        WHERE prevalidation_id = #{prevalidationId}
+        ORDER BY sort_order ASC, id ASC
+    </select>
+
+</mapper>

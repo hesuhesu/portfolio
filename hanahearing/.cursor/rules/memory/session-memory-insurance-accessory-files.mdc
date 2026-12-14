@@ -1,0 +1,53 @@
+---
+description: 보험 액세서리 파일 업로드/삭제 다건 정책 및 프론트 탭 동기화 메모
+alwaysApply: false
+---
+
+# Insurance Accessory 파일 처리 메모 (2026-04-28)
+
+## 변경 흐름(커밋 기준)
+
+- `2966aad27bfa761f620bcd81e6b35c80cbe9ded9`
+  - 파일 타입 확장: `INSPECTION_CONFIRMATION_TEST`, `OTHER_DOCUMENTS`.
+  - 백엔드 상세 응답/매퍼/프론트 타입/상세 UI에 신규 항목 반영.
+- `03137f9c7c5924091bd8d436eca015f6335aad85`
+  - 보험 상세 프론트 리팩터링: 문서 목록/업로더/팩스 로직을 기능 단위로 분리.
+  - 선택 항목 ZIP 출력(`jszip`, `file-saver`) 및 공통 출력 유틸 도입.
+- `903602fe97e1cb1757cda2931c9efc17939c18a9`
+  - 프론트에서 `inspectionConfirmationTestFile` 탭/ZIP 포함 항목 제거.
+
+## 현재 코드 계약(워킹트리 기준)
+
+- 백엔드 액세서리 파일 API는 다건 업로드를 허용한다.
+  - `POST /api/insurance/accessory/{insuranceDocumentId}/files`
+  - `PUT /api/insurance/accessory/{insuranceDocumentId}/files`
+  - `files`(List) 우선, 레거시 `file`(single) 하위호환 유지.
+- 삭제 API는 파일키 단건 삭제를 지원한다.
+  - `DELETE .../files?fileType=...&fileKey=...` (선택)
+  - `fileKey` 없으면 타입 전체 삭제(기존 동작).
+- 상세 조회는 단건 필드와 다건 필드를 함께 내려준다.
+  - 단건: `prescriptionFile` 등 기존 키 유지(최신 1건 의미).
+  - 다건: `prescriptionFiles`, `...Files` 목록 필드 추가.
+- MyBatis 상세 조인은 파일 타입별 최신 1건만 서브쿼리로 조인해 `selectOne` 중복행을 방지한다.
+- 프론트 업로더 정책:
+  - ButtonA 계열 탭: `append` 업로드(다건 누적 허용).
+  - ButtonB 계열 탭: `replace` 업로드(단건 교체 유지).
+  - 업로더 삭제는 `fileKey` 단위로 호출해 다건 중 선택 삭제 가능.
+
+## 프론트 타입/탭 주의사항
+
+- 현재 `InsuranceAccessoryDetailRes`의 A계열 파일 필드는 `FileInfo[]` 배열로 소비한다.
+  - 예: `prescriptionFile`, `inspectionConfirmationFile`, `otherDocumentsFile` 등.
+- `inspectionConfirmationTestFile`은 커밋 `903602f` 이후 프론트 탭/맵/ZIP 대상에서 제거되었다.
+- 백엔드에는 `INSPECTION_CONFIRMATION_TEST` 및 관련 목록 필드가 남아 있으므로, 재노출 시 프론트 탭 상수(`ACCESSORY_TAB_ITEMS`)와 타입(`interface/index.ts`)을 함께 복원해야 한다.
+
+## 정본 경로
+
+- BE Controller: `hanahearing_backend/src/main/java/com/hanahearing/insurance/accessory/controller/InsuranceAccessoryController.java`
+- BE Service: `hanahearing_backend/src/main/java/com/hanahearing/insurance/accessory/service/InsuranceAccessoryService.java`
+- BE FileService: `hanahearing_backend/src/main/java/com/hanahearing/insurance/accessory/service/InsuranceAccessoryFileService.java`
+- BE Mapper XML: `hanahearing_backend/src/main/resources/mapper/insurance/accessory/InsuranceAccessoryMapper.xml`
+- FE Detail: `hanahearing_frontend/src/page/insurance/detail/Detail.tsx`
+- FE Uploader: `hanahearing_frontend/src/page/insurance/detail/features/file/UploaderSection.tsx`
+- FE 문서목록: `hanahearing_frontend/src/page/insurance/detail/features/file/AccessoryDocumentList.tsx`
+- FE API: `hanahearing_frontend/src/api/insurance/accessory.ts`

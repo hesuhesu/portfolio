@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.straumann.user.auth.mapper.SalesTeamMapper">
+
+    <select id="selectMemberSgrpsByLeader" resultType="string">
+        SELECT m.member_sgrp
+        FROM sales_team_member m
+        INNER JOIN sales_team t ON t.team_code = m.team_code
+        WHERE t.leader_sgrp = #{leaderSgrp}
+    </select>
+
+    <select id="isTeamVendorAccessible" resultType="boolean">
+        SELECT EXISTS(
+            SELECT 1
+            FROM vendor v
+            WHERE v.code = #{vendorCode}
+              AND (
+                  -- 팀장 본인이 담당하는 거래처
+                  v.manager_id = #{leaderSgrp}
+                  OR
+                  -- 팀원이 담당하는 거래처
+                  v.manager_id IN (
+                      SELECT m.member_sgrp
+                      FROM sales_team_member m
+                      INNER JOIN sales_team t ON t.team_code = m.team_code
+                      WHERE t.leader_sgrp = #{leaderSgrp}
+                  )
+              )
+        )
+    </select>
+
+    <select id="selectTeams" resultType="com.straumann.user.auth.dto.res.SalesTeamRes">
+        SELECT
+            t.team_code AS teamCode,
+            t.team_name AS teamName,
+            t.leader_sgrp AS leaderSgrp,
+            su.name AS leaderName,
+            (SELECT COUNT(*) FROM sales_team_member m WHERE m.team_code = t.team_code) AS memberCount
+        FROM sales_team t
+        LEFT JOIN sales_user su ON su.sgrp_code = t.leader_sgrp
+        ORDER BY t.team_code
+    </select>
+
+    <select id="selectTeam" resultType="com.straumann.user.auth.dto.res.SalesTeamRes">
+        SELECT
+            t.team_code AS teamCode,
+            t.team_name AS teamName,
+            t.leader_sgrp AS leaderSgrp,
+            su.name AS leaderName,
+            (SELECT COUNT(*) FROM sales_team_member m WHERE m.team_code = t.team_code) AS memberCount
+        FROM sales_team t
+        LEFT JOIN sales_user su ON su.sgrp_code = t.leader_sgrp
+        WHERE t.team_code = #{teamCode}
+    </select>
+
+    <update id="updateTeamLeader">
+        UPDATE sales_team
+        SET leader_sgrp = #{leaderSgrp}
+        WHERE team_code = #{teamCode}
+    </update>
+
+    <update id="clearLeaderIfMatches">
+        UPDATE sales_team
+        SET leader_sgrp = NULL
+        WHERE leader_sgrp = #{leaderSgrp}
+    </update>
+
+    <insert id="insertMember">
+        INSERT INTO sales_team_member (team_code, member_sgrp)
+        VALUES (#{teamCode}, #{memberSgrp})
+    </insert>
+
+    <delete id="deleteMember">
+        DELETE FROM sales_team_member
+        WHERE team_code = #{teamCode}
+          AND member_sgrp = #{memberSgrp}
+    </delete>
+
+    <delete id="deleteMembersBySgrp">
+        DELETE FROM sales_team_member
+        WHERE member_sgrp = #{memberSgrp}
+    </delete>
+
+    <select id="selectMembersByTeam" resultType="string">
+        SELECT member_sgrp
+        FROM sales_team_member
+        WHERE team_code = #{teamCode}
+        ORDER BY member_sgrp
+    </select>
+
+    <select id="selectTeamCodeByLeader" resultType="string">
+        SELECT team_code
+        FROM sales_team
+        WHERE leader_sgrp = #{leaderSgrp}
+        LIMIT 1
+    </select>
+
+    <update id="updateUserRole">
+        UPDATE user_account
+        SET role = #{role}
+        WHERE uid = #{uid}
+    </update>
+
+    <select id="selectUserRole" resultType="string">
+        SELECT CAST(role AS CHAR)
+        FROM user_account
+        WHERE uid = #{uid}
+    </select>
+
+    <select id="selectCeUids" resultType="string">
+        SELECT uid
+        FROM user_account
+        WHERE role = 5
+        ORDER BY uid
+    </select>
+</mapper>

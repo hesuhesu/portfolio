@@ -1,0 +1,42 @@
+---
+description: 백엔드 통합 테스트 — 로그인 API로 액세스 토큰 획득·공유. 로컬 ANOS 브라우저 테스트 계정
+globs: ["hanahearing_backend/src/test/**/*.java"]
+alwaysApply: false
+---
+
+# 통합 테스트 인증 (JWT)
+
+## 원칙
+
+- **액세스 토큰을 소스에 장기 하드코딩하지 않는다.** (만료·서명·클레임 불일치로 깨지기 쉬움)
+- `testuserSTORE` / 비밀번호 `1234` 는 **`AudiogramApiTestHelper.TestUser`** 및 **`INTEGRATION_TEST_PASSWORD`** 로만 참조하고, 토큰 문자열은 **`IntegrationTestAuthSupport`** 를 통해서만 얻는다.
+
+## 구현
+
+- 헬퍼: `hanahearing_backend/src/test/java/com/hanahearing/testsupport/IntegrationTestAuthSupport.java`
+- **로그인 API**: `POST /api/auth/login` — 본문 `{ "loginId", "password" }`, 응답 `result.accessToken` (`DefaultRes` 래핑).
+- **캐시**: JVM(테스트 실행 프로세스)당 최초 1회만 HTTP 로그인하고 이후 동일 액세스 토큰 재사용.
+- **`server.servlet.context-path`**: 테스트 프로필마다 다를 수 있음(예: `/hanahearing/` vs 빈 값). MockMvc는 **`IntegrationTestAuthSupport.contextPathFromEnvironment(Environment)`** 로 읽은 값을 넘겨 로그인 요청의 `contextPath` 와 맞춘다.
+- **MockMvc 없는 도구**(예: `main` 성능 프로브): **`getTestuserStoreAccessTokenHttp(URI)`** 로 전체 로그인 URL에 POST 한다. 환경변수 `HH_TEST_JWT_TOKEN` 이 있으면 그대로 사용해도 된다.
+
+## 전제
+
+- DB에 `testuserSTORE` 계정과 비밀번호가 일치해야 통합 테스트가 통과한다.
+
+## 로컬 ANOS 브라우저 계정
+
+2026-10-27 `http://localhost:3000/hanahearing/login` 에서 확인했다. 비밀번호는 둘 다 `1234`. 액세스 토큰은 적지 않는다. 역할 문구는 `LoginController` 의 `test-token` 설명이다. 헤더 브랜드 라벨은 `.brand_label`, 이름·이메일은 `.user_info` (`jwt.name`, `jwt.email`). 센터 셀렉트는 `Header` 의 `select.form-select.w-160px.me-15px` 이고 `franchiseId === 9999` 는 목록에 없다.
+
+| loginId | 역할 | 헤더 이름 | 이메일 | 브랜드 | 로그인 직후 선택 |
+| --- | --- | --- | --- | --- | --- |
+| `testuserSTORE` | 가맹점 계정 | 테스트2 | test3@example.com | 하나히어링 | 가맹점테스트 (`franchiseId` 48) |
+| `testuserEMPLOYEE` | 가맹점주 | 테스트EMPL | test2@example.com | 하나히어링 | 강남센터 (`franchiseId` 2) |
+
+`testuserSTORE` 셀렉트 option (`centerName` = `franchiseId`):
+
+가맹점테스트=48, 강남센터=2, 강남센터3=44, 강릉센터=42, 강북삼양센터=20008955, 강북센터=40, 광명센터=47, 광명센터 2=20008950, 광주광산센터=60, 구리센터=57, 국민보청기=20008964, 노원센터=58, 대구수성센터=49, 대구칠곡센터=20008949, 대전센터=29, 대전중리센터=20008978, 대표자테스트HH가맹점=20008974, 동수원센터=32, 동작센터=20008956, 마산회원센터=20008959, 마포센터=39, 마포센터=5, 문자테스트센터=20008967, 문자테스트센터2=20008968, 미등록센터=20008982, 본부 테스트용=64, 부산동래센터=36, 부산동래센터=46, 부산센터=9, 부산수영센터=51, 비고센터=38, 새로운센터=43, 서류테스트센터=20008973, 서수원센터=31, 서초센터=3, 성남수정센터=59, 세종센터=10, 센센터=45, 송파잠실센터=20008963, 수원센터=30, 수원영통센터=20008952, 신규본부가맹점테스트=20008975, 신촌센터=6, 안산단원센터=52, 안양센터=8, 양천센터=20008962, 여정센터1=20008983, 영등포센터=56, 용인수지센터=20008953, 울산북구센터=20008948, 원주센터=33, 은평구산센터=20008960, 의정부센터=20008957, 인천계산센터=20008954, 인천부평센터=54, 인천주안센터=20008979, 일산동구센터=53, 종로센터=7, 주식회사 메디치엠앤에이치=20008958, 지구센터=20008966, 철원센터=37, 청주센터=20008980, 충주센터=50, 케어히어링 보청기 인천논현센터=20008977, 파주야당센터=20008965, 평내호평센터=20008947, 포항북구센터=55, 하남센터=61, 화도마석센터=20008951, asdf=20008972, CRM센터=41, fff=20008976, VL르웨스트센터=20008961.
+
+`testuserEMPLOYEE` 셀렉트 option:
+
+강남센터=2, 노원센터=58, 문자테스트센터=20008967.
+

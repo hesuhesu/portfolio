@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.material.company.mapper.CompanyMapper">
+
+	<select id="getListCompany">
+	    SELECT
+	        *
+	    FROM company
+	    WHERE 1 = 1
+	    <if test="keyword != null and keyword != ''">
+	        AND (
+	            company_name LIKE CONCAT('%', #{keyword}, '%')
+	            OR company_code LIKE CONCAT('%', #{keyword}, '%')
+	            OR ceo_name LIKE CONCAT('%', #{keyword}, '%')
+	        )
+	    </if>
+	    <if test="gubun != null and gubun == '0'">
+		    AND status = #{gubun}
+		</if>
+	    ORDER BY company_id DESC
+	    LIMIT #{limit} OFFSET #{offset}
+	</select>
+
+	
+	<select id="getDetailCompany">
+	    SELECT
+	        *
+	    FROM company
+	    WHERE company_id = #{id}
+	</select>
+	
+	<select id="getHasOwnCompany">
+	    SELECT
+	        COUNT(*)
+	    FROM company
+	    WHERE uid = #{uid}
+	</select>
+	
+	<select id="getLastCompanyCode">
+	    SELECT company_code
+			FROM company
+			ORDER BY company_code DESC
+			LIMIT 1;
+	</select>
+	
+	
+	<insert id="insertCompany" useGeneratedKeys="true" keyProperty="companyId">
+	    INSERT INTO company (
+	        company_name,
+	        company_code,
+	        ceo_name,
+	        biz_number,
+	        zipcode,
+	        address,
+	        address_detail,
+	        phone,
+	        email,
+	        status,
+	        description,
+	        uid
+	    ) VALUES (
+	        #{companyName},
+	        #{companyCode},
+	        #{ceoName},
+	        #{bizNumber},
+	        #{zipcode},
+	        #{address},
+	        #{addressDetail},
+	        #{phone},
+	        #{email},
+	        '2',
+	        #{description},
+	        #{uid}
+	    )
+	</insert>
+	
+	<update id="updateCompany">
+	    UPDATE company
+	    <set>
+	        <if test="req.companyName != null and req.companyName != ''">
+	            company_name = #{req.companyName},
+	        </if>
+	        <if test="req.companyCode != null and req.companyCode != ''">
+				company_code = #{req.companyCode},
+			</if>
+	        <if test="req.ceoName != null and req.ceoName != ''">
+	            ceo_name = #{req.ceoName},
+	        </if>
+	        <if test="req.bizNumber != null">
+	            biz_number = #{req.bizNumber},
+	        </if>
+	        <if test="req.zipcode != null">
+	            zipcode = #{req.zipcode},
+	        </if>
+	        <if test="req.address != null">
+	            address = #{req.address},
+	        </if>
+	        <if test="req.addressDetail != null">
+	            address_detail = #{req.addressDetail},
+	        </if>
+	        <if test="req.phone != null">
+	            phone = #{req.phone},
+	        </if>
+	        <if test="req.email != null">
+	            email = #{req.email},
+	        </if>
+	        <if test="req.description != null">
+	            description = #{req.description},
+	        </if>
+	    </set>
+	    WHERE company_id = #{id}
+	</update>
+
+	<update id="updateStatusCompany">
+	    UPDATE company
+	    SET
+	        status = #{req.status}
+	    WHERE company_id = #{id}
+	</update>
+	
+	<update id="updateCEOName">
+		UPDATE company
+		SET
+		    ceo_name = #{req.CEOName}
+		WHERE company_id = #{id}
+	</update>
+
+	<select id="getMyCompany">
+		SELECT company_id
+		FROM company
+		WHERE uid = #{id}
+	</select>
+
+	<select id="getCompanyCount" resultType="Long">
+		SELECT COUNT(*)
+		FROM company
+		WHERE status = #{status}
+	</select>
+
+	<select id="getCompanyCountBefore" resultType="Long">
+		SELECT COUNT(*)
+		FROM company
+		WHERE status = #{status}
+		  AND created_at &lt; #{todayStart}
+	</select>
+</mapper>

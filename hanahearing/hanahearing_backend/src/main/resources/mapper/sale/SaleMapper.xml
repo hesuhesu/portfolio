@@ -1,0 +1,873 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.sale.mapper.SaleMapper">
+
+	<!-- 일반 판매 목록: FROM + WHERE (체험과 공통 필터 구조 유지) -->
+	<sql id="getSaleListSaleFragment">
+		FROM sale s
+		LEFT JOIN sale_detail sd ON sd.sale_id = s.sale_id
+		LEFT JOIN product p ON p.product_id = sd.product_id
+		LEFT JOIN customer c ON c.customer_id = s.customer_id
+		LEFT JOIN franchise f ON f.franchise_id = s.franchise_id
+		<where>
+			<if test="franchiseId != null and franchiseId != -1">
+				AND s.franchise_id = #{franchiseId}
+			</if>
+
+			<if test='startDate != null and startDate != ""'>
+				AND s.sale_date::date <![CDATA[>=]]> #{startDate}::date
+			</if>
+
+			<if test='endDate != null and endDate != ""'>
+				AND s.sale_date::date <![CDATA[<=]]> #{endDate}::date
+			</if>
+
+			<if test='keyword != null and keyword != ""'>
+				AND (
+				c.alias ILIKE CONCAT('%', #{keyword}, '%')
+				OR  (
+				c.name ILIKE CONCAT('%', #{keyword}, '%')
+				OR (
+				REPLACE(p.product_name, ' ', '') ILIKE CONCAT('%', REPLACE(#{keyword}, ' ', ''), '%')
+				OR EXISTS (
+				SELECT 1 FROM unnest(string_to_array(p.alias, CHR(28))) AS kw
+				WHERE REPLACE(kw, ' ', '') ILIKE CONCAT('%', REPLACE(#{keyword}, ' ', ''), '%')
+				)
+				OR REPLACE(p.product_name_kor, ' ', '') ILIKE CONCAT('%', REPLACE(#{keyword}, ' ', ''), '%')
+				)
+				)
+				)
+			</if>
+
+			<!-- 둘 다 체크하지 않았거나 둘 다 체크한 경우: 조건 없음 -->
+			<!-- 보청기 포함만 체크 -->
+			<if test="hearingAidInclude == true and hearingAidExclude == false">
+				AND EXISTS (
+				SELECT 1
+				FROM sale_detail sd2
+				JOIN product p2 ON p2.product_id = sd2.product_id
+				WHERE sd2.sale_id = s.sale_id
+				AND p2.category_id = 1
+				)
+			</if>
+
+			<!-- 보청기 제외만 체크 -->
+			<if test="hearingAidInclude == false and hearingAidExclude == true">
+				AND NOT EXISTS (
+				SELECT 1
+				FROM sale_detail sd2
+				JOIN product p2 ON p2.product_id = sd2.product_id
+				WHERE sd2.sale_id = s.sale_id
+				AND p2.category_id = 1
+				)
+			</if>
+
+		</where>
+	</sql>
+
+	<!-- T체험: 선수금(1차)만으로는 목록 제외 — 비삭제 결제 이력 2건 이상(2차 판매 결제 진입)부터 판매조회에 포함 -->
+	<sql id="getSaleListExperienceFragment">
+		FROM experience e
+		INNER JOIN customer c ON c.customer_id = e.customer_id
+		LEFT JOIN franchise f ON f.franchise_id = e.franchise_id
+		LEFT JOIN experience_detail ed ON ed.experience_id = e.experience_id
+		LEFT JOIN product p ON p.product_id = ed.product_id
+		LEFT JOIN LATERAL (
+		SELECT COUNT(*)::int AS pay_cnt,
+		(array_agg(sph.occurred_at ORDER BY sph.occurred_at ASC))[2]::date AS second_pay_date
+		FROM sales_purchase_history sph
+		WHERE sph.ref_table_name = 'experience'
+		AND sph.ref_table_pk = e.experience_id
+		AND sph.type = 4
+		AND COALESCE(sph.is_deleted, false) = false
+		) exp_pay ON true
+		<where>
+			AND exp_pay.pay_cnt <![CDATA[>=]]> 2
+			<if test="franchiseId != null and franchiseId != -1">
+				AND e.franchise_id = #{franchiseId}
+			</if>
+
+			<if test='startDate != null and startDate != ""'>
+				AND COALESCE(e.sale_at::date, exp_pay.second_pay_date) <![CDATA[>=]]> #{startDate}::date
+			</if>
+
+			<if test='endDate != null and endDate != ""'>
+				AND COALESCE(e.sale_at::date, exp_pay.second_pay_date) <![CDATA[<=]]> #{endDate}::date
+			</if>
+
+			<if test='keyword != null and keyword != ""'>
+				AND (
+				c.alias ILIKE CONCAT('%', #{keyword}, '%')
+				OR (
+				c.name ILIKE CONCAT('%', #{keyword}, '%')
+				OR (
+				REPLACE(p.product_name, ' ', '') ILIKE CONCAT('%', REPLACE(#{keyword}, ' ', ''), '%')
+				OR EXISTS (
+				SELECT 1 FROM unnest(string_to_array(p.alias, CHR(28))) AS kw
+				WHERE REPLACE(kw, ' ', '') ILIKE CONCAT('%', REPLACE(#{keyword}, ' ', ''), '%')
+				)
+				OR REPLACE(p.product_name_kor, ' ', '') ILIKE CONCAT('%', REPLACE(#{keyword}, ' ', ''), '%')
+				)
+				)
+				)
+			</if>
+
+			<if test="hearingAidInclude == true and hearingAidExclude == false">
+				AND EXISTS (
+				SELECT 1
+				FROM experience_detail ed2
+				JOIN product p2 ON p2.product_id = ed2.product_id
+				WHERE ed2.experience_id = e.experience_id
+				AND p2.category_id = 1
+				)
+			</if>
+
+			<if test="hearingAidInclude == false and hearingAidExclude == true">
+				AND NOT EXISTS (
+				SELECT 1
+				FROM experience_detail ed2
+				JOIN product p2 ON p2.product_id = ed2.product_id
+				WHERE ed2.experience_id = e.experience_id
+				AND p2.category_id = 1
+				)
+			</if>
+
+		</where>
+	</sql>
+
+	<select id="getSaleList"
+		resultType="com.hanahearing.sale.dto.model.SaleListItemData">
+		SELECT *
+		FROM (
+		SELECT
+		s.sale_id AS sale_id,
+		CAST(NULL AS BIGINT) AS experience_id,
+		s.franchise_id AS franchise_id,
+		s.sale_code AS sale_number,
+		s.sale_status,
+		s.is_delivered,
+		string_agg(p.product_name, ', ') AS product_name,
+		f.center_name AS franchise_name,
+		c.name AS customer_name, c.alias AS customer_alias,
+		SUM(sd.pay_amount) AS price,
+		s.sale_date AS sale_date,
+		COUNT(*)::integer AS count
+		<include refid="getSaleListSaleFragment"/>
+		GROUP BY s.sale_id, c.name, s.franchise_id, f.center_name, s.sale_code, s.sale_status, s.is_delivered, s.sale_date, c.alias
+
+		UNION ALL
+
+		SELECT
+		CAST(NULL AS BIGINT) AS sale_id,
+		e.experience_id AS experience_id,
+		e.franchise_id AS franchise_id,
+		CONCAT('T', e.experience_id::text) AS sale_number,
+		CASE
+		WHEN e.canceled_at IS NOT NULL THEN 'CANCELED'
+		WHEN e.sale_at IS NOT NULL THEN 'PAID'
+		ELSE 'INPROGRESS'
+		END AS sale_status,
+		COALESCE(e.is_delivered, false) AS is_delivered,
+		string_agg(p.product_name, ', ') AS product_name,
+		f.center_name AS franchise_name,
+		c.name AS customer_name, c.alias AS customer_alias,
+		SUM(COALESCE(ed.pay_amount, 0)) AS price,
+		COALESCE(e.sale_at, exp_pay.second_pay_date::timestamp) AS sale_date,
+		COUNT(ed.experience_detail_id)::integer AS count
+		<include refid="getSaleListExperienceFragment"/>
+		GROUP BY e.experience_id, c.name, e.franchise_id, f.center_name, e.canceled_at, e.sale_at, e.is_delivered,
+		exp_pay.second_pay_date, c.alias
+		) merged
+		ORDER BY
+		<choose>
+			<when test="orderBy != null and orderBy != ''">
+				${orderBy}
+			</when>
+			<otherwise>
+				merged.sale_date DESC, merged.sale_id DESC NULLS LAST, merged.experience_id DESC NULLS LAST
+			</otherwise>
+		</choose>
+		<if test="excel != true">
+			LIMIT #{limit} OFFSET #{offset}
+		</if>
+	</select>
+	<select id="getSaleListCount" resultType="long">
+		SELECT COUNT(*) FROM (
+		SELECT s.sale_id AS rid
+		<include refid="getSaleListSaleFragment"/>
+		GROUP BY s.sale_id, c.name, s.franchise_id, s.sale_code, s.sale_status, s.is_delivered, s.sale_date
+		UNION ALL
+		SELECT e.experience_id AS rid
+		<include refid="getSaleListExperienceFragment"/>
+		GROUP BY e.experience_id, c.name, e.franchise_id, e.canceled_at, e.sale_at, e.is_delivered,
+		exp_pay.second_pay_date
+		) sub
+	</select>
+	<select id="getTotalSalePrice">
+		SELECT COALESCE(SUM(price), 0) AS totalPrice
+		FROM (
+		SELECT SUM(sd.pay_amount) AS price
+		<include refid="getSaleListSaleFragment"/>
+		GROUP BY s.sale_id, c.name, s.franchise_id, s.sale_code, s.sale_status, s.is_delivered, s.sale_date
+		UNION ALL
+		SELECT SUM(COALESCE(ed.pay_amount, 0)) AS price
+		<include refid="getSaleListExperienceFragment"/>
+		GROUP BY e.experience_id, c.name, e.franchise_id, e.canceled_at, e.sale_at, e.is_delivered,
+		exp_pay.second_pay_date
+		) sub
+	</select>
+
+	<select id="getSaleStatusTotalPrice">
+		SELECT status, COALESCE(SUM(total_price), 0) AS total_price
+		FROM (
+		SELECT
+		CASE
+		WHEN s.is_delivered = true THEN 'DELIVERED'
+		ELSE s.sale_status
+		END AS status,
+		COALESCE(SUM(sd.pay_amount), 0) AS total_price
+		<include refid="getSaleListSaleFragment"/>
+		GROUP BY
+		CASE
+		WHEN s.is_delivered = true THEN 'DELIVERED'
+		ELSE s.sale_status
+		END
+
+		UNION ALL
+
+		SELECT
+		CASE
+		WHEN e.canceled_at IS NOT NULL THEN 'CANCELED'
+		WHEN COALESCE(e.is_delivered, false) = true THEN 'DELIVERED'
+		WHEN e.sale_at IS NOT NULL THEN 'PAID'
+		ELSE 'INPROGRESS'
+		END AS status,
+		COALESCE(SUM(COALESCE(ed.pay_amount, 0)), 0) AS total_price
+		<include refid="getSaleListExperienceFragment"/>
+		GROUP BY
+		CASE
+		WHEN e.canceled_at IS NOT NULL THEN 'CANCELED'
+		WHEN COALESCE(e.is_delivered, false) = true THEN 'DELIVERED'
+		WHEN e.sale_at IS NOT NULL THEN 'PAID'
+		ELSE 'INPROGRESS'
+		END
+		) u
+		GROUP BY status
+		ORDER BY status
+	</select>
+
+	<!-- 판매 상세 조회 -->
+	<!-- 기본 정보 -->
+	<resultMap id="getSaleDetailBySaleIdMap"
+		type="com.hanahearing.sale.dto.response.GetSaleDetailRes">
+		<id property="saleId" column="sale_id"/>
+		<association property="basicData" resultMap="getSaleForCustomerMiddleCardBasicDataMap"/>
+		<collection property="itemDataList" resultMap="getSaleForCustomerMiddleCardItemDataListMap"/>
+	</resultMap>
+	<select id="getSaleDetailBySaleId" resultMap="getSaleDetailBySaleIdMap">
+		SELECT s.sale_id,
+		       s.sale_code,
+		       s.sale_status,
+		       s.customer_id,
+		       c.name                                   as customer_name,
+		       c.alias AS customer_alias,
+		       cp.number                                as customer_phone_number,
+		       s.franchise_id,
+		       f.center_name                            as franchise_name,
+		       s.sale_date,
+		       s.manager_id,
+		       u.name                                   as manager_name,
+		       s.delivery_date,
+		       s.is_delivered,
+		       s.delivered_date,
+		       s.signature_original,
+		       s.signature_uploaded,
+		       s.is_applied,
+		       s.applied_date,
+		       s.signature_apply_original,
+		       s.signature_apply_uploaded,
+		       s.comment,
+		       s.created_date,
+--
+           sd.sale_detail_id,
+           sd.product_id,
+           p.product_code,
+           m.manufacturer_name                      AS manufacturer,
+           pc.category_name                         AS product_category,
+           p.product_name,
+           i.inventory_id,
+           i.serial_number,
+           CAST(i.inventory_status_sale AS VARCHAR) as inventory_status_sale,
+           i.inventory_status_incoming,
+           i.inventory_type,
+           sd.side,
+           sd.pay_amount,
+           sd.warranty_period,
+           i.color
+		FROM sale s
+					 LEFT JOIN "user" u ON u.user_id = s.manager_id
+			     LEFT JOIN customer c
+										 ON s.customer_id = c.customer_id
+			     LEFT JOIN customer_phone_number cp
+										 ON c.customer_id = cp.customer_id AND cp.default_flag = true
+			     LEFT JOIN sale_detail sd ON s.sale_id = sd.sale_id
+			     LEFT JOIN product p ON p.product_id = sd.product_id
+			     LEFT JOIN inventory i ON i.inventory_id = sd.inventory_id
+			     LEFT JOIN manufacturer m ON m.manufacturer_id = p.manufacturer_id
+			     LEFT JOIN product_category pc ON p.category_id = pc.product_category_id
+			     LEFT JOIN franchise f ON f.franchise_id = s.franchise_id
+		WHERE s.sale_id = #{saleId}
+	</select>
+
+	<!-- 판매 목록 -->
+	<select id="getSaleDetailItemBySaleId"
+		resultType="com.hanahearing.sale.dto.model.SaleDetailItemData">
+		SELECT sd.sale_detail_id,
+		       p.product_code,
+		       m.manufacturer_name                      AS manufacturer,
+		       pc.category_name                         AS product_category,
+		       p.product_name,
+		       i.inventory_id,
+		       i.serial_number,
+		       i.inventory_status_incoming,
+		       CAST(i.inventory_status_sale AS VARCHAR) as inventory_status_sale,
+		       i.inventory_type,
+		       sd.side,
+		       sd.pay_amount,
+		       sd.product_id
+		FROM sale s
+					 LEFT JOIN sale_detail sd ON s.sale_id = sd.sale_id
+			     LEFT JOIN product p ON p.product_id = sd.product_id
+			     LEFT JOIN inventory i ON i.product_id = sd.product_id
+			     LEFT JOIN manufacturer m ON m.manufacturer_id = p.manufacturer_id
+			     LEFT JOIN product_category pc ON p.category_id = pc.product_category_id
+		WHERE s.sale_id = #{saleId}
+	</select>
+
+	<!-- 판매 ID 별 결제 정보 조회 -->
+	<select id="getSalePaySumBySaleId" resultType="com.hanahearing.sale.dto.model.SaleDetailPayData">
+		SELECT (SELECT COALESCE(SUM(sd.pay_amount), 0)
+		        FROM sale_detail sd
+		        WHERE sd.sale_id = #{saleId})       AS total_amount,
+		       COALESCE(SUM(sph.total_amount), 0)   AS paid_amount,
+		       ((SELECT COALESCE(SUM(sd.pay_amount), 0)
+		         FROM sale_detail sd
+		         WHERE sd.sale_id = #{saleId}) -
+		        COALESCE(SUM(sph.total_amount), 0)) AS unpaid_amount
+		FROM sale s
+					 LEFT JOIN sales_purchase_history sph
+										 ON sph.ref_table_pk = s.sale_id and sph.ref_table_name = 'sale'
+		WHERE sph.ref_table_name = 'sale'
+			AND sph.ref_table_pk = #{saleId}
+			AND sph.is_deleted IS FALSE
+	</select>
+
+	<select id="getSalePayItemBySaleId"
+		resultType="com.hanahearing.van.dto.model.PaymentItemData">
+		SELECT sph.sales_purchase_history_id,
+		       sph.details              AS pay_type,
+		       sph.content              AS pay_method,
+		       sph.total_amount         AS pay_amount,
+		       sph.occurred_at          AS pay_date,
+		       sph.modified_occurred_at AS modified_pay_date,
+		       sph.cancelled_at         AS cancellation_date,
+		       sph.payment_type,
+		       sph.is_deleted           AS pay_status,
+		       sph.installment_month    AS pay_installment_month,
+		       sph.approval_no          AS pay_approval_no,
+		       sph.unique_no            AS pay_unique_no,
+		       sph.no_tax_amount        AS paid_amount_no_tax,
+		       sph.tax_amount           AS paid_amount_tax
+		FROM sales_purchase_history sph
+					 LEFT JOIN sale s
+										 ON sph.ref_table_pk = s.sale_id and sph.ref_table_name = 'sale'
+		WHERE sph.ref_table_name = 'sale'
+			AND s.sale_id = #{saleId}
+			AND sph.type = 2
+		order by occurred_at
+	</select>
+
+	<!--	&#45;&#45; 		sale_code, Trigger(trg_generate_sale_code)로 생성-->
+	<!--	&#45;&#45; 		#{saleCode}, Trigger(trg_generate_sale_code)로 생성-->
+	<insert id="insertSaleDetail" useGeneratedKeys="true" keyProperty="saleId">
+		INSERT INTO sale(customer_id,
+		                 franchise_id,
+		                 sale_date,
+		                 delivery_date,
+		                 comment,
+		                 sale_status,
+		                 is_delivered,
+		                 manager_id)
+		VALUES (#{customerId},
+		        #{franchiseId},
+		        #{saleDate},
+		        #{deliveryDate},
+		        #{comment},
+		        #{saleStatus},
+		        #{isDelivered},
+		        #{managerId})
+	</insert>
+
+	<insert id="insertSaleDetailItem" useGeneratedKeys="true" keyProperty="saleDetailId">
+		INSERT INTO sale_detail(sale_id,
+		                        inventory_id,
+		                        product_id,
+		                        side,
+		                        color,
+		                        warranty_period,
+		                        pay_amount,
+		                        tax_type)
+		VALUES (#{saleId},
+		        #{inventoryId},
+		        #{productId},
+		        #{side},
+		        #{color},
+		        #{warrantyPeriod},
+		        #{payAmount},
+		        #{taxType})
+	</insert>
+
+	<update id="updateSaleDetailSaleStatus">
+		UPDATE sale
+		SET sale_status = #{newStatus}
+		WHERE sale_id = #{saleId}
+	</update>
+
+	<update id="updateSaleDetail">
+		UPDATE sale
+		SET sale_date     = #{saleDate},
+		    delivery_date = #{deliveryDate},
+		    comment       = #{comment}
+		WHERE sale_id = #{saleId}
+	</update>
+
+	<update id="updateSaleDetailItem">
+		UPDATE sale_detail
+		SET side            = #{side},
+		    warranty_period = #{warrantyPeriod},
+		    color           = #{color},
+		    pay_amount      = #{payAmount}
+		WHERE sale_detail_id = #{saleDetailId}
+	</update>
+
+	<resultMap id="getSaleForCustomerMiddleCardMap"
+		type="com.hanahearing.sale.dto.model.SaleCardData">
+		<id property="saleId" column="sale_id"/>
+		<association property="basicData" resultMap="getSaleForCustomerMiddleCardBasicDataMap"/>
+		<collection property="itemDataList" resultMap="getSaleForCustomerMiddleCardItemDataListMap"/>
+	</resultMap>
+	<resultMap id="getSaleForCustomerMiddleCardBasicDataMap"
+		type="com.hanahearing.sale.dto.model.SaleDetailData">
+		<id property="saleId" column="sale_id"/>
+		<result property="saleCode" column="sale_code"/>
+		<result property="saleStatus" column="sale_status"/>
+		<result property="customerId" column="customer_id"/>
+		<result property="customerName" column="customer_name"/>
+		<result property="customerAlias" column="customer_alias"/>
+		<result property="customerBirth" column="customer_birth"/>
+		<result property="customerPhoneNumber" column="customer_phone_number"/>
+		<result property="franchiseId" column="franchise_id"/>
+		<result property="franchiseName" column="franchise_name"/>
+		<result property="saleDate" column="sale_date"/>
+		<result property="managerId" column="manager_id"/>
+		<result property="managerName" column="manager_name"/>
+		<result property="deliveryDate" column="delivery_date"/>
+		<result property="isDelivered" column="is_delivered"/>
+		<result property="deliveredDate" column="delivered_date"/>
+		<result property="signatureOriginal" column="signature_original"/>
+		<result property="signatureUploaded" column="signature_uploaded"/>
+		<result property="isApplied" column="is_applied"/>
+		<result property="appliedDate" column="applied_date"/>
+		<result property="signatureApplyOriginal" column="signature_apply_original"/>
+		<result property="signatureApplyUploaded" column="signature_apply_uploaded"/>
+		<result property="comment" column="comment"/>
+		<result property="createdDate" column="created_date"/>
+	</resultMap>
+	<resultMap id="getSaleForCustomerMiddleCardItemDataListMap"
+		type="com.hanahearing.sale.dto.model.SaleDetailItemData">
+		<id property="saleDetailId" column="sale_detail_id"/>
+		<result property="productCode" column="product_code"/>
+		<result property="manufacturer" column="manufacturer"/>
+		<result property="productId" column="product_id"/>
+		<result property="productCategory" column="product_category"/>
+		<result property="productName" column="product_name"/>
+		<result property="inventoryId" column="inventory_id"/>
+		<result property="serialNumber" column="serial_number"/>
+		<result property="inventoryStatusSale" column="inventory_status_sale"/>
+		<result property="inventoryStatusIncoming" column="inventory_status_incoming"/>
+		<result property="inventoryType" column="inventory_type"/>
+		<result property="side" column="side"/>
+		<result property="payAmount" column="pay_amount"/>
+		<result property="warrantyPeriod" column="warranty_period"/>
+		<result property="color" column="color"/>
+		<result property="taxType" column="tax_type"/>
+		<result property="returnDday" column="return_dday"/>
+	</resultMap>
+	<select id="getSaleForCustomerMiddleCard" resultMap="getSaleForCustomerMiddleCardMap">
+		SELECT s.sale_id,
+		s.sale_code,
+		s.sale_status,
+		s.customer_id,
+		c.name as customer_name,
+		c.alias AS customer_alias,
+		c.birth as customer_birth,
+		cp.number as customer_phone_number,
+		s.franchise_id,
+		f.center_name as franchise_name,
+		s.sale_date,
+		s.manager_id,
+		u.name as manager_name,
+		s.delivery_date,
+		s.is_delivered,
+		s.delivered_date,
+		s.signature_original,
+		s.signature_uploaded,
+		s.is_applied,
+		s.applied_date,
+		s.signature_apply_original,
+		s.signature_apply_uploaded,
+		s.comment,
+		s.created_date,
+		--
+		sd.sale_detail_id,
+		sd.product_id,
+		p.product_code,
+		m.manufacturer_name AS manufacturer,
+		pc.category_name AS product_category,
+		p.product_name,
+		p.tax_type,
+		i.inventory_id,
+		i.serial_number,
+		CAST(i.inventory_status_sale AS VARCHAR) as inventory_status_sale,
+		i.inventory_status_incoming,
+		i.inventory_type,
+		sd.side,
+		sd.pay_amount,
+		sd.warranty_period,
+		i.color,
+		CASE
+			WHEN op.payment_at IS NULL OR p.returnable_months IS NULL THEN NULL
+			ELSE (op.payment_at::date + (p.returnable_months * INTERVAL '1 month'))::date - CURRENT_DATE
+		END AS return_dday
+		FROM sale s
+		LEFT JOIN "user" u ON u.user_id = s.manager_id
+		LEFT JOIN customer c
+		ON s.customer_id = c.customer_id
+		LEFT JOIN customer_phone_number cp
+		ON c.customer_id = cp.customer_id AND cp.default_flag = true
+		LEFT JOIN sale_detail sd ON s.sale_id = sd.sale_id
+		LEFT JOIN product p ON p.product_id = sd.product_id
+		LEFT JOIN inventory i ON i.inventory_id = sd.inventory_id
+		LEFT JOIN orders_item oi ON oi.orders_item_id = i.orders_item_id
+		LEFT JOIN orders_payment op ON op.orders_id = oi.orders_id AND op.is_deleted = false
+		LEFT JOIN manufacturer m ON m.manufacturer_id = p.manufacturer_id
+		LEFT JOIN product_category pc ON p.category_id = pc.product_category_id
+		LEFT JOIN franchise f ON f.franchise_id = s.franchise_id
+		<where>
+			<if test="customerId != null and customerId != 0">
+				AND s.customer_id = #{customerId}
+			</if>
+			<if test="franchiseId != null and franchiseId != -1">
+				AND s.franchise_id = #{franchiseId}
+			</if>
+			<if test="userId != null and userId != 0">
+				AND s.manager_id = #{userId}
+			</if>
+			<if test='date != null and date != ""'>
+				AND s.sale_date::date = #{date}::date
+			</if>
+			<if test='keyword != null and keyword != ""'>
+				AND (u.name ILIKE CONCAT('%', #{keyword}, '%')
+				OR s.comment ILIKE CONCAT('%', #{keyword}, '%')
+				OR (
+				REPLACE(p.product_name, ' ', '') ILIKE CONCAT('%', REPLACE(#{keyword}, ' ', ''), '%')
+				OR EXISTS (
+				SELECT 1 FROM unnest(string_to_array(p.alias, CHR(28))) AS kw
+				WHERE REPLACE(kw, ' ', '') ILIKE CONCAT('%', REPLACE(#{keyword}, ' ', ''), '%')
+				)
+				OR REPLACE(p.product_name_kor, ' ', '') ILIKE CONCAT('%', REPLACE(#{keyword}, ' ', ''), '%')
+				))
+			</if>
+		</where>
+	</select>
+
+	<update id="updateSaleDeliverSignature">
+		INSERT INTO sale_file (sale_id,
+		                       file_type,
+		                       file_url,
+		                       file_key,
+		                       file_orgname,
+		                       created_at)
+		VALUES (#{saleId},
+		        'DELIVERY_SIGNATURE',
+		        #{url},
+		        #{key},
+		        #{orgName},
+		        CURRENT_DATE) ON CONFLICT (sale_id, file_type) DO
+		UPDATE SET
+			file_url = EXCLUDED.file_url,
+			file_key = EXCLUDED.file_key,
+			file_orgname = EXCLUDED.file_orgname,
+			created_at = EXCLUDED.created_at;
+	</update>
+
+	<update id="updateSaleDeliver">
+		UPDATE sale
+		SET is_delivered = #{deliverFlag}
+		WHERE sale_id = #{saleId}
+	</update>
+
+	<select id="getSaleDeliverBySaleId">
+		SELECT *
+		FROM sale_file
+		WHERE sale_id = #{saleId}
+	</select>
+
+	<delete id="deleteSaleDeliver">
+		DELETE
+		FROM sale_file
+		WHERE sale_id = #{saleId}
+			AND file_type = 'DELIVERY_SIGNATURE'
+	</delete>
+
+	<select id="getSaleDetailItemData">
+		SELECT *
+		FROM sale_detail
+		WHERE sale_detail_id = #{saleDetailId}
+	</select>
+
+	<select id="getFranchiseIdBySaleId">
+		select franchise_id
+		from sale
+		where sale_id = #{saleId}
+
+	</select>
+
+	<!-- 선결제상품 목록 조회 -->
+	<select id="getPresaleList" resultType="com.hanahearing.sale.dto.model.PresaleItemData">
+		SELECT s.sale_id, s.sale_code, s.sale_date, s.sale_status,
+		c.customer_id, c.name AS customer_name, c.alias AS customer_alias, cp.number AS customer_phone,
+		sd.sale_detail_id, sd.product_id, p.product_name, m.manufacturer_name,
+		sd.side, sd.pay_amount AS sale_price,
+		COALESCE(pay_sum.paid_amount, 0) AS paid_amount,
+		(sd.pay_amount - COALESCE(pay_sum.paid_amount, 0)) AS unpaid_amount,
+		p.product_code,
+		phad.hearing_aid_type_kor,
+		phad.hearing_aid_type,
+		p.hq_price,
+		p.franchise_price,
+		p.new_franchise_price,
+		p.special_price1,
+		p.special_price2,
+		p.ph_price,
+		p.promotion_price,
+		p.is_promotion AS is_promotion,
+		p.promotion_start_date AS promotionStartDate,
+		p.promotion_end_date AS promotionEndDate,
+		p.is_manufacturer_promotion AS is_manufacturer_promotion,
+		p.manufacturer_promotion_price,
+		p.manufacturer_promotion_start_date AS manufacturerPromotionStartDate,
+		p.manufacturer_promotion_end_date AS manufacturerPromotionEndDate,
+		p.hq_price AS product_price,
+		pc.category_name AS product_category_name,
+		pc.product_category_id AS product_category_id,
+		m.manufacturer_id,
+		CASE WHEN pc.product_category_id IN (1, 5) THEN true ELSE false END AS is_order_document_needed,
+		p.platform_id,
+		plt.platform_name
+		FROM sale s
+		INNER JOIN sale_detail sd ON s.sale_id = sd.sale_id
+		LEFT JOIN customer c ON s.customer_id = c.customer_id
+		LEFT JOIN customer_phone_number cp ON c.customer_id = cp.customer_id AND cp.default_flag = true
+		LEFT JOIN product p ON sd.product_id = p.product_id
+		LEFT JOIN platform plt ON plt.platform_id = p.platform_id
+		LEFT JOIN manufacturer m ON p.manufacturer_id = m.manufacturer_id
+		LEFT JOIN product_category pc ON p.category_id = pc.product_category_id
+		LEFT JOIN product_hearing_aid_detail phad ON phad.product_id = p.product_id
+		LEFT JOIN orders_item oi ON sd.sale_detail_id = oi.sale_detail_id
+		LEFT JOIN (
+		SELECT sph.ref_table_pk AS sale_id, SUM(sph.total_amount) AS paid_amount
+		FROM sales_purchase_history sph
+		WHERE sph.type = 2
+		AND sph.ref_table_name = 'sale'
+		AND sph.is_deleted IS FALSE
+		GROUP BY sph.ref_table_pk
+		) pay_sum ON s.sale_id = pay_sum.sale_id
+		WHERE s.franchise_id = #{franchiseId}
+		AND (s.sale_status IS NULL OR s.sale_status != 'CANCELED')
+		AND p.product_id not in (99999999, 99999998)
+		AND sd.inventory_id IS NULL
+		AND oi.orders_item_id IS NULL
+		AND COALESCE(p.order_required, TRUE) = TRUE
+		<if test='customerName != null and customerName != ""'>
+			AND c.name LIKE CONCAT('%', #{customerName}, '%')
+		</if>
+		<if test='productName != null and productName != ""'>
+			AND (
+			REPLACE(p.product_name, ' ', '') ILIKE CONCAT('%', REPLACE(#{productName}, ' ', ''), '%')
+			OR EXISTS (
+			SELECT 1 FROM unnest(string_to_array(p.alias, CHR(28))) AS kw
+			WHERE REPLACE(kw, ' ', '') ILIKE CONCAT('%', REPLACE(#{productName}, ' ', ''), '%')
+			)
+			OR REPLACE(p.product_name_kor, ' ', '') ILIKE CONCAT('%', REPLACE(#{productName}, ' ', ''),
+			'%')
+			)
+		</if>
+		<if test="excludeSaleDetailIds != null and excludeSaleDetailIds.size() > 0">
+			AND sd.sale_detail_id NOT IN
+			<foreach item="id" collection="excludeSaleDetailIds" open="(" separator="," close=")">
+				#{id}
+			</foreach>
+		</if>
+		ORDER BY s.sale_date DESC
+		LIMIT #{limit} OFFSET #{offset}
+	</select>
+
+	<!-- 선결제상품 개수 조회 -->
+	<select id="getPresaleCount" resultType="Integer">
+		SELECT COUNT(*)
+		FROM sale s
+		INNER JOIN sale_detail sd ON s.sale_id = sd.sale_id
+		LEFT JOIN customer c ON s.customer_id = c.customer_id
+		LEFT JOIN product p ON sd.product_id = p.product_id
+		LEFT JOIN orders_item oi ON sd.sale_detail_id = oi.sale_detail_id
+		WHERE s.franchise_id = #{franchiseId}
+		AND (s.sale_status IS NULL OR s.sale_status != 'CANCELED')
+		AND p.product_id not in (99999999, 99999998)
+		AND sd.inventory_id IS NULL
+		AND oi.orders_item_id IS NULL
+		AND COALESCE(p.order_required, TRUE) = TRUE
+		<if test='customerName != null and customerName != ""'>
+			AND c.name LIKE CONCAT('%', #{customerName}, '%')
+		</if>
+		<if test='productName != null and productName != ""'>
+			AND (
+			REPLACE(p.product_name, ' ', '') ILIKE CONCAT('%', REPLACE(#{productName}, ' ', ''), '%')
+			OR EXISTS (
+			SELECT 1 FROM unnest(string_to_array(p.alias, CHR(28))) AS kw
+			WHERE REPLACE(kw, ' ', '') ILIKE CONCAT('%', REPLACE(#{productName}, ' ', ''), '%')
+			)
+			OR REPLACE(p.product_name_kor, ' ', '') ILIKE CONCAT('%', REPLACE(#{productName}, ' ', ''),
+			'%')
+			)
+		</if>
+		<if test="excludeSaleDetailIds != null and excludeSaleDetailIds.size() > 0">
+			AND sd.sale_detail_id NOT IN
+			<foreach item="id" collection="excludeSaleDetailIds" open="(" separator="," close=")">
+				#{id}
+			</foreach>
+		</if>
+	</select>
+
+	<!-- 판매 상태 업데이트 -->
+	<update id="updateSaleStatus">
+		UPDATE sale
+		SET sale_status = #{saleStatus}
+		WHERE sale_id = #{saleId}
+	</update>
+
+	<!-- 판매 조회 -->
+	<select id="findSaleById" resultType="com.hanahearing.domain.Sale">
+		SELECT *
+		FROM sale
+		WHERE sale_id = #{saleId}
+	</select>
+
+	<!-- 선결제 품목 ID로 판매 ID 조회 -->
+	<select id="getSaleIdBySaleDetailId" resultType="Long">
+		SELECT sale_id
+		FROM sale_detail
+		WHERE sale_detail_id = #{saleDetailId}
+	</select>
+
+	<!-- sale_detail의 inventory_id 업데이트 (주문 결제 시 호출) -->
+	<update id="updateSaleDetailInventoryId">
+		UPDATE sale_detail
+		SET inventory_id = #{inventoryId}
+		WHERE sale_detail_id = #{saleDetailId}
+	</update>
+
+	<!-- 판매 취소 시 sale_detail의 inventory_id를 NULL로 설정 -->
+	<update id="clearSaleDetailInventoryIdBySaleId">
+		UPDATE sale_detail
+		SET inventory_id = NULL
+		WHERE sale_id = #{saleId}
+			AND inventory_id IS NOT NULL
+	</update>
+
+	<!-- inventory_id로 sale_detail_id 조회 (제조사 취소 시 선결제 재연결용) -->
+	<select id="findSaleDetailIdByInventoryId" resultType="Long">
+		SELECT sale_detail_id
+		FROM sale_detail
+		WHERE inventory_id = #{inventoryId}
+	</select>
+
+	<!-- sale_detail의 inventory_id를 NULL로 초기화 (제조사 취소 시 선결제 재연결용) -->
+	<update id="clearSaleDetailInventoryId">
+		UPDATE sale_detail
+		SET inventory_id = NULL
+		WHERE sale_detail_id = #{saleDetailId}
+	</update>
+
+	<select id="requestMobilePaymentCheck">
+		SELECT EXISTS (SELECT 1
+		FROM sales_purchase_history
+		WHERE approval_no = #{approvalNumber}
+		<if test="uniqueTransactionId != null">
+			AND unique_no = #{uniqueTransactionId}
+		</if>
+		)
+	</select>
+
+	<update id="updateSaleDetailSide">
+		UPDATE sale_detail
+		SET side = #{side}
+		WHERE sale_detail_id = #{saleDetailId}
+	</update>
+
+	<delete id="deleteSaleDetailItem">
+		DELETE
+		FROM sale_detail
+		WHERE sale_id = #{saleId}
+	</delete>
+
+	<delete id="deleteSaleDetailItemBySaleDetailId">
+		DELETE
+		FROM sale_detail
+		WHERE sale_detail_id = #{saleDetailId}
+	</delete>
+
+	<update id="updateOrdersItemSaleDetailId">
+		UPDATE orders_item
+		SET sale_detail_id = #{paramSaleDetailId}
+		WHERE sale_detail_id = #{targetDetailId}
+	</update>
+
+	<update id="updateSalePaymentPayDate">
+		UPDATE sales_purchase_history
+		SET modified_occurred_at = #{modifiedPayDate}
+		WHERE sales_purchase_history_id = #{salesPurchaseHistoryId}
+	</update>
+
+	<!-- 결제일시 수정 후 보증 재예약 대상인지 볼 때 판매 ID를 찾는다. 판매 결제(ref_table_name = sale)만 -->
+	<select id="getSaleIdBySalesPurchaseHistoryId" resultType="java.lang.Long">
+		SELECT sph.ref_table_pk
+		FROM sales_purchase_history sph
+		WHERE sph.sales_purchase_history_id = #{salesPurchaseHistoryId}
+			AND sph.ref_table_name = 'sale'
+	</select>
+
+	<update id="markSaleContractPdfPrinted">
+		UPDATE sale
+		SET contract_pdf_printed_at = COALESCE(contract_pdf_printed_at, NOW())
+		WHERE sale_id = #{saleId}
+	</update>
+
+	<update id="markSaleDeliverPdfPrinted">
+		UPDATE sale
+		SET deliver_pdf_printed_at = COALESCE(deliver_pdf_printed_at, NOW())
+		WHERE sale_id = #{saleId}
+	</update>
+</mapper>

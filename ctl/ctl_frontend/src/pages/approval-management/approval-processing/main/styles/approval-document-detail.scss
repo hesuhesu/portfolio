@@ -1,0 +1,77 @@
+/**
+ * 승인 문서 상세 — 등급 카드
+ * @description card_title 아이콘(::before) 유지 + risk_level_card 배경·글자색 적용
+ * @see common-role-management/risk-level-setting — risk_level_card 색상
+ * @see styles/common/_class_control.scss — .card .card_title 아이콘
+ */
+
+.approval-degree-card {
+  &.green {
+    background-color: #ecfaf7;
+
+    .card_title {
+      // color: #3fc5ac;
+      &::before {
+        background: url('/assets/icons/card_lightgreen.svg') no-repeat center;
+      }
+    }
+
+    .card_count b {
+      color: #3fc5ac;
+    }
+  }
+
+  &.blue {
+    background-color: #effcff;
+
+    .card_title {
+      // color: #00b1da;
+      &::before {
+        background: url('/assets/icons/card_lightblue.svg') no-repeat center;
+      }
+    }
+
+    .card_count b {
+      color: #00b1da;
+    }
+  }
+
+  &.orange {
+    background-color: #fff2ed;
+
+    .card_title {
+      // color: #ff8c60;
+
+      &::before {
+        background: url('/assets/icons/card_orange.svg') no-repeat center;
+      }
+    }
+
+    .card_count b {
+      color: #ff8c60;
+    }
+  }
+
+  &.red {
+    background-color: #ffebeb;
+
+    // .card_title {
+    //   color: #fe4040;
+    // }
+
+    .card_count b {
+      color: #fe4040;
+    }
+  }
+}
+
+// 이탈 Rule ID 뱃지 — 옆 조건 텍스트에 밀려 줄바꿈되지 않도록 74px 고정
+.approval-out-of-range-rule-id {
+  width: 74px !important;
+  min-width: 74px;
+  max-width: 74px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  text-align: center;
+  white-space: nowrap;
+}

@@ -1,0 +1,501 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.product.mapper.ProductTreeMapper">
+
+	<select id="findManufacturerSelectOption"
+		resultType="com.hanahearing.product.dto.response.ManufacturerResponse">
+		SELECT manufacturer_id, manufacturer_name, is_deleted AS delete_flag
+		FROM manufacturer
+		WHERE is_deleted IS FALSE
+		ORDER BY manufacturer_name
+	</select>
+	<select id="findProductCategorySelectOption"
+		resultType="com.hanahearing.product.dto.response.ProductCategoryResponse">
+		SELECT DISTINCT pc.product_category_id, pc.category_name as product_category_name, pc.is_deleted
+		AS delete_flag
+		FROM product_category pc
+		<if test="manufacturerId != '' and manufacturerId != null and manufacturerId != &quot;0&quot;">
+			JOIN product p ON p.category_id = pc.product_category_id
+			WHERE p.manufacturer_id = #{manufacturerId}::int
+		</if>
+		order by pc.product_category_id
+	</select>
+	<select id="findPlatformSelectOption"
+		resultType="com.hanahearing.product.dto.response.PlatformResponse">
+		SELECT DISTINCT p.platform_id, p.platform_name, p.can_subsidy, p.is_deleted AS delete_flag
+		FROM platform p
+		<if test="categoryId != '' and categoryId != null and categoryId != &quot;0&quot;">
+			JOIN product pr ON pr.platform_id = p.platform_id
+		</if>
+		<where>
+			<if test="categoryId != '' and categoryId != null and categoryId != &quot;0&quot;">
+				AND pr.category_id = #{categoryId}::int
+			</if>
+			<if
+				test="manufacturerId != '' and manufacturerId != null and manufacturerId != &quot;0&quot;">
+				AND p.manufacturer_id = #{manufacturerId}::int
+			</if>
+		</where>
+		ORDER BY p.platform_name
+	</select>
+	<select id="findOutputSelectOption"
+		resultType="com.hanahearing.product.dto.response.OutputResponse">
+		SELECT DISTINCT h.hearing_aid_output_id, h.output_value as hearing_aid_output, h.is_deleted AS
+		delete_flag
+		FROM hearing_aid_output h
+		<if test="categoryId != '' and categoryId != null and categoryId != &quot;0&quot;">
+			JOIN product_hearing_aid_detail phad ON h.hearing_aid_output_id =
+			ANY(string_to_array(phad.hearing_aid_output,
+			'|')::int[])
+			JOIN product pr ON pr.product_id = phad.product_id
+		</if>
+		<where>
+			<if test="categoryId != '' and categoryId != null and categoryId != &quot;0&quot;">
+				AND pr.category_id = #{categoryId}::int
+			</if>
+			<if
+				test="manufacturerId != '' and manufacturerId != null and manufacturerId != &quot;0&quot;">
+				AND h.manufacturer_id = #{manufacturerId}::int
+			</if>
+		</where>
+		ORDER BY h.output_value
+	</select>
+	<select id="findTypeSelectOption"
+		resultType="com.hanahearing.product.dto.response.TypeResponse">
+		SELECT DISTINCT t.hearing_aid_type_id, t.type_value as hearing_aid_type, t.is_deleted AS
+		delete_flag
+		FROM hearing_aid_type t
+		<if test="categoryId != '' and categoryId != null and categoryId != &quot;0&quot;">
+			JOIN product_hearing_aid_detail phad ON nullif(phad.hearing_aid_type,'')::bigint =
+			t.hearing_aid_type_id
+			JOIN product pr ON pr.product_id = phad.product_id
+		</if>
+		<where>
+			<if test="categoryId != '' and categoryId != null and categoryId != &quot;0&quot;">
+				AND pr.category_id = #{categoryId}::int
+			</if>
+			<if
+				test="manufacturerId != '' and manufacturerId != null and manufacturerId != &quot;0&quot;">
+				AND t.manufacturer_id = #{manufacturerId}::int
+			</if>
+		</where>
+		ORDER BY t.type_value
+	</select>
+
+	<select id="findBatterySelectOption"
+		resultType="com.hanahearing.product.dto.response.BatteryResponse">
+		SELECT DISTINCT b.hearing_aid_battery_id, b.battery_value as hearing_aid_battery, b.is_deleted
+		AS delete_flag
+		FROM hearing_aid_battery b
+		<if test="categoryId != '' and categoryId != null and categoryId != &quot;0&quot;">
+			JOIN product_hearing_aid_detail phad ON nullif(phad.battery,'')::bigint =
+			b.hearing_aid_battery_id
+			JOIN product pr ON pr.product_id = phad.product_id
+		</if>
+		<where>
+			<if test="categoryId != '' and categoryId != null and categoryId != &quot;0&quot;">
+				AND pr.category_id = #{categoryId}::int
+			</if>
+			<if
+				test="manufacturerId != '' and manufacturerId != null and manufacturerId != &quot;0&quot;">
+				AND b.manufacturer_id = #{manufacturerId}::int
+			</if>
+		</where>
+		ORDER BY b.battery_value
+	</select>
+
+	<!-- 상품 카테고리 조회 -->
+	<select id="findProductCategoryById"
+		resultType="com.hanahearing.product.dto.response.ProductCategoryDetailResponse">
+		SELECT product_category_id AS product_category_id,
+					 category_name       AS product_category_name,
+					 product_category_id AS category_id,
+					 category_name       AS category_name,
+					 category_code,
+					 created_at,
+					 updated_at
+		FROM product_category
+		WHERE product_category_id = #{productCategoryId}
+	</select>
+
+	<!-- 제조사 단건 조회 -->
+	<resultMap id="findManufacturerByIdMap"
+		type="com.hanahearing.product.dto.response.ManufacturerDetailResponse">
+		<result property="manufacturerId" column="manufacturer_id"/>
+		<result property="manufacturerName" column="manufacturer_name"/>
+		<result property="categoryName" column="category_name"/>
+		<result property="categoryCode" column="category_code"/>
+		<result property="createdAt" column="created_at"/>
+		<result property="updatedAt" column="updated_at"/>
+		<association property="logoFile" resultMap="findManufacturerByIdLogoFileMap"/>
+	</resultMap>
+	<resultMap id="findManufacturerByIdLogoFileMap"
+		type="com.hanahearing.product.dto.ProductTreeManufacturerLogoFileData">
+		<result property="manufacturerId" column="manufacturer_id"/>
+		<result property="fileKey" column="file_key"/>
+		<result property="fileUrl" column="file_url"/>
+		<result property="fileOrgName" column="file_orgname"/>
+	</resultMap>
+	<select id="findManufacturerById" resultMap="findManufacturerByIdMap">
+		SELECT
+		<!-- 원래 정보 -->
+		m.manufacturer_id as manufacturer_id,
+		m.manufacturer_name as manufacturer_name,
+		<!-- 분류 정보 -->
+		m.manufacturer_name AS category_name,
+		m.category_code as category_code,
+		m.created_at as created_at,
+		m.updated_at as updated_at,
+		<!-- 파일 정보 -->
+		ml.file_key as file_key,
+		ml.file_url as file_url,
+		ml.file_orgname as file_orgname
+		FROM manufacturer m
+		LEFT JOIN manufacturer_file ml ON ml.manufacturer_id = m.manufacturer_id
+		WHERE m.manufacturer_id = #{manufacturerId}
+	</select>
+
+	<!-- 플랫폼 단건 조회 -->
+	<select id="findPlatformById"
+		resultType="com.hanahearing.product.dto.response.PlatformDetailResponse">
+		SELECT m.manufacturer_id   as manufacturer_id,
+					 m.manufacturer_name as manufacturer_name,
+					 p.platform_id       AS platform_id,
+					 p.platform_name     AS platform_name,
+					 p.platform_id       as category_id,
+					 p.platform_name     as category_name,
+					 p.category_code     as category_code,
+					 m.manufacturer_id   as parent_category_id,
+					 m.manufacturer_name as parent_category_name,
+					 p.created_at        as created_at,
+					 p.updated_at        as updated_at,
+					 p.can_subsidy       as can_subsidy
+		FROM platform p
+					 LEFT JOIN manufacturer m ON m.manufacturer_id = p.manufacturer_id
+		WHERE platform_id = #{platformId}
+	</select>
+
+	<!-- 출력 단건 조회 -->
+	<select id="findOutputById"
+		resultType="com.hanahearing.product.dto.response.OutputDetailResponse">
+		SELECT m.manufacturer_id       as manufacturer_id,
+					 m.manufacturer_name     as manufacturer_name,
+					 o.hearing_aid_output_id as hearing_aid_output_id,
+					 o.output_value          as hearing_aid_output,
+					 o.category_code         as category_code,
+					 o.hearing_aid_output_id as category_id,
+					 o.output_value          as category_name,
+					 o.category_code         as category_code,
+					 m.manufacturer_id       as parent_category_id,
+					 m.manufacturer_name     as parent_category_name,
+					 o.created_at            as created_at,
+					 o.updated_at            as updated_at
+		FROM hearing_aid_output o
+					 LEFT JOIN manufacturer m ON m.manufacturer_id = o.manufacturer_id
+		WHERE hearing_aid_output_id = #{hearingAidOutputId}
+	</select>
+
+	<!-- 타입 단건 조회 -->
+	<select id="findTypeById" resultType="com.hanahearing.product.dto.response.TypeDetailResponse">
+		SELECT m.manufacturer_id     as manufacturer_id,
+					 m.manufacturer_name   as manufacturer_name,
+					 t.hearing_aid_type_id as hearing_aid_type_id,
+					 t.type_value          as hearing_aid_type,
+					 t.category_code       as category_code,
+					 t.hearing_aid_type_id as category_id,
+					 t.type_value          as category_name,
+					 m.manufacturer_id     as parent_category_id,
+					 m.manufacturer_name   as parent_category_name,
+					 t.created_at          as created_at,
+					 t.updated_at          as updated_at
+		FROM hearing_aid_type t
+					 LEFT JOIN manufacturer m ON m.manufacturer_id = t.manufacturer_id
+		WHERE hearing_aid_type_id = #{hearingAidTypeId}
+	</select>
+
+	<!-- 배터리 단건 조회 -->
+	<select id="findBatteryById"
+		resultType="com.hanahearing.product.dto.response.BatteryDetailResponse">
+		SELECT m.manufacturer_id        as manufacturer_id,
+					 m.manufacturer_name      as manufacturer_name,
+					 b.hearing_aid_battery_id as hearing_aid_battery_id,
+					 b.battery_value          as hearing_aid_battery,
+					 b.category_code          as category_code,
+					 b.hearing_aid_battery_id as category_id,
+					 b.battery_value          as category_name,
+					 b.category_code          as category_code,
+					 m.manufacturer_id        as parent_category_id,
+					 m.manufacturer_name      as parent_category_name,
+					 b.created_at             as created_at,
+					 b.updated_at             as updated_at
+		FROM hearing_aid_battery b
+					 LEFT JOIN manufacturer m ON m.manufacturer_id = b.manufacturer_id
+		WHERE hearing_aid_battery_id = #{hearingAidBatteryId}
+	</select>
+
+	<!-- 상품 종류 등록 -->
+	<insert id="insertProductCategory" useGeneratedKeys="true" keyProperty="productCategoryId">
+		INSERT INTO product_category (category_name, category_code, created_at)
+		VALUES (#{categoryName}, #{categoryCode}, NOW())
+		RETURNING product_category_id
+	</insert>
+
+	<!-- 제조사 등록 -->
+	<insert id="insertManufacturer" useGeneratedKeys="true" keyProperty="manufacturerId">
+		INSERT INTO manufacturer (manufacturer_name, category_code, created_at)
+		VALUES (#{manufacturerName}, #{categoryCode}, NOW())
+		RETURNING manufacturer_id
+	</insert>
+
+	<insert id="insertManufacturerLogo">
+		INSERT INTO manufacturer_file(manufacturer_id, file_url, file_orgname, file_key)
+		VALUES (#{manufacturerId}, #{fileUrl}, #{fileOrgName}, #{fileKey})
+	</insert>
+
+	<delete id="deleteManufacturerLogo">
+		DELETE
+		FROM manufacturer_file
+		WHERE manufacturer_id = #{manufacturerId}
+	</delete>
+
+	<select id="findManufacturerIdByName" resultType="int">
+		SELECT manufacturer_id
+		FROM manufacturer
+		WHERE manufacturer_name = #{manufacturerName}
+			AND is_deleted = false
+		LIMIT 1
+	</select>
+
+	<!-- 플랫폼 등록 -->
+	<insert id="insertPlatform" useGeneratedKeys="true" keyProperty="platformId">
+		INSERT INTO platform (manufacturer_id, platform_name, category_code, created_at, can_subsidy)
+		VALUES (#{manufacturerId}, #{platformName}, #{categoryCode}, NOW(), #{canSubsidy})
+		RETURNING platform_id
+	</insert>
+
+	<!-- 출력 등록 -->
+	<insert id="insertHearingAidOutput" useGeneratedKeys="true" keyProperty="hearingAidOutputId">
+		INSERT INTO hearing_aid_output (manufacturer_id, output_value, category_code, created_at)
+		VALUES (#{manufacturerId}, #{outputValue}, #{categoryCode}, NOW())
+		RETURNING hearing_aid_output_id
+	</insert>
+
+	<!-- 타입 등록 -->
+	<insert id="insertHearingAidType" useGeneratedKeys="true" keyProperty="hearingAidTypeId">
+		INSERT INTO hearing_aid_type (manufacturer_id, type_value, category_code, created_at)
+		VALUES (#{manufacturerId}, #{typeValue}, #{categoryCode}, NOW())
+		RETURNING hearing_aid_type_id
+	</insert>
+
+	<!-- 배터리 등록 -->
+	<insert id="insertHearingAidBattery" useGeneratedKeys="true" keyProperty="hearingAidBatteryId">
+		INSERT INTO hearing_aid_battery (manufacturer_id, battery_value, category_code, created_at)
+		VALUES (#{manufacturerId}, #{batteryValue}, #{categoryCode}, NOW())
+		RETURNING hearing_aid_battery_id
+	</insert>
+
+	<!-- 상품 종류 수정 -->
+	<update id="updateProductCategory">
+		UPDATE product_category
+		SET category_name = #{category.categoryName},
+				category_code = #{category.categoryCode},
+				updated_at    = NOW()
+		WHERE product_category_id = #{productCategoryId}
+	</update>
+
+	<!-- 제조사 수정 -->
+	<update id="updateManufacturer">
+		UPDATE manufacturer
+		SET manufacturer_name = #{manufacturer.manufacturerName},
+				category_code     = #{manufacturer.categoryCode},
+				updated_at        = NOW()
+		WHERE manufacturer_id = #{manufacturerId}
+	</update>
+
+	<!-- 플랫폼 수정 -->
+	<update id="updatePlatform">
+		UPDATE platform
+		SET manufacturer_id = #{platform.manufacturerId},
+				platform_name   = #{platform.platformName},
+				category_code   = #{platform.categoryCode},
+				can_subsidy     = #{platform.canSubsidy},
+				updated_at      = NOW()
+		WHERE platform_id = #{platformId}
+	</update>
+
+	<!-- 출력 수정 -->
+	<update id="updateHearingAidOutput">
+		UPDATE hearing_aid_output
+		SET manufacturer_id = #{output.manufacturerId},
+				output_value    = #{output.outputValue},
+				category_code   = #{output.categoryCode},
+				updated_at      = NOW()
+		WHERE hearing_aid_output_id = #{outputId}
+	</update>
+
+	<!-- 타입 수정 -->
+	<update id="updateHearingAidType">
+		UPDATE hearing_aid_type
+		SET manufacturer_id = #{type.manufacturerId},
+				type_value      = #{type.typeValue},
+				category_code   = #{type.categoryCode},
+				updated_at      = NOW()
+		WHERE hearing_aid_type_id = #{typeId}
+	</update>
+
+	<!-- 배터리 수정 -->
+	<update id="updateHearingAidBattery">
+		UPDATE hearing_aid_battery
+		SET manufacturer_id = #{battery.manufacturerId},
+				battery_value   = #{battery.batteryValue},
+				category_code   = #{battery.categoryCode},
+				updated_at      = NOW()
+		WHERE hearing_aid_battery_id = #{batteryId}
+	</update>
+
+	<!-- 상품 종류 삭제 -->
+	<update id="updateProductCategoryDeletedInfo">
+		UPDATE product_category
+		SET is_deleted = true
+		WHERE product_category_id = #{productCategoryId}
+	</update>
+
+	<!-- 제조사 삭제 -->
+	<update id="updateManufacturerDeletedInfo">
+		UPDATE manufacturer
+		SET is_deleted = true
+		WHERE manufacturer_id = #{manufacturerId}
+	</update>
+
+	<!-- 삭제되지 않은 상품만 센다. 이미 삭제된 상품은 플랫폼 soft delete를 막지 않는다. -->
+	<select id="countActiveProductByPlatformId" resultType="int">
+		SELECT COUNT(*)
+		FROM product
+		WHERE platform_id = #{platformId}
+			AND is_deleted = false
+	</select>
+
+	<!-- 플랫폼 삭제 -->
+	<update id="updatePlatformDeletedInfo">
+		UPDATE platform
+		SET is_deleted = true
+		WHERE platform_id = #{platformId}
+	</update>
+
+	<!-- 출력 삭제 -->
+	<update id="updateHearingAidOutputDeletedInfo">
+		UPDATE hearing_aid_output
+		SET is_deleted = true
+		WHERE hearing_aid_output_id = #{hearingAidOutputId}
+	</update>
+
+	<!-- 타입 삭제 -->
+	<update id="updateHearingAidTypeDeletedInfo">
+		UPDATE hearing_aid_type
+		SET is_deleted = true
+		WHERE hearing_aid_type_id = #{hearingAidTypeId}
+	</update>
+
+	<!-- 배터리 삭제 -->
+	<update id="updateHearingAidBatteryDeletedInfo">
+		UPDATE hearing_aid_battery
+		SET is_deleted = true
+		WHERE hearing_aid_battery_id = #{hearingAidBatteryId}
+	</update>
+
+	<!-- 최종 -->
+	<select id="findPlatformTreeInfo" resultType="com.hanahearing.product.tree.dto.TreeDataRow">
+		SELECT m.manufacturer_id   AS id,
+					 m.manufacturer_name AS name,
+					 m.category_code,
+					 'manufacturer'      AS type,
+					 NULL                AS upper_id,
+					 m.created_at        AS created_at,
+					 m.updated_at        AS updated_at,
+
+					 p.platform_id       AS lower_id,
+					 p.platform_name     AS lower_name,
+					 p.category_code     AS lower_category_code,
+					 'platform'          AS lower_type,
+					 m.manufacturer_id   AS lower_upper_id,
+					 m.manufacturer_id   AS lower_upper_name,
+					 p.created_at        AS lower_created_at,
+					 p.updated_at        AS lower_updated_at,
+					 p.is_deleted        AS lower_is_deleted,
+					 p.can_subsidy
+		FROM manufacturer m
+					 LEFT JOIN platform p ON m.manufacturer_id = p.manufacturer_id
+		WHERE m.is_deleted = false
+	</select>
+
+	<select id="findOutputTreeInfo" resultType="com.hanahearing.product.tree.dto.TreeDataRow">
+		SELECT m.manufacturer_id       AS id,
+					 m.manufacturer_name     AS name,
+					 m.category_code,
+					 'manufacturer'          AS type,
+					 NULL                    AS upper_id,
+					 m.created_at            AS created_at,
+					 m.updated_at            AS updated_at,
+
+					 o.hearing_aid_output_id AS lower_id,
+					 o.output_value          AS lower_name,
+					 o.category_code         AS lower_category_code,
+					 'output'                AS lower_type,
+					 m.manufacturer_id       AS lower_upper_id,
+					 m.manufacturer_name     AS lower_upper_name,
+					 o.created_at            AS lower_created_at,
+					 o.updated_at            AS lower_updated_at,
+					 o.is_deleted            AS lower_is_deleted
+		FROM manufacturer m
+					 LEFT JOIN hearing_aid_output o ON m.manufacturer_id = o.manufacturer_id
+		WHERE m.is_deleted = false
+	</select>
+
+	<select id="findTypeTreeInfo" resultType="com.hanahearing.product.tree.dto.TreeDataRow">
+		SELECT m.manufacturer_id     AS id,
+					 m.manufacturer_name   AS name,
+					 m.category_code,
+					 'manufacturer'        AS type,
+					 NULL                  AS upper_id,
+					 m.created_at          AS created_at,
+					 m.updated_at          AS updated_at,
+
+					 t.hearing_aid_type_id AS lower_id,
+					 t.type_value          AS lower_name,
+					 t.category_code       AS lower_category_code,
+					 'type'                AS lower_type,
+					 m.manufacturer_id     AS lower_upper_id,
+					 m.manufacturer_name   AS lower_upper_name,
+					 t.created_at          AS lower_created_at,
+					 t.updated_at          AS lower_updated_at,
+					 t.is_deleted          AS lower_is_deleted
+		FROM manufacturer m
+					 LEFT JOIN hearing_aid_type t ON m.manufacturer_id = t.manufacturer_id
+		WHERE m.is_deleted = false
+	</select>
+
+	<select id="findBatteryTreeInfo" resultType="com.hanahearing.product.tree.dto.TreeDataRow">
+		SELECT m.manufacturer_id        AS id,
+					 m.manufacturer_name      AS name,
+					 m.category_code,
+					 'manufacturer'           AS type,
+					 NULL                     AS upper_id,
+					 m.created_at             AS created_at,
+					 m.updated_at             AS updated_at,
+
+					 b.hearing_aid_battery_id AS lower_id,
+					 b.battery_value          AS lower_name,
+					 b.category_code          AS lower_category_code,
+					 'battery'                AS lower_type,
+					 m.manufacturer_id        AS lower_upper_id,
+					 m.manufacturer_name      AS lower_upper_name,
+					 b.created_at             AS lower_created_at,
+					 b.updated_at             AS lower_updated_at,
+					 b.is_deleted             AS lower_is_deleted
+		FROM manufacturer m
+					 LEFT JOIN hearing_aid_battery b ON m.manufacturer_id = b.manufacturer_id
+		WHERE m.is_deleted = false
+	</select>
+</mapper>

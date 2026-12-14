@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "figma-publishing": {
+      "command": "node",
+      "args": [
+        "${workspaceFolder}/figma-publishing-mcp/src/server.mjs"
+      ],
+      "env": {
+        "FIGMA_TOKEN": "${env:FIGMA_TOKEN}"
+      }
+    }
+  }
+}

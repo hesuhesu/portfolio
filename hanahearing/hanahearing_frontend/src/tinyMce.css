@@ -1,0 +1,120 @@
+.tox-dialog__title {
+  font-weight: bold !important;
+}
+
+.tox-dialog__footer button:not(.tox-button--secondary),
+.tox-dialog__footer button:not(.tox-button--secondary):focus,
+.tox-dialog__footer button:not(.tox-button--secondary):active {
+  padding: 0 10px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 60px !important;
+  height: 32px !important;
+  color: #fff !important;
+  background-color: #46527f !important;
+  border-color: #46527f !important;
+  font-family: 'NotoSansKR-Regular' !important;
+  font-weight: 400 !important;
+  font-weight: normal !important;
+  font-size: 15px !important;
+  line-height: 22px !important;
+  margin-left: 5px !important;
+  border-radius: 4px !important;
+  box-shadow: unset !important;
+}
+
+.tox-dialog__footer button:not(.tox-button--secondary):hover {
+  color: #fff !important;
+  background-color: #2e3964 !important;
+  border-color: #2e3964 !important;
+}
+
+.tox-dialog__footer button:not(.tox-button--secondary):disabled {
+  color: #fff !important;
+  background-color: #a2a8bf !important;
+  border-color: #a2a8bf !important;
+}
+
+/*===*/
+
+.tox-dialog__footer button.tox-button--secondary,
+.tox-dialog__footer button.tox-button--secondary:focus,
+.tox-dialog__footer button.tox-button--secondary:active {
+  padding: 0 10px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 60px !important;
+  height: 32px !important;
+  color: #777 !important;
+  background-color: #fff !important;
+  border: 1px solid #ddd !important;
+  font-family: 'NotoSansKR-Regular' !important;
+  font-weight: 400 !important;
+  font-size: 15px !important;
+  line-height: 22px !important;
+  margin-left: 5px !important;
+  border-radius: 4px !important;
+  box-shadow: unset !important;
+}
+
+.tox-dialog__footer button.tox-button--secondary:hover {
+  color: #777 !important;
+  background-color: #fff !important;
+  border: 1px solid #ddd !important;
+}
+
+.tox-dialog__footer button.tox-button--secondary:disabled {
+  color: #eee !important;
+  background-color: #fff !important;
+  border: 1px solid #eee !important;
+}
+
+/*===*/
+
+.tox-form input.tox-textfield,
+.tox-form input.tox-textfield:hover,
+.tox-form input.tox-textfield:focus {
+  height: 28px !important;
+  border-color: #dedede !important;
+  color: #222 !important;
+  font-family: 'NotoSansKR-Medium' !important;
+  font-weight: 500 !important;
+  font-size: 15px !important;
+  line-height: 22px !important;
+  border-radius: 0px !important;
+}
+
+.tox-form input.tox-textfield:disabled {
+  background-color: #f5f5f5 !important;
+}
+
+.tox-dialog-wrap__backdrop {
+  background-color: rgba(0, 0, 0, 0.3) !important;
+}
+
+/* TinyMCE 상단 메뉴/툴바 높이 축소 */
+.tox .tox-menubar {
+  padding: 2px 6px !important;
+}
+
+.tox .tox-mbtn {
+  height: 24px !important;
+  padding: 0 6px !important;
+  font-size: 12px !important;
+}
+
+.tox .tox-toolbar__primary {
+  min-height: 30px !important;
+  padding: 1px 4px !important;
+}
+
+.tox .tox-toolbar__group {
+  padding: 0 2px !important;
+}
+
+.tox .tox-tbtn {
+  width: 26px !important;
+  height: 26px !important;
+}

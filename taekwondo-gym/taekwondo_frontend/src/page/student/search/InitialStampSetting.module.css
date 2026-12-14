@@ -1,0 +1,39 @@
+.initial_stamp {
+  padding: 40px 20px 0px 20px !important;
+}
+
+.initial_stamp h2 {
+  color: #010101;
+  font-size: 22px;
+  font-weight: 700;
+  font-family: Pretendard, sans-serif;
+  line-height: 1.2em;
+  margin-bottom: 0px;
+  padding-bottom: 20px;
+}
+
+.is_search_sec {
+  width: 100%;
+  padding-top: 30px;
+}
+
+.is_ss_icon {
+  width: 100px;
+  height: 100px;
+  background-color: #f6f6f6;
+  padding: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: auto;
+}
+
+.is_ss_icon img {
+  width: 100%;
+  max-width: 64px;
+  height: 64px;
+  display: block;
+}
+
+/* .initial_stamp_header_box{ max-width: 166px; } */

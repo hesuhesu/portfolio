@@ -1,0 +1,81 @@
+---
+description: "백엔드 컨텍스트 조사 절차 — DDL·Mapper·API·데이터플로우 최신화 체크리스트"
+globs:
+  - "hanahearing_backend/src/main/java/**/*.java"
+  - "hanahearing_backend/src/main/resources/mapper/**/*.xml"
+  - "hanahearing_backend/src/main/resources/db/migration/**/*.sql"
+  - ".cursor/rules/backend/**/*.mdc"
+alwaysApply: false
+---
+
+# 백엔드 컨텍스트 조사 절차
+
+`hanahearing_backend` 컨텍스트 문서를 최신화할 때 사용하는 조사 순서입니다. 특정 도메인의 세부 내용은 `backend/{module}/guide.mdc`와 `backend/{module}/tables.mdc`에 남기고, 이 문서는 **조사 방법과 확인 기준**만 둡니다.
+
+## 1. 정본 경로
+
+| 구분               | 경로                                                   | 확인 내용                                               |
+| ------------------ | ------------------------------------------------------ | ------------------------------------------------------- |
+| Java 루트          | `hanahearing_backend/src/main/java/com/hanahearing/`   | Controller, Service, Mapper 인터페이스, DTO, 예외, 설정 |
+| Mapper XML         | `hanahearing_backend/src/main/resources/mapper/`       | `namespace`, `id`, SQL, 참조 테이블                     |
+| DB 마이그레이션    | `hanahearing_backend/src/main/resources/db/migration/` | Flyway 버전 순서, DDL, seed, 예외 파일                  |
+| 테이블 문서 규격   | `.cursor/rules/backend/core/module-tables-spec.mdc`    | 모듈-Mapper 매핑, `tables.mdc` 출력 형식                |
+| 도메인 문서        | `.cursor/rules/backend/{module}/guide.mdc`             | API, 서비스 흐름, 타 모듈 의존                          |
+| 도메인 테이블 문서 | `.cursor/rules/backend/{module}/tables.mdc`            | Mapper XML 기준 테이블 목록                             |
+
+## 2. DDL 구조 조사 순서
+
+1. `db/migration` 파일을 `V` 버전 토큰 기준으로 정렬한다.
+2. 파일별 변경 성격을 `CREATE`, `ALTER`, `seed`, `data fix`, `cleanup`으로 분류한다.
+3. `V` 접두가 없거나 버전 토큰 규칙이 다른 SQL은 자동 적용 여부를 별도 확인 대상으로 표시한다.
+4. 동일 도메인이 여러 마이그레이션으로 나뉘면 버전 순서대로 읽고, 최종 테이블 구조만 도메인 `tables.mdc`와 대조한다.
+5. `application.yml`의 DB/MyBatis 설정은 경로와 키 이름만 확인하고, 민감 값은 문서에 옮기지 않는다.
+
+> 주의: JPA `ddl-auto` 설정이 있으면 마이그레이션만으로 실제 DB 구조를 단정하지 않는다. 운영 정본이 필요한 경우 실제 DB 또는 배포 프로필 설정까지 별도 확인한다.
+
+## 3. Mapper 테이블 조사 기준
+
+`tables.mdc` 갱신은 반드시 `module-tables-spec.mdc`를 따른다.
+
+| 항목      | 기준                                                                       |
+| --------- | -------------------------------------------------------------------------- |
+| 수집 대상 | 해당 모듈에 매핑된 Mapper XML만 조사                                       |
+| 추출 위치 | `FROM`, `JOIN`, `INSERT INTO`, `UPDATE`, `DELETE FROM` 뒤 테이블명         |
+| 포함 범위 | 서브쿼리, SQL fragment, `<include refid="...">`, 동적 SQL 내부 테이블      |
+| 중복 처리 | 같은 테이블은 한 행으로 합치고 대표 쿼리 id를 병기                         |
+| 제외 대상 | 다른 모듈 XML, `domain`, `config`, `exception`처럼 직접 Mapper가 없는 영역 |
+
+Mapper XML이 없는 모듈은 `tables.mdc`에 “직접 참조하는 Mapper XML이 없습니다.”를 남기고, DB 영향은 호출받는 도메인 문서로 연결한다.
+
+## 4. API 조사 순서
+
+1. `com.hanahearing/{module}/controller/*Controller.java`에서 `@RequestMapping`, HTTP 메서드, 요청 DTO, `@AuthenticationPrincipal User` 사용 여부를 확인한다.
+2. Controller가 호출하는 `*Service` 메서드를 따라가며 검증, 상태 변경, 타 모듈 호출을 기록한다.
+3. Service에서 호출하는 `*Mapper` 인터페이스와 XML `namespace`가 일치하는지 확인한다.
+4. Mapper 메서드명과 XML `id`를 대조해 실제 SQL까지 연결한다.
+5. Controller가 아닌 `@Scheduled`, `@Component`, 타 도메인 Service 호출이 있으면 비HTTP 진입점으로 별도 표기한다.
+
+권장 표기:
+
+```text
+METHOD /api/example -> ExampleController.method -> ExampleService.method -> ExampleMapper.queryId -> ExampleMapper.xml(queryId) -> table_name
+```
+
+## 5. 데이터플로우 확인점
+
+| 영역     | 확인 기준                                                                                         |
+| -------- | ------------------------------------------------------------------------------------------------- |
+| 응답     | 성공은 `DefaultRes.build(...)`의 `code`, `message`, `result` 구조인지 확인                        |
+| 예외     | `CommonException`, `ExceptionCode`, `ExceptionAdvice` 매핑을 `backend/exception/guide.mdc`와 대조 |
+| 권한     | 전역 인증, `@AuthenticationPrincipal User`, `@PreAuthorize` 사용 여부를 구분                      |
+| 트랜잭션 | 쓰기 `@Transactional`, 조회 `readOnly = true` 기대치와 실제 코드를 분리해 기록                    |
+| DTO      | 신규는 `Request`/`Response` 권장, 레거시 `Req`/`Res`는 실제 코드명 그대로 기록                    |
+| 타 모듈  | 직접 Mapper/Service 호출은 양쪽 도메인 `guide.mdc`에 상호 참조가 필요한지 확인                    |
+
+## 6. 문서 반영 원칙
+
+- 테이블 목록은 각 `backend/{module}/tables.mdc`에 반영한다.
+- API와 비즈니스 흐름은 각 `backend/{module}/guide.mdc`에 반영한다.
+- 여러 도메인을 가로지르는 조사 절차만 이 파일에 둔다.
+- 장기 고정 사실이나 반복 함정은 `.cursor/rules/memory` 기존 파일에 먼저 매핑하고, 신규 memory 파일은 `workflow-memory-sync` 조건을 모두 통과할 때만 만든다.
+- 신규 문서를 만들면 `rules-index.mdc`에 링크를 추가한다.

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper
+    namespace="com.healingsam.angeljournal.user.login.log.mapper.LoginLogMapper">
+
+    <select id="selectByMember">
+        SELECT idx AS oid, login_dt,login_ip AS ip,
+        FROM login_log
+        WHERE bang_1004_member_oid = #{bang1004MemberOid}
+    </select>
+</mapper>

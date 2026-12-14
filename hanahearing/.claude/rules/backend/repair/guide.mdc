@@ -1,0 +1,109 @@
+---
+description: "repair 패키지 — 수리 CRUD·VAN 결제·본사 청구·접수/인도 서명·Jasper·고객 미들카드 연동 요약"
+globs: "hanahearing_backend/**/repair/**/*.java","hanahearing_backend/**/resources/mapper/repair/**/*.xml","hanahearing_frontend/**/api/repair/**/*.ts","hanahearing_frontend/**/page/repair/**/*.{ts,tsx}"
+alwaysApply: false
+---
+
+# repair — 로직 요약 (L1)
+
+근거 코드: `com.hanahearing.repair` (`RepairController`, `RepairService`, `RepairUtil`, `mapper/RepairMapper`), Van `RequestPaymentService`·`HqInvoiceService`·`CommonFileManager`·Jasper `reports/repair_*.jrxml`.
+
+**역할**: 가맹점 **수리** 등록·수정, **단말(VAN) 결제/취소**, `sales_purchase_history`(`ref_table_name='repair'`) 및 **본사 후입금 청구(`hq_invoice`)** 연동, **접수/인도 서명**(`repair_file` + 파일 스토리지), **접수증·인도완료증** Jasper PDF/미리보기, 목록 **엑셀**(EXCEL 권한). 고객 **중간 카드**는 `CustomerMiddleService` 가 `RepairService.getRepairForCustomerMiddleCard` 를 호출.
+
+---
+
+## 1. HTTP API — `RepairController`
+
+Base: `/api/repair` (`RepairController`).
+
+| 메서드·경로 | 요약 |
+|-------------|------|
+| `GET /` | 수리 목록 (`getRepairList`) — `GetRepairListReq` (기간·가맹·키워드·보청기 필터 등) |
+| `GET /{repairId}` | 수리 상세 (`getRepairDetail`) |
+| `POST /` | 수리 등록 (`insertRepair`) — `managerId` = 로그인 유저 |
+| `PUT /` | 수리 수정 (`updateRepair`) — 컨트롤러 주석: 미결제 건만 UI에서 수정 |
+| `POST /requestPayment` | 결제 확정 (`requestRepairPayment`) — 단말 응답 포함 시 `requestPaymentStatusCodeChecker` |
+| `POST /cancelPayment` | 결제 건별 취소 (`cancelRepairPayment`) — 카드 시 `cancelPaymentStatusCodeChecker` |
+| `POST /refund` | 수리 건 전체 취소 (`refundRepair`) — 미결제 취소 건 없을 때만·무상 시 결제 선취소 등 |
+| `POST /receipt` | 접수 완료 + 접수 서명 파일 (multipart `repairId`, `receiptSignature`) |
+| `POST /receiptCancel` | 접수 취소 (`receiptCancelRepair`) |
+| `GET /printReceipt`, `GET /previewReceipt` | 접수증 PDF / 페이지 PNG 미리보기 |
+| `POST /deliver` | 인도 완료 + 인도 서명 (multipart `repairId`, `deliverSignature`) |
+| `POST /deliverCancel` | 인도 취소 |
+| `GET /printDeliver`, `GET /previewDeliver` | 인도완료증 PDF / 미리보기 |
+| `GET /excel-download` | 수리 목록 엑셀 — `@PreAuthorize("@authValidator.validateFranchisePrintAuthority(#user, #req.franchiseId, \"EXCEL\")")` |
+
+프론트 호출 집약: `hanahearing_frontend/src/api/repair/index.ts`, `repairManagementController.ts` (`GET` 목록·상세).
+
+---
+
+## 2. `RepairService` — 주요 흐름
+
+### 2.1 조회·중간 카드
+
+| 메서드 | 동작 |
+|--------|------|
+| `getRepairList` | `RepairMapper.getRepairList` / `getRepairListCount` |
+| `getRepairDetail` | `getRepairDetail` 후 `CustomerService.getCustomerHearingAid` + `ProductMapper.findProductInfoByProductId`, `repairMappingSymptomsAndRework`, `getRepairPaymentItemByRepairId` |
+| `getRepairForCustomerMiddleCard` | 미들 카드용 목록 + 동일하게 보청기·상품·증상 매핑·결제 라인 (`CustomerMiddleService` 가 호출) |
+
+### 2.2 등록·수정
+
+| 메서드 | 동작 |
+|--------|------|
+| `insertRepair` | `insertRepair` → `paymentType == "FREE"` 이면 즉시 `processRepairPayment`(0원·현금 타입 등) 호출 |
+| `updateRepair` | `updateRepair` — 금액·결제 컬럼은 Mapper UPDATE 에 없음(결제는 별 API) |
+
+### 2.3 결제 공통 — `processRepairPayment`
+
+`RequestPaymentService.insertSalesPurchaseHistory` 에 `type=3`, `details="수리"`, `ref_table_name="repair"`, 금액·단말 메타 저장.
+
+성공 시 `repairMapper.updateRepairPaymentInfo(repairId, repairPrice, salesPurchaseHistoryId)`.
+
+이후 `hqInvoiceMapper.getChargeProductInfoByHearingAidId` 로 품목명·브랜드, 비고 HTML → plain text 치환 후 **`HqInvoiceService.insertHqInvoice`** (`type "2"`, `repairId`·`taxType(1)` 등). 심층 규칙은 [`../hqinvoice/guide.mdc`](../hqinvoice/guide.mdc).
+
+### 2.4 결제 취소 — `processRepairPaymentCancel`
+
+`deleteSaleHistory` → `updateRepairPaymentInfo(..., null, null)` → `hqInvoiceMapper.getHqInvoiceInfoByRepairId` 가 있으면 **`hqInvoiceService.cancelTaxInvoice`**. 서비스 내 TODO: 후입금 데이터 삭제.
+
+### 2.5 수리 전체 취소 — `refundRepair`
+
+- `FREE` 이고 미취소 결제 라인이 있으면 `processRepairPaymentCancel` 선행.
+- `paymentItemInfo` 에 `payStatus == false`(정상 결제) 인 항목이 남아 있으면 `REPAIR_FAILED_REFUND_BY_NOT_CANCELED_PAYMENT`.
+- `updateRepairCancelInfo`( `canceled_date` ).
+- 인도·접수 완료 상태였으면 `deliverCancelRepair` / `receiptCancelRepair` 순 연쇄.
+
+`PaymentItemData.payStatus`: `false` = 결제 완료, `true` = 취소 (`PaymentItemData` 주석).
+
+### 2.6 접수·인도 서명
+
+`CommonFileManager`: `getFileUrl("repair", repairId)` 하위에 `saveFile`; DB 는 `repair_file` UPSERT (`RECEIPT_SIGNATURE` / `DELIVERY_SIGNATURE`). 취소 시 물리 파일 `deleteFile` 후 `repair_file` 행 삭제 및 `repair.receipt_date` / `is_delivered` 갱신. 파일 도메인 공통 규약은 [`../filemanagement/guide.mdc`](../filemanagement/guide.mdc).
+
+### 2.7 Jasper · 엑셀
+
+- `getRepairDeliverJasperPrint`: `repair_receipt.jrxml` / `repair_deliver.jrxml` 컴파일 후 파라미터 채움. **활성 결제 한 건**: `paymentItemInfo` 중 `!isPayStatus()` 인 첫 항목. 가맹 `FranchiseService.getFranchiseDetail`, 출력 사용자·대표 서명 `UserMapper`/`UserService`/`CustomerService.getFranchiseOwner`, 고객 서명 `CommonFileService.getResource("repair", fileKey)`, 판매 상세 `SaleService.getSaleDetailItemData`(보증·시리얼).
+- **미리보기가 아닌 인쇄**에서는 `!getRepairDetail().isDelivered()` 이면 예외(`REPAIR_FAILED_PRINT_DELIVER_BY_CHANGE_DELIVER_STATUS`) — 접수증·인도증 출력이 **동일 분기**를 탐.
+- `excelDownload`: `getRepairList` 전체(limit max)·`ExcelUtils.ExcelBuilder`, 상태 문자열 `convertRepairStatus`(DELIVERED / PAID / PENDING).
+
+---
+
+## 3. `RepairUtil`
+
+코드 문자열(`|`-구분 인덱스)을 증상·재작 셸 라벨로 매핑 — `AID_STATUS_MAP`, `SOUND_QUALITY_MAP`, `FUNCTION_MAP`, `SHELL_STATUS_MAP`, `CONSULTATION_MAP`, 색·측·옵션 등. `repairMappingSymptomsAndRework` 로 상세·카드 DTO 에 표시명 세팅.
+
+---
+
+## 4. 타 모듈 진입점
+
+| 호출부 | 용도 |
+|--------|------|
+| `CustomerMiddleService` | `repairService.getRepairForCustomerMiddleCard` — 고객 중간 탭 수리 카드 (고객 도메인 정본: [`../customer/guide.mdc`](../customer/guide.mdc)) |
+| (간접) `HqInvoiceService` / Van | 결제·청구 연동 |
+
+---
+
+## 5. 연관 규칙
+
+- 테이블·Mapper XML: [`tables.mdc`](tables.mdc)
+- 본사 청구·수리 라인: [`../hqinvoice/guide.mdc`](../hqinvoice/guide.mdc)
+- VAN·판매 이력: [`../van/tables.mdc`](../van/tables.mdc) 및 `RequestPaymentService`

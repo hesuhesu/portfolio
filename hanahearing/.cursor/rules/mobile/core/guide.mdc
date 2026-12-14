@@ -1,0 +1,88 @@
+---
+description: "hanahearing_mobile 백엔드 공통 — 패키지·계층·DB·메인 백엔드와의 경계"
+globs: "hanahearing_mobile/backend/**/*.java","hanahearing_mobile/backend/**/resources/**/*.xml","hanahearing_mobile/backend/**/resources/**/*.yml"
+alwaysApply: false
+---
+
+# hanahearing_mobile 백엔드 — 공통 (L0)
+
+근거: `hanahearing_mobile/backend/`, [`hanahearing_mobile/CLAUDE.md`](../../../hanahearing_mobile/CLAUDE.md).
+
+메인 플랫폼 규칙(`.cursor/rules/backend/core/*`)과 **이름·패턴은 맞추되**, 코드·DB 마이그레이션 경로는 **모바일 트리만** 수정한다.
+
+---
+
+## 1. 패키지·계층
+
+```
+com.hanahearing_mobile.{domain}/
+├── controller/
+├── service/
+├── mapper/
+├── exception/       ← {Domain}ExceptionCode (도메인 예외 코드)
+├── dto/
+│   ├── request/
+│   └── response/
+└── domain/          ← 현재 point만 존재
+```
+
+예외 코드 배치: [`exception-guide.mdc`](exception-guide.mdc) — `ExceptionCode`·`CommonExceptionCode`만 `common.exception.enums`, 도메인 enum은 `{domain}.exception`.
+
+| 계층       | 책임                                                       |
+| ---------- | ---------------------------------------------------------- |
+| Controller | HTTP, Swagger, Service 호출만                              |
+| Service    | 비즈니스·`@Transactional`                                  |
+| Mapper     | MyBatis (`@Mapper`)                                        |
+| domain     | 테이블 대응 POJO + 도메인 규칙 메서드 (JPA `@Entity` 아님) |
+
+---
+
+## 2. 리소스 경로
+
+| 종류            | 경로                                                    |
+| --------------- | ------------------------------------------------------- |
+| Mapper XML      | `hanahearing_mobile/backend/src/main/resources/mapper/` |
+| 설정            | `application.yml`, `application-{local,dev,prod}.yml`   |
+| ERD·도메인 설계 | `hanahearing_mobile/backend/docs/`                      |
+
+MyBatis: `mapper-locations: mapper/**/*.xml`, `map-underscore-to-camel-case: true`.
+
+---
+
+## 3. DB·스키마
+
+- PostgreSQL DB명 `hanahearing` — 메인 백엔드와 **공유**.
+- 모바일 전용 테이블: `mo_*` (예: `mo_app_code`, `mo_point_balance`).
+- 외부 참조: `customer`, `user` (플랫폼 테이블, 모바일에서 FK만 참조).
+- Flyway **없음**. 스키마 정본은 [`mo-ema-erd.md`](../../../hanahearing_mobile/backend/docs/mo-ema-erd.md). 런타임은 `spring.jpa.hibernate.ddl-auto: update` — 운영 전 Flyway 또는 수동 DDL로 전환 예정.
+
+---
+
+## 4. 메인 백엔드와 구분
+
+| 구분         | 모바일                           | 메인                  |
+| ------------ | -------------------------------- | --------------------- |
+| 앱 루트      | `hanahearing_mobile/backend`     | `hanahearing_backend` |
+| base package | `com.hanahearing_mobile`         | `com.hanahearing`     |
+| context-path | `/hanahearing/` (local)          | `/hanahearing/`       |
+| API 대상     | 앱 코드(`mo_app_code`) 단위 고객 | 가맹·직원·본부 업무   |
+
+모바일 API는 **고객 앱 세션(앱 코드·JWT)** 기준으로 설계한다. `@AuthenticationPrincipal User`(직원) 패턴을 그대로 쓸지는 도메인별로 `guide.mdc`에 명시.
+
+---
+
+## 5. 인증·예외 (L0)
+
+| 문서                                               | 내용                                                                       |
+| -------------------------------------------------- | -------------------------------------------------------------------------- |
+| [`auth.mdc`](auth.mdc)                             | JWT·Security — 컨트롤러 `principal null` if **금지**, EntryPoint 위임      |
+| [`exception-guide.mdc`](exception-guide.mdc)       | `ExceptionCode` interface, `CommonExceptionCode`, `GlobalExceptionHandler` |
+| [`security-jwt-guide.mdc`](security-jwt-guide.mdc) | `TokenProvider`, `JwtAuthenticationFilter`, claims 구조                    |
+
+---
+
+## 6. 도메인 규칙 인덱스
+
+| 도메인                | guide                                      | tables                                       |
+| --------------------- | ------------------------------------------ | -------------------------------------------- |
+| point (포인트·기프트) | [`../point/guide.mdc`](../point/guide.mdc) | [`../point/tables.mdc`](../point/tables.mdc) |

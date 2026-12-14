@@ -1,0 +1,543 @@
+<!-- Created with Jaspersoft Studio version 7.0.2.final using JasperReports Library version 7.0.2-31532122640f516c6d17238ae0e41a08113d5ac0  -->
+<jasperReport name="asr_page_204_appendix2_kphabq" language="java" pageWidth="595" pageHeight="842" whenNoDataType="AllSectionsNoDetail" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="cc000000-0000-0000-0000-000000000204">
+	<parameter name="name" class="java.lang.String"/>
+	<parameter name="gender" class="java.lang.String"/>
+	<parameter name="birth" class="java.lang.String"/>
+	<parameter name="date" class="java.lang.String"/>
+	<parameter name="deviceOn" class="java.lang.String"/>
+	<parameter name="deviceOff" class="java.lang.String"/>
+	<parameter name="A1-1" class="java.lang.String"/>
+	<parameter name="A1-2" class="java.lang.String"/>
+	<parameter name="A1-3" class="java.lang.String"/>
+	<parameter name="A1-4" class="java.lang.String"/>
+	<parameter name="A1-5" class="java.lang.String"/>
+	<parameter name="A1-6" class="java.lang.String"/>
+	<parameter name="A1-7" class="java.lang.String"/>
+	<parameter name="A2-1" class="java.lang.String"/>
+	<parameter name="A2-2" class="java.lang.String"/>
+	<parameter name="A2-3" class="java.lang.String"/>
+	<parameter name="A2-4" class="java.lang.String"/>
+	<parameter name="A2-5" class="java.lang.String"/>
+	<parameter name="A2-6" class="java.lang.String"/>
+	<parameter name="A2-7" class="java.lang.String"/>
+	<parameter name="A3-1" class="java.lang.String"/>
+	<parameter name="A3-2" class="java.lang.String"/>
+	<parameter name="A3-3" class="java.lang.String"/>
+	<parameter name="A3-4" class="java.lang.String"/>
+	<parameter name="A3-5" class="java.lang.String"/>
+	<parameter name="A3-6" class="java.lang.String"/>
+	<parameter name="A3-7" class="java.lang.String"/>
+	<parameter name="A4-1" class="java.lang.String"/>
+	<parameter name="A4-2" class="java.lang.String"/>
+	<parameter name="A4-3" class="java.lang.String"/>
+	<parameter name="A4-4" class="java.lang.String"/>
+	<parameter name="A4-5" class="java.lang.String"/>
+	<parameter name="A4-6" class="java.lang.String"/>
+	<parameter name="A4-7" class="java.lang.String"/>
+	<parameter name="A5-1" class="java.lang.String"/>
+	<parameter name="A5-2" class="java.lang.String"/>
+	<parameter name="A5-3" class="java.lang.String"/>
+	<parameter name="A5-4" class="java.lang.String"/>
+	<parameter name="A5-5" class="java.lang.String"/>
+	<parameter name="A5-6" class="java.lang.String"/>
+	<parameter name="A5-7" class="java.lang.String"/>
+	<parameter name="A6-1" class="java.lang.String"/>
+	<parameter name="A6-2" class="java.lang.String"/>
+	<parameter name="A6-3" class="java.lang.String"/>
+	<parameter name="A6-4" class="java.lang.String"/>
+	<parameter name="A6-5" class="java.lang.String"/>
+	<parameter name="A6-6" class="java.lang.String"/>
+	<parameter name="A6-7" class="java.lang.String"/>
+	<parameter name="A7-1" class="java.lang.String"/>
+	<parameter name="A7-2" class="java.lang.String"/>
+	<parameter name="A7-3" class="java.lang.String"/>
+	<parameter name="A7-4" class="java.lang.String"/>
+	<parameter name="A7-5" class="java.lang.String"/>
+	<parameter name="A7-6" class="java.lang.String"/>
+	<parameter name="A7-7" class="java.lang.String"/>
+	<parameter name="A8-1" class="java.lang.String"/>
+	<parameter name="A8-2" class="java.lang.String"/>
+	<parameter name="A8-3" class="java.lang.String"/>
+	<parameter name="A8-4" class="java.lang.String"/>
+	<parameter name="A8-5" class="java.lang.String"/>
+	<parameter name="A8-6" class="java.lang.String"/>
+	<parameter name="A8-7" class="java.lang.String"/>
+	<parameter name="A9-1" class="java.lang.String"/>
+	<parameter name="A9-2" class="java.lang.String"/>
+	<parameter name="A9-3" class="java.lang.String"/>
+	<parameter name="A9-4" class="java.lang.String"/>
+	<parameter name="A9-5" class="java.lang.String"/>
+	<parameter name="A9-6" class="java.lang.String"/>
+	<parameter name="A9-7" class="java.lang.String"/>
+	<parameter name="A10-1" class="java.lang.String"/>
+	<parameter name="A10-2" class="java.lang.String"/>
+	<parameter name="A10-3" class="java.lang.String"/>
+	<parameter name="A10-4" class="java.lang.String"/>
+	<parameter name="A10-5" class="java.lang.String"/>
+	<parameter name="A10-6" class="java.lang.String"/>
+	<parameter name="A10-7" class="java.lang.String"/>
+	<detail>
+		<band height="802">
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000001" x="0" y="12" width="60" height="30" forecolor="#6E5C4B" fontName="맑은 고딕" fontSize="22.0" bold="true" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[ASR]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000002" x="65" y="22" width="260" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[Development of K-PHAB-Q]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000010" x="0" y="60" width="555" height="18" fontName="맑은 고딕" fontSize="11.0" bold="true" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[Appendix 2. Korean Version of Profile of Hearing Aid Benefit-Quick Version (K-PHAB-Q): Form A]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000020" x="20" y="90" width="40" height="14" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[성   명]]></text>
+			</element>
+			<element kind="line" uuid="cc000000-0000-0000-0000-000000000021" x="60" y="103" width="210" height="1"/>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000022" x="295" y="90" width="40" height="14" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[성   별]]></text>
+			</element>
+			<element kind="line" uuid="cc000000-0000-0000-0000-000000000023" x="335" y="103" width="210" height="1"/>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000024" x="20" y="122" width="40" height="14" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[생년월일]]></text>
+			</element>
+			<element kind="line" uuid="cc000000-0000-0000-0000-000000000025" x="60" y="135" width="210" height="1"/>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000026" x="295" y="122" width="40" height="14" fontName="맑은 고딕" fontSize="10.0" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[날   짜]]></text>
+			</element>
+			<element kind="line" uuid="cc000000-0000-0000-0000-000000000027" x="335" y="135" width="210" height="1"/>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000028" x="60" y="151" width="140" height="14" fontName="맑은 고딕" fontSize="10.0" bold="true" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[■ 보청기 미착용 (          )]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000029" x="335" y="151" width="140" height="14" fontName="맑은 고딕" fontSize="10.0" bold="true" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[■ 보청기 착용 (          )]]></text>
+			</element>
+			<element kind="line" uuid="cc000000-0000-0000-0000-000000000030" x="0" y="173" width="555" height="1"/>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000031" x="10" y="183" width="535" height="44" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Justified" vTextAlign="Top">
+				<text><![CDATA[아래 문항을 읽고 본인의 일상생활의 경험과 가장 유사하다고 생각되는 곳에 동그라미(○)표 해주십시오. 답변은 7개로 나누어져 있습니다. 예를 들어 어떠한 문항에서 설명한 상황이 본인에게 87% 정도로 유사하다고 생각한다면, ② 대부분 그렇다(87%)에 동그라미(○)를 표시해 주시면 됩니다. 만약 설명된 상황을 경험해 본 적이 없다면 비슷한 상황을 생각해 보시고 답변해 주십시오.]]></text>
+			</element>
+			<element kind="line" uuid="cc000000-0000-0000-0000-000000000032" x="0" y="225" width="555" height="1"/>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000040" x="92" y="236" width="22" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[①]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000041" x="144" y="256" width="22" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[②]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000042" x="199" y="256" width="22" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[③]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000043" x="248" y="256" width="22" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[④]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000044" x="302" y="256" width="22" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[⑤]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000045" x="352" y="256" width="22" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[⑥]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000046" x="402" y="235" width="22" height="14" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[⑦]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000050" x="92" y="294" width="22" height="12" fontName="맑은 고딕" fontSize="7.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[99%]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000051" x="144" y="293" width="22" height="12" fontName="맑은 고딕" fontSize="7.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[87%]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000052" x="200" y="293" width="22" height="12" fontName="맑은 고딕" fontSize="7.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[75%]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000053" x="250" y="293" width="22" height="12" fontName="맑은 고딕" fontSize="7.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[50%]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000054" x="302" y="293" width="22" height="12" fontName="맑은 고딕" fontSize="7.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[25%]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000055" x="352" y="293" width="22" height="12" fontName="맑은 고딕" fontSize="7.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[12%]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000056" x="402" y="293" width="22" height="12" fontName="맑은 고딕" fontSize="7.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[1%]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000060" x="90" y="306" width="26" height="24" fontName="맑은 고딕" fontSize="7.0" hTextAlign="Center" vTextAlign="Top">
+				<text><![CDATA[항상
+그렇다]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000061" x="142" y="305" width="26" height="24" fontName="맑은 고딕" fontSize="7.0" hTextAlign="Center" vTextAlign="Top">
+				<text><![CDATA[대부분
+그렇다]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000062" x="198" y="305" width="26" height="24" fontName="맑은 고딕" fontSize="7.0" hTextAlign="Center" vTextAlign="Top">
+				<text><![CDATA[가끔
+그렇다]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000063" x="248" y="305" width="26" height="24" fontName="맑은 고딕" fontSize="7.0" hTextAlign="Center" vTextAlign="Top">
+				<text><![CDATA[보통이다]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000064" x="300" y="305" width="26" height="24" fontName="맑은 고딕" fontSize="7.0" hTextAlign="Center" vTextAlign="Top">
+				<text><![CDATA[가끔
+그렇지 않다]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000065" x="350" y="305" width="26" height="24" fontName="맑은 고딕" fontSize="7.0" hTextAlign="Center" vTextAlign="Top">
+				<text><![CDATA[대부분
+그렇지 않다]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000066" x="400" y="305" width="26" height="24" fontName="맑은 고딕" fontSize="7.0" hTextAlign="Center" vTextAlign="Top">
+				<text><![CDATA[절대
+그렇지 않다]]></text>
+			</element>
+			<element kind="rectangle" uuid="cc000000-0000-0000-0000-000000000100" x="0" y="347" width="555" height="220">
+				<pen lineWidth="0.5"/>
+			</element>
+			<element kind="line" uuid="cc000000-0000-0000-0000-000000000101" x="25" y="347" width="1" height="220"/>
+			<element kind="line" uuid="cc000000-0000-0000-0000-000000000102" x="390" y="347" width="1" height="220"/>
+			<element kind="line" uuid="cc000000-0000-0000-0000-000000000103" x="0" y="369" width="555" height="1"/>
+			<element kind="line" uuid="cc000000-0000-0000-0000-000000000104" x="0" y="391" width="555" height="1"/>
+			<element kind="line" uuid="cc000000-0000-0000-0000-000000000105" x="0" y="413" width="555" height="1"/>
+			<element kind="line" uuid="cc000000-0000-0000-0000-000000000106" x="0" y="435" width="555" height="1"/>
+			<element kind="line" uuid="cc000000-0000-0000-0000-000000000107" x="0" y="457" width="555" height="1"/>
+			<element kind="line" uuid="cc000000-0000-0000-0000-000000000108" x="0" y="479" width="555" height="1"/>
+			<element kind="line" uuid="cc000000-0000-0000-0000-000000000109" x="0" y="501" width="555" height="1"/>
+			<element kind="line" uuid="cc000000-0000-0000-0000-000000000110" x="0" y="523" width="555" height="1"/>
+			<element kind="line" uuid="cc000000-0000-0000-0000-000000000111" x="0" y="545" width="555" height="1"/>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000200" x="0" y="347" width="25" height="22" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[1]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000201" x="30" y="347" width="356" height="22" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[조용한 곳에서 마주앉아 이야기할 때 그 사람의 말을 알아듣기 어렵다.]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000202" x="393" y="347" width="162" height="22" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Justified" vTextAlign="Middle">
+				<text><![CDATA[①    ②    ③    ④    ⑤    ⑥    ⑦]]></text>
+				<box leftPadding="8"/>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000210" x="0" y="369" width="25" height="22" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[2]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000211" x="30" y="369" width="356" height="22" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[전철 또는 기차역에서 전동차 또는 기차가 통과하는 소리가 너무 커서 불편하다.]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000212" x="393" y="369" width="162" height="22" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Justified" vTextAlign="Middle">
+				<text><![CDATA[①    ②    ③    ④    ⑤    ⑥    ⑦]]></text>
+				<box leftPadding="8"/>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000220" x="0" y="391" width="25" height="22" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[3]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000221" x="30" y="391" width="356" height="22" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[소리가 울리는 큰 강당에서 대화할 때 상대방의 말을 알아듣기 위해서는 집중해야 한다.]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000222" x="393" y="391" width="162" height="22" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Justified" vTextAlign="Middle">
+				<text><![CDATA[①    ②    ③    ④    ⑤    ⑥    ⑦]]></text>
+				<box leftPadding="8"/>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000230" x="0" y="413" width="25" height="22" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[4]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000231" x="30" y="413" width="356" height="22" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[가까이에서 지나가는 트럭 또는 오토바이의 소리가 너무 커서 불편하다.]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000232" x="393" y="413" width="162" height="22" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Justified" vTextAlign="Middle">
+				<text><![CDATA[①    ②    ③    ④    ⑤    ⑥    ⑦]]></text>
+				<box leftPadding="8"/>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000240" x="0" y="435" width="25" height="22" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[5]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000241" x="30" y="435" width="356" height="22" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[소리가 울리는 큰 강의실에서 강의를 들을 때 많은 내용을 놓치곤 한다.]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000242" x="393" y="435" width="162" height="22" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Justified" vTextAlign="Middle">
+				<text><![CDATA[①    ②    ③    ④    ⑤    ⑥    ⑦]]></text>
+				<box leftPadding="8"/>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000250" x="0" y="457" width="25" height="22" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[6 (r)]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000251" x="30" y="457" width="356" height="22" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[혼잡한 상점 또는 마트에서 점원이 하는 말을 이해할 수 있다.]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000252" x="393" y="457" width="162" height="22" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Justified" vTextAlign="Middle">
+				<text><![CDATA[①    ②    ③    ④    ⑤    ⑥    ⑦]]></text>
+				<box leftPadding="8"/>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000260" x="0" y="479" width="25" height="22" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[7]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000261" x="30" y="479" width="356" height="22" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[달리는 자동차 또는 전철 안에서 다른 사람의 말을 이해하기 어렵다.]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000262" x="393" y="479" width="162" height="22" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Justified" vTextAlign="Middle">
+				<text><![CDATA[①    ②    ③    ④    ⑤    ⑥    ⑦]]></text>
+				<box leftPadding="8"/>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000270" x="0" y="501" width="25" height="22" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[8]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000271" x="30" y="501" width="356" height="22" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[누군가 나를 부를 때 그 사람을 찾기 위해서는 여러 번 두리번거려야 한다.]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000272" x="393" y="501" width="162" height="22" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Justified" vTextAlign="Middle">
+				<text><![CDATA[①    ②    ③    ④    ⑤    ⑥    ⑦]]></text>
+				<box leftPadding="8"/>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000280" x="0" y="523" width="25" height="22" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[9 (r)]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000281" x="30" y="523" width="356" height="22" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[주변에서 어떤 소리가 들릴 때 소리가 나는 위치를 쉽게 알 수 있다.]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000282" x="393" y="523" width="162" height="22" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Justified" vTextAlign="Middle">
+				<text><![CDATA[①    ②    ③    ④    ⑤    ⑥    ⑦]]></text>
+				<box leftPadding="8"/>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000290" x="0" y="545" width="25" height="22" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[10]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000291" x="30" y="545" width="356" height="22" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[조용한 곳에서 상대방이 불러주는 주소나 전화번호를 받아 적기 어렵다.]]></text>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000292" x="393" y="545" width="162" height="22" fontName="맑은 고딕" fontSize="9.0" hTextAlign="Justified" vTextAlign="Middle">
+				<text><![CDATA[①    ②    ③    ④    ⑤    ⑥    ⑦]]></text>
+				<box leftPadding="8"/>
+			</element>
+			<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000300" x="0" y="575" width="120" height="14" fontName="맑은 고딕" fontSize="9.0" italic="false" hTextAlign="Left" vTextAlign="Middle">
+				<text><![CDATA[r: reverse]]></text>
+			</element>
+			<element kind="line" uuid="2f63933f-4d46-42e7-a02a-66799de8d03c" x="103" y="286" width="311" height="1"/>
+			<element kind="line" uuid="5b5a3a06-4f45-4d54-b6fe-14e5f6f96e3c" x="102" y="252" width="1" height="34"/>
+			<element kind="line" uuid="31c77d3c-ebb2-4571-93d1-1d7e1b17624e" x="154" y="270" width="1" height="16"/>
+			<element kind="line" uuid="190095a4-06d0-4b3e-bcbb-ef98a408d73f" x="209" y="269" width="1" height="16"/>
+			<element kind="line" uuid="72ba9d25-5418-40b3-9708-f4aae41bb694" x="259" y="270" width="1" height="16"/>
+			<element kind="line" uuid="b5b07676-f37b-470a-9773-0fe04c7950f4" x="313" y="269" width="1" height="16"/>
+			<element kind="line" uuid="416aa972-0138-4475-a832-0ca09250c29c" x="363" y="269" width="1" height="16"/>
+			<element kind="line" uuid="6e0b2384-19cc-4770-b005-6924e6ef3a11" x="413" y="252" width="1" height="34">
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			</element>
+			<element kind="textField" uuid="3f77a880-a8a3-42e4-97ad-cecd02b316da" x="60" y="90" width="210" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{name}]]></expression>
+			</element>
+			<element kind="textField" uuid="c7fe1d25-6743-4e6e-8bda-00b0eef68c74" x="335" y="91" width="210" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{gender}]]></expression>
+			</element>
+			<element kind="textField" uuid="40f895f5-7c02-4768-9f6f-93e86060ae92" x="335" y="123" width="210" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{date}]]></expression>
+			</element>
+			<element kind="textField" uuid="ea298643-fb4c-43c8-aaf1-ee058e9d31ae" x="60" y="123" width="210" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{birth}]]></expression>
+			</element>
+			<element kind="textField" uuid="074f580c-9f53-409d-a881-415b0a11603e" x="144" y="152" width="36" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{deviceOff}]]></expression>
+			</element>
+			<element kind="textField" uuid="38d4e00c-88cb-4787-a455-ea6274318208" x="408" y="152" width="36" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{deviceOn}]]></expression>
+			</element>
+			<element kind="textField" uuid="8535a690-a7d1-404a-a5b7-2de4c3ed963b" x="399" y="353" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A1-1}]]></expression>
+			</element>
+			<element kind="textField" uuid="fa288c7e-a852-4899-823a-c97e69fd8a47" x="421" y="353" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A1-2}]]></expression>
+			</element>
+			<element kind="textField" uuid="fffb5071-974b-4d27-b5d8-bd1b60524b0c" x="464" y="353" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A1-4}]]></expression>
+			</element>
+			<element kind="textField" uuid="94664f78-7c9f-4ea5-8e1a-310150a6717c" x="443" y="353" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A1-3}]]></expression>
+			</element>
+			<element kind="textField" uuid="acae0ad4-f98e-41eb-b330-0a412cd85c6b" x="508" y="353" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A1-6}]]></expression>
+			</element>
+			<element kind="textField" uuid="5fa2a566-6b1e-4b1d-b9e9-da13b371b52f" x="486" y="353" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A1-5}]]></expression>
+			</element>
+			<element kind="textField" uuid="eba06b0a-63de-4a38-bfdb-b3503c09af34" x="529" y="353" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A1-7}]]></expression>
+			</element>
+			<element kind="textField" uuid="c83c8905-2fd1-42fb-886b-dabb2a2b7e7b" x="399" y="375" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A2-1}]]></expression>
+			</element>
+			<element kind="textField" uuid="69445260-2068-4514-a407-a825c3c2c71b" x="421" y="375" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A2-2}]]></expression>
+			</element>
+			<element kind="textField" uuid="f9d6ea39-59fb-40ec-af42-cbe6a65b72ef" x="443" y="375" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A2-3}]]></expression>
+			</element>
+			<element kind="textField" uuid="f4552053-6cd4-469d-9b20-628b94456d0b" x="464" y="375" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A2-4}]]></expression>
+			</element>
+			<element kind="textField" uuid="2693ed0c-ebd0-4762-a3a6-e15bd119c87c" x="486" y="375" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A2-5}]]></expression>
+			</element>
+			<element kind="textField" uuid="30bb295f-761c-4b80-8c91-eb59431cc52e" x="508" y="375" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A2-6}]]></expression>
+			</element>
+			<element kind="textField" uuid="739f4764-930e-4e70-a400-bec8fe431ded" x="529" y="375" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A2-7}]]></expression>
+			</element>
+			<element kind="textField" uuid="46702be0-ddfb-4fcd-8541-ab6a96287e89" x="399" y="397" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A3-1}]]></expression>
+			</element>
+			<element kind="textField" uuid="5bb2d2fb-e55a-4ac8-80de-23333f0722c9" x="421" y="397" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A3-2}]]></expression>
+			</element>
+			<element kind="textField" uuid="e17fb9d7-0b53-4975-9f35-054c539827e9" x="443" y="397" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A3-3}]]></expression>
+			</element>
+			<element kind="textField" uuid="e8ad39aa-74d0-4574-a4c1-f4e9af98e480" x="464" y="397" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A3-4}]]></expression>
+			</element>
+			<element kind="textField" uuid="8102b8c5-2035-483a-9581-06daf74a8871" x="486" y="397" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A3-5}]]></expression>
+			</element>
+			<element kind="textField" uuid="80c1e143-c6e5-4821-aadb-7488048a3b1e" x="508" y="397" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A3-6}]]></expression>
+			</element>
+			<element kind="textField" uuid="f3dec15f-48c5-4ca9-82c2-4a726cb71510" x="529" y="397" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A3-7}]]></expression>
+			</element>
+			<element kind="textField" uuid="28a8898d-d4df-4e18-b130-b2ac42016567" x="399" y="419" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A4-1}]]></expression>
+			</element>
+			<element kind="textField" uuid="d80a2f18-a0d5-4ea9-b1f0-53c287bb1095" x="421" y="419" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A4-2}]]></expression>
+			</element>
+			<element kind="textField" uuid="49d0df38-140a-4365-9451-a4ae2503aad5" x="443" y="419" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A4-3}]]></expression>
+			</element>
+			<element kind="textField" uuid="8234c8a5-6f14-4214-b734-994c500000a4" x="464" y="419" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A4-4}]]></expression>
+			</element>
+			<element kind="textField" uuid="2495ab86-b21c-4cdf-8e19-2c25dc997e3b" x="486" y="419" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A4-5}]]></expression>
+			</element>
+			<element kind="textField" uuid="463c8129-4948-4442-a86e-cb51411778ae" x="508" y="419" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A4-6}]]></expression>
+			</element>
+			<element kind="textField" uuid="4bfeead4-a34c-46de-bc27-94fd3b21909b" x="529" y="419" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A4-7}]]></expression>
+			</element>
+			<element kind="textField" uuid="a0421220-711c-4fb6-b4e7-a69d05187cdc" x="399" y="441" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A5-1}]]></expression>
+			</element>
+			<element kind="textField" uuid="6420f545-efca-4df6-a17b-36cabbeb68de" x="421" y="441" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A5-2}]]></expression>
+			</element>
+			<element kind="textField" uuid="9938372e-79df-4f0a-abaf-b221933e67a1" x="443" y="441" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A5-3}]]></expression>
+			</element>
+			<element kind="textField" uuid="27f92732-e40a-42b2-82a0-bb104b487368" x="464" y="441" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A5-4}]]></expression>
+			</element>
+			<element kind="textField" uuid="b4d72d86-29e2-4062-b7bd-4a8840711a83" x="486" y="441" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A5-5}]]></expression>
+			</element>
+			<element kind="textField" uuid="bc5ce3ed-e8b0-4106-8abc-aa903232f7a8" x="508" y="441" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A5-6}]]></expression>
+			</element>
+			<element kind="textField" uuid="8990f5fd-dcd8-448c-af0d-4df93f1e813e" x="529" y="441" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A5-7}]]></expression>
+			</element>
+			<element kind="textField" uuid="40e2c752-12fd-4f64-88eb-58216ef5aa56" x="399" y="463" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A6-1}]]></expression>
+			</element>
+			<element kind="textField" uuid="5943b670-098a-4dc7-a5ec-74af01e4ef27" x="421" y="463" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A6-2}]]></expression>
+			</element>
+			<element kind="textField" uuid="494ca001-206d-4e21-9e18-97fc8c3c5c8e" x="443" y="463" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A6-3}]]></expression>
+			</element>
+			<element kind="textField" uuid="246261bf-964d-40db-abf6-14c67e605646" x="464" y="463" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A6-4}]]></expression>
+			</element>
+			<element kind="textField" uuid="402fdbb7-75b4-4a35-8464-9f07dd50c827" x="486" y="463" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A6-5}]]></expression>
+			</element>
+			<element kind="textField" uuid="25f78cc2-4495-49cd-b5e1-633a9cdec6a2" x="508" y="463" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A6-6}]]></expression>
+			</element>
+			<element kind="textField" uuid="7b0680c0-4540-4fd1-bbfb-37cd299e6ccc" x="529" y="463" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A6-7}]]></expression>
+			</element>
+			<element kind="textField" uuid="09000de4-a2b1-4192-8d17-c080ff3201d3" x="399" y="485" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A7-1}]]></expression>
+			</element>
+			<element kind="textField" uuid="206dfa76-c22b-499c-bd05-79eca17b05d0" x="421" y="485" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A7-2}]]></expression>
+			</element>
+			<element kind="textField" uuid="6ff220aa-2a94-459d-8faf-3ed3b211d933" x="443" y="485" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A7-3}]]></expression>
+			</element>
+			<element kind="textField" uuid="939d8dc4-14cc-4c42-9307-bec08b92c4da" x="464" y="485" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A7-4}]]></expression>
+			</element>
+			<element kind="textField" uuid="cef16baa-fed8-4d3f-b204-d159101211a8" x="486" y="485" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A7-5}]]></expression>
+			</element>
+			<element kind="textField" uuid="9afaaae6-0e7d-4483-8eb6-e510a40a2a2d" x="508" y="485" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A7-6}]]></expression>
+			</element>
+			<element kind="textField" uuid="9c93d3ea-0e5d-4b40-a2c7-551d2533f45c" x="529" y="485" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A7-7}]]></expression>
+			</element>
+			<element kind="textField" uuid="cb638109-701d-4def-8d34-a7b0629d06a8" x="399" y="507" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A8-1}]]></expression>
+			</element>
+			<element kind="textField" uuid="96697790-d60a-40c3-a1cc-777f4c59e975" x="421" y="507" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A8-2}]]></expression>
+			</element>
+			<element kind="textField" uuid="98c44cd1-99c7-47be-b128-0548abed0600" x="443" y="507" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A8-3}]]></expression>
+			</element>
+			<element kind="textField" uuid="21407a57-f117-4bb3-910c-57d77810ff33" x="464" y="507" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A8-4}]]></expression>
+			</element>
+			<element kind="textField" uuid="efa3621e-d6a5-4b55-8ef6-edc85f99097c" x="486" y="507" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A8-5}]]></expression>
+			</element>
+			<element kind="textField" uuid="10c31044-e864-43b0-b0ac-953c423f638f" x="508" y="507" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A8-6}]]></expression>
+			</element>
+			<element kind="textField" uuid="0713d5f5-d4f4-41e2-91cc-6f41c18f63aa" x="529" y="507" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A8-7}]]></expression>
+			</element>
+			<element kind="textField" uuid="db66c729-ddbe-4f84-9069-2b6d90c5be05" x="399" y="529" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A9-1}]]></expression>
+			</element>
+			<element kind="textField" uuid="1cca323a-f059-4763-8d14-73acd45650de" x="421" y="529" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A9-2}]]></expression>
+			</element>
+			<element kind="textField" uuid="a7772c6e-0775-4b4e-9632-eade3858b0e8" x="443" y="529" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A9-3}]]></expression>
+			</element>
+			<element kind="textField" uuid="39a1a27a-9aac-435f-87c7-ea556af4e420" x="464" y="529" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A9-4}]]></expression>
+			</element>
+			<element kind="textField" uuid="a440674d-e42c-42ff-8ee9-993e6d07bacd" x="486" y="529" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A9-5}]]></expression>
+			</element>
+			<element kind="textField" uuid="bc32b058-2633-4d8f-ab13-d5ac35d0ccf5" x="508" y="529" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A9-6}]]></expression>
+			</element>
+			<element kind="textField" uuid="ff05cef1-3151-4e68-af84-0e2919f1d64e" x="529" y="529" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A9-7}]]></expression>
+			</element>
+			<element kind="textField" uuid="2eb86a39-e050-4d3e-a1c2-f144cccdb234" x="399" y="551" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A10-1}]]></expression>
+			</element>
+			<element kind="textField" uuid="872bec99-3523-4f4d-aa3d-97ae4c5bd8e2" x="421" y="551" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A10-2}]]></expression>
+			</element>
+			<element kind="textField" uuid="b33ca7d4-b670-4471-abd8-bf827807e301" x="443" y="551" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A10-3}]]></expression>
+			</element>
+			<element kind="textField" uuid="68ac3351-cd92-4d65-9e1b-f2cfbbe7f63e" x="464" y="551" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A10-4}]]></expression>
+			</element>
+			<element kind="textField" uuid="10604856-b688-4b0e-aa4f-ac1c2f4389c4" x="486" y="551" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A10-5}]]></expression>
+			</element>
+			<element kind="textField" uuid="dc862de8-3004-4f1d-b93f-fd2b8b6d11bb" x="508" y="551" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A10-6}]]></expression>
+			</element>
+			<element kind="textField" uuid="253bc6a8-1292-4c70-90af-7b8da1cb1f52" x="529" y="551" width="12" height="12" fontName="맑은 고딕" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA[$P{A10-7}]]></expression>
+			</element>
+		</band>
+	</detail>
+</jasperReport>

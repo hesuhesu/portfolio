@@ -1,0 +1,828 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.product.mapper.ProductMapper">
+
+	<!-- select -->
+	<resultMap id="productResultMap" type="com.hanahearing.product.dto.ProductData">
+		<id property="productId" column="product_id"/>
+		<result property="productCode" column="product_code"/>
+		<result property="categoryId" column="category_id"/>
+		<result property="categoryName" column="category_name"/>
+		<result property="manufacturerId" column="manufacturer_id"/>
+		<result property="manufacturerName" column="manufacturer_name"/>
+		<result property="platformId" column="platform_id"/>
+		<result property="platformName" column="platform_name"/>
+		<result property="productName" column="product_name"/>
+		<result property="hqPrice" column="hq_price"/>
+		<result property="phPrice" column="ph_price"/>
+		<result property="franchisePrice" column="franchise_price"/>
+		<result property="newFranchisePrice" column="new_franchise_price"/>
+		<result property="specialPrice1" column="special_price1"/>
+		<result property="specialPrice2" column="special_price2"/>
+		<result property="promotionPrice" column="promotion_price"/>
+		<result property="isPromotion" column="is_promotion"/>
+		<result property="promotionStartDate" column="promotion_start_date"/>
+		<result property="promotionEndDate" column="promotion_end_date"/>
+		<result property="isManufacturerPromotion" column="is_manufacturer_promotion"/>
+		<result property="manufacturerPromotionPrice" column="manufacturer_promotion_price"/>
+		<result property="manufacturerPromotionStartDate" column="manufacturer_promotion_start_date"/>
+		<result property="manufacturerPromotionEndDate" column="manufacturer_promotion_end_date"/>
+		<result property="updatedAt" column="updated_at"/>
+		<result property="canSubsidy" column="can_subsidy"/>
+
+		<result property="hearingAidTypeKor" column="hearing_aid_type_kor"/>
+		<result property="hearingAidTypeKorName" column="hearing_aid_type_kor_name"/>
+		<result property="hearingAidType" column="hearing_aid_type"/>
+		<result property="hearingAidTypeName" column="hearing_aid_type_name"/>
+		<result property="battery" column="battery"/>
+		<result property="warrantyPeriod" column="warranty_period"/>
+		<result property="hearingAidOutput" column="hearing_aid_output"/>
+	</resultMap>
+	<sql id="productJoinFragment">
+		FROM product p
+		LEFT JOIN product_hearing_aid_detail phad ON phad.product_id = p.product_id
+		LEFT JOIN product_category pc ON pc.product_category_id = p.category_id
+		LEFT JOIN manufacturer m ON m.manufacturer_id = p.manufacturer_id
+		LEFT JOIN platform pl ON pl.platform_id = p.platform_id
+		LEFT JOIN hearing_aid_type hat ON hat.hearing_aid_type_id = nullif(phad.hearing_aid_type,'')::bigint
+		LEFT JOIN inventory i ON i.product_id = p.product_id
+		LEFT JOIN hearing_aid_battery hab ON (hab.hearing_aid_battery_id = nullif(phad.battery,'')::bigint)
+	</sql>
+	<sql id="findProductFilteredWhereFragment">
+		WHERE p.is_deleted = false
+		<if test="categoryId != null">
+			AND p.category_id = #{categoryId}
+		</if>
+		<if test="manufacturerId != null">
+			AND p.manufacturer_id = #{manufacturerId}
+		</if>
+		<if test="platformId != null">
+			AND p.platform_id = #{platformId}
+		</if>
+		<if test='outputValue != null and outputValue != ""'>
+			AND phad.hearing_aid_output ILIKE #{outputValue}
+		</if>
+		<if test='typeValue != null and typeValue != ""'>
+			AND phad.hearing_aid_type ILIKE #{typeValue}
+		</if>
+		<if test='productName != null and productName != ""'>
+			AND (
+			REPLACE(p.product_name, ' ', '') ILIKE CONCAT('%', REPLACE(#{productName}, ' ', ''), '%')
+			OR EXISTS (
+			SELECT 1
+			FROM unnest(string_to_array(p.alias, CHR(28))) AS kw
+			WHERE REPLACE(kw, ' ', '') ILIKE CONCAT('%', REPLACE(#{productName}, ' ', ''), '%')
+			)
+			OR REPLACE(p.product_name_kor, ' ', '') ILIKE CONCAT('%', REPLACE(#{productName}, ' ', ''),
+			'%')
+			)
+		</if>
+		<if test='serialNumber != null and serialNumber != ""'>
+			AND i.serial_number ILIKE CONCAT('%', #{serialNumber}, '%')
+		</if>
+		<if test="isPromotion != null">
+			AND p.is_promotion = #{isPromotion}
+		</if>
+		<if test="isSubsidy != null">
+			AND p.can_subsidy = #{isSubsidy}
+		</if>
+		<if test="manufacturerName != null">
+			AND m.manufacturer_name ILIKE #{manufacturerName}
+		</if>
+		<if test="!showAvailable">
+			AND p.is_available IS TRUE
+		</if>
+		<if test='chargingType != null and chargingType != ""'>
+			AND phad.charging_type = #{chargingType}
+		</if>
+	</sql>
+	<select id="findProductFiltered" resultMap="productResultMap">
+		SELECT * FROM (
+		SELECT DISTINCT ON(p.product_id)
+		p.product_id,
+		p.product_code,
+		p.category_id,
+		pc.category_name,
+		p.manufacturer_id,
+		m.manufacturer_name,
+		p.platform_id,
+		pl.platform_name,
+		p.product_name,
+		p.hq_price,
+		p.ph_price,
+		p.is_available as available,
+		p.franchise_price,
+		p.new_franchise_price,
+		p.special_price1,
+		p.special_price2,
+		p.promotion_price,
+		p.is_promotion,
+		p.promotion_start_date,
+		p.promotion_end_date,
+		p.is_manufacturer_promotion,
+		p.manufacturer_promotion_price,
+		p.manufacturer_promotion_start_date,
+		p.manufacturer_promotion_end_date,
+		p.updated_at,
+		p.can_subsidy,
+		phad.hearing_aid_type_kor,
+		(CASE WHEN phad.hearing_aid_type_kor = 'B' THEN '귓속형'
+		WHEN phad.hearing_aid_type_kor = 'C' THEN '귀걸이형'
+		ELSE ''
+		END) AS hearing_aid_type_kor_name,
+		phad.hearing_aid_output,
+		phad.hearing_aid_type,
+		hat.type_value AS hearing_aid_type_name,
+		phad.battery,
+		hab.battery_value AS battery_name,
+		phad.warranty_period
+		<include refid="productJoinFragment"/>
+		<include refid="findProductFilteredWhereFragment"/>
+		ORDER BY p.product_id DESC
+		) t
+		ORDER BY
+		<choose>
+			<when test="orderBy != null and orderBy != ''">${orderBy}</when>
+			<otherwise>t.product_id DESC</otherwise>
+		</choose>
+		LIMIT #{pageSize}
+		OFFSET #{offset}
+	</select>
+	<select id="countProductFiltered" resultType="Long">
+		SELECT COUNT(*) FROM
+		(SELECT DISTINCT ON(p.product_id)
+		p.product_id
+		<include refid="productJoinFragment"/>
+		<include refid="findProductFilteredWhereFragment"/>) AS t
+	</select>
+
+	<resultMap id="productDetailResultMap" type="com.hanahearing.product.dto.ProductDetailData">
+		<id property="productId" column="product_id"/>
+		<result property="productCode" column="product_code" jdbcType="VARCHAR"/>
+		<result property="categoryId" column="category_id"/>
+		<result property="categoryName" column="category_name"/>
+		<result property="manufacturerId" column="manufacturer_id"/>
+		<result property="manufacturerName" column="manufacturer_name"/>
+		<result property="platformId" column="platform_id"/>
+		<result property="platformName" column="platform_name"/>
+
+		<!-- 기본 정보 (11개) -->
+		<result property="productName" column="product_name"/>
+		<result property="available" column="is_available"/>
+		<result property="ownBrand" column="is_own_brand"/>
+		<result property="remarks" column="remarks"/>
+		<result property="returnableMonths" column="returnable_months"/>
+		<result property="taxType" column="tax_type"/>
+		<result property="registrationDate" column="registration_date"/>
+		<result property="isPromotion" column="is_promotion"/>
+		<result property="promotionStartDate" column="promotion_start_date"/>
+		<result property="promotionEndDate" column="promotion_end_date"/>
+		<result property="isManufacturerPromotion" column="is_manufacturer_promotion"/>
+		<result property="manufacturerPromotionStartDate" column="manufacturer_promotion_start_date"/>
+		<result property="manufacturerPromotionEndDate" column="manufacturer_promotion_end_date"/>
+		<result property="updatedAt" column="updated_at"/>
+		<result property="canSubsidy" column="can_subsidy"/>
+		<result property="orderRequired" column="order_required"/>
+
+		<!-- 가격 -->
+		<result property="hqPrice" column="hq_price"/>
+		<result property="phPrice" column="ph_price"/>
+		<result property="newFranchisePrice" column="new_franchise_price"/>
+		<result property="franchisePrice" column="franchise_price"/>
+		<result property="specialPrice1" column="special_price1"/>
+		<result property="specialPrice2" column="special_price2"/>
+		<result property="promotionPrice" column="promotion_price"/>
+		<result property="manufacturerPromotionPrice" column="manufacturer_promotion_price"/>
+		<result property="alias" column="alias"/>
+
+		<!-- 보청기 상세 정보-->
+		<result property="standardName" column="standard_name"/>
+		<result property="hearingAidOutput" column="hearing_aid_output"/>
+		<result property="hearingAidType" column="hearing_aid_type"/>
+		<result property="hearingAidTypeName" column="hearing_aid_type_name"/>
+		<result property="hearingAidTypeKor" column="hearing_aid_type_kor"/>
+		<result property="hearingAidTypeKorName" column="hearing_aid_type_kor_name"/>
+		<result property="chargingType" column="charging_type"/>
+		<result property="chargingTypeName" column="charging_type_name"/>
+		<result property="battery" column="battery"/>
+		<result property="warrantyPeriod" column="warranty_period"/>
+		<result property="productUnit" column="product_unit"/>
+		<result property="description" column="description" jdbcType="VARCHAR"/>
+		<result property="spec" column="spec" jdbcType="VARCHAR"/>
+		<result property="manual" column="manual" jdbcType="VARCHAR"/>
+		<result property="isDeleted" column="is_deleted"/>
+	</resultMap>
+	<select id="findProductInfoByProductId" resultMap="productDetailResultMap">
+		SELECT p.product_id,
+					 p.product_code,
+					 p.category_id,
+					 pc.category_name,
+					 p.manufacturer_id,
+					 m.manufacturer_name,
+					 p.platform_id,
+					 pl.platform_name,
+					 p.product_name,
+					 p.product_name_kor,
+					 p.is_available,
+					 p.is_own_brand,
+					 p.remarks,
+					 p.returnable_months,
+					 p.tax_type,
+					 p.registration_date,
+					 p.is_promotion,
+					 p.promotion_start_date,
+					 p.promotion_end_date,
+					 p.is_manufacturer_promotion,
+					 p.manufacturer_promotion_price,
+					 p.manufacturer_promotion_start_date,
+					 p.manufacturer_promotion_end_date,
+					 p.updated_at,
+					 p.can_subsidy,
+					 p.order_required,
+					 p.hq_price,
+					 p.ph_price,
+					 p.new_franchise_price,
+					 p.franchise_price,
+					 p.special_price1,
+					 p.special_price2,
+					 p.promotion_price,
+					 p.std_code,
+					 phad.standard_name,
+					 phad.hearing_aid_output,
+					 phad.hearing_aid_type,
+					 hat.type_value    AS hearing_aid_type_name,
+					 phad.hearing_aid_type_kor,
+					 (CASE
+							WHEN phad.hearing_aid_type_kor = 'B' THEN '귓속형'
+							WHEN phad.hearing_aid_type_kor = 'C' THEN '귀걸이형'
+							ELSE ''
+						 END)            AS hearing_aid_type_kor_name,
+					 phad.charging_type,
+					 (CASE
+							WHEN phad.charging_type = 'BA' THEN '배터리형'
+							WHEN phad.charging_type = 'CH' THEN '충전형'
+							ELSE ''
+						 END)            AS charging_type_name,
+					 phad.battery,
+					 hab.battery_value AS battery_name,
+					 phad.warranty_period,
+					 phad.product_unit,
+					 phad.description,
+					 phad.spec,
+					 phad.manual,
+					 p.is_deleted,
+					 p.alias
+		FROM product p
+					 LEFT JOIN product_hearing_aid_detail phad ON phad.product_id = p.product_id
+					 LEFT JOIN product_category pc ON pc.product_category_id = p.category_id
+					 LEFT JOIN manufacturer m ON m.manufacturer_id = p.manufacturer_id
+					 LEFT JOIN platform pl ON pl.platform_id = p.platform_id
+					 LEFT JOIN hearing_aid_type hat
+										 ON (hat.hearing_aid_type_id = nullif(phad.hearing_aid_type,'')::bigint)
+					 LEFT JOIN hearing_aid_battery hab ON (hab.hearing_aid_battery_id = nullif(phad.battery,'')::bigint)
+		WHERE p.product_id = #{productId}
+	</select>
+
+	<resultMap id="productExcelDataMap" type="com.hanahearing.product.dto.ProductExcelData">
+		<id property="productId" column="product_id"/>
+		<result property="categoryId" column="category_id"/>
+		<result property="categoryName" column="category_name"/>
+		<result property="manufacturerId" column="manufacturer_id"/>
+		<result property="manufacturerName" column="manufacturer_name"/>
+		<result property="platformId" column="platform_id"/>
+		<result property="platformName" column="platform_name"/>
+		<result property="productName" column="product_name"/>
+		<result property="productCode" column="product_code"/>
+		<result property="available" column="is_available"/>
+		<result property="ownBrand" column="is_own_brand"/>
+		<result property="remarks" column="remarks"/>
+		<result property="returnableMonths" column="returnable_months"/>
+		<result property="taxType" column="tax_type"/>
+		<result property="registrationDate" column="registration_date"/>
+		<result property="isPromotion" column="is_promotion"/>
+		<result property="promotionStartDate" column="promotion_start_date"/>
+		<result property="promotionEndDate" column="promotion_end_date"/>
+		<result property="updatedAt" column="updated_at"/>
+		<result property="canSubsidy" column="can_subsidy"/>
+
+		<result property="hqPrice" column="hq_price"/>
+		<result property="phPrice" column="ph_price"/>
+		<result property="franchisePrice" column="franchise_price"/>
+		<result property="newFranchisePrice" column="new_franchise_price"/>
+		<result property="specialPrice1" column="special_price1"/>
+		<result property="specialPrice2" column="special_price2"/>
+		<result property="promotionPrice" column="promotion_price"/>
+
+		<result property="standardName" column="standard_name"/>
+		<result property="hearingAidOutput" column="hearing_aid_output"/>
+		<result property="hearingAidType" column="hearing_aid_type"/>
+		<result property="hearingAidTypeKor" column="hearing_aid_type_kor"/>
+		<result property="chargingType" column="charging_type"/>
+		<result property="battery" column="battery"/>
+		<result property="warrantyPeriod" column="warranty_period"/>
+		<result property="productUnit" column="product_unit"/>
+		<result property="description" column="description" jdbcType="VARCHAR"/>
+		<result property="spec" column="spec" jdbcType="VARCHAR"/>
+	</resultMap>
+	<select id="findProductInfoAll" resultMap="productExcelDataMap">
+		SELECT p.product_id,
+		p.category_id,
+		pc.category_name,
+		p.manufacturer_id,
+		m.manufacturer_name,
+		p.platform_id,
+		pl.platform_name,
+		p.product_name,
+		p.product_code,
+		p.is_available,
+		p.is_own_brand,
+		p.remarks,
+		p.tax_type,
+		p.registration_date,
+		p.is_promotion,
+		p.promotion_start_date,
+		p.promotion_end_date,
+		p.updated_at,
+		p.can_subsidy,
+		p.hq_price,
+		p.ph_price,
+		p.franchise_price,
+		p.new_franchise_price,
+		p.special_price1,
+		p.special_price2,
+		p.promotion_price,
+		phad.standard_name,
+		phad.hearing_aid_output,
+		phad.hearing_aid_type,
+		hat.type_value AS hearing_aid_type_name,
+		phad.hearing_aid_type_kor,
+		(CASE
+		WHEN phad.hearing_aid_type_kor = 'B' THEN '귓속형'
+		WHEN phad.hearing_aid_type_kor = 'C' THEN '귀걸이형'
+		ELSE ''
+		END) AS hearing_aid_type_kor_name,
+		phad.charging_type,
+		(CASE
+		WHEN phad.charging_type = 'BA' THEN '배터리형'
+		WHEN phad.charging_type = 'CH' THEN '충전형'
+		ELSE ''
+		END) AS charging_type_name,
+		phad.battery,
+		phad.warranty_period,
+		phad.product_unit,
+		phad.description,
+		phad.spec
+		FROM product p
+		LEFT JOIN product_hearing_aid_detail phad ON phad.product_id = p.product_id
+		LEFT JOIN product_category pc ON pc.product_category_id = p.category_id
+		LEFT JOIN manufacturer m ON m.manufacturer_id = p.manufacturer_id
+		LEFT JOIN platform pl ON pl.platform_id = p.platform_id
+		LEFT JOIN hearing_aid_type hat ON hat.hearing_aid_type_id = nullif(phad.hearing_aid_type,'')::bigint
+		LEFT JOIN inventory i ON i.product_id = p.product_id
+		<include refid="findProductFilteredWhereFragment"/>
+		ORDER BY p.product_id DESC
+	</select>
+
+	<select id="findProductById" resultType="com.hanahearing.domain.Product">
+		SELECT product_id,
+					 category_id,
+					 product_name,
+					 product_name_kor,
+					 product_code,
+					 manufacturer_id,
+					 platform_id,
+					 margin_rate,
+					 margin_amount,
+					 is_own_brand AS own_brand,
+					 remarks,
+					 returnable_months,
+					 tax_type,
+					 registration_date,
+					 is_available AS available,
+					 is_deleted AS deleted,
+					 is_promotion AS promotion,
+					 hq_price,
+					 ph_price,
+					 franchise_price,
+					 new_franchise_price,
+					 special_price1,
+					 special_price2,
+					 promotion_price,
+					 promotion_start_date,
+					 promotion_end_date,
+					 is_manufacturer_promotion AS manufacturer_promotion,
+					 manufacturer_promotion_price,
+					 manufacturer_promotion_start_date,
+					 manufacturer_promotion_end_date,
+					 updated_at,
+					 can_subsidy,
+					 std_code,
+					 alias,
+					 order_required
+		FROM product
+		WHERE product_id = #{productId}
+	</select>
+
+	<select id="existsProductHearingAidDetailByProductId" resultType="boolean">
+		SELECT EXISTS (SELECT 1 FROM product_hearing_aid_detail WHERE product_id = #{productId})
+	</select>
+
+	<!-- 파일 목록 조회 -->
+	<select id="findProductFilesByProductId" resultType="com.hanahearing.product.dto.ProductFileData">
+		SELECT file_key,
+					 file_url,
+					 file_orgname,
+					 file_type,
+					 description,
+					 created_at
+		FROM product_file
+		WHERE product_id = #{productId}
+	</select>
+
+	<!-- 썸네일 파일 조회 -->
+	<select id="findProductThumbnailFileByProductId"
+		resultType="com.hanahearing.product.dto.ProductFileData">
+		SELECT file_key,
+					 file_url,
+					 file_orgname,
+					 file_type,
+					 description,
+					 created_at
+		FROM product_file
+		WHERE product_id = #{productId}
+			and LOWER(file_type) = 'thumbnail'
+	</select>
+
+
+	<!-- insert -->
+
+	<!-- 상품 추가 -->
+	<insert id="insertProduct" useGeneratedKeys="true" keyProperty="productId" keyColumn="product_id">
+		INSERT INTO product (category_id, manufacturer_id, platform_id, product_name, product_name_kor,
+												 is_own_brand,
+												 tax_type, remarks, returnable_months, registration_date, is_available, is_promotion,
+												 hq_price, new_franchise_price, franchise_price, special_price1,
+												 special_price2, ph_price, promotion_price, promotion_start_date,
+												 promotion_end_date, manufacturer_promotion_price, is_manufacturer_promotion,
+												 manufacturer_promotion_start_date, manufacturer_promotion_end_date,
+												 can_subsidy, std_code,
+												 order_required,
+												 alias)
+		VALUES (#{categoryId}, #{manufacturerId}, #{platformId}, #{productName}, #{productNameKor},
+						#{ownBrand}, #{taxType}, #{remarks}, #{returnableMonths}, #{registrationDate}, #{available}, #{promotion},
+						#{hqPrice}, #{newFranchisePrice}, #{franchisePrice}, #{specialPrice1}, #{specialPrice2},
+						#{phPrice}, #{promotionPrice}, #{promotionStartDate}, #{promotionEndDate},
+						#{manufacturerPromotionPrice}, #{manufacturerPromotion}, #{manufacturerPromotionStartDate},
+						#{manufacturerPromotionEndDate}, #{canSubsidy},
+						#{stdCode}, COALESCE(#{orderRequired}, TRUE), #{alias}) RETURNING product_id
+	</insert>
+
+	<!-- 보청기 상세정보 추가 -->
+	<insert id="insertProductHearingAidDetail" useGeneratedKeys="true" keyProperty="productDetailId"
+		keyColumn="product_hearing_aid_detail_id">
+		INSERT INTO product_hearing_aid_detail (product_id, standard_name, hearing_aid_output,
+																						hearing_aid_type, hearing_aid_type_kor, charging_type,
+																						battery,
+																						warranty_period, product_unit, description, spec)
+		VALUES (#{productId}, #{standardName}, #{hearingAidOutput}, #{hearingAidType},
+						#{hearingAidTypeKor}, #{chargingType}, #{battery},
+						#{warrantyPeriod}, #{productUnit}, #{description},
+						#{spec}) RETURNING product_hearing_aid_detail_id
+	</insert>
+
+
+	<!-- 상품 파일 추가 -->
+	<insert id="insertProductFile" useGeneratedKeys="true" keyProperty="productFileId">
+		INSERT INTO product_file (product_id, file_key, file_url, file_type, file_orgname, description,
+		created_at)
+		VALUES
+		<foreach collection="productFileList" item="file" separator=",">
+			(#{file.productId}, #{file.fileKey}, #{file.fileUrl}, #{file.fileType}, #{file.fileOrgname},
+			#{file.description}, NOW())
+		</foreach>
+		RETURNING product_file_id
+	</insert>
+
+
+	<!-- update -->
+
+	<!-- 상품 기본 정보 업데이트 -->
+	<update id="updateProduct" parameterType="com.hanahearing.domain.Product">
+		UPDATE product
+		SET category_id = #{categoryId},
+		manufacturer_id = #{manufacturerId},
+		platform_id = #{platformId},
+		product_name = #{productName},
+		product_name_kor = #{productNameKor},
+		margin_rate = #{marginRate},
+		margin_amount = #{marginAmount},
+		is_own_brand = #{ownBrand},
+		tax_type = #{taxType},
+		remarks = #{remarks},
+		returnable_months = #{returnableMonths},
+		registration_date = #{registrationDate},
+		is_available = #{available},
+		<choose>
+			<when test="!available">
+				is_promotion = false,
+				hq_price = 0,
+				new_franchise_price = 0,
+				franchise_price = 0,
+				special_price1 = 0,
+				special_price2 = 0,
+				ph_price = 0,
+				promotion_price = 0,
+				promotion_start_date = NULL,
+				promotion_end_date = NULL,
+				is_manufacturer_promotion = false,
+				manufacturer_promotion_price = 0,
+				manufacturer_promotion_start_date = NULL,
+				manufacturer_promotion_end_date = NULL,
+			</when>
+			<otherwise>
+				is_promotion = #{promotion},
+				hq_price = #{hqPrice},
+				new_franchise_price = #{newFranchisePrice},
+				franchise_price = #{franchisePrice},
+				special_price1 = #{specialPrice1},
+				special_price2 = #{specialPrice2},
+				ph_price = #{phPrice},
+				promotion_price = #{promotionPrice},
+				promotion_start_date = #{promotionStartDate},
+				promotion_end_date = #{promotionEndDate},
+				is_manufacturer_promotion = #{manufacturerPromotion},
+				manufacturer_promotion_price = #{manufacturerPromotionPrice},
+				manufacturer_promotion_start_date = #{manufacturerPromotionStartDate},
+				manufacturer_promotion_end_date = #{manufacturerPromotionEndDate},
+			</otherwise>
+		</choose>
+		updated_at = #{updatedAt},
+		can_subsidy = #{canSubsidy},
+		std_code = #{stdCode},
+		order_required = COALESCE(#{orderRequired}, TRUE),
+		alias = #{alias}
+		WHERE product_id = #{productId}
+	</update>
+
+	<!-- 보청기 상세정보 업데이트 -->
+	<update id="updateProductHearingAidDetail"
+		parameterType="com.hanahearing.domain.ProductHearingAidDetail">
+		UPDATE product_hearing_aid_detail
+		SET standard_name        = #{standardName},
+				hearing_aid_output   = #{hearingAidOutput},
+				hearing_aid_type     = #{hearingAidType},
+				hearing_aid_type_kor = #{hearingAidTypeKor},
+				battery              = #{battery},
+				charging_type        = #{chargingType},
+				warranty_period=#{warrantyPeriod},
+				product_unit         = #{productUnit},
+				description          = #{description},
+				spec                 = #{spec}
+		WHERE product_id = #{productId}
+	</update>
+
+
+	<!-- delete -->
+
+	<!-- 상품 페이지에서 상품 삭제 -->
+	<update id="updateProductDeletedInfo">
+		UPDATE product
+		SET is_deleted = true
+		WHERE product_id = #{productId}
+	</update>
+
+	<delete id="deleteProductFilesByProductId">
+		DELETE
+		FROM product_file
+		WHERE product_id = #{productId}
+	</delete>
+
+	<delete id="deleteProductFilesByKeys">
+		DELETE FROM product_file
+		WHERE product_id = #{productId}
+		AND file_key IN
+		<foreach item="key" collection="deleteKeys" open="(" separator="," close=")">
+			#{key}
+		</foreach>
+	</delete>
+
+
+	<select id="findOutput">
+		SELECT output_value
+		FROM hearing_aid_output
+		WHERE hearing_aid_output_id = ANY (SELECT val::bigint
+																			 FROM unnest(string_to_array(
+																				 COALESCE(#{hearingAidOutput}, '0'), '|')) AS val
+																			 WHERE val ~ '^\d+$')
+	</select>
+
+	<select id="findSerialNumber">
+		SELECT serial_number
+		FROM inventory
+		WHERE product_id = #{productId}
+	</select>
+
+	<sql id="getSaleListFragment">
+		FROM sale s
+		LEFT JOIN sale_detail sd ON s.sale_id = sd.sale_id
+		LEFT JOIN customer c ON c.customer_id = s.customer_id
+		LEFT JOIN product p ON p.product_id = sd.product_id
+		LEFT JOIN inventory i ON i.inventory_id = sd.inventory_id
+		<where>
+			AND s.franchise_id = #{franchiseId}
+			AND sd.product_id = #{productId}
+		</where>
+	</sql>
+	<select id="getSaleHistoryByProduct">
+		SELECT s.sale_id,
+		s.sale_date,
+		sd.sale_detail_id,
+		s.customer_id,
+		c.name AS customer_name,
+		c.alias AS customer_alias,
+		sd.product_id,
+		sd.inventory_id,
+		i.serial_number,
+		s.sale_status,
+		s.is_delivered
+		<include refid="getSaleListFragment"/>
+		ORDER BY sd.sale_detail_id DESC
+		LIMIT #{limit} OFFSET #{offset}
+	</select>
+	<select id="getSaleHistoryByProductCount">
+		SELECT COUNT(*) FROM (SELECT sd.sale_detail_id
+		<include refid="getSaleListFragment"/>) AS sub
+	</select>
+
+	<select id="getProductExcelDataNew" resultMap="productResultMap">
+		SELECT DISTINCT ON(p.product_id)
+		p.product_id,
+		p.product_code,
+		p.category_id,
+		pc.category_name,
+		p.manufacturer_id,
+		m.manufacturer_name,
+		p.platform_id,
+		pl.platform_name,
+		p.product_name,
+		p.hq_price,
+		p.ph_price,
+		p.is_available as available,
+		p.franchise_price,
+		p.new_franchise_price,
+		p.special_price1,
+		p.special_price2,
+		p.promotion_price,
+		p.is_promotion,
+		p.promotion_start_date,
+		p.promotion_end_date,
+		p.is_manufacturer_promotion,
+		p.manufacturer_promotion_price,
+		p.manufacturer_promotion_start_date,
+		p.manufacturer_promotion_end_date,
+		p.updated_at,
+		p.can_subsidy,
+		phad.hearing_aid_type_kor,
+		(CASE WHEN phad.hearing_aid_type_kor = 'B' THEN '귓속형'
+		WHEN phad.hearing_aid_type_kor = 'C' THEN '귀걸이형'
+		ELSE ''
+		END) AS hearing_aid_type_kor_name,
+		phad.hearing_aid_output,
+		phad.hearing_aid_type,
+		hat.type_value AS hearing_aid_type_name,
+		phad.battery,
+		hab.battery_value AS battery_name,
+		phad.warranty_period
+		<include refid="productJoinFragment"/>
+		<include refid="findProductFilteredWhereFragment"/>
+		ORDER BY p.product_id DESC
+	</select>
+
+	<!-- 엑셀 다운로드용 쿼리 -->
+
+	<!-- 모든 상품 조회 -->
+	<select id="getAllProducts" resultType="com.hanahearing.domain.Product">
+		SELECT product_id,
+					 category_id,
+					 manufacturer_id,
+					 platform_id,
+					 product_name,
+					 product_name_kor,
+					 product_code,
+					 std_code,
+					 is_own_brand,
+					 tax_type,
+					 hq_price,
+					 ph_price,
+					 franchise_price,
+					 new_franchise_price,
+					 special_price1,
+					 special_price2,
+					 promotion_price,
+					 promotion_start_date,
+					 promotion_end_date,
+					 is_promotion as promotion,
+					 can_subsidy,
+					 is_available as available,
+					 is_deleted   as deleted,
+					 registration_date,
+					 updated_at
+		FROM product
+		WHERE is_deleted = false
+		ORDER BY product_id ASC
+	</select>
+
+	<!-- 상품 ID 리스트로 보청기 상세 정보 조회 -->
+	<select id="getHearingAidDetailsByProductIds"
+		resultType="com.hanahearing.domain.ProductHearingAidDetail">
+		SELECT
+		product_id,
+		standard_name,
+		hearing_aid_type,
+		hearing_aid_type_kor,
+		hearing_aid_output,
+		charging_type,
+		battery,
+		warranty_period,
+		product_unit,
+		description,
+		spec,
+		manual,
+		channel
+		FROM product_hearing_aid_detail
+		WHERE product_id IN
+		<foreach collection="productIds" item="id" open="(" separator="," close=")">
+			#{id}
+		</foreach>
+	</select>
+
+	<!-- 카테고리 ID로 카테고리명 조회 -->
+	<select id="getCategoryNameById" resultType="string">
+		SELECT category_name
+		FROM product_category
+		WHERE product_category_id = #{categoryId}
+	</select>
+
+	<!-- 제조사 ID로 제조사명 조회 -->
+	<select id="getManufacturerNameById" resultType="string">
+		SELECT manufacturer_name
+		FROM manufacturer
+		WHERE manufacturer_id = #{manufacturerId}
+	</select>
+
+	<!-- 플랫폼 ID로 플랫폼명 조회 -->
+	<select id="getPlatformNameById" resultType="string">
+		SELECT platform_name
+		FROM platform
+		WHERE platform_id = #{platformId}
+	</select>
+
+	<!-- 보청기 출력 ID로 출력 값 조회 -->
+	<select id="getHearingAidOutputValueById" resultType="string">
+		SELECT output_value
+		FROM hearing_aid_output
+		WHERE hearing_aid_output_id = #{outputId}
+	</select>
+
+	<!-- hearing_aid_type ID로 값 조회 -->
+	<select id="getHearingAidTypeValueById" resultType="string">
+		SELECT type_value
+		FROM hearing_aid_type
+		WHERE hearing_aid_type_id = #{typeId}
+	</select>
+
+	<!-- hearing_aid_battery ID로 값 조회 -->
+	<select id="getHearingAidBatteryValueById" resultType="string">
+		SELECT battery_value
+		FROM hearing_aid_battery
+		WHERE hearing_aid_battery_id = #{batteryId}
+	</select>
+
+	<delete id="deleteProductHearingAidDetailByProductId">
+		DELETE
+		FROM product_hearing_aid_detail
+		WHERE product_id = #{productId}
+	</delete>
+
+	<!-- 종료일이 지난 프로모션: is_promotion만 false (기간·프로모션가는 이력 유지) -->
+	<update id="expirePromotionsPastEndDate">
+		UPDATE product
+		SET is_promotion = false,
+		    updated_at = #{today}
+		WHERE is_promotion = true
+		  AND promotion_end_date IS NOT NULL
+		  AND promotion_end_date &lt; #{today}::date
+	</update>
+
+	<!-- 종료일이 지난 제조사 프로모션: is_manufacturer_promotion만 false (기간·가격은 이력 유지) -->
+	<update id="expireManufacturerPromotionsPastEndDate">
+		UPDATE product
+		SET is_manufacturer_promotion = false,
+		    updated_at = #{today}
+		WHERE is_manufacturer_promotion = true
+		  AND manufacturer_promotion_end_date IS NOT NULL
+		  AND manufacturer_promotion_end_date &lt; #{today}::date
+	</update>
+</mapper>

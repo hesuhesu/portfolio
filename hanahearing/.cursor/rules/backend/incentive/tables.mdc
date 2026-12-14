@@ -1,0 +1,24 @@
+---
+description: "인센티브 모듈에서 참조하는 DB 테이블 목록"
+globs: "hanahearing_backend/**/incentive/**/*.java","hanahearing_backend/**/resources/mapper/incentive/**/*.xml"
+alwaysApply: false
+---
+
+# 인센티브 — 테이블 참조
+
+본 모듈의 Mapper XML에서 참조하는 DB 테이블 목록입니다. (모듈 내 영향 범위 파악용)
+
+## 테이블 목록
+
+| 테이블명 | 참조 위치 | 용도(한 줄) |
+|----------|-----------|-------------|
+| orders_item | `Incentive.xml` — `getIncentiveList`, `getIncentiveListCount`, `getIncentiveTotal` | 품목 단가·수량·삭제 플래그 |
+| orders | 동일 Mapper (모든 select에서 JOIN) | 주문일·가맹·삭제 플래그 |
+| product | 동일 (`getIncentiveTotal` 포함) | `new_franchise_price`, 상품·플랫폼 연결 |
+| platform | `getIncentiveList`, `getIncentiveListCount`만 (LEFT JOIN) | 브랜드명 |
+| franchise | `getIncentiveList`, `getIncentiveListCount`만 (LEFT JOIN) | 가맹점명 |
+
+### Mapper XML 검증 근거
+
+- **`getIncentiveList` / `getIncentiveListCount`**: `FROM orders_item` → `JOIN orders`, `product` → `LEFT JOIN platform`, `franchise`; `WHERE` 에 `is_deleted`, 기간·`franchise_id`.
+- **`getIncentiveTotal`**: `FROM orders_item` → `JOIN orders`, `product` 만 (플랫폼·가맹 테이블 없음); 동일 필터로 `SUM((COALESCE(p.new_franchise_price,0) - oi.purchase_unit_price) * oi.quantity)`.

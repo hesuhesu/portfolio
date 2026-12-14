@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hanahearing_mobile.point.mapper.PointMapper">
+
+	<select id="selectBalanceByAppCodeId" resultType="com.hanahearing_mobile.point.domain.PointBalance">
+		SELECT point_balance_id,
+		       app_code_id,
+		       code,
+		       balance
+		FROM mo_point_balance
+		WHERE app_code_id = #{appCodeId}
+	</select>
+
+	<select id="selectBalanceForUpdate" resultType="com.hanahearing_mobile.point.domain.PointBalance">
+		SELECT point_balance_id,
+		       app_code_id,
+		       code,
+		       balance
+		FROM mo_point_balance
+		WHERE app_code_id = #{appCodeId}
+		FOR UPDATE
+	</select>
+
+	<insert id="insertBalance" useGeneratedKeys="true" keyProperty="pointBalanceId" keyColumn="point_balance_id">
+		INSERT INTO mo_point_balance (app_code_id, balance, code)
+		VALUES (#{appCodeId}, #{balance}, #{code})
+		ON CONFLICT (app_code_id) DO NOTHING
+	</insert>
+
+	<update id="updateBalance">
+		UPDATE mo_point_balance
+		SET balance = #{balance}
+		WHERE app_code_id = #{appCodeId}
+	</update>
+
+	<insert id="insertHistory" useGeneratedKeys="true" keyProperty="pointHistoryId" keyColumn="point_history_id">
+		INSERT INTO mo_point_history (
+			app_code_id,
+			gift_coupon_id,
+			before_balance,
+			after_balance,
+			changed_amount,
+			purpose,
+			detail,
+			created_at
+		) VALUES (
+			#{appCodeId},
+			#{giftCouponId},
+			#{beforeBalance},
+			#{afterBalance},
+			#{changedAmount},
+			#{purpose},
+			#{detail},
+			COALESCE(#{createdAt}, NOW())
+		)
+	</insert>
+
+	<select id="selectHistoryByAppCodeId" resultType="com.hanahearing_mobile.point.domain.PointHistory">
+		SELECT point_history_id,
+		       app_code_id,
+		       gift_coupon_id,
+		       before_balance,
+		       after_balance,
+		       changed_amount,
+		       purpose,
+		       detail,
+		       created_at
+		FROM mo_point_history
+		WHERE app_code_id = #{appCodeId}
+		ORDER BY point_history_id DESC
+		LIMIT #{limit} OFFSET #{offset}
+	</select>
+
+	<select id="countHistoryByAppCodeId" resultType="long">
+		SELECT COUNT(*)
+		FROM mo_point_history
+		WHERE app_code_id = #{appCodeId}
+	</select>
+
+	<select id="selectGiftList" resultType="com.hanahearing_mobile.point.domain.Gift">
+		SELECT gift_id,
+		       code,
+		       name,
+		       description,
+		       price,
+		       created_at,
+		       updated_at
+		FROM mo_gift
+		ORDER BY gift_id ASC
+	</select>
+
+	<select id="selectGiftById" resultType="com.hanahearing_mobile.point.domain.Gift">
+		SELECT gift_id,
+		       code,
+		       name,
+		       description,
+		       price,
+		       created_at,
+		       updated_at
+		FROM mo_gift
+		WHERE gift_id = #{giftId}
+	</select>
+
+	<insert id="insertGiftCoupon" useGeneratedKeys="true" keyProperty="giftCouponId" keyColumn="gift_coupon_id">
+		INSERT INTO mo_gift_coupon (app_code_id, gift_id, code, expired_at, created_at)
+		VALUES (#{appCodeId}, #{giftId}, #{code}, #{expiredAt}, COALESCE(#{createdAt}, NOW()))
+	</insert>
+
+	<select id="selectGiftCouponsByAppCodeId" resultType="com.hanahearing_mobile.point.domain.GiftCoupon">
+		SELECT gift_coupon_id,
+		       app_code_id,
+		       gift_id,
+		       code,
+		       used_at,
+		       expired_at,
+		       created_at
+		FROM mo_gift_coupon
+		WHERE app_code_id = #{appCodeId}
+		ORDER BY gift_coupon_id DESC
+	</select>
+
+	<select id="selectGiftCouponById" resultType="com.hanahearing_mobile.point.domain.GiftCoupon">
+		SELECT gift_coupon_id,
+		       app_code_id,
+		       gift_id,
+		       code,
+		       used_at,
+		       expired_at,
+		       created_at
+		FROM mo_gift_coupon
+		WHERE gift_coupon_id = #{giftCouponId}
+		  AND app_code_id = #{appCodeId}
+	</select>
+
+	<update id="markGiftCouponUsed">
+		UPDATE mo_gift_coupon
+		SET used_at = #{usedAt}
+		WHERE gift_coupon_id = #{giftCouponId}
+		  AND app_code_id = #{appCodeId}
+		  AND used_at IS NULL
+	</update>
+
+	<insert id="insertPointCashExchange"
+	        useGeneratedKeys="true"
+	        keyProperty="pointCashExchangeId"
+	        keyColumn="point_cash_exchange_id">
+		INSERT INTO mo_point_cash_exchange (
+			app_code_id,
+			point_history_id,
+			bank,
+			account_name,
+			account_number,
+			exchange_points,
+			requested_at,
+			status
+		) VALUES (
+			#{appCodeId},
+			#{pointHistoryId},
+			#{bank},
+			#{accountName},
+			#{accountNumber},
+			#{exchangePoints},
+			COALESCE(#{requestedAt}, NOW()),
+			COALESCE(#{status}, 'REQUESTED')
+		)
+	</insert>
+
+	<update id="updatePointCashExchangeHistoryId">
+		UPDATE mo_point_cash_exchange
+		SET point_history_id = #{pointHistoryId}
+		WHERE point_cash_exchange_id = #{pointCashExchangeId}
+	</update>
+
+	<!-- 동일 기기·당일·회차 — 다른 앱코드 EMA 적립 여부 (1~4차 각 1회) -->
+	<select id="existsEmaEarnByOtherAppCodeOnDeviceForRound" resultType="boolean">
+		SELECT EXISTS (
+			SELECT 1
+			FROM mo_point_history ph
+			JOIN mo_app_code ac ON ac.app_code_id = ph.app_code_id
+			WHERE ac.fcm_token = #{fcmToken}
+			  AND ph.app_code_id &lt;&gt; #{appCodeId}
+			  AND ph.purpose = 'EARN'
+			  AND (
+			      ph.detail LIKE 'EMA_COMPLETE|%'
+			      OR ph.detail LIKE 'EMA_COMMENT|%'
+			  )
+			  AND ph.detail LIKE CONCAT('%,dailySequence=', #{dailySequence})
+			  AND ph.created_at &gt;= CAST(#{earnDate} AS date)
+			  AND ph.created_at &lt; CAST(#{earnDate} AS date) + INTERVAL '1 day'
+		)
+	</select>
+
+	<!-- 누적 회차 마일스톤 보너스 중복 지급 방지 -->
+	<select id="existsMilestoneEarnByAppCodeId" resultType="boolean">
+		SELECT EXISTS (
+			SELECT 1
+			FROM mo_point_history
+			WHERE app_code_id = #{appCodeId}
+			  AND purpose = 'EARN'
+			  AND detail = CONCAT('MILESTONE_BONUS|targetRounds=', #{targetRounds})
+		)
+	</select>
+
+	<!-- 적립금 정책값 조회 (mo_config_point) -->
+	<select id="selectPointConfigValue" resultType="long">
+		SELECT COALESCE(value, 0)
+		FROM mo_config_point
+		WHERE policy_name = #{policyName}
+	</select>
+
+</mapper>

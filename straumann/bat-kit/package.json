@@ -1,0 +1,12 @@
+{
+  "name": "bat-kit",
+  "private": true,
+  "description": "문서 생성 · WAR 빌드 · Git push 통합 개발 키트",
+  "scripts": {
+    "build": "npm run build --prefix package",
+    "setup": "npm install --prefix package && npm run build --prefix package",
+    "docs": "node package/bin/doc-gen.js --project-root ..",
+    "docs:discover": "node package/bin/doc-gen.js --discover --project-root ..",
+    "init": "node package/bin/doc-gen.js init --project-root .."
+  }
+}

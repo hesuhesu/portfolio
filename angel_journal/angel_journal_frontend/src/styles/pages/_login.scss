@@ -1,0 +1,617 @@
+@use '../common/variables';
+@use '../common/mixins';
+
+.intro_page_wrap {
+  width: 100%;
+  height: 100vh;
+  // height: 100%;
+  // min-height: 100vh;
+  min-height: fit-content;
+  background: url('/assets/images/login_bg.jpg') no-repeat center;
+  background-size: cover;
+  @include mixins.flex_center_center;
+  flex-direction: column;
+  margin: 0 auto;
+  // padding: 186px 0;
+  padding: 75px 0;
+  padding-bottom: 0px;
+  .intro_contents_sec {
+    width: 612px;
+    min-height: 542px;
+    margin: 0 auto;
+    background-color: #fff;
+    border: 1px solid #e8e8e8;
+    box-shadow: 4px 4px 4px 0px rgba(0, 0, 0, 0.1);
+    border-radius: 16px;
+    padding: 70px 50px;
+    @include mixins.flex_col_center;
+    // justify-content: center;
+    position: relative;
+    .logo_wrap {
+      @include mixins.flex_row_center;
+      margin-bottom: 35px;
+      img {
+        object-fit: contain;
+        width: 149px;
+        height: 30px;
+      }
+      > span {
+        line-height: 125%;
+        color: #444;
+        padding-left: 11px;
+        position: relative;
+        &::before {
+          content: '';
+          width: 1px;
+          height: 15px;
+          display: inline-block;
+          background-color: #ababab;
+          position: absolute;
+          left: 0;
+          top: 50%;
+          transform: translateY(-50%);
+        }
+      }
+    }
+  }
+  .customer_info_wrap {
+    // position: absolute;
+    // top: calc(100% + 40px);
+    // bottom: 78px;
+    // left: 50%;
+    // transform: translateX(-50%);
+    @include mixins.flex_col_center;
+    margin: 0 auto;
+    margin-top: 34px;
+    padding-bottom: 74px;
+    span {
+      &:nth-of-type(1) {
+        font-weight: 500;
+        font-size: 15px;
+        color: #666;
+        margin-bottom: 15px;
+      }
+      &:nth-of-type(2) {
+        margin-bottom: 8px;
+      }
+      &:nth-of-type(2),
+      &:nth-of-type(3) {
+        color: variables.$primary-color;
+      }
+    }
+  }
+}
+
+p.login_info_text {
+  text-align: center;
+  line-height: 150%;
+  color: #666;
+  margin-bottom: 35px;
+}
+
+.intro_contents_wrap {
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  &.login {
+    padding: 0px 91px;
+  }
+  &.kio {
+    padding: 0px;
+    max-width: 80%;
+  }
+}
+
+.find_wrap {
+  margin-bottom: 40px;
+  button {
+    color: #666;
+    font-size: 16px;
+    position: relative;
+    padding: 0px 10px;
+    &:first-of-type {
+      // padding-right: 10px;
+      border-right: 1px solid #eee;
+    }
+    // &:last-of-type {
+    //   // padding-left: 10px;
+    // }
+    // &::after {
+    //   content: '';
+    //   // width: calc(100% - 20px);
+    //   width: 0;
+    //   height: 2px;
+    //   display: inline-block;
+    //   background-color: variables.$primary-color;
+    //   position: absolute;
+    //   bottom: -3px;
+    //   left: 50%;
+    //   transform: translateX(-50%);
+    //   // opacity: 0;
+    //   transition: width 0.3s ease;
+    // }
+    &:hover {
+      color: variables.$primary-color;
+      font-weight: 600;
+      // &::after {
+      //   width: calc(100% - 20px);
+      // }
+    }
+  }
+}
+
+.bottom_guide_wrap {
+  @include mixins.flex_row_center;
+  gap: 10px;
+  > span {
+    font-size: 16px;
+    color: #666;
+  }
+  > button {
+    font-weight: 700;
+    font-size: 16px;
+    color: variables.$primary-color;
+    position: relative;
+    &::after {
+      content: '';
+      // width: 100%;
+      width: 0;
+      height: 2px;
+      display: inline-block;
+      background-color: variables.$primary-color;
+      position: absolute;
+      bottom: -3px;
+      left: 50%;
+      transform: translateX(-50%);
+      // opacity: 0;
+      transition: width 0.3s ease;
+    }
+    &:hover {
+      &::after {
+        width: 100%;
+      }
+    }
+  }
+}
+
+.login_label {
+  color: #666;
+}
+
+.login_reset_footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 12px;
+  background: transparent;
+  border-top: 0;
+  z-index: 20;
+  transition:
+    height 0.2s ease,
+    background-color 0.2s ease,
+    border-top-color 0.2s ease;
+}
+
+.login_reset_footer:hover {
+  height: 64px;
+  background: #fff;
+  border-top: 1px solid #e8e8e8;
+}
+
+.login_reset_footer_inner {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 24px;
+}
+
+.login_reset_footer_inner > button {
+  min-width: 120px;
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid #d7d7d7;
+  border-radius: 8px;
+  background: #fff;
+  color: #444;
+  font-weight: 600;
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.login_reset_footer:hover .login_reset_footer_inner > button {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* 아이디 찾기, 비밀번호 찾기, 회원가입 */
+.intro_contents_wrap2 {
+  width: 100%;
+  padding: 0 50px;
+  box-sizing: border-box;
+  h2 {
+    text-align: center;
+    font-weight: 700;
+    font-size: 24px;
+    line-height: 140%;
+    color: #222;
+    margin-bottom: 35px;
+  }
+}
+
+.bottom_btns_wrap {
+  @include mixins.flex_row_center;
+  gap: 8px;
+  padding-top: 10px;
+}
+
+p.find_success_text {
+  font-size: 16px;
+  line-height: 150%;
+  color: #666;
+  text-align: center;
+  margin-bottom: 35px;
+  b {
+    font-weight: 700;
+    color: #222;
+  }
+}
+
+.find_result_wrap {
+  width: 100%;
+  background-color: #f4f4f4;
+  border: 1px solid #eee;
+  border-radius: 16px;
+  padding: 25px;
+  @include mixins.flex_center_center;
+  margin-bottom: 20px;
+  span {
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 150%;
+    color: #222;
+  }
+}
+
+/* 회원가입 */
+.sec_1004bang_info {
+  width: 100%;
+  padding: 25px;
+  background-color: #f4f4f4;
+  border: 16px;
+  border-radius: 16px;
+  margin-bottom: 20px;
+}
+
+a.link_1004bang {
+  display: inline-block;
+  margin: 0 auto;
+  // width: 150px;
+  width: fit-content;
+  @include mixins.flex_center_center;
+  border-bottom: 2px solid #1d9da6;
+  margin-bottom: 40px;
+  span {
+    font-weight: 600;
+    line-height: 133%;
+    color: #1d9da6;
+    @include mixins.flex_row_center_between;
+    gap: 11px;
+    &::after {
+      content: '';
+      width: 16px;
+      height: 10px;
+      display: inline-block;
+      background: url('/assets/icons/arrow_icon.svg') no-repeat center;
+      background-size: contain;
+    }
+  }
+}
+
+input.my_input.postal_code {
+  width: 110px;
+}
+
+// 🎯 로그인/회원가입 페이지 SelectBox 높이 통일
+.intro_contents_wrap2 {
+  .input_group {
+    .my_custom_select__control {
+      min-height: 46px !important;
+      height: 46px !important;
+    }
+  }
+}
+
+.sec_1004bang_account {
+  width: 100%;
+  padding: 15px;
+  background-color: #f4f4f4;
+  border-radius: 16px;
+  @include mixins.flex_row_center_between;
+  margin-bottom: 30px;
+  > span {
+    font-size: 14px;
+    color: variables.$primary-color;
+  }
+  h5,
+  b {
+    color: #222;
+    font-weight: 600;
+    font-size: 16px;
+    margin: 0;
+  }
+  b {
+    margin-left: 10px;
+  }
+}
+
+.privacy_wrap {
+  align-items: flex-start !important;
+  label {
+    font-size: 16px;
+    color: #666666;
+    letter-spacing: -0.5px;
+    flex-grow: 1;
+    a {
+      text-decoration: underline;
+      font-size: inherit;
+      color: #008dff;
+    }
+  }
+}
+
+.privacy_wrap_re {
+  align-items: flex-start !important;
+  label {
+    font-size: 16px;
+    color: #666666;
+    letter-spacing: -0.5px;
+    flex-grow: 1;
+    a {
+      text-decoration: underline;
+      font-size: inherit;
+      color: #008dff;
+    }
+  }
+}
+
+.privacy_policy {
+  font-size: 15px;
+  line-height: 1.7;
+  color: #222;
+
+  p {
+    margin-bottom: 12px;
+  }
+
+  h3 {
+    margin: 32px 0 10px;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  /* 🔥 여기서 강제 부활 */
+  ul {
+    list-style: disc !important;
+    padding-left: 24px !important;
+    margin: 10px 0 20px !important;
+  }
+
+  ol {
+    list-style: decimal !important;
+    padding-left: 24px !important;
+    margin: 10px 0 20px !important;
+  }
+
+  li {
+    list-style: unset !important;
+    display: list-item !important;
+    margin-bottom: 6px;
+    line-height: 1.6;
+  }
+
+  .privacy-box {
+    background: #f8f9fa;
+    padding: 14px 16px;
+    border-left: 4px solid variables.$primary-color;
+    margin: 12px 0;
+  }
+}
+
+.privacy_wrap {
+  width: 100%;
+  height: 100%;
+  min-height: 100vh;
+  background-color: #f4f4f4;
+
+  header.privacy_header {
+    width: 100%;
+    height: 60px;
+    min-height: 60px;
+    background-color: variables.$primary-color;
+    padding: 0px 30px;
+    display: flex;
+    align-items: center;
+
+    h1.logo {
+      @include mixins.flex_center_center;
+    }
+  }
+
+  main.privacy_main {
+    width: 100%;
+    height: fit-content;
+    padding: 33px;
+
+    .tab_contents_wrap {
+      margin: 0 auto;
+      max-width: 1500px;
+
+      h2 {
+        font-weight: 700;
+        font-size: 36px;
+        line-height: 140%;
+        color: #666;
+        margin-bottom: 30px;
+      }
+
+      .my_main_tabs ~ .tab-content {
+        padding: 35px 40px;
+      }
+    }
+
+    /* ===============================
+       개인정보 본문 영역
+       =============================== */
+    .privacy_text {
+      font-size: 15px;
+      line-height: 160%;
+      color: #222;
+      word-break: keep-all;
+
+      /* 문단 간격 */
+      p {
+        margin-bottom: 12px;
+      }
+
+      /* 조항 제목 */
+      h3 {
+        margin-top: 32px;
+        margin-bottom: 10px;
+        font-size: 18px;
+        font-weight: 600;
+        color: #333;
+      }
+
+      /* 리스트 복구 (중요) */
+      ul,
+      ol {
+        margin: 10px 0 20px;
+        padding-left: 22px;
+      }
+
+      ul {
+        list-style-type: disc;
+      }
+
+      ol {
+        list-style-type: decimal;
+      }
+
+      li {
+        margin-bottom: 6px;
+        line-height: 1.6;
+      }
+
+      /* 강조 박스 */
+      .privacy-box {
+        background: #f8f9fa;
+        padding: 14px 16px;
+        border-left: 4px solid variables.$primary-color;
+        margin: 12px 0;
+        font-size: 14px;
+        color: #444;
+      }
+
+      strong {
+        font-weight: 600;
+        color: #111;
+      }
+    }
+  }
+}
+
+/* ====== 기존 클래스 유지 (문제 없음) ====== */
+
+.privacy-wrap {
+  font-size: 14px;
+  line-height: 1.7;
+  color: #333;
+}
+
+.privacy-title {
+  margin-bottom: 20px;
+}
+
+/* section, h3 전역 영향 최소화 */
+.privacy_main section {
+  margin-top: 30px;
+}
+
+.privacy_main h3 {
+  margin-bottom: 10px;
+}
+
+.privacy_wrap_re {
+  // width: 100%;
+  // height: 100%;
+  // min-height: 100vh;
+  // background-color: #f4f4f4;
+  header.privacy_header {
+    width: 100%;
+    height: 60px;
+    min-height: 60px;
+    background-color: variables.$primary-color;
+    padding: 0px 30px;
+    display: flex;
+    align-items: center;
+    h1.logo {
+      @include mixins.flex_center_center;
+    }
+  }
+  main.privacy_main {
+    width: 100%;
+    height: fit-content;
+    padding: 33px;
+    .tab_contents_wrap {
+      margin: 0 auto;
+      max-width: 1500px;
+      h2 {
+        font-weight: 700;
+        font-size: 36px;
+        line-height: 140%;
+        color: #666;
+        margin-bottom: 30px;
+      }
+      .my_main_tabs ~ .tab-content {
+        padding: 35px 40px;
+      }
+    }
+    .privacy_text {
+      font-size: 15px;
+      line-height: 140%;
+      color: #222;
+      word-break: keep-all;
+    }
+  }
+}
+
+.link-download {
+  display: inline-block;
+  padding: 4px 0;
+  color: #2563eb;
+  text-decoration: underline;
+}
+
+.link-download:hover,
+.link-download:focus,
+.link-download:active,
+.link-download:visited {
+  color: #1e40af; /* 색만 살짝 진하게 */
+  text-decoration: underline; /* 밑줄 유지 */
+}
+
+/* Tabs 버튼 기본 정렬 */
+.nav-tabs .nav-link {
+  align-items: center;
+  gap: 6px;
+}

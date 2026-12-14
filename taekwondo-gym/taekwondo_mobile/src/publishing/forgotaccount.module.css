@@ -1,0 +1,348 @@
+/* 계정 찾기 페이지 스타일 */
+
+.container {
+  min-height: 100vh;
+  background-color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 헤더 스타일 */
+.header {
+  width: 100%;
+  height: 80px;
+  background-color: #FFFFFF;
+  z-index: 50;
+}
+
+.headerInner {
+  width: 100%;
+  height: 100%;
+  border-bottom: 1px solid #E7EAF3;
+}
+
+.headerInner {
+  max-width: 1920px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.headerLeft {
+  display: flex;
+  align-items: center;
+}
+
+.logo {
+  width: 108px;
+  height: 40px;
+}
+
+.headerRight {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.signupText {
+  color: #666666;
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.signupButton {
+  padding: 12px 14px;
+  background-color: #2B73FB;
+  border-radius: 8px;
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+/* 메인 컨텐츠 스타일 */
+.main {
+  max-width: 1920px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 120px 40px 60px;
+}
+
+.formContainer {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  gap: 200px;
+}
+
+.formSection {
+  width: 427px;
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+.sectionTitle {
+  font-size: 24px;
+  font-weight: 700;
+  color: #000000;
+  margin-bottom: 40px;
+  text-align: left;
+}
+
+.formContent {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.labelWrapper {
+  display: flex;
+  align-items: center;
+  /* margin-bottom: 10px; */
+}
+
+.inputLabel {
+  font-size: 16px;
+  font-weight: 700;
+  color: #010101;
+}
+
+.inputWithButton {
+  display: flex;
+  gap: 8px;
+}
+
+.textInput {
+  flex: 1;
+  height: 46px;
+  padding: 0 10px;
+  border: 1px solid #E7EAF3;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+.textInput:focus {
+  border-color: #2B73FB;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(43, 115, 251, 0.2);
+  transition: all 0.2s ease-in-out;
+}
+
+.inputError {
+  border-color: #F87171;
+}
+
+.verificationButton {
+  padding: 14px 18px;
+  background-color: #F6F6F6;
+  border-radius: 8px;
+  color: #666666;
+  font-weight: 700;
+  font-size: 14px;
+  white-space: nowrap;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease-in-out;
+}
+
+.verificationButton:hover {
+  background-color: #EEEEEE;
+}
+
+.errorText {
+  font-size: 14px;
+  color: #F87171;
+}
+
+.findButton {
+  width: 100%;
+  height: 46px;
+  background-color: #2B73FB;
+  border-radius: 8px;
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 16px;
+  margin-top: 8px;
+  transition: background-color 0.2s ease-in-out;
+}
+
+.findButton:hover {
+  background-color: #1a5bd7;
+}
+
+/* 토스트 메시지 스타일 */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 14px;
+  background-color: #72757C;
+  border-radius: 8px;
+  z-index: 100;
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+.toastIcon {
+  width: 20px;
+  height: 20px;
+  position: relative;
+}
+
+.toastIconInner {
+  width: 20px;
+  height: 20px;
+  background-color: #00D592;
+  border-radius: 50%;
+  position: relative;
+}
+
+.toastIconInner::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 8px;
+  height: 4px;
+  border-left: 2px solid #FFFFFF;
+  border-bottom: 2px solid #FFFFFF;
+  transform: rotate(-45deg);
+}
+
+.toastText {
+  font-size: 16px;
+  line-height: 1.4;
+  color: #FFFFFF;
+}
+
+/* 애니메이션 */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* 반응형 스타일 */
+@media (max-width: 1440px) {
+  .main {
+    max-width: 1440px;
+  }
+}
+
+@media (max-width: 992px) {
+  .formContainer {
+    flex-direction: column;
+    align-items: center;
+    gap: 60px;
+  }
+}
+
+@media (max-width: 768px) {
+  .headerInner {
+    padding: 0 16px;
+  }
+
+  .main {
+    padding: 80px 16px 40px;
+  }
+
+  .formSection {
+    width: 100%;
+    max-width: 427px;
+  }
+}
+
+/* 인증번호 입력 필드를 위한 특별 스타일 */
+input[name="verificationCode"] {
+  height: 52px;
+  padding: 15px 12px;
+  line-height: 1.5;
+  display: flex;
+  align-items: center;
+}
+
+.card {
+  background: #fff;
+  border-radius: 8px;
+  padding: 40px 0 32px 0;
+  box-shadow: none;
+  margin-bottom: 40px;
+  width: 427px;
+}
+
+.primaryButton {
+  width: 100%;
+  height: 46px;
+  background-color: #2B73FB;
+  border-radius: 8px;
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 16px;
+  border: none;
+  margin-top: 8px;
+  transition: background-color 0.2s;
+}
+
+.primaryButton:hover {
+  background-color: #1a5bd7;
+}
+
+.primaryButton:disabled {
+  color: #666;
+  background-color: #EEE;
+  border-color: #E7EAF3;
+}
+
+.secondaryButton {
+  width: 100%;
+  height: 46px;
+  background-color: #fff;
+  border: 1px solid #E7EAF3;
+  border-radius: 8px;
+  color: #2B73FB;
+  font-weight: 700;
+  font-size: 16px;
+  margin-top: 8px;
+  transition: background-color 0.2s;
+}
+
+.secondaryButton:hover {
+  background-color: #F6F6F6;
+}
+
+.resultBox {
+  background: #F6F6F6;
+  border-radius: 8px;
+  padding: 24px 20px;
+  margin-top: 24px;
+  text-align: center;
+}
+
+.resultTitle {
+  font-size: 18px;
+  font-weight: 700;
+  color: #010101;
+  margin-bottom: 12px;
+}
+
+.resultEmail {
+  font-size: 16px;
+  color: #666666;
+  font-weight: 400;
+}

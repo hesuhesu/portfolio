@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.statement.mapper.StatementMapper">
+    <!--    -->
+    <!--    거래명세서 CRUD -->
+    <!--    -->
+
+    <!--    년, 월, 가맹점 ID로 월 별 거래명세서 데이터 검색-->
+    <select id="getTransactionStatementHeaderByYearAndMonthAndFranchiseId">
+        SELECT transaction_statement_header_id, year, month, franchise_id, created_at, issue_date, transaction_statement_basic_id, remark
+        FROM transaction_statement_header
+        where year = #{year} AND month = #{month} AND franchise_id = #{franchiseId}
+    </select>
+
+    <!--    거래명세서 월별 데이터 생성-->
+    <insert id="createTransactionStatementHeader" useGeneratedKeys="true" keyProperty="transactionStatementHeaderId">
+        INSERT INTO transaction_statement_header(
+               year, month, franchise_id, issue_date, transaction_statement_basic_id, remark, issue_timestamp
+        ) VALUES (
+               #{year}, #{month}, #{franchiseId}, #{issueDate}, #{transactionStatementBasicId}, #{remark}, #{issueTimestamp}
+                         )
+        RETURNING transaction_statement_header_id
+    </insert>
+
+    <!--    거래명세서 개별 데이터 생성-->
+    <insert id="createTransactionStatement" useGeneratedKeys="true" keyProperty="transactionStatementId">
+        INSERT INTO transaction_statement(
+               orders_item_id, transaction_statement_header_id
+        ) VALUES (
+               #{ordersItemId}, #{transactionStatementHeaderId}
+                         )
+        RETURNING transaction_statement_id
+    </insert>
+
+    <!--    월별 거래명세서 ID로 월별 거래명세서 조회-->
+    <select id="getTransactionStatementHeaderById">
+        SELECT transaction_statement_header_id, year, month, franchise_id, created_at, issue_date, transaction_statement_basic_id, remark
+        FROM transaction_statement_header
+        WHERE transaction_statement_header_id = #{transactionStatementHeaderId}
+    </select>
+
+    <!--    ID로 월별 거래명세서 데이터 조회-->
+    <select id="getTransactionStatementBasicById">
+        SELECT transaction_statement_basic_id, business_number, company_name, representative_name, business_type, business_item, manager_name, connect_no, company_address
+        FROM transaction_statement_basic
+        WHERE transaction_statement_basic_id = #{transactionStatementBasicId}
+    </select>
+
+    <!--    월별 거래명세서 ID로 조회전용 객체로 개별 데이터 조회-->
+    <select id="getTransactionStatementPartDataByTransactionStatementHeaderId">
+        SELECT ts.transaction_statement_id, oi.orders_item_id, oi.product_id, oi.product_name, oi.quantity, oi.purchase_unit_price, oi.category_id, pc.category_name, oi.purchase_total_price
+        FROM transaction_statement ts
+        LEFT JOIN orders_item oi ON ts.orders_item_id = oi.orders_item_id AND oi.is_deleted = false
+        LEFT JOIN product_category pc ON oi.category_id = pc.product_category_id
+        WHERE ts.is_deleted = false AND ts.transaction_statement_header_id = #{transactionStatementHeaderId}
+    </select>
+
+    <select id="findTransactionStatementSimpleDataList">
+        SELECT
+            ts.trade_statement_id AS transactionStatementHeaderId,
+            f.center_name || '_' ||
+            TO_CHAR(ts.statement_month, 'YYYY') || '년_' ||
+            TO_CHAR(ts.statement_month, 'MM') || '월_청구서' AS title,
+            EXTRACT(YEAR FROM ts.statement_month)::int AS year,
+            EXTRACT(MONTH FROM ts.statement_month)::int AS month,
+            TO_CHAR(ts.reg_at, 'YYYY-MM-DD') AS issueDate
+        FROM trade_statement ts
+                 JOIN franchise f ON f.franchise_id = ts.franchise_id
+        WHERE ts.delete_flag = 'N'
+        <if test="franchiseId != null">
+            AND ts.franchise_id = #{franchiseId}
+        </if>
+        AND ts.statement_month::date <![CDATA[<]]> (date_trunc('month',#{startAt}::date))
+        AND ts.statement_month::date <![CDATA[<]]> (date_trunc('month',#{endAt}::date) + INTERVAL '1 month')
+        ORDER BY statement_month DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="findTransactionStatementSimpleDataListCount">
+        SELECT COUNT(*)
+        FROM trade_statement ts
+        JOIN franchise f ON f.franchise_id = ts.franchise_id
+        WHERE ts.delete_flag = 'N'
+        <if test="franchiseId != null">
+            AND ts.franchise_id = #{franchiseId}
+        </if>
+        AND ts.statement_month::date <![CDATA[<]]> (date_trunc('month',#{startAt}::date))
+        AND ts.statement_month::date <![CDATA[<]]> (date_trunc('month',#{endAt}::date) + INTERVAL '1 month')
+    </select>
+
+
+
+
+
+
+
+
+
+
+
+
+    <!--    -->
+    <!--    거래명세서 CRUD -->
+    <!--    -->
+
+</mapper>

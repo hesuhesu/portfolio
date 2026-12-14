@@ -1,0 +1,29 @@
+---
+description: EventManager 규칙 (이벤트 히스토리, 활성 통화 상태, cleanup 파이프라인)
+globs:
+  - "callManager/callManager/WebServer/Services/EventManager*.cs"
+  - "callManager/callManager/WebServer/Services/Interfaces/IEventManager.cs"
+  - "callManager/callManager/WebServer/Models/CallEvent.cs"
+  - "callManager/callManager/WebServer/Models/DTOs/CallStatusResponse.cs"
+alwaysApply: false
+---
+
+# EventManager 모듈 규칙
+
+## 이벤트 계약
+
+- 이벤트 ID 포맷 `evt_######` 단조 증가 계약을 유지한다.
+- `GetEventsAfter*`/`GetCurrentStatusSmartAsync`의 세션 기반 확인(acknowledge) 로직을 임의 단순화하지 않는다.
+- 서버 재시작 감지(lastEventId > currentEventId) 흐름을 제거하지 않는다.
+
+## 통화 상태 계약
+
+- 활성 통화는 `_activeCalls`, 이벤트 히스토리는 `_recentEvents`로 역할을 분리한다.
+- `CallEnded`/`CallFailed` 처리 후 지연 제거(5초) 정책을 깨지 않는다.
+- 종료 이벤트에서 caller/callee 보존을 위해 `GetCallInfoForTermination` 백업 조회 체인을 유지한다.
+
+## 정리/성능
+
+- `CleanupOldEvents`, `CleanupExpiredCallsAsync`, `ProcessCleanupCandidates`의 3단 정리 구조를 유지한다.
+- 캐시(`IMemoryCache`) 만료 기반 응답 최적화와 성능 카운터 갱신 지점을 삭제하지 않는다.
+- 오류 시 전체 파이프라인 중단보다 안전한 기본 응답/빈 리스트 반환 정책을 우선한다.

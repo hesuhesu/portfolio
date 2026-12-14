@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "moduleResolution": "nodenext",
+    "module": "nodenext"
+  },
+  "include": [
+    "src",
+    "tests",
+    "vite-env.d.ts",
+    "eslint.config.js",
+    "vite.config.js",
+    "package.json"
+  ]
+}

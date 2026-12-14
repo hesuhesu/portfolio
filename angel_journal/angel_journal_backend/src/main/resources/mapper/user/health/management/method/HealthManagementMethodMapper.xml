@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper
+    namespace="com.healingsam.angeljournal.user.health.management.method.mapper.HealthManagementMethodMapper">
+    <resultMap id="baseMap" type="com.healingsam.angeljournal.user.domain.HealthManagementMethod">
+        <result property="className" column="class"/>
+    </resultMap>
+
+    <select id="selectByOid" resultMap="baseMap">
+        SELECT *
+        FROM health_management_method
+        WHERE oid = #{oid}
+    </select>
+
+    <select id="selectByDiaryLogOid" resultMap="baseMap">
+        SELECT *
+        FROM health_management_method
+        WHERE diary_log_oid = #{diaryLogOid}
+    </select>
+
+    <insert id="insertHealthManagementMethod" useGeneratedKeys="true" keyProperty="oid">
+        INSERT INTO ilg1004.health_management_method (diary_log_oid,
+                                                      grade,
+                                                      class,
+                                                      name,
+                                                      symptom,
+                                                      treatment,
+                                                      method,
+                                                      teacher_name,
+                                                      regist_dt,
+                                                      update_dt)
+        VALUES (#{diaryLogOid},
+                #{grade},
+                #{className},
+                #{name},
+                #{symptom},
+                #{treatment},
+                #{method},
+                #{teacherName},
+                NOW(),
+                NOW())
+    </insert>
+
+    <update id="updateHealthManagementMethod">
+        UPDATE ilg1004.health_management_method
+        SET grade     = #{grade},
+            `class`   = #{className},
+            name      = #{name},
+            symptom   = #{symptom},
+            treatment = #{treatment},
+            method    = #{method},
+            update_dt = NOW()
+        WHERE oid = #{oid}
+    </update>
+
+</mapper>

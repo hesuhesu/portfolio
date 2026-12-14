@@ -1,0 +1,64 @@
+# =============================================================================
+# ctl — Git push 제외 (의존성·빌드 산출물·로컬 캐시)
+# 하위 ctl_frontend / ctl_backend / bat-kit 규칙과 중복되어도 루트에서 한 번 더 보호
+# =============================================================================
+
+# --- Node / 프론트 의존성·빌드 ---
+**/node_modules/
+**/dist/
+**/dist-ssr/
+.pnpm-store/
+.yarn/
+.turbo/
+.parcel-cache/
+.vite/
+bundle-stats/
+coverage/
+
+# --- Java / Maven ---
+**/target/
+*.class
+hs_err_pid*
+replay_pid*
+
+# Maven Wrapper JAR (only-script 방식 — mvnw·properties는 추적)
+.mvn/wrapper/maven-wrapper.jar
+
+# --- WAR·배포·문서 산출물 (bat-kit war / docs) ---
+/deploy/
+*.war
+*.ear
+산출물/
+
+# war.bat: 프론트 dist → 백엔드 static 복사본 (재생성 가능)
+ctl_backend/src/main/resources/static/
+
+# --- bat-kit ---
+bat-kit/package/node_modules/
+bat-kit/package/dist/
+bat-kit/.cache/
+
+# --- 로그 ---
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# --- IDE / OS ---
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# --- 로컬 환경 변수 (예시·팀 공유 env 파일은 추적) ---
+.env.local
+.env.*.local
+.env.development.local
+.env.test.local
+.env.production.local

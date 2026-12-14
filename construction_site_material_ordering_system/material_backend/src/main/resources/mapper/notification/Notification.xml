@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.material.notification.mapper.NotificationMapper">
+    <insert id="insertNotification">
+        INSERT INTO notification (
+            request_type,
+            receiver_uid,
+            request_id,
+            status
+        ) VALUES (
+            #{req.requestType},
+            #{req.receiverUid},
+            #{req.requestId},
+            #{req.status}
+        )
+    </insert>
+
+    <select id="getMyNotificationList" resultType="com.material.notification.dto.res.GetMyNotificationListRes">
+        SELECT *
+        FROM (
+            SELECT
+                n.id,
+                n.request_type AS requestType,
+                n.request_id AS requestId,
+                n.created_at AS createdAt,
+                n.status,
+                n.is_read AS isRead,
+                m.site_id AS siteId,
+                mr.product AS product
+            FROM notification n
+            JOIN material_request mr ON mr.request_id = n.request_id
+            JOIN material m ON m.material_id = mr.material_id
+            WHERE n.request_type = 1 AND n.receiver_uid = #{uid}
+
+            UNION ALL
+
+            SELECT
+                n.id,
+                n.request_type AS requestType,
+                n.request_id AS requestId,
+                n.created_at AS createdAt,
+                n.status,
+                n.is_read AS isRead,
+                m.site_id AS siteId,
+                pr.product AS product
+            FROM notification n
+            JOIN purchase_request pr ON pr.purchase_id = n.request_id
+            JOIN material m ON m.material_id = pr.material_id
+            WHERE n.request_type = 2 AND n.receiver_uid = #{uid}
+        ) notification_list
+        ORDER BY createdAt DESC
+    </select>
+
+    <update id="changeIsRead">
+        UPDATE notification n
+        SET
+            n.is_read = #{isRead}
+        WHERE n.receiver_uid = #{uid} AND n.id = #{id}
+    </update>
+    
+    <insert id="insertNotifications">
+        <if test="requestType == 1">
+            INSERT INTO notification(
+                receiver_uid,
+                request_id,
+                request_type,
+                status
+            )
+            SELECT
+                mr.requester_uid,
+                mr.request_id,
+                #{requestType},
+                #{status}
+            FROM material_request mr
+            WHERE mr.request_id IN
+            <foreach collection="ids" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </if>
+        <if test="requestType == 2">
+            INSERT INTO notification(
+                receiver_uid,
+                request_id,
+                request_type,
+                status
+            )
+            SELECT
+                pr.requester_uid,
+                pr.purchase_id,
+                #{requestType},
+                #{status}
+            FROM purchase_request pr
+            WHERE pr.purchase_id IN
+            <foreach collection="ids" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </if>
+
+    </insert>
+</mapper>

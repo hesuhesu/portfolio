@@ -1,0 +1,58 @@
+---
+description: "Java com.hanahearing.domain — MyBatis 엔티티·enum 횡단 패키지(L1)·DTO·DDD domain service와 구분"
+globs: "hanahearing_backend/src/main/java/com/hanahearing/domain/**/*.java","hanahearing_backend/src/main/resources/mapper/**/*.xml"
+alwaysApply: false
+---
+
+# `com.hanahearing.domain` — 엔티티·enum 패키지 (L1)
+
+## 역할
+
+`hanahearing_backend/src/main/java/com/hanahearing/domain/` 은 **비즈니스 모듈 패키지가 아니라**, DB 행·조회 결과를 담기 위한 **평면 Java 타입 묶음**이다.
+
+| 구분 | 내용 |
+|------|------|
+| **루트 클래스** (`domain/*.java`) | 테이블·조인 결과·일부 집계용 타입에 대응하는 POJO (Lombok `@Data`·`@Builder` 등 패턴은 [`backend/core/lombok.mdc`](../core/lombok.mdc) 참고) |
+| **`domain/enums/`** (11개) | `Role`, `UserStatus`, `CallStatus`, `PurchaseType`, 보험/설문 관련 코드 등 코드값 enum |
+
+규모(참고): 루트·하위 합산 **약 111개** Java 파일(본 패키지 트리 기준; 코드 변경 시 디렉터리만 재확인하면 됨).
+
+**이 패키지에는 Controller·Service·Mapper 인터페이스가 없다.** API·트랜잭션 경계는 `com.hanahearing.{모듈}` 패키지와 각 기능 모듈의 `.cursor/rules/backend/{모듈}/guide.mdc` 를 따른다.
+
+---
+
+## MyBatis와의 연결
+
+기능 모듈 Mapper XML에서 타입으로 참조된다.
+
+- **`resultType` / `parameterType`**: 예) `com.hanahearing.domain.Orders`, `com.hanahearing.domain.Customer`
+- **`resultMap` / `association` / `collection`**: 예) `SurveyMapper.xml` 의 `Survey`·`SurveyQuestion` 중첩, `InsuranceAccessoryMapper.xml` 의 `InsurancePaymentClaim` 등
+- **동일 클래스 재사용**: 한 엔티티가 주문·판매·고객 등 **여러 Mapper**에서 공통으로 쓰일 수 있음
+
+테이블 ↔ Mapper 매핑의 정본은 **모듈별** [`tables.mdc`](tables.mdc) 이다. 이 패키지용 L0 요약은 [`tables.mdc`](tables.mdc)(Mapper 없음 명시).
+
+---
+
+## 다른 “domain” 이름과의 구분 (혼동 방지)
+
+| 이름 | 위치 | 의미 |
+|------|------|------|
+| **`com.hanahearing.domain.*`** | 본 문서 | MyBatis 매핑용 **엔티티·enum** |
+| **`com.hanahearing.*.dto.*`** | 각 모듈 `dto/` | HTTP 요청·응답·레이어 간 전달 객체 ([`dto-structure.mdc`](../core/dto-structure.mdc)) |
+| **`customer.service.servicejourney.domain.*`** | 고객 하위 패키지 | 서비스 여정 **도메인 서비스**(진행·복사 등 애플리케이션 로직). **테이블 1:1 엔티티 패키지가 아님** |
+
+---
+
+## 수정 시 체크
+
+- 컬럼 alias·`resultMap` property와 **필드명 일치**(특히 스네이크 컬럼 ↔ camelCase).
+- 조회 전용 조합 타입(`ProductDetailView`, `ManufacturerOrderItemStatus` 등)은 **어느 Mapper가 채우는지** 해당 모듈 가이드를 본다.
+- 엔티티 필드 추가·삭제 시 **연관 Mapper XML·서비스**까지 함께 검색 (`grep` / IDE 참조 검색).
+
+---
+
+## 관련 규칙
+
+- [`tables.mdc`](tables.mdc) — L0, Mapper 없음·테이블 추적 위임
+- [`DOMAIN_RULES_ROADMAP.md`](../../../../DOMAIN_RULES_ROADMAP.md) — 도메인 문서 DoD
+- [`rules-index.mdc`](../../rules-index.mdc) — 인덱스

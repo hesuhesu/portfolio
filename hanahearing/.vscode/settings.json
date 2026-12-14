@@ -1,0 +1,24 @@
+{
+  // 저장 시 줄바꿈을 LF로 통일 (Git에서 CRLF/LF만 다른 대량 변경 방지)
+  "files.eol": "\n",
+  "files.insertFinalNewline": true,
+  "java.compile.nullAnalysis.mode": "automatic",
+  // IntelliJ 내장 Maven 실행 파일 경로를 Cursor/VSCode에서도 공통 사용
+  "maven.executable.path": "C:\\Users\\g9soft\\AppData\\Roaming\\JetBrains\\IntelliJIdea2026.1\\plugins\\maven\\lib\\maven3\\bin\\mvn.cmd",
+  "java.debug.settings.onBuildFailureProceed": true,
+
+  // --- Frontend formatting (Prettier) ---
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "[javascript]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "[javascriptreact]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "[typescript]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "[typescriptreact]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+
+  // 저장 시 ESLint 자동 수정도 함께 적용
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit"
+  },
+  "java.configuration.updateBuildConfiguration": "automatic",
+  "maven.view": "flat"
+}

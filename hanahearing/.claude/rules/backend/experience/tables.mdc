@@ -1,0 +1,35 @@
+---
+description: "체험 모듈에서 참조하는 DB 테이블 목록"
+globs: "hanahearing_backend/**/experience/**/*.java","hanahearing_backend/**/resources/mapper/experience/**/*.xml"
+alwaysApply: false
+---
+
+# 체험 — 테이블 참조
+
+본 모듈의 Mapper XML에서 참조하는 DB 테이블 목록입니다. (모듈 내 영향 범위 파악용)
+
+## 테이블 목록
+
+| 테이블명 | 참조 위치 | 용도(한 줄) |
+|----------|-----------|-------------|
+| experience | ExperienceMapper.xml (getExperienceCalendar, insertExperience, updateExperience 등) | 체험 마스터 |
+| experience_detail | ExperienceMapper.xml (LATERAL 서브쿼리, insertExperienceDetailList, getExperienceDetailsByExperienceId 등) | 체험별 상세 품목 |
+| experience_file | ExperienceMapper.xml (getExperienceFile, insertExperienceFile, deleteExperienceFile 등) | 체험 첨부파일 |
+| sales_purchase_history | ExperienceMapper.xml (getExperiencePaymentItemByExperienceId) | 체험 결제 이력 조회 |
+| product | ExperienceMapper.xml (JOIN) | 상품명 등 조회 |
+| customer | ExperienceMapper.xml (JOIN; `updateExperienceAcceptancePartial` 서브쿼리) | 고객명 조회·동의 일괄 수정 시 고객–체험 연결 |
+| inventory | ExperienceMapper.xml (JOIN) | 재고 타입 등 조회 |
+| "user" | ExperienceMapper.xml (JOIN) | 담당자명 조회 |
+| franchise | ExperienceMapper.xml (JOIN) | 가맹점명 조회 |
+| experience_acceptance | ExperienceMapper.xml (`insertExperienceAcceptance`, `updateExperienceAcceptance`, `updateExperienceAcceptancePartial`, `getExperienceAcceptanceDataOne`) | 체험 동의(T) 본문 |
+
+---
+
+## 코드 동기화 (근거)
+
+| 항목 | 내용 |
+|------|------|
+| 검증일 | 2026-04-18 |
+| Mapper 정본 | `hanahearing_backend/src/main/resources/mapper/experience/ExperienceMapper.xml` |
+| 추출 기준 | 위 파일의 `FROM` / `JOIN` / `INSERT INTO` / `UPDATE` / 서브쿼리 내 `FROM` 에 등장하는 테이블명 |
+| 비고 | `experience_acceptance` 는 본 모듈 INSERT·UPDATE·SELECT 및 `updateExperienceAcceptancePartial` 의 서브쿼리에서 참조 |

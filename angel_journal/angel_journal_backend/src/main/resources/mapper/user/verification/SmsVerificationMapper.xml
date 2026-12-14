@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.healingsam.angeljournal.user.verification.sms.mapper.SmsVerificationMapper">
+
+    <!-- 전화번호로 조회 -->
+    <select id="findByPhoneNumber">
+        SELECT
+            oid,
+            phone_number AS phoneNumber,
+            code,
+            expire_dt AS expireDt,
+            verified_yn AS verifiedYn,
+            verified_dt AS verifiedDt,
+            regist_dt AS registDt,
+            update_dt AS updateDt
+        FROM sms_verification
+        WHERE phone_number = #{encryptedPhoneNumber}
+    </select>
+
+    <!-- SMS 인증 정보 생성 -->
+    <insert id="insertSmsVerification" useGeneratedKeys="true" keyProperty="oid">
+        INSERT INTO sms_verification (
+            phone_number,
+            code,
+            expire_dt,
+            verified_yn
+        ) VALUES (
+            #{phoneNumber},
+            #{code},
+            #{expireDt},
+            #{verifiedYn}
+        )
+    </insert>
+
+    <!-- SMS 인증 정보 수정 -->
+    <update id="updateSmsVerification">
+        UPDATE sms_verification
+        SET
+            code = #{code},
+            expire_dt = #{expireDt},
+            verified_yn = #{verifiedYn},
+            verified_dt = #{verifiedDt},
+            update_dt = NOW()
+        WHERE oid = #{oid}
+    </update>
+</mapper>

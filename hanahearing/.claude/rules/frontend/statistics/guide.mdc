@@ -1,0 +1,112 @@
+---
+description: 데스크톱 통계 — 매출입·고객 탭 라우트·api/statistics·revenues 매출입 현황 재사용·백엔드 statistics 교차
+globs: "hanahearing_frontend/src/page/statistics/**/*.tsx","hanahearing_frontend/src/page/statistics/**/*.ts","hanahearing_frontend/src/api/statistics/**/*.ts"
+alwaysApply: false
+---
+
+# statistics — 프론트엔드 가이드
+
+**라우트**: `RouterConfig.tsx` 의 `PrivateLayout` 하위 **`statistics/*`** → `page/statistics/Statistics.tsx`.
+
+**백엔드 근거**: [`backend/statistics/guide.mdc`](../../backend/statistics/guide.mdc) — 베이스 **`/api/stat`** (`StatisticsController`). `franchiseId`·`PAID`·차트 `chartFlag` 등 서버 규칙은 해당 문서 정본.
+
+---
+
+## 1. 라우트 트리
+
+| 컴포넌트         | 경로 패턴                    | 자식                             |
+| ---------------- | ---------------------------- | -------------------------------- |
+| `Statistics.tsx` | `statistics/sales_revenue/*` | `sales_revenue/SalesRevenue.tsx` |
+| 동일             | `statistics/customer/*`      | `customer/Customer.tsx`          |
+| `*`              | —                            | `Navigate` → `not_found`         |
+
+### 1.1 매출입 (`sales_revenue/SalesRevenue.tsx`)
+
+| Route `path`       | 화면                                                            |
+| ------------------ | --------------------------------------------------------------- |
+| `/tab1`            | 가맹점 매출입 현황(표·탭 헤더에서 tab2·tab3 이동)               |
+| `/tab1/detail/col` | 월별 상세 — 열 보기 (`getStatTurnoverMergedApi`)                |
+| `/tab1/detail/row` | 월별 상세 — 행 보기 (`getStatTurnoverDualApi`)                  |
+| `/tab2_1`          | 제조사별 마진                                                   |
+| `/tab2_2`          | 가맹별 마진                                                     |
+| `/tab3`            | 가맹별 손익 (`getStatProfitApi` / 차트 `getStatProfitChartApi`) |
+
+탭 제목(예: Tab1 「가맹점 매출입 현황」「상품 마진율」「가맹점 별 손익」)은 **클릭 시 위 서브경로로 `goToNavigation`** — 상세는 `tab1/detail/col|row` 쿼리스트링으로 기간·가맹 연동.
+
+### 1.2 고객 (`customer/Customer.tsx`)
+
+| Route `path` | 데이터                                                                                                                   |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| `/tab1`      | 고객 등록 현황 차트 (`getStatCustomerRegisterChartApi`)                                                                  |
+| `/tab2_1`    | 업무 건수 **일별** 차트 (`getStatCustomerTaskDailyChartApi`) — `pathsWhereHqTreatedAsAll` 로 본부 선택 시 필터 의미 조정 |
+| `/tab2_2`    | 업무 건수 **가맹별** 차트 (`getStatCustomerTaskFranchiseChartApi`)                                                       |
+
+---
+
+## 2. API 모듈 — `src/api/statistics/index.ts`
+
+공통 **`basePath`**: **`api/stat`** (`const url = 'api/stat'`).
+
+| 함수                                   | HTTP | 상대 경로                       | 비고        |
+| -------------------------------------- | ---- | ------------------------------- | ----------- |
+| `getStatTurnoverApi`                   | GET  | `turnover`                      | Tab1 목록   |
+| `getStatTurnoverChartApi`              | GET  | `turnover/chart`                | 차트용      |
+| `getStatTurnoverMergedApi`             | GET  | `turnover/merged`               | 상세 열     |
+| `getStatTurnoverDualApi`               | GET  | `turnover/dual`                 | 상세 행     |
+| `getStatProfitApi`                     | GET  | `profit`                        | Tab3        |
+| `getStatProfitChartApi`                | GET  | `profit/chart`                  | Tab3 차트   |
+| `getStatMarginManufacturerApi`         | GET  | `margin/manufacturer`           | Tab2_1      |
+| `getStatMarginManufacturerChartApi`    | GET  | `margin/manufacturer/chart`     |             |
+| `getStatMarginFranchiseApi`            | GET  | `margin/franchise`              | Tab2_2      |
+| `getStatMarginFranchiseChartApi`       | GET  | `margin/franchise/chart`        |             |
+| `getStatCustomerRegisterChartApi`      | GET  | `customer/register/chart`       | 고객 Tab1   |
+| `getStatCustomerTaskDailyChartApi`     | GET  | `customer/task/daily/chart`     | 고객 Tab2_1 |
+| `getStatCustomerTaskFranchiseChartApi` | GET  | `customer/task/franchise/chart` | 고객 Tab2_2 |
+
+**레거시**(동일 파일): `getStatisticsManufacturerMarginApi` · `getStatisticsFranchiseMarginApi` → **`api/statics/margin`** — `StatisticsController` 와 분리된 구 경로.
+
+요청·응답 타입은 주로 `page/statistics/interface/sales_revenue.ts`, `customer.ts`, `manufacturer.ts` 에서 import.
+
+---
+
+## 3. 훅 ↔ API (주요)
+
+| 훅 (`page/statistics/**/hooks/`)         | 호출 API                   |
+| ---------------------------------------- | -------------------------- |
+| `useGetStatTurnover`                     | `getStatTurnoverApi`       |
+| `useGetStatTurnoverChart`                | `getStatTurnoverChartApi`  |
+| `useGetStatTurnoverMerged`               | `getStatTurnoverMergedApi` |
+| `useGetStatTurnoverDual`                 | `getStatTurnoverDualApi`   |
+| `useStatProfit`                          | `getStatProfitApi`         |
+| `useStatProfitChart`                     | `getStatProfitChartApi`    |
+| `useGetStatMarginManufacturer` (+ Chart) | 제조사 마진                |
+| `useGetStatMarginFranchise` (+ Chart)    | 가맹 마진                  |
+| `useGetStatCustomerRegisterChart`        | 고객 등록                  |
+| `useGetStatCustomerTaskDailyChart`       | 업무 일별                  |
+| `useGetStatCustomerTaskFranchiseChart`   | 업무 가맹별                |
+
+Tab2_1 필터는 제조사 목록으로 **`useGetProductListManufacturer`** (`page/product/management/list/hooks/`) 를 함께 사용한다.
+
+---
+
+## 4. `revenues` 와 동일 화면 재사용
+
+`page/revenues/Revenues.tsx` 가 **`path: revenues/sales_revenue/*`** 에 동일한 `sales_revenue/SalesRevenue.tsx` 를 마운트한다. API·타입은 **`api/statistics`** 및 **`page/statistics/interface/**`** 를 그대로 참조한다 — 통계 메뉴(`statistics/...`)와 매출입관리 하위 「매출입 현황」이 **동일 컴포넌트 트리**를 공유한다.
+
+---
+
+## 5. 네비·접근·가맹 필터
+
+| 위치                              | 내용                                                                                                                                                          |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `menuList.ts` (본부 메뉴)         | 「통계」 — `statistics/sales_revenue/tab1` 및 매출입·고객 하위 URL `activeUrls`                                                                               |
+| `routeAccess/routeAccess.test.ts` | 기본 진입 예시 `statistics/sales_revenue/tab1`                                                                                                                |
+| `FranchiseSelectForFilter.tsx`    | **`HIDE_HQ_OPTION_PATHS`**: `tab1`(매출입)·`tab2_2`(마진 가맹)·`customer/tab2_1` 등 — 본부 옵션 숨김. **`HIDE_ALL_OPTION_PATHS`**: `tab2_2` — 「전체」 미표시 |
+
+백엔드 `franchiseId` 규칙(`null`/`-1` 전체, `0`/`9999` 본부 등)은 [`backend/statistics/guide.mdc`](../../backend/statistics/guide.mdc) 와 프론트 폼 기본값을 함께 본다.
+
+---
+
+## 6. `pageInfoList` 함정
+
+`pageInfoList.ts` 에 `statistics/franchise`, `statistics/product/manufacturer`, `statistics/product/franchise` 등 **브레드크럼용 path** 가 있으나, `Statistics.tsx` 라우트는 **`sales_revenue`·`customer` 두 갈래만** 정의되어 있다. 실제 「상품 마진」「손익」은 **`sales_revenue/tab2_*` · `tab3`** 로 진입한다.

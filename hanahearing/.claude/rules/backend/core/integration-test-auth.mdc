@@ -1,0 +1,24 @@
+---
+description: 백엔드 통합 테스트 — 로그인 API로 액세스 토큰 획득·공유
+globs: ["hanahearing_backend/src/test/**/*.java"]
+alwaysApply: false
+---
+
+# 통합 테스트 인증 (JWT)
+
+## 원칙
+
+- **액세스 토큰을 소스에 장기 하드코딩하지 않는다.** (만료·서명·클레임 불일치로 깨지기 쉬움)
+- `testuserSTORE` / 비밀번호 `1234` 는 **`AudiogramApiTestHelper.TestUser`** 및 **`INTEGRATION_TEST_PASSWORD`** 로만 참조하고, 토큰 문자열은 **`IntegrationTestAuthSupport`** 를 통해서만 얻는다.
+
+## 구현
+
+- 헬퍼: `hanahearing_backend/src/test/java/com/hanahearing/testsupport/IntegrationTestAuthSupport.java`
+- **로그인 API**: `POST /api/auth/login` — 본문 `{ "loginId", "password" }`, 응답 `result.accessToken` (`DefaultRes` 래핑).
+- **캐시**: JVM(테스트 실행 프로세스)당 최초 1회만 HTTP 로그인하고 이후 동일 액세스 토큰 재사용.
+- **`server.servlet.context-path`**: 테스트 프로필마다 다를 수 있음(예: `/hanahearing/` vs 빈 값). MockMvc는 **`IntegrationTestAuthSupport.contextPathFromEnvironment(Environment)`** 로 읽은 값을 넘겨 로그인 요청의 `contextPath` 와 맞춘다.
+- **MockMvc 없는 도구**(예: `main` 성능 프로브): **`getTestuserStoreAccessTokenHttp(URI)`** 로 전체 로그인 URL에 POST 한다. 환경변수 `HH_TEST_JWT_TOKEN` 이 있으면 그대로 사용해도 된다.
+
+## 전제
+
+- DB에 `testuserSTORE` 계정과 비밀번호가 일치해야 통합 테스트가 통과한다.

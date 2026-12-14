@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.alert.mapper.AlertMapper">
+
+	<sql id="getAlertFragment">
+		FROM alert a
+		LEFT JOIN franchise f ON f.franchise_id = a.franchise_id
+		WHERE a.deleted_at IS NULL
+		AND a.user_id =
+		#{userId}
+		<if test="excludeNoticeAlerts != null and excludeNoticeAlerts == true">
+			AND a.ref_type != 'N'
+		</if>
+	</sql>
+	<select id="getAlert">
+		SELECT a.*, f.center_name AS franchiseName
+		<include refid="getAlertFragment"/>
+		ORDER BY a.created_at DESC
+		LIMIT #{limit} OFFSET #{offset}
+	</select>
+	<select id="getAlertCount" resultType="int">
+		SELECT COUNT(a.*)
+		<include refid="getAlertFragment"/>
+	</select>
+	<select id="getUnreadCount" resultType="int">
+		SELECT COUNT(*)
+		<include refid="getAlertFragment"/>
+		and is_read = false
+	</select>
+
+	<update id="updateAlertRead">
+		UPDATE alert
+		SET is_read = true
+		WHERE alert_id = #{alertId}
+	</update>
+
+	<update id="updateAlertReadByNoticesAndUser">
+		UPDATE alert
+		SET is_read    = true,
+				updated_at = NOW()
+		WHERE ref_type = 'N'
+			AND ref_id = #{noticesId}
+			AND user_id = #{userId}
+			AND is_read = false
+	</update>
+
+	<update id="deleteAlert">
+		UPDATE alert
+		SET deleted_at = now()
+		WHERE alert_id = #{alertId}
+	</update>
+
+	<select id="getAlertPopper">
+		SELECT a.*, f.center_name AS franchiseName
+		FROM alert a
+					 LEFT JOIN franchise f ON f.franchise_id = a.franchise_id
+		WHERE a.deleted_at IS NULL
+			AND a.user_id = #{userId}
+			AND a.is_show IS FALSE
+		<if test="excludeNoticeAlerts != null and excludeNoticeAlerts == true">
+			AND a.ref_type != 'N'
+		</if>
+		ORDER BY a.created_at ASC
+			LIMIT #{emptyQueueSize}
+	</select>
+
+	<update id="updateAlertShow">
+		UPDATE alert
+		SET is_show = true
+		WHERE alert_id = #{alertId}
+	</update>
+
+	<!-- 토스트 popper 대기분(is_show=false) 일괄 표시 처리 — getAlertPopper와 동일한 공지 제외 조건 -->
+	<update id="dismissAllAlertShowForUser">
+		UPDATE alert
+		SET is_show    = true,
+				updated_at = NOW()
+		WHERE deleted_at IS NULL
+			AND user_id = #{userId}
+			AND is_show IS FALSE
+		<if test="excludeNoticeAlerts != null and excludeNoticeAlerts == true">
+			AND ref_type != 'N'
+		</if>
+	</update>
+
+	<insert id="createAlert">
+		INSERT INTO alert(title, ref_id, ref_type, user_id, franchise_id)
+		VALUES (#{title}, #{refId}, #{refType}, #{userId}, #{franchiseId})
+	</insert>
+
+	<select id="getAlertTargetNotice">
+		SELECT DISTINCT u.user_id
+		FROM "user" u
+					 JOIN user_franchise uf ON uf.user_id = u.user_id
+					 JOIN franchise f ON f.franchise_id = uf.franchise_id
+		WHERE u.role IN ('2', '3')
+			AND f.is_deleted = false
+			AND f.franchise_id != 9999
+			AND (#{targetBrand} IS NULL OR #{targetBrand} = 'ALL' OR f.franchise_brand = #{targetBrand})
+	</select>
+	<select id="getAlertTargetNoticeExcludeStaff">
+		SELECT DISTINCT u.user_id
+		FROM "user" u
+					 JOIN user_franchise uf ON uf.user_id = u.user_id
+					 JOIN franchise f ON f.franchise_id = uf.franchise_id
+		WHERE u.role = '2'
+			AND f.is_deleted = false
+			AND f.franchise_id != 9999
+			AND (#{targetBrand} IS NULL OR #{targetBrand} = 'ALL' OR f.franchise_brand = #{targetBrand})
+	</select>
+	<select id="getAlertTargetOrderAndReturns">
+		SELECT user_id
+		FROM "user"
+		WHERE role = '1'
+	</select>
+	<select id="getAlertTargetUnpaid">
+		SELECT u.user_id
+		FROM "user" u
+					 JOIN user_franchise uf ON uf.user_id = u.user_id
+		WHERE u.role = '2'
+			AND uf.franchise_id = #{franchiseId}
+	</select>
+
+	<!-- 공지사항별 확인한 가맹점 목록 (알림 읽음 처리한 점주/직원) -->
+	<select id="findConfirmedFranchiseListByNoticesId"
+		resultType="com.hanahearing.board.dto.model.FranchiseConfirmationData">
+		SELECT DISTINCT
+		ON (uf.franchise_id)
+			uf.franchise_id,
+			f.center_name,
+			a.updated_at AS confirmedAt,
+			u.name AS confirmedByUserName,
+			-- 점주 확인 여부 (점주가 한 명이라도 확인했는지)
+			EXISTS (
+			SELECT 1 FROM alert a2
+			JOIN "user" u2 ON a2.user_id = u2.user_id
+			JOIN user_franchise uf2 ON u2.user_id = uf2.user_id
+			WHERE a2.ref_id = #{noticesId} AND a2.ref_type = 'N'
+			AND a2.is_read = true AND u2.role = '2'
+			AND uf2.franchise_id = uf.franchise_id
+			AND COALESCE (u2.is_board_excluded, false) = false
+			) AS isOwnerConfirmed
+		FROM alert a
+			JOIN "user" u
+		ON a.user_id = u.user_id
+			JOIN user_franchise uf ON u.user_id = uf.user_id
+			JOIN franchise f ON uf.franchise_id = f.franchise_id
+		WHERE a.ref_type = 'N'
+			AND a.ref_id = #{noticesId}
+			AND a.is_read = true
+			AND u.role IN ('2'
+				, '3')
+			AND COALESCE (u.is_board_excluded
+				, false) = false
+			AND f.is_deleted = false
+			AND uf.franchise_id != 9999
+			AND (#{targetBrand} IS NULL OR #{targetBrand} = 'ALL' OR f.franchise_brand = #{targetBrand})
+		ORDER BY uf.franchise_id, a.updated_at ASC
+	</select>
+
+	<!-- 공지사항별 미확인 가맹점 목록 (알림 읽지 않은 점주) -->
+	<select id="findUnconfirmedFranchiseListByNoticesId"
+		resultType="com.hanahearing.board.dto.model.FranchiseConfirmationData">
+		SELECT DISTINCT
+		ON (uf.franchise_id)
+			uf.franchise_id,
+			f.center_name,
+			NULL AS confirmedAt,
+			NULL AS confirmedByUserName
+		FROM alert a
+			JOIN "user" u
+		ON a.user_id = u.user_id
+			JOIN user_franchise uf ON u.user_id = uf.user_id
+			JOIN franchise f ON uf.franchise_id = f.franchise_id
+		WHERE a.ref_type = 'N'
+			AND a.ref_id = #{noticesId}
+			AND a.is_read = false
+			AND u.role = '2'
+			AND COALESCE (u.is_board_excluded
+				, false) = false
+			AND f.is_deleted = false
+			AND uf.franchise_id != 9999
+			AND (#{targetBrand} IS NULL OR #{targetBrand} = 'ALL' OR f.franchise_brand = #{targetBrand})
+		ORDER BY uf.franchise_id
+	</select>
+
+	<!-- 공지사항별 모든 확인자 목록 (한번에 조회 후 서비스에서 그룹핑) -->
+	<select id="findAllConfirmersByNoticesId"
+		resultType="com.hanahearing.board.dto.model.ConfirmerData">
+		SELECT uf.franchise_id                                       AS franchiseId,
+					 u.user_id                                             AS userId,
+					 u.name                                                AS userName,
+					 u.role,
+					 CASE u.role WHEN '2' THEN '점주' WHEN '3' THEN '직원' END AS roleLabel,
+					 a.updated_at                                          AS confirmedAt
+		FROM alert a
+					 JOIN "user" u ON a.user_id = u.user_id
+					 JOIN user_franchise uf ON u.user_id = uf.user_id
+					 JOIN franchise f ON f.franchise_id = uf.franchise_id
+		WHERE a.ref_type = 'N'
+			AND a.ref_id = #{noticesId}
+			AND a.is_read = true
+			AND u.role IN ('2', '3')
+			AND COALESCE(u.is_board_excluded, false) = false
+			AND f.is_deleted = false
+			AND uf.franchise_id != 9999
+			AND (#{targetBrand} IS NULL OR #{targetBrand} = 'ALL' OR f.franchise_brand = #{targetBrand})
+		ORDER BY uf.franchise_id, a.updated_at ASC
+	</select>
+
+	<!-- 사용자가 읽지 않은 공지사항 ID 목록 조회 -->
+	<select id="getUnreadNoticeIdsByUserId" resultType="int">
+		SELECT a.ref_id
+		FROM alert a
+		WHERE a.user_id = #{userId}
+			AND a.ref_type = 'N'
+			AND a.is_read = false
+			AND a.deleted_at IS NULL
+		ORDER BY a.created_at DESC
+	</select>
+
+	<!-- 설문 조회 기록 존재 여부 확인 (중복 방지) -->
+	<select id="existsSurveyView" resultType="boolean">
+		SELECT EXISTS (SELECT 1
+									 FROM alert
+									 WHERE ref_type = 'S'
+										 AND ref_id = #{surveyId}
+										 AND user_id = #{userId})
+	</select>
+
+	<!-- Alert 삽입 (설문 조회 기록) -->
+	<insert id="insertAlert" useGeneratedKeys="true" keyProperty="alertId">
+		INSERT INTO alert (user_id, ref_type, ref_id, title, is_read, is_show, created_at, updated_at)
+		VALUES (#{userId}, #{refType}, #{refId}, #{title}, #{isRead}, #{isShow}, #{createdAt},
+						#{updatedAt})
+	</insert>
+</mapper>

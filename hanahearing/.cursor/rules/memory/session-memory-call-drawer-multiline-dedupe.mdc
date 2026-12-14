@@ -1,0 +1,45 @@
+---
+description: 통화 Drawer 다회선 CID 팬아웃 — 동일 발신번호 phonebar 1건 축약
+alwaysApply: false
+---
+
+# 통화 Drawer 다회선 CID 팬아웃 dedupe
+
+## 증상
+
+- 수신번호(회선)가 여러 개 등록된 가맹에서 전화 1통 착신 시 하단 `list_phonebars`에 동일 번호 카드가 여러 장(예: 1×통화중 + 2×부재중).
+
+## 원인 (callManager)
+
+- `EventV2CID`가 등록 수신번호(Callee)마다 별도 DBID/`callId`로 발생.
+- 실제 연결 1건 + 나머지 회선 `Status: 407`(`CallFailed` → FE `RECEIVE_MISS`).
+- 예(2026-07-29): Caller `01056096287` → Callee `0232889305`(200) / `07042889307`(407) / `07042889306`(407).
+- 로그상 동일 Caller 팬아웃 예: 15:51 `01056096287`, 17:12 `01099608992`/`01088353770`, 17:33 `01030015489`.
+
+## FE 정본
+
+| 경로                                                                                 | 역할                                                                                                                   |
+| ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| `hanahearing_frontend/src/common/component/Drawer/call/utils/callEventProcessing.ts` | `collapseRecentEventsByPhoneNumber`, `phoneCollapsePriority`, `mergeProcessedIntoCallList`, `PHONE_COLLAPSE_WINDOW_MS` |
+| `hanahearing_frontend/src/common/component/Drawer/call/Call.tsx`                     | callId 축약 후 **번호 축약** 호출 → POST/즉시 UI                                                                       |
+| `…/callEventProcessing.test.ts`                                                      | 팬아웃 재현·머지·3초 윈도우 시나리오                                                                                   |
+
+## 정책
+
+- **callId 축약**: 최종상태(MISS/END) > 대기 (기존).
+- **발신번호 축약**: 통화중/대기 > 407 부재중(phantom). `PHONE_COLLAPSE_PRIORITY`.
+- **시간 윈도우**: `PHONE_COLLAPSE_WINDOW_MS = 3000`. 동일 번호라도 클러스터 구간(`eventAt`~`eventAtMax`) 끝에서 **3초 초과**면 별도 통화(새 아이콘). 팬아웃 legs는 보통 1초 내.
+- **eventAt 출처**: `timestamp` → `callId` DBID(`yyMMddHHmmss…`) → `Date.now()`.
+- **목록 머지**: 활성·부재중 슬롯 + 윈도우 안에만 동일 번호 다른 `callId` 합침. `RECEIVE_END` 후·윈도우 밖 신규는 **새 카드**.
+- **BE onSuccess**: 응답에 `eventAt`이 없어 spread 시 유실되면 팬아웃 callId가 카드로 다시 쌓임 → `eventAtFromCallId` 복원 + `findCallListMergeIndex`로 번호 합침 후 dedupe.
+- 빈 `phoneNumber`는 번호 축약에서 제외(callId 단위 유지).
+- `eventAt` 없으면 callId(DBID)로 윈도우 판단; callId도 없으면 번호 합침 안 함.
+
+## 테스트
+
+```bash
+cd hanahearing_frontend
+npm test -- --watchAll=false --testPathPattern="callEventProcessing"
+```
+
+(직접 `npx jest`는 CRA Babel과 다를 수 있음 → `npm test` 사용.)

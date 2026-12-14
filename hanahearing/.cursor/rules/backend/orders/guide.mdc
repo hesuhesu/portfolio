@@ -1,0 +1,126 @@
+---
+description: "주문(orders) 도메인 — API·PG·결제·재고·타모듈 Mapper 진입점 요약 (L1)"
+globs: "hanahearing_backend/**/orders/**/*.java","hanahearing_backend/**/resources/mapper/orders/**/*.xml","hanahearing_frontend/**/page/order/**/*","hanahearing_frontend/**/api/order/**/*"
+alwaysApply: false
+---
+
+# 주문(orders) — 로직 요약 (L1)
+
+근거 코드: `com.hanahearing.orders`, `mapper/orders/OrdersMapper.xml`·`ManufacturerOrderMapper.xml`.  
+DB 테이블 참조 목록은 [`tables.mdc`](tables.mdc).  
+프론트 진입: `hanahearing_frontend/src/page/order/`, API 래퍼 `src/api/order/`(예: `orderManagementController.ts`, `manufacturer.ts`).
+
+---
+
+## 1. 컨트롤러·베이스 경로
+
+| Controller | `@RequestMapping` | Service |
+|------------|-------------------|---------|
+| `OrdersController` | `/api/orders` | `OrdersService`, `OrderDepositPaymentService` |
+| `ManufacturerOrderController` | `/api/manufacturer/orders` | `ManufacturerOrderService` |
+
+---
+
+## 2. 가맹점 주문 API (`OrdersController`)
+
+| 메서드 | 경로 | 요약 |
+|--------|------|------|
+| GET | `/{franchiseId}/list` | 목록 `findOrders` → `FindOrdersReq` |
+| GET | `/{franchiseId}/{ordersId}` | 상세 `getOrders` — 제조사 계정이면 `user.getManufacturerIds()`로 품목 필터 |
+| GET | `/{franchiseId}/{ordersId}/{ordersItemId}/document` | 품목별 주문서·좌우 파일 |
+| POST | `/{franchiseId}` | 주문 생성 `createOrders` |
+| DELETE | `/{franchiseId}/{ordersId}` | 결제 전 취소(미결제 삭제) `deleteOrders` |
+| POST | `/{franchiseId}/document-files` | 주문서 첨부 `multipart` → `CommonFileManager` 도메인 `orders_item_document` |
+| POST | `/pg/payments/init` | 이니시스 결제 초기값 `initializePgRequest` → `KgInicisManager` |
+| POST | `/pg/payments/approval` | 승인 콜백 `controlPgPaymentApproval` — redirect 성공/실패 URL |
+| POST | `/pg/payments/cancel/whole` | 전체 취소 PG |
+| POST | `/pg/payments/cancel/part` | 부분 취소 PG |
+| POST | `/{franchiseId}/{ordersId}/payment` | 결제 확정 저장 `createOrdersPayment` |
+| GET | `/{franchiseId}/{ordersId}/payment` | 결제 조회 |
+| POST | `/{franchiseId}/{ordersId}/deposit-payment` | 예치금 일괄 처리 `OrderDepositPaymentService.processDepositPayment` |
+| GET / POST | `/product/aid-*`, `/product/list/{franchiseId}` | 주문 UI용 카테고리·제조사·상품 검색 — body **`chargingType`** (`FindProductForOrdersReq`, `OrdersMapper` `product_detail_view2.charging_type`) |
+| POST | `/{ordersId}/check` | 주문 확인(제조사 포털 링크용) `@PreAuthorize("@authValidator.validateAuthOrderId(...)")` |
+| GET | `/{franchiseId}/excel-download` | 엑셀 `@PreAuthorize("@authValidator.validateFranchisePrintAuthority(..., \"EXCEL\")")` |
+
+---
+
+## 3. `OrdersService` 핵심 분기
+
+### 3.1 주문 생성 (`createOrders`)
+
+- `UserMapper.findFranchiseByUser` + `validateAuthorizationAboutOrders` 로 가맹점 권한.
+- 일자별 `order_code`: `CreateCodeUtils.createDateIndexCode("O", franchiseId, …)` (`getOrdersTodayIndex`).
+- 품목별 `OrdersItem`·이몰드/귀내/오픈귀 등은 **주문서(`OrdersItemDocument`) 필수** 분기 (`OrdersItemTypeUtils`).
+- **선결제 품목**(`saleDetailId`): `SaleMapper.getSaleDetailItemData` — 판매 취소·좌우(side)·수량 1·고객명(주문서 있을 때) 검증 후 `sale_detail_id` 등 저장.
+- **`savePurchase`**: `purchase_type = 9`, `purchase` + `sales_purchase_history`(ref `purchase`).
+- 파일 업로드는 별도 API로 `orders_item_document_file` 적재.
+
+### 3.2 미결제 주문 삭제
+
+- **`deleteOrders`**: 결제 레코드 있으면 `ALREADY_PAID_ORDER`. `selectOrdersKeyTree`로 문서·파일 역순 삭제 후 `purchase`/`SalesPurchaseHistory` 정리·`deleteOrdersById`. 물리 파일 `CommonFileManager.deleteFile(..., "orders_item_document")`.
+- **`OrdersScheduler`** (`cron` 매시 정각): `findUnfinishedOrders` (`orders.status = '0'`)에 대해 동일 삭제 패턴(매입 삭제는 `purchaseMapper.deletePurchaseByOrdersId`만 — 스케줄러 경로는 이력 soft-delete 없음).
+
+### 3.3 PG 카드 결제
+
+- **`initializePgRequest`**: 주문 존재·가맹 권한 후 `KgInicisManager.InitializePgRequest`.
+- **`controlPgPaymentApproval`**: 승인 API → `PgPaymentService.createOrdersPaymentInicis`; DB 실패 시 망취소·`createPaymentCancelFailLog`.
+- **`controlPgPaymentCancelWhole` / Part**: 결제 상태 등 검증 후 이니시스 취소 API → `PgPaymentService.createPgCancelLogOfWType` / `OfPType`.
+- 부분/전체 취소 요청 검증은 `OrdersExceptionHandler.validateWholePgCancelReq` 등.
+
+### 3.4 결제 확정 (`createOrdersPayment`)
+
+- 동일 `ordersId` 결제 중복 불가.
+- 가맹 `Franchise` — 코드 `"hh"` **직영**: 예치금 검증 완화·잔액 null 시 0 처리 등 분기 주석 참고.
+- 결제수단 `"D"`(예치금): 일반 가맹은 `depositMapper.getDepositPaymentInfoByOrdersId` 존재 필수; `"C"`(카드): `orders_payment_inicis` 존재 필수.
+- `orders` 상태 갱신 후 `orders_payment` insert, **재고** `createInventoryList` — 선결제 품목이면 `saleMapper.updateSaleDetailInventoryId` + `InventoryService.updateInventorySaleStatus(..., 2)` (판매대기).
+- **`payment_status == "F"` 완료 시**: 이어몰드는 `HqInvoiceService.insertHqInvoice`(payAvailable false), 그 외 품목은 `TradeStatementService.ensureHeaderLocked` / `addNewOccurrenceLine` — `sourceType "1"`(주문).
+- **`check`**: `ordersMapper.check` 후 `HqProcessHistoryService.toHqProcessHistory(franchiseId, "1", userId, ordersId)` (본부 처리 이력).
+
+---
+
+## 4. 예치금 결제 (`OrderDepositPaymentService.processDepositPayment`)
+
+- 가맹 코드 `hh` 직영: 미납·예치금 차감 스킵 분기.
+- 그 외: `postpaidMapper.existsOverdueUnpaidByFranchise`(2개월)·`DepositService.spendDeposit` → **`OrdersService.createOrdersPayment`**(예치금 요청 DTO 래핑).
+- 완료 후 `AlertService.createAlert`(타겟 역할 `"O"`, 제목 등).
+- 세금계산서 일괄 발행 블록은 코드상 주석 처리됨.
+
+---
+
+## 5. 제조사 포털 (`ManufacturerOrderController` / `ManufacturerOrderService`)
+
+- JWT **`role == "4"`** 및 `manufacturerIds` 필수(컨트롤러·서비스 양쪽 검증).
+- 목록: `ManufacturerOrderMapper.findOrdersByManufacturers` — 자사 품목이 포함된 주문만.
+- **`updateManufacturerItemStatus`**: `processed` / `hold` / `canceled` → `manufacturer_order_item_status` UPSERT 타임스탬프.
+- **`canceled`**: 주문 후 **24시간 이내**, 사유 필수, 이미 반품 진행 시 `RETURNS_EXIST_FOR_ORDER_ITEM`. 이후 **`ReturnsService.processManufacturerCancellationReturns`** 및 **`reconnectCanceledInventoryToPresale`** (선결제 재연결).
+- 접근 검증: `canAccessOrderItem` — 품목의 `manufacturer_id` ∈ 사용자 제조사 목록.
+
+---
+
+## 6. 보조 컴포넌트
+
+| 클래스 | 역할 |
+|--------|------|
+| `PgPaymentService` | 이니시스 승인 row·취소 로그·망취소 실패 로그 Mapper 적재 |
+| `KgInicisManager` | 이니시스 HTTP(WebClient)·서명; DB는 주로 상위 서비스에서 조회 |
+| `FranchisePriceStrategy` | `SaleService`에서 주문과 동일 가격 전략 재사용(패키지 `orders.strategy`) |
+| `OrdersExceptionHandler` | 주문 PG·권한 검증 헬퍼 |
+
+---
+
+## 7. 다른 모듈에서 `OrdersMapper` / `ManufacturerOrderMapper`
+
+| 호출처 | 용도(메서드 예) |
+|--------|-----------------|
+| `DepositService` | 예치금 거래 라벨용 `findOrdersItemDataByOrdersId`, `getOrdersData` |
+| `IncomingService` | 입고 시 `getSaleDetailIdByOrdersItemId` 등 주문–선결제 연동 ([`incoming/guide.mdc`](../incoming/guide.mdc)) |
+| `TaxInvoiceService` | 품목 목록·세금관리번호 `findOrdersItemByOrdersId`, `updateOrdersItemTaxMgtNum` |
+| `InsuranceDeviceService` | 보험 청구 연계 `getOrdersItemBySaleId` |
+| `ReturnsService` | 반품 화면·상태 `getOrdersData`, `getOrdersItemById`, `clearSaleDetailIdFromOrdersItem`, `findOrdersItemBySaleDetailId`; 제조사 취소 여부 `ManufacturerOrderMapper.isOrdersItemManufacturerCanceled` |
+
+---
+
+## 8. 정본 링크
+
+- 예외·요청 DTO: `exception/handler/OrdersExceptionHandler`, 주문 도메인 DTO under `orders.dto`.
+- 후입금 PG는 `account/postpaid` 가 `KGInicisComponent`를 orders와 공유 — 결제 도메인 경계만 구분.

@@ -1,0 +1,1327 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.newstatistics.mapper.NewStatisticsMapper">
+	<insert id="insertNewStatistics"
+		useGeneratedKeys="true"
+		keyProperty="newStatisticsId"
+		keyColumn="new_statistics_id">
+		INSERT INTO new_statistics (franchise_id,
+		                            base_at,
+		                            labor1,
+		                            labor2,
+		                            labor3,
+		                            labor4,
+		                            labor5,
+		                            incentive1,
+		                            incentive2,
+		                            incentive3,
+		                            incentive4,
+		                            incentive5,
+		                            rent_expense,
+		                            operating_expense,
+		                            vehicle_expense,
+		                            employee_benefits_expense,
+		                            depreciation_expense,
+		                            etc,
+		                            franchise_management_staff_cms,
+		                            supervisor_cms,
+		                            anos_operating_cost_cms)
+		VALUES (#{franchiseId},
+		        #{baseAt},
+		        #{labor1},
+		        #{labor2},
+		        #{labor3},
+		        #{labor4},
+		        #{labor5},
+		        #{incentive1},
+		        #{incentive2},
+		        #{incentive3},
+		        #{incentive4},
+		        #{incentive5},
+		        #{rentExpense},
+		        #{operatingExpense},
+		        #{vehicleExpense},
+		        #{employeeBenefitsExpense},
+		        #{depreciationExpense},
+		        #{etc},
+		        #{franchiseManagementStaffCms},
+		        #{supervisorCms},
+		        #{anosOperatingCostCms})
+	</insert>
+
+	<insert id="insertNewStatisticsAd"
+		useGeneratedKeys="true"
+		keyProperty="newStatisticsAdId"
+		keyColumn="new_statistics_ad_id">
+		INSERT INTO new_statistics_ad (new_statistics_id,
+		                               new_statistics_channel_id)
+		VALUES (#{newStatisticsId},
+		        #{newStatisticsChannelId})
+	</insert>
+
+	<insert id="insertNewStatisticsAdSub"
+		useGeneratedKeys="true"
+		keyProperty="newStatisticsAdSubId"
+		keyColumn="new_statistics_ad_sub_id">
+		INSERT INTO new_statistics_ad_sub (new_statistics_ad_id,
+		                                   new_statistics_platform_id,
+		                                   price)
+		VALUES (#{newStatisticsAdId},
+		        #{newStatisticsPlatformId},
+		        #{price})
+	</insert>
+
+	<select id="selectStatisticsSummary"
+		resultType="com.hanahearing.newstatistics.dto.model.GetNewStatisticsItem">
+		SELECT
+		ns.new_statistics_id,
+		ns.franchise_id,
+		f.center_name AS franchise_name,
+		TO_CHAR(ns.base_at, 'YYYY-MM') AS base_at,
+		COALESCE(SUM(CASE
+		WHEN sph.ref_table_name IN ('sale', 'repair')
+		OR (sph.ref_table_name = 'experience' AND e.canceled_at IS NULL)
+		THEN sph.total_amount
+		ELSE 0
+		END), 0) AS sale_amount,
+		COALESCE(SUM(CASE
+		WHEN sph.ref_table_name = 'purchase'
+		THEN sph.total_amount
+		ELSE 0
+		END), 0) AS purchase_amount
+		FROM new_statistics ns
+		JOIN franchise f
+		ON ns.franchise_id = f.franchise_id
+		LEFT JOIN sales_purchase_history sph
+		ON ns.franchise_id = sph.franchise_id
+		AND TO_CHAR(COALESCE(sph.modified_occurred_at, sph.occurred_at), 'YYYY-MM') =
+		TO_CHAR(ns.base_at, 'YYYY-MM')
+		AND sph.is_deleted = false
+		LEFT JOIN experience e
+		ON sph.ref_table_name = 'experience'
+		AND e.experience_id = sph.ref_table_pk
+		WHERE ns.deleted_at IS NULL
+		AND (f.franchise_code = 'HH' OR f.franchise_code = 'H')
+		<if test='franchiseId != null and franchiseId != -1'>
+			AND ns.franchise_id = #{franchiseId}
+		</if>
+		<if test='startAt != null and startAt != ""'>
+			AND TO_CHAR(ns.base_at, 'YYYY-MM') &gt;= #{startAt}
+		</if>
+		<if test='endAt != null and endAt != ""'>
+			AND TO_CHAR(ns.base_at, 'YYYY-MM') &lt;= #{endAt}
+		</if>
+		GROUP BY ns.new_statistics_id, ns.franchise_id, f.center_name,
+		TO_CHAR(ns.base_at, 'YYYY-MM')
+		ORDER BY
+		<choose>
+			<when test="orderBy != null and orderBy != ''">${orderBy}</when>
+			<otherwise>base_at DESC</otherwise>
+		</choose>
+		LIMIT #{limit} OFFSET #{offset}
+	</select>
+
+	<select id="countStatisticsSummary" resultType="int">
+		SELECT COUNT(*)
+		FROM new_statistics ns
+		JOIN franchise f
+		ON ns.franchise_id = f.franchise_id
+		WHERE ns.deleted_at IS NULL
+		AND (f.franchise_code = 'HH' OR f.franchise_code = 'H')
+		<if test='franchiseId != null and franchiseId != -1'>
+			AND ns.franchise_id = #{franchiseId}
+		</if>
+		<if test='startAt != null and startAt != ""'>
+			AND TO_CHAR(ns.base_at, 'YYYY-MM') &gt;= #{startAt}
+		</if>
+		<if test='endAt != null and endAt != ""'>
+			AND TO_CHAR(ns.base_at, 'YYYY-MM') &lt;= #{endAt}
+		</if>
+	</select>
+
+	<select id="selectStatDetail"
+		resultType="com.hanahearing.newstatistics.dto.model.NewStatisticsItemData">
+		SELECT ns.new_statistics_id,
+		       ns.franchise_id,
+		       ns.base_at,
+		       ns.labor1,
+		       ns.labor2,
+		       ns.labor3,
+		       ns.labor4,
+		       ns.labor5,
+		       ns.incentive1,
+		       ns.incentive2,
+		       ns.incentive3,
+		       ns.incentive4,
+		       ns.incentive5,
+		       ns.rent_expense,
+		       ns.operating_expense,
+		       ns.vehicle_expense,
+		       ns.employee_benefits_expense,
+		       ns.depreciation_expense,
+		       ns.etc,
+		       ns.franchise_management_staff_cms,
+		       ns.supervisor_cms,
+		       ns.anos_operating_cost_cms,
+		       ns.created_at,
+		       ns.updated_at,
+		       COALESCE(sph_summary.sale_amount, 0)        AS sale_total,
+		       COALESCE(sph_summary.purchase_amount, 0)    AS purchase_total,
+		       COALESCE(royalty_summary.royalty_amount, 0) AS royalty_total
+		FROM new_statistics ns
+					 JOIN franchise f
+								ON ns.franchise_id = f.franchise_id
+			     LEFT JOIN (SELECT sph.franchise_id,
+			                       TO_CHAR(COALESCE(sph.modified_occurred_at, sph.occurred_at),
+			                               'YYYY-MM') AS base_at,
+			                       SUM(CASE
+																	 WHEN sph.ref_table_name IN ('sale', 'repair')
+																		 OR (sph.ref_table_name = 'experience'
+																			 AND e.canceled_at IS NULL)
+																		 THEN sph.total_amount
+				                           ELSE 0
+															 END)             AS sale_amount,
+			                       SUM(CASE
+																	 WHEN sph.ref_table_name = 'purchase'
+																		 THEN sph.total_amount
+				                           ELSE 0
+															 END)             AS purchase_amount
+			                FROM sales_purchase_history sph
+														 LEFT JOIN experience e
+																			 ON sph.ref_table_name = 'experience'
+																				 AND e.experience_id = sph.ref_table_pk
+			                WHERE sph.is_deleted = false
+			                GROUP BY sph.franchise_id,
+			                         TO_CHAR(COALESCE(sph.modified_occurred_at, sph.occurred_at),
+			                                 'YYYY-MM')) sph_summary
+										 ON ns.franchise_id = sph_summary.franchise_id
+											 AND TO_CHAR(ns.base_at, 'YYYY-MM') = sph_summary.base_at
+			     LEFT JOIN (SELECT o.franchise_id,
+			                       TO_CHAR(o.orders_at, 'YYYY-MM')          AS base_at,
+			                       COALESCE(SUM(oi.hearing_aid_royalty), 0) AS royalty_amount
+			                FROM orders o
+														 JOIN orders_item oi ON o.orders_id = oi.orders_id
+			                WHERE o.is_deleted = false
+					              AND (oi.is_deleted = false OR oi.is_deleted IS NULL)
+			                GROUP BY o.franchise_id, TO_CHAR(o.orders_at, 'YYYY-MM')) royalty_summary
+										 ON ns.franchise_id = royalty_summary.franchise_id
+											 AND TO_CHAR(ns.base_at, 'YYYY-MM') = royalty_summary.base_at
+		WHERE ns.new_statistics_id = #{newStatisticsId}
+			AND ns.deleted_at IS NULL
+			AND (f.franchise_code = 'HH' OR f.franchise_code = 'H')
+	</select>
+
+	<select id="countByFranchiseIdAndBaseAt" resultType="int">
+		SELECT COUNT(*)
+		FROM new_statistics
+		WHERE franchise_id = #{franchiseId}
+			AND base_at = #{baseAt}
+			AND deleted_at IS NULL
+	</select>
+
+	<select id="selectIdByFranchiseIdAndBaseAt" resultType="java.lang.Long">
+		SELECT new_statistics_id
+		FROM new_statistics
+		WHERE franchise_id = #{franchiseId}
+			AND base_at = #{baseAt}
+			AND deleted_at IS NULL LIMIT 1
+	</select>
+
+	<update id="deleteNewStatistics">
+		UPDATE new_statistics
+		SET deleted_at = NOW()
+		WHERE new_statistics_id = #{newStatisticsId}
+			AND deleted_at IS NULL
+	</update>
+	<update id="updateNewStatistics">
+		UPDATE new_statistics
+		SET labor1                         = #{labor1},
+		    labor2                         = #{labor2},
+		    labor3                         = #{labor3},
+		    labor4                         = #{labor4},
+		    labor5                         = #{labor5},
+		    incentive1                     = #{incentive1},
+		    incentive2                     = #{incentive2},
+		    incentive3                     = #{incentive3},
+		    incentive4                     = #{incentive4},
+		    incentive5                     = #{incentive5},
+		    rent_expense                   = #{rentExpense},
+		    operating_expense              = #{operatingExpense},
+		    vehicle_expense                = #{vehicleExpense},
+		    employee_benefits_expense      = #{employeeBenefitsExpense},
+		    depreciation_expense           = #{depreciationExpense},
+		    etc                            = #{etc},
+		    franchise_management_staff_cms = #{franchiseManagementStaffCms},
+		    supervisor_cms                 = #{supervisorCms},
+		    anos_operating_cost_cms        = #{anosOperatingCostCms},
+		    updated_at                     = NOW()
+		WHERE new_statistics_id = #{newStatisticsId}
+			AND deleted_at IS NULL
+	</update>
+
+	<delete id="deleteNewStatisticsAdSubByStatisticsId">
+		DELETE
+		FROM new_statistics_ad_sub
+		WHERE new_statistics_ad_id IN (SELECT new_statistics_ad_id
+		                               FROM new_statistics_ad
+		                               WHERE new_statistics_id = #{newStatisticsId})
+	</delete>
+
+	<delete id="deleteNewStatisticsAdByStatisticsId">
+		DELETE
+		FROM new_statistics_ad
+		WHERE new_statistics_id = #{newStatisticsId}
+	</delete>
+
+	<!-- ===== 차트 쿼리 ===== -->
+
+	<!-- API 1: 월별 비용 항목별 추이 (차트 1+2 통합) -->
+	<select id="selectMonthlyCostTrend"
+		resultType="com.hanahearing.newstatistics.dto.response.MonthlyCostTrendItem">
+		SELECT month_data.base_at,
+		       COALESCE(month_data.sale_amount, 0)               AS sale_amount,
+		       COALESCE(month_data.purchase_amount, 0)           AS purchase_amount,
+		       COALESCE(month_data.total_labor, 0)               AS total_labor,
+		       COALESCE(month_data.rent_expense, 0)              AS rent_expense,
+		       COALESCE(month_data.operating_expense, 0)         AS operating_expense,
+		       COALESCE(month_data.vehicle_expense, 0)           AS vehicle_expense,
+		       COALESCE(month_data.employee_benefits_expense, 0) AS employee_benefits_expense,
+		       COALESCE(month_data.depreciation_expense, 0)      AS depreciation_expense,
+		       COALESCE(month_data.ad_expense, 0)                AS ad_expense,
+		       COALESCE(month_data.etc, 0)                       AS etc,
+		       CASE
+						 WHEN COALESCE(month_data.sale_amount, 0) > 0
+							 THEN ROUND((COALESCE(month_data.purchase_amount, 0) / month_data.sale_amount) * 100,
+				                  2)
+			       ELSE 0 END                                      AS purchase_rate,
+		       CASE
+						 WHEN COALESCE(month_data.sale_amount, 0) > 0
+							 THEN ROUND((COALESCE(month_data.total_labor, 0) / month_data.sale_amount) * 100, 2)
+			       ELSE 0 END                                      AS labor_rate,
+		       CASE
+						 WHEN COALESCE(month_data.sale_amount, 0) > 0
+							 THEN ROUND((COALESCE(month_data.rent_expense, 0) / month_data.sale_amount) * 100, 2)
+			       ELSE 0 END                                      AS rent_rate,
+		       CASE
+						 WHEN COALESCE(month_data.sale_amount, 0) > 0
+							 THEN ROUND(
+							 (COALESCE(month_data.operating_expense, 0) / month_data.sale_amount) * 100, 2)
+			       ELSE 0 END                                      AS operating_rate,
+		       CASE
+						 WHEN COALESCE(month_data.sale_amount, 0) > 0
+							 THEN ROUND((COALESCE(month_data.vehicle_expense, 0) / month_data.sale_amount) * 100,
+				                  2)
+			       ELSE 0 END                                      AS vehicle_rate,
+		       CASE
+						 WHEN COALESCE(month_data.sale_amount, 0) > 0
+							 THEN ROUND(
+							 (COALESCE(month_data.employee_benefits_expense, 0) / month_data.sale_amount) * 100,
+				       2)
+			       ELSE 0 END                                      AS welfare_rate,
+		       CASE
+						 WHEN COALESCE(month_data.sale_amount, 0) > 0
+							 THEN ROUND(
+							 (COALESCE(month_data.depreciation_expense, 0) / month_data.sale_amount) * 100, 2)
+			       ELSE 0 END                                      AS depreciation_rate,
+		       CASE
+						 WHEN COALESCE(month_data.sale_amount, 0) > 0
+							 THEN ROUND((COALESCE(month_data.ad_expense, 0) / month_data.sale_amount) * 100, 2)
+			       ELSE 0 END                                      AS ad_rate,
+		       CASE
+						 WHEN COALESCE(month_data.sale_amount, 0) > 0
+							 THEN ROUND((COALESCE(month_data.etc, 0) / month_data.sale_amount) * 100, 2)
+			       ELSE 0 END                                      AS etc_rate
+		FROM (SELECT TO_CHAR(ns.base_at, 'YYYY-MM')                                 AS base_at,
+		             SUM(COALESCE(sph_sum.sale_amount, 0))                          AS sale_amount,
+		             SUM(COALESCE(sph_sum.purchase_amount, 0))                      AS purchase_amount,
+		             SUM(ns.labor1 + ns.labor2 + ns.labor3 + ns.labor4 + ns.labor5) AS total_labor,
+		             SUM(ns.rent_expense)                                           AS rent_expense,
+		             SUM(ns.operating_expense)                                      AS operating_expense,
+		             SUM(ns.vehicle_expense)                                        AS vehicle_expense,
+		             SUM(ns.employee_benefits_expense)                              AS employee_benefits_expense,
+		             SUM(ns.depreciation_expense)                                   AS depreciation_expense,
+		             SUM(COALESCE(ad_sum.ad_expense, 0))                            AS ad_expense,
+		             SUM(ns.etc)                                                    AS etc
+		      FROM new_statistics ns
+								 JOIN franchise f ON ns.franchise_id = f.franchise_id
+			           LEFT JOIN (SELECT sph.franchise_id,
+			                             TO_CHAR(COALESCE(sph.modified_occurred_at, sph.occurred_at),
+			                                     'YYYY-MM') AS base_at,
+			                             SUM(CASE
+																				 WHEN sph.ref_table_name IN ('sale', 'repair')
+																					 OR
+					                                    (sph.ref_table_name = 'experience' AND e.canceled_at IS NULL)
+																					 THEN sph.total_amount
+				                                 ELSE 0
+																		 END)             AS sale_amount,
+			                             SUM(CASE
+																				 WHEN sph.ref_table_name = 'purchase'
+																					 THEN sph.total_amount
+				                                 ELSE 0
+																		 END)             AS purchase_amount
+			                      FROM sales_purchase_history sph
+																	 LEFT JOIN experience e
+																						 ON sph.ref_table_name = 'experience'
+																							 AND e.experience_id = sph.ref_table_pk
+			                      WHERE sph.is_deleted = false
+			                      GROUP BY sph.franchise_id,
+			                               TO_CHAR(COALESCE(sph.modified_occurred_at, sph.occurred_at),
+			                                       'YYYY-MM')) sph_sum
+													 ON ns.franchise_id = sph_sum.franchise_id
+														 AND TO_CHAR(ns.base_at, 'YYYY-MM') = sph_sum.base_at
+			           LEFT JOIN (SELECT nad.new_statistics_id,
+			                             COALESCE(SUM(ads.price), 0) AS ad_expense
+			                      FROM new_statistics_ad nad
+																	 JOIN new_statistics_ad_sub ads
+																				ON nad.new_statistics_ad_id = ads.new_statistics_ad_id
+			                      GROUP BY nad.new_statistics_id) ad_sum
+													 ON ns.new_statistics_id = ad_sum.new_statistics_id
+		      WHERE ns.deleted_at IS NULL
+				    AND f.franchise_code = 'HH'
+				    AND TO_CHAR(ns.base_at, 'YYYY-MM') &gt;= #{startAt}
+				    AND TO_CHAR(ns.base_at, 'YYYY-MM') &lt;= #{endAt}
+		      GROUP BY TO_CHAR(ns.base_at, 'YYYY-MM')
+		      ORDER BY base_at) month_data
+	</select>
+
+	<!-- API 2: 센터별 비용 구조 비교 (차트 3+4 통합) -->
+	<select id="selectCenterCompare"
+		resultType="com.hanahearing.newstatistics.dto.response.CenterCompareItem">
+		SELECT f.franchise_id,
+		       f.center_name,
+		       CASE
+						 WHEN COALESCE(cs.total_sale, 0) > 0
+							 THEN ROUND((COALESCE(cs.total_purchase, 0) / cs.total_sale) * 100, 2)
+			       ELSE 0 END AS avg_purchase_rate,
+		       CASE
+						 WHEN COALESCE(cs.total_sale, 0) > 0
+							 THEN ROUND((COALESCE(cs.total_ad, 0) / cs.total_sale) * 100, 2)
+			       ELSE 0 END AS avg_ad_rate
+		FROM franchise f
+					 LEFT JOIN (SELECT ns.franchise_id,
+			                       SUM(COALESCE(sph_sum.sale_amount, 0))     AS total_sale,
+			                       SUM(COALESCE(sph_sum.purchase_amount, 0)) AS total_purchase,
+			                       SUM(COALESCE(ad_sum.ad_expense, 0))       AS total_ad
+			                FROM new_statistics ns
+														 JOIN franchise f2 ON ns.franchise_id = f2.franchise_id
+				                     LEFT JOIN (SELECT sph.franchise_id,
+				                                       TO_CHAR(
+																								 COALESCE(sph.modified_occurred_at, sph.occurred_at),
+					                                       'YYYY-MM') AS base_at,
+				                                       SUM(CASE
+																										 WHEN sph.ref_table_name IN ('sale', 'repair')
+																											 OR
+						                                              (sph.ref_table_name = 'experience' AND e.canceled_at IS NULL)
+																											 THEN sph.total_amount
+					                                           ELSE 0
+																								 END)       AS sale_amount,
+				                                       SUM(CASE
+																										 WHEN sph.ref_table_name = 'purchase'
+																											 THEN sph.total_amount
+					                                           ELSE 0
+																								 END)       AS purchase_amount
+				                                FROM sales_purchase_history sph
+																							 LEFT JOIN experience e
+																												 ON sph.ref_table_name = 'experience'
+																													 AND e.experience_id = sph.ref_table_pk
+				                                WHERE sph.is_deleted = false
+				                                GROUP BY sph.franchise_id,
+				                                         TO_CHAR(
+																									 COALESCE(sph.modified_occurred_at, sph.occurred_at),
+					                                         'YYYY-MM')) sph_sum
+																			 ON ns.franchise_id = sph_sum.franchise_id
+																				 AND TO_CHAR(ns.base_at, 'YYYY-MM') = sph_sum.base_at
+				                     LEFT JOIN (SELECT nad.new_statistics_id,
+				                                       COALESCE(SUM(ads.price), 0) AS ad_expense
+				                                FROM new_statistics_ad nad
+																							 JOIN new_statistics_ad_sub ads
+																										ON nad.new_statistics_ad_id = ads.new_statistics_ad_id
+				                                GROUP BY nad.new_statistics_id) ad_sum
+																			 ON ns.new_statistics_id = ad_sum.new_statistics_id
+			                WHERE ns.deleted_at IS NULL
+					              AND f2.franchise_code = 'HH'
+					              AND TO_CHAR(ns.base_at, 'YYYY-MM') &gt;= #{startAt}
+					              AND TO_CHAR(ns.base_at, 'YYYY-MM') &lt;= #{endAt}
+			                GROUP BY ns.franchise_id) cs ON f.franchise_id = cs.franchise_id
+		WHERE f.franchise_code = 'HH'
+		ORDER BY f.center_name
+			LIMIT #{limit}
+		OFFSET #{offset}
+	</select>
+
+	<select id="countCenterCompare" resultType="int">
+		SELECT COUNT(*)
+		FROM franchise
+		WHERE franchise_code = 'HH'
+	</select>
+
+	<!-- API 3: 센터별 비용 구조 상세 (차트 5) -->
+	<select id="selectCenterDetail"
+		resultType="com.hanahearing.newstatistics.dto.response.CenterDetailItem">
+		SELECT f.franchise_id,
+		       f.center_name,
+		       CASE
+						 WHEN COALESCE(cs.total_cost, 0) > 0
+							 THEN ROUND((COALESCE(cs.total_purchase, 0) / cs.total_cost) * 100, 2)
+			       ELSE 0 END AS cost_rate,
+		       CASE
+						 WHEN COALESCE(cs.total_cost, 0) > 0
+							 THEN ROUND((COALESCE(cs.total_operating, 0) / cs.total_cost) * 100, 2)
+			       ELSE 0 END AS operating_rate,
+		       CASE
+						 WHEN COALESCE(cs.total_cost, 0) > 0
+							 THEN ROUND((COALESCE(cs.total_labor, 0) / cs.total_cost) * 100, 2)
+			       ELSE 0 END AS labor_rate,
+		       CASE
+						 WHEN COALESCE(cs.total_cost, 0) > 0
+							 THEN ROUND((COALESCE(cs.total_ad, 0) / cs.total_cost) * 100, 2)
+			       ELSE 0 END AS ad_rate,
+		       CASE
+						 WHEN COALESCE(cs.total_cost, 0) > 0
+							 THEN ROUND((COALESCE(cs.total_rent, 0) / cs.total_cost) * 100, 2)
+			       ELSE 0 END AS rent_rate,
+		       CASE
+						 WHEN COALESCE(cs.total_cost, 0) > 0
+							 THEN ROUND((COALESCE(cs.total_etc, 0) / cs.total_cost) * 100, 2)
+			       ELSE 0 END AS etc_rate
+		FROM franchise f
+					 LEFT JOIN (SELECT ns.franchise_id,
+			                       SUM(COALESCE(sph_sum.purchase_amount, 0))                      AS total_purchase,
+			                       SUM(ns.operating_expense)                                      AS total_operating,
+			                       SUM(ns.labor1 + ns.labor2 + ns.labor3 + ns.labor4 + ns.labor5) AS total_labor,
+			                       SUM(COALESCE(ad_sum.ad_expense, 0))                            AS total_ad,
+			                       SUM(ns.rent_expense)                                           AS total_rent,
+			                       SUM(ns.vehicle_expense + ns.employee_benefits_expense +
+			                           ns.depreciation_expense +
+			                           ns.etc)                                                    AS total_etc,
+			                       (
+															 SUM(COALESCE(sph_sum.purchase_amount, 0))
+																 + SUM(ns.operating_expense)
+																 + SUM(ns.labor1 + ns.labor2 + ns.labor3 + ns.labor4 + ns.labor5)
+																 + SUM(COALESCE(ad_sum.ad_expense, 0))
+																 + SUM(ns.rent_expense)
+																 + SUM(ns.vehicle_expense + ns.employee_benefits_expense +
+					                             ns.depreciation_expense + ns.etc)
+															 )                                                            AS total_cost
+			                FROM new_statistics ns
+														 JOIN franchise f2 ON ns.franchise_id = f2.franchise_id
+				                     LEFT JOIN (SELECT sph.franchise_id,
+				                                       TO_CHAR(
+																								 COALESCE(sph.modified_occurred_at, sph.occurred_at),
+					                                       'YYYY-MM') AS base_at,
+				                                       SUM(CASE
+																										 WHEN sph.ref_table_name = 'purchase'
+																											 THEN sph.total_amount
+					                                           ELSE 0
+																								 END)       AS purchase_amount
+				                                FROM sales_purchase_history sph
+				                                WHERE sph.is_deleted = false
+				                                GROUP BY sph.franchise_id,
+				                                         TO_CHAR(
+																									 COALESCE(sph.modified_occurred_at, sph.occurred_at),
+					                                         'YYYY-MM')) sph_sum
+																			 ON ns.franchise_id = sph_sum.franchise_id
+																				 AND TO_CHAR(ns.base_at, 'YYYY-MM') = sph_sum.base_at
+				                     LEFT JOIN (SELECT nad.new_statistics_id,
+				                                       COALESCE(SUM(ads.price), 0) AS ad_expense
+				                                FROM new_statistics_ad nad
+																							 JOIN new_statistics_ad_sub ads
+																										ON nad.new_statistics_ad_id = ads.new_statistics_ad_id
+				                                GROUP BY nad.new_statistics_id) ad_sum
+																			 ON ns.new_statistics_id = ad_sum.new_statistics_id
+			                WHERE ns.deleted_at IS NULL
+					              AND f2.franchise_code = 'HH'
+					              AND TO_CHAR(ns.base_at, 'YYYY-MM') &gt;= #{startAt}
+					              AND TO_CHAR(ns.base_at, 'YYYY-MM') &lt;= #{endAt}
+			                GROUP BY ns.franchise_id) cs
+										 ON f.franchise_id = cs.franchise_id
+		WHERE f.franchise_code = 'HH'
+		ORDER BY f.center_name
+	</select>
+
+	<!-- API 4: 플랫폼별 광고비 총액 (탭3 차트 1) -->
+	<select id="selectAdPlatformTotal"
+		resultType="com.hanahearing.newstatistics.dto.response.AdPlatformTotalItem">
+		SELECT nsp.name                    AS platform_name,
+		       COALESCE(SUM(ads.price), 0) AS total_amount
+		FROM new_statistics ns
+					 JOIN franchise f ON ns.franchise_id = f.franchise_id
+			     JOIN new_statistics_ad nad
+								ON ns.new_statistics_id = nad.new_statistics_id
+			     JOIN new_statistics_ad_sub ads
+								ON nad.new_statistics_ad_id = ads.new_statistics_ad_id
+			     JOIN new_statistics_platform nsp
+								ON ads.new_statistics_platform_id = nsp.new_statistics_platform_id
+		WHERE ns.deleted_at IS NULL
+			AND f.franchise_code = 'HH'
+			AND TO_CHAR(ns.base_at, 'YYYY-MM') &gt;= #{startAt}
+			AND TO_CHAR(ns.base_at, 'YYYY-MM') &lt;= #{endAt}
+		GROUP BY nsp.name
+		ORDER BY total_amount DESC
+	</select>
+
+	<!-- API 5: 월별 광고비 추이 (탭3 차트 2) -->
+	<select id="selectAdMonthlyTrend"
+		resultType="com.hanahearing.newstatistics.dto.response.AdMonthlyTrendItem">
+		SELECT TO_CHAR(ns.base_at, 'YYYY-MM') AS base_at,
+		       COALESCE(SUM(ads.price), 0)    AS total_amount
+		FROM new_statistics ns
+					 JOIN franchise f ON ns.franchise_id = f.franchise_id
+			     JOIN new_statistics_ad nad
+								ON ns.new_statistics_id = nad.new_statistics_id
+			     JOIN new_statistics_ad_sub ads
+								ON nad.new_statistics_ad_id = ads.new_statistics_ad_id
+		WHERE ns.deleted_at IS NULL
+			AND f.franchise_code = 'HH'
+			AND TO_CHAR(ns.base_at, 'YYYY-MM') &gt;= #{startAt}
+			AND TO_CHAR(ns.base_at, 'YYYY-MM') &lt;= #{endAt}
+		GROUP BY TO_CHAR(ns.base_at, 'YYYY-MM')
+		ORDER BY base_at
+	</select>
+
+	<!-- API: 통계 상세 광고비 목록 (ad + sub 4테이블 JOIN flat 결과) -->
+	<select id="selectStatDetailAdList"
+		resultType="com.hanahearing.newstatistics.dto.model.StatDetailAdRowData">
+		SELECT nad.new_statistics_ad_id,
+		       nad.new_statistics_id,
+		       nad.new_statistics_channel_id,
+		       nsc.name       AS channel_name,
+		       nad.created_at AS ad_created_at,
+		       nad.updated_at AS ad_updated_at,
+		       ads.new_statistics_ad_sub_id,
+		       ads.new_statistics_platform_id,
+		       nsp.name       AS platform_name,
+		       ads.price,
+		       ads.created_at AS sub_created_at,
+		       ads.updated_at AS sub_updated_at
+		FROM new_statistics_ad nad
+					 JOIN new_statistics_channel nsc
+								ON nad.new_statistics_channel_id = nsc.new_statistics_channel_id
+			     JOIN new_statistics_ad_sub ads
+								ON nad.new_statistics_ad_id = ads.new_statistics_ad_id
+			     JOIN new_statistics_platform nsp
+								ON ads.new_statistics_platform_id = nsp.new_statistics_platform_id
+		WHERE nad.new_statistics_id = #{newStatisticsId}
+		ORDER BY nsc.name, nsp.name
+	</select>
+
+	<!-- API 6: 통계 비용 요약 (단건) -->
+	<select id="selectStatSummary"
+		resultType="com.hanahearing.newstatistics.dto.response.NewStatisticsSummaryResponse">
+		SELECT ns.new_statistics_id,
+		       COALESCE(ns.labor1, 0) + COALESCE(ns.labor2, 0)
+						 + COALESCE(ns.labor3, 0) + COALESCE(ns.labor4, 0)
+						 + COALESCE(ns.labor5, 0)                     AS total_labor,
+		       COALESCE(ns.incentive1, 0) + COALESCE(ns.incentive2, 0)
+						 + COALESCE(ns.incentive3, 0)
+						 + COALESCE(ns.incentive4, 0)
+						 + COALESCE(ns.incentive5, 0)                 AS total_incentive,
+		       COALESCE(ns.rent_expense, 0)                   AS rent_expense,
+		       COALESCE(ns.operating_expense, 0)              AS operating_expense,
+		       COALESCE(ns.vehicle_expense, 0)                AS vehicle_expense,
+		       COALESCE(ns.employee_benefits_expense, 0)      AS employee_benefits_expense,
+		       COALESCE(ns.depreciation_expense, 0)           AS depreciation_expense,
+		       COALESCE(ns.franchise_management_staff_cms, 0) AS franchise_management_staff_cms,
+		       COALESCE(ns.supervisor_cms, 0)                 AS supervisor_cms,
+		       COALESCE(ns.anos_operating_cost_cms, 0)        AS anos_operating_cost_cms,
+		       COALESCE(ns.etc, 0)                            AS etc
+		FROM new_statistics ns
+		WHERE ns.new_statistics_id = #{newStatisticsId}
+			AND ns.deleted_at IS NULL
+	</select>
+
+	<!-- API 7: 통계 광고비 채널별/플랫폼별 요약 (flat 결과) -->
+	<select id="selectAdChannelPlatformSummary"
+		resultType="com.hanahearing.newstatistics.dto.model.StatSummaryAdData">
+		SELECT nsc.new_statistics_channel_id  AS channel_id,
+		       nsc.name                       AS channel_name,
+		       nsp.new_statistics_platform_id AS platform_id,
+		       nsp.name                       AS platform_name,
+		       ads.price
+		FROM new_statistics_ad nad
+					 JOIN new_statistics_channel nsc
+								ON nad.new_statistics_channel_id = nsc.new_statistics_channel_id
+			     JOIN new_statistics_ad_sub ads
+								ON nad.new_statistics_ad_id = ads.new_statistics_ad_id
+			     JOIN new_statistics_platform nsp
+								ON ads.new_statistics_platform_id = nsp.new_statistics_platform_id
+		WHERE nad.new_statistics_id = #{newStatisticsId}
+		ORDER BY nsc.name, nsp.name
+	</select>
+
+	<!-- ===== Tab4: 본사 수익 분석 ===== -->
+
+	<!-- 반품 처리 완료된 주문 품목 제외 조건 -->
+	<sql id="excludeReturnedItems">
+		AND NOT EXISTS (
+				SELECT 1
+				FROM returns r
+				JOIN returns_item ri ON r.returns_id = ri.returns_id
+				JOIN inventory i ON ri.inventory_id = i.inventory_id
+				WHERE i.orders_item_id = oi.orders_item_id
+				  AND r.returns_done_postpaid_at IS NOT NULL
+				  AND r.returns_cancel_at IS NULL
+			)
+	</sql>
+	<!-- API: 가맹점별 본사 수익 차트 -->
+	<select id="selectHqRevenueChart"
+		resultType="com.hanahearing.newstatistics.dto.response.HqRevenueChartItem">
+		SELECT f.franchise_id,
+		f.center_name,
+		COALESCE(sph_pur.purchase_amount, 0)
+		- COALESCE(oi_sum.royalty_amount, 0)
+		- COALESCE(oi_sum.cost_amount, 0) AS logistics_margin,
+		COALESCE(oi_sum.royalty_amount, 0) AS royalty,
+		(COALESCE(sph_pur.purchase_amount, 0)
+		- COALESCE(oi_sum.cost_amount, 0)) AS hq_operating_profit,
+		COALESCE(sph_sale.sale_amount, 0) AS total_sales
+		FROM franchise f
+		LEFT JOIN (SELECT sph.franchise_id,
+		SUM(sph.total_amount) AS purchase_amount
+		FROM sales_purchase_history sph
+		WHERE sph.is_deleted = false
+		AND sph.ref_table_name = 'purchase'
+		AND TO_CHAR(COALESCE(sph.modified_occurred_at, sph.occurred_at),
+		'YYYY-MM') &gt;= #{startAt}
+		AND TO_CHAR(COALESCE(sph.modified_occurred_at, sph.occurred_at),
+		'YYYY-MM') &lt;= #{endAt}
+		GROUP BY sph.franchise_id) sph_pur ON f.franchise_id = sph_pur.franchise_id
+		LEFT JOIN (SELECT o.franchise_id,
+		SUM(p.hq_price * oi.quantity) AS cost_amount,
+		SUM(oi.hearing_aid_royalty) AS royalty_amount
+		FROM orders o
+		JOIN orders_item oi ON o.orders_id = oi.orders_id
+		JOIN product p ON oi.product_id = p.product_id
+		WHERE o.is_deleted = false
+		AND (oi.is_deleted = false OR oi.is_deleted IS NULL)
+		<include refid="excludeReturnedItems"/>
+		AND TO_CHAR(o.orders_at, 'YYYY-MM') &gt;= #{startAt}
+		AND TO_CHAR(o.orders_at, 'YYYY-MM') &lt;= #{endAt}
+		GROUP BY o.franchise_id) oi_sum ON f.franchise_id = oi_sum.franchise_id
+		LEFT JOIN (SELECT sph.franchise_id,
+		SUM(CASE
+		WHEN sph.ref_table_name IN ('sale', 'repair')
+		OR (sph.ref_table_name = 'experience'
+		AND e.canceled_at IS NULL)
+		THEN sph.total_amount
+		ELSE 0 END) AS sale_amount
+		FROM sales_purchase_history sph
+		LEFT JOIN experience e ON sph.ref_table_name = 'experience'
+		AND e.experience_id = sph.ref_table_pk
+		WHERE sph.is_deleted = false
+		AND TO_CHAR(COALESCE(sph.modified_occurred_at, sph.occurred_at),
+		'YYYY-MM') &gt;= #{startAt}
+		AND TO_CHAR(COALESCE(sph.modified_occurred_at, sph.occurred_at),
+		'YYYY-MM') &lt;= #{endAt}
+		GROUP BY sph.franchise_id) sph_sale ON f.franchise_id = sph_sale.franchise_id
+		WHERE f.franchise_code NOT IN ('H', 'HH')
+		ORDER BY f.center_name
+	</select>
+
+	<!-- API: 가맹점별 본사 영업이익 목록 -->
+	<select id="selectHqProfitList"
+		resultType="com.hanahearing.newstatistics.dto.response.HqProfitItem">
+		SELECT sub.*,
+		ROW_NUMBER() OVER (ORDER BY sub.total_hq_profit DESC) AS contribution_rank
+		FROM (
+		SELECT f.franchise_id,
+		f.center_name AS franchise_name,
+		COALESCE(f.hearing_aid_royalty_accept, false) AS royalty_accept,
+		COALESCE(sph_pur.purchase_amount, 0)
+		- COALESCE(oi_sum.royalty_amount, 0) AS hq_delivery_amount,
+		COALESCE(oi_sum.cost_amount, 0) AS manufacturer_purchase_amount,
+		COALESCE(sph_pur.purchase_amount, 0)
+		- COALESCE(oi_sum.royalty_amount, 0)
+		- COALESCE(oi_sum.cost_amount, 0) AS logistics_margin,
+		CASE
+		WHEN (COALESCE(sph_pur.purchase_amount, 0)
+		- COALESCE(oi_sum.royalty_amount, 0)) > 0
+		THEN ROUND(
+		(COALESCE(sph_pur.purchase_amount, 0)
+		- COALESCE(oi_sum.royalty_amount, 0)
+		- COALESCE(oi_sum.cost_amount, 0)):: numeric
+		/ (COALESCE(sph_pur.purchase_amount, 0)
+		- COALESCE(oi_sum.royalty_amount, 0)) * 100, 2)
+		ELSE 0 END AS margin_rate,
+		COALESCE(oi_sum.royalty_amount, 0) AS royalty,
+		(COALESCE(sph_pur.purchase_amount, 0)
+		- COALESCE(oi_sum.cost_amount, 0)) AS total_hq_profit
+		FROM franchise f
+		LEFT JOIN (SELECT sph.franchise_id,
+		SUM(sph.total_amount) AS purchase_amount
+		FROM sales_purchase_history sph
+		WHERE sph.is_deleted = false
+		AND sph.ref_table_name = 'purchase'
+		AND TO_CHAR(COALESCE(sph.modified_occurred_at, sph.occurred_at),
+		'YYYY-MM') &gt;= #{startAt}
+		AND TO_CHAR(COALESCE(sph.modified_occurred_at, sph.occurred_at),
+		'YYYY-MM') &lt;= #{endAt}
+		GROUP BY sph.franchise_id) sph_pur ON f.franchise_id = sph_pur.franchise_id
+		LEFT JOIN (SELECT o.franchise_id,
+		SUM(p.hq_price * oi.quantity) AS cost_amount,
+		SUM(oi.hearing_aid_royalty) AS royalty_amount
+		FROM orders o
+		JOIN orders_item oi ON o.orders_id = oi.orders_id
+		JOIN product p ON oi.product_id = p.product_id
+		WHERE o.is_deleted = false
+		AND (oi.is_deleted = false OR oi.is_deleted IS NULL)
+		<include refid="excludeReturnedItems"/>
+		AND TO_CHAR(o.orders_at, 'YYYY-MM') &gt;= #{startAt}
+		AND TO_CHAR(o.orders_at, 'YYYY-MM') &lt;= #{endAt}
+		GROUP BY o.franchise_id) oi_sum ON f.franchise_id = oi_sum.franchise_id
+		WHERE f.franchise_code NOT IN ('H', 'HH')
+		) sub
+		ORDER BY
+		<choose>
+			<when test='profitSort == "Aa"'>contribution_rank ASC</when>
+			<when test='profitSort == "Ad"'>contribution_rank DESC</when>
+			<when test='profitSort == "Ba"'>sub.franchise_name ASC</when>
+			<when test='profitSort == "Bd"'>sub.franchise_name DESC</when>
+			<when test='profitSort == "Ca"'>sub.hq_delivery_amount ASC</when>
+			<when test='profitSort == "Cd"'>sub.hq_delivery_amount DESC</when>
+			<when test='profitSort == "Da"'>sub.manufacturer_purchase_amount ASC</when>
+			<when test='profitSort == "Dd"'>sub.manufacturer_purchase_amount DESC</when>
+			<when test='profitSort == "Ea"'>sub.logistics_margin ASC</when>
+			<when test='profitSort == "Ed"'>sub.logistics_margin DESC</when>
+			<when test='profitSort == "Fa"'>sub.margin_rate ASC</when>
+			<when test='profitSort == "Fd"'>sub.margin_rate DESC</when>
+			<when test='profitSort == "Ga"'>sub.royalty ASC</when>
+			<when test='profitSort == "Gd"'>sub.royalty DESC</when>
+			<when test='profitSort == "Ha"'>sub.total_hq_profit ASC</when>
+			<when test='profitSort == "Hd"'>sub.total_hq_profit DESC</when>
+			<otherwise>contribution_rank ASC</otherwise>
+		</choose>
+	</select>
+
+
+	<!-- API: 가맹점별 본사 납품 모니터링 -->
+	<select id="selectHqMonitoringList"
+		resultType="com.hanahearing.newstatistics.dto.response.HqMonitoringItem">
+		SELECT sub.*,
+		ROW_NUMBER() OVER (ORDER BY sub.hq_delivery_rate DESC) AS monitoring_rank
+		FROM (
+		SELECT f.franchise_id,
+		f.center_name AS franchise_name,
+		COALESCE(sph_sale.sale_amount, 0) AS customer_sales,
+		COALESCE(sph_pur.purchase_amount, 0) AS hq_delivery_amount,
+		CASE
+		WHEN COALESCE(sph_sale.sale_amount, 0) > 0
+		THEN ROUND(
+		COALESCE(sph_pur.purchase_amount, 0)::numeric
+		/ sph_sale.sale_amount * 100, 2)
+		ELSE 0 END AS hq_purchase_rate,
+		CASE
+		WHEN COALESCE(sd_qty.sale_qty, 0) > 0
+		THEN ROUND(
+		COALESCE(sph_sale.sale_amount, 0)::numeric
+		/ sd_qty.sale_qty, 2)
+		ELSE 0 END AS asp,
+		COALESCE(oi_qty.order_qty, 0) AS hq_delivery_qty,
+		COALESCE(sd_qty.sale_qty, 0) AS customer_sale_qty,
+		CASE
+		WHEN COALESCE(sd_qty.sale_qty, 0) > 0
+		THEN ROUND(
+		COALESCE(oi_qty.order_qty, 0)::numeric
+		/ sd_qty.sale_qty * 100, 2)
+		ELSE 0 END AS hq_delivery_rate,
+		CASE
+		WHEN COALESCE(sd_qty.sale_qty, 0) > 0
+		AND ROUND(COALESCE(oi_qty.order_qty, 0)::numeric
+		/ sd_qty.sale_qty * 100, 2) >= 80
+		THEN '정상'
+		WHEN COALESCE(sd_qty.sale_qty, 0) > 0
+		AND ROUND(COALESCE(oi_qty.order_qty, 0)::numeric
+		/ sd_qty.sale_qty * 100, 2) >= 60
+		THEN '주의'
+		ELSE '위험' END AS status
+		FROM franchise f
+		LEFT JOIN (SELECT sph.franchise_id,
+		SUM(sph.total_amount) AS purchase_amount
+		FROM sales_purchase_history sph
+		WHERE sph.is_deleted = false
+		AND sph.ref_table_name = 'purchase'
+		AND TO_CHAR(COALESCE(sph.modified_occurred_at, sph.occurred_at),
+		'YYYY-MM') &gt;= #{startAt}
+		AND TO_CHAR(COALESCE(sph.modified_occurred_at, sph.occurred_at),
+		'YYYY-MM') &lt;= #{endAt}
+		GROUP BY sph.franchise_id) sph_pur ON f.franchise_id = sph_pur.franchise_id
+		LEFT JOIN (SELECT sph.franchise_id,
+		SUM(CASE
+		WHEN sph.ref_table_name IN ('sale', 'repair')
+		OR (sph.ref_table_name = 'experience'
+		AND e.canceled_at IS NULL)
+		THEN sph.total_amount
+		ELSE 0 END) AS sale_amount
+		FROM sales_purchase_history sph
+		LEFT JOIN experience e ON sph.ref_table_name = 'experience'
+		AND e.experience_id = sph.ref_table_pk
+		WHERE sph.is_deleted = false
+		AND TO_CHAR(COALESCE(sph.modified_occurred_at, sph.occurred_at),
+		'YYYY-MM') &gt;= #{startAt}
+		AND TO_CHAR(COALESCE(sph.modified_occurred_at, sph.occurred_at),
+		'YYYY-MM') &lt;= #{endAt}
+		GROUP BY sph.franchise_id) sph_sale ON f.franchise_id = sph_sale.franchise_id
+		LEFT JOIN (SELECT o.franchise_id,
+		SUM(oi.quantity) AS order_qty
+		FROM orders o
+		JOIN orders_item oi ON o.orders_id = oi.orders_id
+		WHERE o.is_deleted = false
+		AND (oi.is_deleted = false OR oi.is_deleted IS NULL)
+		<include refid="excludeReturnedItems"/>
+		AND TO_CHAR(o.orders_at, 'YYYY-MM') &gt;= #{startAt}
+		AND TO_CHAR(o.orders_at, 'YYYY-MM') &lt;= #{endAt}
+		GROUP BY o.franchise_id) oi_qty ON f.franchise_id = oi_qty.franchise_id
+		LEFT JOIN (SELECT s.franchise_id,
+		COUNT(sd.sale_detail_id) AS sale_qty
+		FROM sale s
+		JOIN sale_detail sd ON s.sale_id = sd.sale_id
+		WHERE s.sale_status = 'PAID'
+		AND TO_CHAR(s.sale_date, 'YYYY-MM') &gt;= #{startAt}
+		AND TO_CHAR(s.sale_date, 'YYYY-MM') &lt;= #{endAt}
+		GROUP BY s.franchise_id) sd_qty ON f.franchise_id = sd_qty.franchise_id
+		WHERE f.franchise_code NOT IN ('H', 'HH')
+		) sub
+		ORDER BY
+		<choose>
+			<when test='monitoringSort == "Aa"'>monitoring_rank ASC</when>
+			<when test='monitoringSort == "Ad"'>monitoring_rank DESC</when>
+			<when test='monitoringSort == "Ba"'>sub.franchise_name ASC</when>
+			<when test='monitoringSort == "Bd"'>sub.franchise_name DESC</when>
+			<when test='monitoringSort == "Ca"'>sub.customer_sales ASC</when>
+			<when test='monitoringSort == "Cd"'>sub.customer_sales DESC</when>
+			<when test='monitoringSort == "Da"'>sub.hq_delivery_amount ASC</when>
+			<when test='monitoringSort == "Dd"'>sub.hq_delivery_amount DESC</when>
+			<when test='monitoringSort == "Ea"'>sub.hq_purchase_rate ASC</when>
+			<when test='monitoringSort == "Ed"'>sub.hq_purchase_rate DESC</when>
+			<when test='monitoringSort == "Fa"'>sub.asp ASC</when>
+			<when test='monitoringSort == "Fd"'>sub.asp DESC</when>
+			<when test='monitoringSort == "Ga"'>sub.hq_delivery_rate ASC</when>
+			<when test='monitoringSort == "Gd"'>sub.hq_delivery_rate DESC</when>
+			<when test='monitoringSort == "Ha"'>sub.status ASC</when>
+			<when test='monitoringSort == "Hd"'>sub.status DESC</when>
+			<otherwise>monitoring_rank ASC</otherwise>
+		</choose>
+	</select>
+
+	<!-- ===== Tab5: 점포별 평균 매출/순이익 비교 ===== -->
+
+	<!-- API: 점포별 평균 매출 비교 -->
+	<select id="selectFranchiseAvgSales"
+		resultType="com.hanahearing.newstatistics.dto.response.FranchiseAvgChartItem">
+		SELECT f.franchise_id,
+		       f.center_name,
+		       COALESCE(sph_sale.sale_amount, 0) ::numeric
+	       / GREATEST(
+	           (EXTRACT(YEAR FROM #{endDate}::date)
+	            - EXTRACT(YEAR FROM #{startDate}::date)) * 12
+	           + EXTRACT(MONTH FROM #{endDate}::date)
+	            - EXTRACT(MONTH FROM #{startDate}::date) + 1,
+	           1
+	       )                                              AS avg_sales
+		FROM franchise f
+					 LEFT JOIN (SELECT sph.franchise_id,
+			                       SUM(
+															 CASE
+																 WHEN sph.ref_table_name IN ('sale', 'repair')
+																	 OR (
+																				sph.ref_table_name = 'experience'
+																					AND e.canceled_at IS NULL
+																				)
+																	 THEN sph.total_amount
+					                       ELSE 0
+																 END
+			                       ) AS sale_amount
+			                FROM sales_purchase_history sph
+														 LEFT JOIN experience e
+																			 ON sph.ref_table_name = 'experience'
+																				 AND e.experience_id = sph.ref_table_pk
+			                WHERE sph.is_deleted = false
+					              AND COALESCE(sph.modified_occurred_at, sph.occurred_at) &gt;= #{startDate}::date
+		  AND COALESCE(sph.modified_occurred_at, sph.occurred_at) &lt; #{endDate}:: date + INTERVAL '1 day'
+			                GROUP BY sph.franchise_id) sph_sale ON f.franchise_id = sph_sale.franchise_id
+		WHERE f.franchise_code = 'HH'
+		ORDER BY f.center_name
+	</select>
+
+	<!-- API: 점포별 평균 순이익 비교 -->
+	<select id="selectFranchiseAvgNetProfit"
+		resultType="com.hanahearing.newstatistics.dto.response.FranchiseAvgChartItem">
+		SELECT f.franchise_id,
+		       f.center_name,
+		       (COALESCE(sph_sale.sale_amount, 0)
+						 - COALESCE(sph_pur.purchase_amount, 0)
+						 - COALESCE(ns_sum.labor_total, 0)
+						 - COALESCE(ns_sum.expense_total, 0)
+						 - COALESCE(ns_sum.ad_total, 0)
+						 ) ::numeric
+	       / GREATEST(
+	           (EXTRACT(YEAR FROM #{endDate}::date)
+	            - EXTRACT(YEAR FROM #{startDate}::date)) * 12
+	           + EXTRACT(MONTH FROM #{endDate}::date)
+	            - EXTRACT(MONTH FROM #{startDate}::date) + 1,
+	           1
+	       )                                              AS avg_net_profit
+		FROM franchise f
+					 LEFT JOIN (SELECT sph.franchise_id,
+			                       SUM(CASE
+																	 WHEN sph.ref_table_name IN ('sale', 'repair')
+																		 OR (sph.ref_table_name = 'experience'
+																			 AND e.canceled_at IS NULL)
+																		 THEN sph.total_amount
+				                           ELSE 0 END) AS sale_amount
+			                FROM sales_purchase_history sph
+														 LEFT JOIN experience e
+																			 ON sph.ref_table_name = 'experience'
+																				 AND e.experience_id = sph.ref_table_pk
+			                WHERE sph.is_deleted = false
+					              AND COALESCE(sph.modified_occurred_at, sph.occurred_at) &gt;= #{startDate}::date
+			  AND COALESCE(sph.modified_occurred_at, sph.occurred_at) &lt; #{endDate}:: date + INTERVAL '1 day'
+			                GROUP BY sph.franchise_id) sph_sale ON f.franchise_id = sph_sale.franchise_id
+			     LEFT JOIN (SELECT sph.franchise_id,
+			                       SUM(sph.total_amount) AS purchase_amount
+			                FROM sales_purchase_history sph
+			                WHERE sph.is_deleted = false
+					              AND sph.ref_table_name = 'purchase'
+					              AND COALESCE(sph.modified_occurred_at, sph.occurred_at) &gt;= #{startDate}::date
+			  AND COALESCE(sph.modified_occurred_at, sph.occurred_at) &lt; #{endDate}:: date + INTERVAL '1 day'
+			                GROUP BY sph.franchise_id) sph_pur ON f.franchise_id = sph_pur.franchise_id
+			     LEFT JOIN (SELECT ns.franchise_id,
+			                       SUM(
+															 COALESCE(ns.labor1, 0) + COALESCE(ns.labor2, 0)
+																 + COALESCE(ns.labor3, 0) + COALESCE(ns.labor4, 0)
+																 + COALESCE(ns.labor5, 0)
+																 + COALESCE(ns.incentive1, 0)
+																 + COALESCE(ns.incentive2, 0)
+																 + COALESCE(ns.incentive3, 0)
+																 + COALESCE(ns.incentive4, 0)
+																 + COALESCE(ns.incentive5, 0)
+			                       )                                 AS labor_total,
+			                       SUM(
+															 COALESCE(ns.rent_expense, 0)
+																 + COALESCE(ns.operating_expense, 0)
+																 + COALESCE(ns.vehicle_expense, 0)
+																 + COALESCE(ns.employee_benefits_expense, 0)
+																 + COALESCE(ns.depreciation_expense, 0)
+																 + COALESCE(ns.etc, 0)
+			                       )                                 AS expense_total,
+			                       COALESCE(SUM(ad_sub.ad_total), 0) AS ad_total
+			                FROM new_statistics ns
+														 LEFT JOIN (SELECT nad.new_statistics_id,
+				                                       SUM(ads.price) AS ad_total
+				                                FROM new_statistics_ad nad
+																							 JOIN new_statistics_ad_sub ads
+																										ON nad.new_statistics_ad_id = ads.new_statistics_ad_id
+				                                GROUP BY nad.new_statistics_id) ad_sub
+																			 ON ns.new_statistics_id = ad_sub.new_statistics_id
+			                WHERE ns.deleted_at IS NULL
+					              AND ns.base_at &gt;= #{startDate}::date
+			  AND ns.base_at &lt; #{endDate}:: date + INTERVAL '1 day'
+			                GROUP BY ns.franchise_id) ns_sum ON f.franchise_id = ns_sum.franchise_id
+		WHERE f.franchise_code = 'HH'
+		ORDER BY f.center_name
+	</select>
+
+	<!-- ===== Excel 업로드용 이름→ID 조회 ===== -->
+
+	<select id="selectFranchiseIdByCenterName" resultType="java.lang.Long">
+		SELECT franchise_id
+		FROM franchise
+		WHERE center_name = #{centerName}
+			AND is_deleted = false
+		ORDER BY franchise_id DESC LIMIT 1
+	</select>
+
+	<select id="selectChannelIdByName" resultType="java.lang.Long">
+		SELECT new_statistics_channel_id
+		FROM new_statistics_channel
+		WHERE name = #{name}
+			AND deleted_at IS NULL LIMIT 1
+	</select>
+
+	<select id="selectPlatformIdByChannelAndName" resultType="java.lang.Long">
+		SELECT new_statistics_platform_id
+		FROM new_statistics_platform
+		WHERE new_statistics_channel_id = #{channelId}
+			AND name = #{name}
+			AND deleted_at IS NULL LIMIT 1
+	</select>
+
+	<!-- ===== Excel 다운로드용 ===== -->
+
+	<select id="selectCostRowsForDownload"
+		resultType="com.hanahearing.newstatistics.dto.model.DownloadNewStatisticsCostRow">
+		SELECT f.center_name AS franchise_name,
+		TO_CHAR(ns.base_at, 'YYYY-MM') AS base_at,
+		ns.labor1,
+		ns.labor2,
+		ns.labor3,
+		ns.labor4,
+		ns.labor5,
+		ns.incentive1,
+		ns.incentive2,
+		ns.incentive3,
+		ns.incentive4,
+		ns.incentive5,
+		ns.rent_expense,
+		ns.operating_expense,
+		ns.vehicle_expense,
+		ns.employee_benefits_expense,
+		ns.depreciation_expense,
+		ns.etc,
+		ns.franchise_management_staff_cms,
+		ns.supervisor_cms,
+		ns.anos_operating_cost_cms
+		FROM new_statistics ns
+		JOIN franchise f ON ns.franchise_id = f.franchise_id
+		WHERE ns.deleted_at IS NULL
+		AND f.franchise_code = 'HH'
+		AND TO_CHAR(ns.base_at, 'YYYY-MM') &gt;= #{startAt}
+		AND TO_CHAR(ns.base_at, 'YYYY-MM') &lt;= #{endAt}
+		<if test='franchiseId != null and franchiseId != -1'>
+			AND ns.franchise_id = #{franchiseId}
+		</if>
+		ORDER BY f.center_name, ns.base_at
+	</select>
+
+	<select id="selectAdRowsForDownload"
+		resultType="com.hanahearing.newstatistics.dto.model.DownloadNewStatisticsAdRow">
+		SELECT f.center_name AS franchise_name,
+		TO_CHAR(ns.base_at, 'YYYY-MM') AS base_at,
+		nsc.name AS channel_name,
+		nsp.name AS platform_name,
+		ads.price
+		FROM new_statistics ns
+		JOIN franchise f ON ns.franchise_id = f.franchise_id
+		JOIN new_statistics_ad nad
+		ON ns.new_statistics_id = nad.new_statistics_id
+		JOIN new_statistics_ad_sub ads
+		ON nad.new_statistics_ad_id = ads.new_statistics_ad_id
+		JOIN new_statistics_channel nsc
+		ON nad.new_statistics_channel_id = nsc.new_statistics_channel_id
+		JOIN new_statistics_platform nsp
+		ON ads.new_statistics_platform_id = nsp.new_statistics_platform_id
+		WHERE ns.deleted_at IS NULL
+		AND f.franchise_code = 'HH'
+		AND TO_CHAR(ns.base_at, 'YYYY-MM') &gt;= #{startAt}
+		AND TO_CHAR(ns.base_at, 'YYYY-MM') &lt;= #{endAt}
+		<if test='franchiseId != null and franchiseId != -1'>
+			AND ns.franchise_id = #{franchiseId}
+		</if>
+		ORDER BY f.center_name, ns.base_at, nsc.name, nsp.name
+	</select>
+
+
+	<!-- ===== Tab6: 손익분석 ===== -->
+	<!-- division별(본부A/직영B/본사C=A+B), periodType별(월간/주간) 손익분석 원시 데이터 조회 -->
+	<select id="selectProfitAnalysis"
+		resultType="com.hanahearing.newstatistics.dto.model.ProfitAnalysisRawItem">
+		<choose>
+			<when test='periodType == "monthly"'>
+				WITH periods AS (
+				SELECT
+				TO_CHAR(gs, 'YYYY-MM') AS period,
+				TO_CHAR(gs, 'YYYY-MM') AS month,
+				EXTRACT(DAY FROM (gs + INTERVAL '1 month'
+				- INTERVAL '1 day')::date) AS daysInMonth,
+				1 AS daysInPeriod
+				FROM generate_series(
+				TO_DATE(#{startAt} || '-01', 'YYYY-MM-DD'),
+				TO_DATE(#{endAt} || '-01', 'YYYY-MM-DD'),
+				INTERVAL '1 month'
+				) gs
+				),
+			</when>
+			<otherwise>
+				WITH periods AS (
+				SELECT
+				TO_CHAR(gs, 'YYYY-MM') || '-W' || w AS period,
+				TO_CHAR(gs, 'YYYY-MM') AS month,
+				EXTRACT(DAY FROM (gs + INTERVAL '1 month'
+				- INTERVAL '1 day')::date) AS daysInMonth,
+				LEAST(7,
+				EXTRACT(DAY FROM (gs + INTERVAL '1 month'
+				- INTERVAL '1 day')::date)::int
+				- (w - 1) * 7) AS daysInPeriod
+				FROM generate_series(
+				TO_DATE(#{startAt} || '-01', 'YYYY-MM-DD'),
+				TO_DATE(#{endAt} || '-01', 'YYYY-MM-DD'),
+				INTERVAL '1 month'
+				) gs
+				CROSS JOIN generate_series(1, 4) w
+				),
+			</otherwise>
+		</choose>
+
+		<!-- HH 직영점 end-user 매출 (Division B 매출) -->
+		sales_data AS (
+		SELECT
+		<choose>
+			<when test='periodType == "weekly"'>
+				TO_CHAR(COALESCE(sph.modified_occurred_at, sph.occurred_at), 'YYYY-MM') || '-W' ||
+				CASE
+				WHEN EXTRACT(DAY FROM COALESCE(sph.modified_occurred_at, sph.occurred_at)) &lt;= 7 THEN 1
+				WHEN EXTRACT(DAY FROM COALESCE(sph.modified_occurred_at, sph.occurred_at)) &lt;= 14 THEN 2
+				WHEN EXTRACT(DAY FROM COALESCE(sph.modified_occurred_at, sph.occurred_at)) &lt;= 21 THEN 3
+				ELSE 4
+				END
+			</when>
+			<otherwise>
+				TO_CHAR(COALESCE(sph.modified_occurred_at, sph.occurred_at), 'YYYY-MM')
+			</otherwise>
+		</choose>
+		AS period,
+		SUM(CASE WHEN f.franchise_code = 'HH'
+		THEN sph.total_amount ELSE 0 END) AS bSales
+		FROM sales_purchase_history sph
+		JOIN franchise f ON sph.franchise_id = f.franchise_id
+		LEFT JOIN experience e
+		ON sph.ref_table_name = 'experience'
+		AND e.experience_id = sph.ref_table_pk
+		WHERE sph.is_deleted = false
+		AND COALESCE(sph.modified_occurred_at, sph.occurred_at) &gt;=
+		TO_DATE(#{startAt} || '-01', 'YYYY-MM-DD')
+		AND COALESCE(sph.modified_occurred_at, sph.occurred_at) &lt;
+		TO_DATE(#{endAt} || '-01', 'YYYY-MM-DD')
+		+ INTERVAL '1 month'
+		AND (sph.ref_table_name IN ('sale', 'repair')
+		OR (sph.ref_table_name = 'experience'
+		AND e.canceled_at IS NULL))
+		GROUP BY period
+		),
+
+		<!-- 가맹점 납품가+로얄티(A 매출), 가맹점 H가(A 비용), HH H가(B 비용) -->
+		orders_data AS (
+		SELECT
+		<choose>
+			<when test='periodType == "weekly"'>
+				TO_CHAR(o.orders_at, 'YYYY-MM') || '-W' ||
+				CASE
+				WHEN EXTRACT(DAY FROM o.orders_at) &lt;= 7 THEN 1
+				WHEN EXTRACT(DAY FROM o.orders_at) &lt;= 14 THEN 2
+				WHEN EXTRACT(DAY FROM o.orders_at) &lt;= 21 THEN 3
+				ELSE 4
+				END
+			</when>
+			<otherwise>
+				TO_CHAR(o.orders_at, 'YYYY-MM')
+			</otherwise>
+		</choose>
+		AS period,
+		<!-- 가맹점 납품가 합 (Division A 매출) -->
+		SUM(CASE WHEN f.franchise_code NOT IN ('H', 'HH')
+		THEN oi.purchase_unit_price * oi.quantity
+		ELSE 0 END) AS aDeliveryPrice,
+		<!-- 가맹점 로열티 합 (Division A 매출, 세금포함값 그대로) -->
+		SUM(CASE WHEN f.franchise_code NOT IN ('H', 'HH')
+		THEN COALESCE(oi.hearing_aid_royalty, 0)
+		ELSE 0 END) AS aRoyalty,
+		<!-- 가맹점 H가 합 via product.hq_price (Division A 비용) -->
+		SUM(CASE WHEN f.franchise_code NOT IN ('H', 'HH')
+		THEN COALESCE(p.hq_price, 0) * oi.quantity
+		ELSE 0 END) AS aHCost,
+		<!-- 직영점 H가 합 via purchase_unit_price (Division B 비용) -->
+		SUM(CASE WHEN f.franchise_code = 'HH'
+		THEN oi.purchase_unit_price * oi.quantity
+		ELSE 0 END) AS bHCost
+		FROM orders o
+		JOIN orders_item oi ON o.orders_id = oi.orders_id
+		JOIN franchise f ON o.franchise_id = f.franchise_id
+		LEFT JOIN product p ON oi.product_id = p.product_id
+		WHERE o.is_deleted = false
+		AND (oi.is_deleted = false OR oi.is_deleted IS NULL)
+		<include refid="excludeReturnedItems"/>
+		AND o.orders_at &gt;=
+		TO_DATE(#{startAt} || '-01', 'YYYY-MM-DD')
+		AND o.orders_at &lt;
+		TO_DATE(#{endAt} || '-01', 'YYYY-MM-DD')
+		+ INTERVAL '1 month'
+		GROUP BY period
+		),
+
+		<!-- franchise_code별 비용 합산 (본부 판관비, 직영 판관비) -->
+		cost_data AS (
+		SELECT
+		TO_CHAR(ns.base_at, 'YYYY-MM') AS month,
+		<!-- franchise_code='H' 본부 판관비 (Division A) -->
+		SUM(CASE WHEN f.franchise_code = 'H' THEN
+		COALESCE(ns.labor1, 0) + COALESCE(ns.labor2, 0)
+		+ COALESCE(ns.labor3, 0) + COALESCE(ns.labor4, 0)
+		+ COALESCE(ns.labor5, 0)
+		+ COALESCE(ns.incentive1, 0) + COALESCE(ns.incentive2, 0)
+		+ COALESCE(ns.incentive3, 0) + COALESCE(ns.incentive4, 0)
+		+ COALESCE(ns.incentive5, 0)
+		+ COALESCE(ns.rent_expense, 0)
+		+ COALESCE(ns.operating_expense, 0)
+		+ COALESCE(ns.vehicle_expense, 0)
+		+ COALESCE(ns.employee_benefits_expense, 0)
+		+ COALESCE(ns.depreciation_expense, 0)
+		+ COALESCE(ns.etc, 0)
+		ELSE 0 END) AS aCost,
+		<!-- franchise_code='HH' 직영 판관비 (Division B) -->
+		SUM(CASE WHEN f.franchise_code = 'HH' THEN
+		COALESCE(ns.labor1, 0) + COALESCE(ns.labor2, 0)
+		+ COALESCE(ns.labor3, 0) + COALESCE(ns.labor4, 0)
+		+ COALESCE(ns.labor5, 0)
+		+ COALESCE(ns.incentive1, 0) + COALESCE(ns.incentive2, 0)
+		+ COALESCE(ns.incentive3, 0) + COALESCE(ns.incentive4, 0)
+		+ COALESCE(ns.incentive5, 0)
+		+ COALESCE(ns.rent_expense, 0)
+		+ COALESCE(ns.operating_expense, 0)
+		+ COALESCE(ns.vehicle_expense, 0)
+		+ COALESCE(ns.employee_benefits_expense, 0)
+		+ COALESCE(ns.depreciation_expense, 0)
+		+ COALESCE(ns.etc, 0)
+		ELSE 0 END) AS bCost,
+		<!-- franchise_code='H' CMS 합 (Division A 매출 항목) -->
+		SUM(CASE WHEN f.franchise_code = 'H' THEN
+		COALESCE(ns.franchise_management_staff_cms, 0)
+		+ COALESCE(ns.supervisor_cms, 0)
+		+ COALESCE(ns.anos_operating_cost_cms, 0)
+		ELSE 0 END) AS aCms
+		FROM new_statistics ns
+		JOIN franchise f ON ns.franchise_id = f.franchise_id
+		WHERE ns.deleted_at IS NULL
+		AND f.franchise_code IN ('H', 'HH')
+		AND ns.base_at &gt;=
+		TO_DATE(#{startAt} || '-01', 'YYYY-MM-DD')
+		AND ns.base_at &lt;
+		TO_DATE(#{endAt} || '-01', 'YYYY-MM-DD')
+		+ INTERVAL '1 month'
+		GROUP BY TO_CHAR(ns.base_at, 'YYYY-MM')
+		)
+
+		SELECT
+		p.period,
+		COALESCE(s.bSales, 0) AS bSales,
+		COALESCE(od.aDeliveryPrice, 0) AS aDeliveryPrice,
+		COALESCE(od.aRoyalty, 0) AS aRoyalty,
+		COALESCE(od.aHCost, 0) AS aHCost,
+		COALESCE(od.bHCost, 0) AS bHCost,
+		<choose>
+			<when test='periodType == "weekly"'>
+				CAST(COALESCE(c.aCost, 0)::numeric
+				* p.daysInPeriod / p.daysInMonth AS bigint)
+				AS aCost,
+				CAST(COALESCE(c.bCost, 0)::numeric
+				* p.daysInPeriod / p.daysInMonth AS bigint)
+				AS bCost,
+				CAST(COALESCE(c.aCms, 0)::numeric
+				* p.daysInPeriod / p.daysInMonth AS bigint)
+				AS aCms
+			</when>
+			<otherwise>
+				COALESCE(c.aCost, 0) AS aCost,
+				COALESCE(c.bCost, 0) AS bCost,
+				COALESCE(c.aCms, 0) AS aCms
+			</otherwise>
+		</choose>
+		FROM periods p
+		LEFT JOIN sales_data s ON p.period = s.period
+		LEFT JOIN orders_data od ON p.period = od.period
+		LEFT JOIN cost_data c ON p.month = c.month
+		ORDER BY p.period
+	</select>
+
+</mapper>

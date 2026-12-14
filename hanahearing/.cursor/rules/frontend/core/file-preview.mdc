@@ -1,0 +1,76 @@
+---
+description: 파일 서버 미리보기·확장자 판별·FileServerPreviewModalInner·usePdfNavigation
+globs:
+  - "hanahearing_frontend/src/common/component/file/**"
+  - "hanahearing_frontend/src/common/component/notice/**"
+  - "hanahearing_frontend/src/common/utils/fileExtensionUtils.ts"
+  - "hanahearing_frontend/src/common/hooks/usePdfNavigation.ts"
+alwaysApply: false
+---
+
+# 파일 미리보기 (프론트엔드)
+
+## 두 가지 패턴 (혼동 금지)
+
+| 패턴             | 데이터 소스                                    | 대표 컴포넌트                                            | 렌더링                                          |
+| ---------------- | ---------------------------------------------- | -------------------------------------------------------- | ----------------------------------------------- |
+| **파일 서버**    | `REACT_APP_FILE_SERVER_URL/{domain}/{fileKey}` | `FileServerPreviewModalInner`                            | PDF `embed` + `usePdfNavigation` / 이미지 `img` |
+| **API 생성 PDF** | `GET …/preview*` → base64 PNG 페이지           | `SaleContractPreviewInner`, `KAphabPdfPreviewModalInner` | `img` + 이전/다음장                             |
+
+신규 **첨부파일 미리보기**는 파일 서버 패턴을 우선한다. 서비스여정 설문 PDF는 `img`·`iframe` 금지 등 별도 — [`service-journey-survey-checklist-pdf.mdc`](../customer/service-journey-survey-checklist-pdf.mdc).
+
+## 파일 서버 URL
+
+- env: `REACT_APP_FILE_SERVER_URL` (로컬 `.env.local` 예: `https://anos.io/hanahearingFile`)
+- 공지: `{FILE_SERVER}/notices/{fileKey}` — `buildNoticeAttachmentFileUrl` (`noticeAttachmentPreview.ts`)
+- `<img>`·`embed`는 Authorization 미부착 → 공개 `hanahearingFile` 화이트리스트만 — [`checklist.mdc`](checklist.mdc) § 파일
+
+## 확장자 판별 (정본)
+
+- `common/utils/fileExtensionUtils.ts` — `IMAGE_FILE_EXTENSIONS`, `isImageFile`, `isPreviewableFile`
+- PDF — `common/utils/pdfUtils.ts` → `isPdfFile` (확장자 배열 중복 정의 금지)
+- 레거시 인라인 `imageExtensions` (`InnerEarModal`, `EarMoldModal`) → `fileExtensionUtils` 로 이관 권장
+
+## 모달 미리보기 (파일 서버)
+
+```tsx
+handleModal({
+  isOpen: true,
+  type: "",
+  className: "my_modal modal_bill_spec",
+  modalSize: "xl",
+  title: fileOrgName,
+  depth: 1, // 상위 모달 위면 2
+  contents: (
+    <FileServerPreviewModalInner fileUrl={fileUrl} fileOrgName={fileOrgName} />
+  ),
+});
+```
+
+- 본문 정본: `common/component/file/FileServerPreviewModalInner.tsx`
+- PDF 페이지 이동: `common/hooks/usePdfNavigation.ts`
+- `usePdfNavigation`은 훅 규칙상 **PDF 전용 하위 컴포넌트**에서만 호출
+- 인라인 업로드 미리보기(DnD·삭제 포함): `useFileUploaderDnd` — **모달 전용 미리보기에 끼우지 말 것**
+
+## 공지 첨부
+
+| 파일                                     | 역할                                       |
+| ---------------------------------------- | ------------------------------------------ |
+| `NoticeAttachmentFiles.tsx`              | 다운로드 링크 + 미리보기 버튼              |
+| `openNoticeAttachmentPreviewModal.tsx`   | 모달 오프너                                |
+| `announcement/detail/features/Table.tsx` | 상세 (`previewModalDepth` 기본 1)          |
+| `NoticeModalInner.tsx`                   | 로그인 공지 모달 (`previewModalDepth={2}`) |
+
+UI: 버튼 `btn btn-primary w-105px btn_xs ms-5px`, 파일명·버튼 한 줄 — `flex-nowrap` + `text-nowrap`.
+
+## 안티패턴
+
+- 도메인별 Inner에 embed/img 미리보기 로직 복붙
+- API base64 미리보기 컴포넌트를 파일 서버 URL에 재사용
+- 미리보기 버튼 노출 조건을 화면마다 다른 확장자 배열로 정의
+
+## 참고
+
+- 모달 껍데기·depth: [`modal.mdc`](modal.mdc)
+- 공지 로그인 모달 플로우: [`notice-modal-root-flow.mdc`](notice-modal-root-flow.mdc)
+- board 화면: [`board/guide.mdc`](../board/guide.mdc)

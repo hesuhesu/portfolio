@@ -1,0 +1,57 @@
+---
+description: "데스크톱/모바일 URL 직접 진입 UX 가드 — routeAccess·RoleBasedRouteGuard·PrivateLayout·좌측 Menu(menuList) 정합(가드와 메뉴는 같은 prefix 규칙으로 묶임)"
+globs:
+  - "hanahearing_frontend/src/common/utils/routeAccess/**/*.ts"
+  - "hanahearing_frontend/src/common/utils/menuList.ts"
+  - "hanahearing_frontend/src/common/layout/RoleBasedRouteGuard.tsx"
+  - "hanahearing_frontend/src/common/layout/MobileRouteGuard.tsx"
+  - "hanahearing_frontend/src/common/layout/PrivateLayout.jsx"
+  - "hanahearing_frontend/src/common/layout/Menu.tsx"
+alwaysApply: false
+---
+
+# 라우트·페이지 접근 가드 (`routeAccess` + 레이아웃)
+
+## 역할
+
+- **목적**: 사이드바 [`menuList.ts`](../../../../hanahearing_frontend/src/common/utils/menuList.ts)와 **동일한 prefix 규칙**으로 `pathname` 허용 여부를 맞춘다. URL 직접 입력 시 **리다이렉트·차단 UX**에 쓴다.
+- **보안**: 실제 권한은 **백엔드 API**가 검증한다. 이 계층은 UX·일관성용이다.
+
+## 페이지 가드 ↔ 좌측 메뉴 (연관)
+
+- [`PrivateLayout.jsx`](../../../../hanahearing_frontend/src/common/layout/PrivateLayout.jsx) 한 화면 안에서 **좌측 네비**와 **본문 라우트 가드**가 같이 쓰인다.
+  - **좌측 메뉴**: [`Menu.tsx`](../../../../hanahearing_frontend/src/common/layout/Menu.tsx) → [`menuList.ts`](../../../../hanahearing_frontend/src/common/utils/menuList.ts)로 항목·경로를 그린다.
+  - **페이지 가드**: [`RoleBasedRouteGuard.tsx`](../../../../hanahearing_frontend/src/common/layout/RoleBasedRouteGuard.tsx)가 `<Outlet />`을 감싸, `isDesktopPathAllowedForRole` 등으로 **허용되지 않은 `pathname`이면 기본 홈으로 replace**한다.
+- 가드는 `menuPrefixes` → **`menuList`에서 모은 prefix**와 맞추므로, **메뉴에 노출되는 경로와 가드 허용 범위가 어긋나면** (예: 메뉴엔 있는데 가드만 막음, 반대로 URL만 열림) UX가 깨진다. 역할·특수 계정(env)·`routeAccess`·`menuList` 변경 시 **Menu와 RoleBasedRouteGuard를 함께** 점검한다.
+- **신규 통계(`…/statistics/new-statistics`)**: `REACT_APP_NEW_STATISTICS_ALLOWED_USER_IDS`가 비어 있지 않을 때 `Menu.tsx`가 **`isNewStatisticsBlockedByUserId`**(`index.ts` export)로 서브메뉴·부모 `activeUrls`를 걸러 **가드(`desktopAccess`)와 동일 조건**으로 숨긴다.
+- [`Drawer.tsx`](../../../../hanahearing_frontend/src/common/component/Drawer/Drawer.tsx)(`common/component/Drawer`)는 우측 고정 버튼·패널(콜·공지 등)용으로, **좌측 사이드 메뉴와는 별 컴포넌트**다. 네비–가드 정합의 축은 **`Menu.tsx` + `menuList.ts`**이다.
+
+## 진입점·배선
+
+| 위치                                                                                                    | 역할                                                                                        |
+| ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| [`PrivateLayout.jsx`](../../../../hanahearing_frontend/src/common/layout/PrivateLayout.jsx)             | 인증 후 하위 라우트; **좌측 `<Menu />`** + **`<RoleBasedRouteGuard>`로 `Outlet`** 동시 배선 |
+| [`RoleBasedRouteGuard.tsx`](../../../../hanahearing_frontend/src/common/layout/RoleBasedRouteGuard.tsx) | `isDesktopPathAllowedForRole` 등으로 허용 시에만 자식 렌더                                  |
+| [`MobileRouteGuard.tsx`](../../../../hanahearing_frontend/src/common/layout/MobileRouteGuard.tsx)       | 모바일 private 경로에 `isMobilePrivatePathAllowed`                                          |
+| [`Menu.tsx`](../../../../hanahearing_frontend/src/common/layout/Menu.tsx)                               | 좌측 사이드 메뉴; `menuList` 기준. 가드와 **동일 `routeAccess`/prefix 정합** 필요           |
+
+앱 코드에서는 **`from '../utils/routeAccess'`** (또는 프로젝트 기준 동등 경로)로 import — 디렉터리가 **`routeAccess/index.ts`**를 노출한다.
+
+## 모듈 구조 (`common/utils/routeAccess/`)
+
+| 파일                                   | 책임 요약                                                      |
+| -------------------------------------- | -------------------------------------------------------------- |
+| `index.ts`                             | 공개 API만 재export (계약 단일 진입점)                         |
+| `pathPrefix.ts`                        | `pathMatchesPrefix`                                            |
+| `envPolicy.ts`                         | `URL`, `KNOWN_ROLES`, env 파싱·신규 통계 userId 게이트         |
+| `franchiseAccount.ts`                  | `isOrderOnlyFranchiseAccount`, `isNoticeBlockedAccount`        |
+| `franchiseRouteBlocks.ts`              | 공지 차단·주문 전용 우선 분기 공통화                           |
+| `menuPrefixes.ts`                      | `menuList` 기반 prefix 수집·`buildDesktopRoutePrefixes`        |
+| `desktopAccess.ts` / `mobileAccess.ts` | 데스크톱·모바일 허용 판별                                      |
+| `homePaths.ts`                         | `getDefaultHomePathForRole`, `getMobileDefaultHomePathForRole` |
+
+## 변경 시
+
+- **새 데스크톱 경로**를 role별로 열 때: `menuList.ts`와 **`buildDesktopRoutePrefixes` / `isDesktopPathAllowedForRole`**가 함께 맞는지 확인.
+- **특수 계정·공지 차단**: `franchiseRouteBlocks`·`Menu`·백엔드 공지 정책(예: `backend/board/notices-api.mdc`)과 env 키를 동기화.
+- **회귀**: `routeAccess/routeAccess.test.ts` 실행.

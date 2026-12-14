@@ -1,0 +1,1189 @@
+@use './variables';
+@use './mixins';
+
+// .calendar-only-container {
+//   z-index: 5;
+//   // margin-top: 100px;
+//   margin-top: 12px;
+//   position: relative;
+//   .react-datepicker {
+//     border: none !important;
+//     border-radius: 16px !important;
+//     box-shadow: 0px 3px 6px 0px rgba(0, 0, 0, 0.16) !important;
+//     overflow: hidden !important;
+//   }
+//   .react-datepicker__header {
+//     background-color: #e1f0ef !important;
+//   }
+// }
+
+.calendar-only-container {
+  z-index: 15;
+  margin-top: 12px;
+  position: relative;
+  // box-shadow: 0px 3px 6px 0px rgba(0, 0, 0, 0.16) !important;
+  // background: transparent !important;
+  // border-radius: 16px !important;
+}
+.calender_arrow {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 38px;
+  height: 24px;
+  // background-color: #e1f0ef;
+  background: url('/assets/icons/calender_top_arrow.svg') no-repeat center;
+  // z-index: 999;
+}
+
+.react-datepicker {
+  border: none !important;
+  border-radius: 16px !important;
+  box-shadow: 0px 3px 6px 0px rgba(0, 0, 0, 0.16) !important;
+  overflow: hidden !important;
+}
+.react-datepicker__header {
+  border-bottom: 1px solid #18afba !important;
+}
+
+.react-datepicker-popper {
+  z-index: 9998 !important;
+}
+.react-datepicker__triangle {
+  display: none !important; /* 기본 삼각형 제거 */
+}
+
+#root-datepicker-portal {
+  position: relative;
+  z-index: 9999;
+}
+
+.react-datepicker-popper::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 120px;
+  width: 12px;
+  height: 12px;
+  background: #e1f0ef;
+  transform: rotate(45deg);
+  // z-index: -1;
+  z-index: 3;
+}
+
+/* 커스텀 헤더 스타일 */
+.custom-header {
+  padding: 12px 10px;
+  padding-bottom: 5px;
+  background-color: #e1f0ef;
+  color: white;
+  color: #222;
+}
+
+.header-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.year-month-selectors {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.year-selector,
+.month-selector {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.selector-label {
+  font-size: 15px;
+  font-weight: 600;
+  color: #222;
+}
+
+.year-select,
+.month-select {
+  -o-appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  padding: 6px 10px;
+  padding-right: 29px;
+  border: 1px solid #e9e9e9;
+  border-radius: 4px;
+  background-color: #fff;
+  color: #222;
+  font-size: 15px;
+  border-radius: 5px;
+  cursor: pointer;
+  height: 30px;
+  background: url('/assets/icons/calender_selectbox.svg') #fff no-repeat
+    calc(100% - 14px) 50%/15px auto;
+  background-size: 8px;
+  outline: none;
+}
+
+.year-select option,
+.month-select option {
+  background-color: white;
+  color: #333;
+}
+
+/* 네비게이션 버튼 스타일 */
+.nav-button {
+  // background: none;
+  // border: none;
+  // color: white;
+  // font-size: 18px;
+  // cursor: pointer;
+  // padding: 4px 8px;
+  // border-radius: 4px;
+  // transition: background-color 0.2s;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color: #fff;
+  border: 1px solid #e4e4e4;
+  box-sizing: border-box;
+  &.prev-button {
+    background: url('/assets/icons/calender-prev.svg') #fff no-repeat center;
+    margin-right: 3px;
+  }
+  &.next-button {
+    background: url('/assets/icons/calender-next.svg') #fff no-repeat center;
+    margin-left: 3px;
+  }
+}
+
+.nav-button:disabled {
+  color: rgba(255, 255, 255, 0.5);
+  cursor: not-allowed;
+}
+
+/* 요일 헤더 스타일 */
+.react-datepicker__day-names {
+  background-color: #e1f0ef;
+  // padding: 4px 0;
+}
+
+.react-datepicker__day-name {
+  color: #222 !important;
+  font-weight: 700;
+  font-size: 12.8px;
+}
+
+/* 기본 헤더 숨기기 */
+.react-datepicker__header:not(.react-datepicker__header--has-time-select) {
+  padding-top: 0;
+  background-color: transparent;
+}
+
+.react-datepicker__current-month {
+  display: none;
+}
+
+/* 날짜 셀 스타일 */
+.react-datepicker__day {
+  border-radius: 4px;
+  margin: 1px;
+}
+
+.react-datepicker__day--selected {
+  background-color: #3b82f6;
+  color: white;
+}
+
+.react-datepicker__day:hover {
+  background-color: #e2e8f0;
+  border-radius: 50% !important;
+}
+
+.react-datepicker__day--keyboard-selected,
+.react-datepicker__day--selected {
+  border-radius: 50% !important;
+  background-color: #e1f0ef !important;
+  color: #222 !important;
+  font-weight: 700;
+}
+
+.react-datepicker__month .react-datepicker__month-text,
+.react-datepicker__month .react-datepicker__quarter-text {
+  font-size: 16px !important;
+  padding: 5px !important;
+  margin: 3px 8px !important;
+}
+
+.react-datepicker__month-text--selected {
+  background-color: #e1f0ef !important;
+  color: #222 !important;
+}
+.react-datepicker__month-text--keyboard-selected {
+  background-color: #e4e4e4 !important;
+}
+.react-datepicker__header {
+  background-color: #e1f0ef !important;
+}
+
+/* 차트 커스텀 툴팁 */
+// .apexcharts-tooltip {
+//   background: transparent !important;
+//   border: none !important;
+//   box-shadow: none !important;
+// }
+
+// .custom-tooltip {
+//   background: #e7ecf3;
+//   padding: 17px 14px;
+//   border-radius: 8px;
+//   position: relative;
+//   min-width: 154px;
+//   font-family: 'Pretendard';
+//   box-shadow: 0px 0px 4px 0px rgba(0, 0, 0, 0.25);
+
+//   .tooltip-arrow {
+//     position: absolute;
+//     // top: 0;
+//     bottom: -8px;
+//     left: 50%;
+//     transform: translateX(-50%);
+//     width: 16px;
+//     height: 16px;
+//     display: inline-block;
+//     background: url('/assets/icons/chart_tooltip_arrow.svg') no-repeat center;
+//     z-index: 99;
+//   }
+
+//   .tooltip-title {
+//     text-align: center;
+//     font-weight: 700;
+//     font-size: 14px;
+//     color: #212529;
+//     margin-bottom: 4px;
+//   }
+
+//   .tooltip-content {
+//     text-align: center;
+//     font-weight: 500;
+//     font-size: 12px;
+//     color: #6c757d;
+//   }
+// }
+.chartjs-tooltip {
+  z-index: 1000 !important;
+  position: relative;
+}
+
+/* 차트 컨테이너에 상대적 위치 지정 */
+.chart-container {
+  position: relative;
+  z-index: 1;
+}
+
+/* QuillEditor 게시판 에디터 커스텀 */
+.ql-toolbar.ql-snow {
+  border: none !important;
+  padding: 0px !important;
+}
+.ql-container.ql-snow {
+  border: none !important;
+}
+.ql-editor.ql-blank::before {
+  font-style: normal !important;
+  font-size: 16px !important;
+  color: #ababab !important;
+  left: 0px !important;
+}
+.ql-editor {
+  padding-left: 0px !important;
+  // margin-top: 20px !important;
+  // padding-top: 20px !important;
+  font-size: 16px !important;
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+  color: #222 !important;
+  p {
+    color: #222 !important;
+  }
+}
+
+span.chart_y-title {
+  font-weight: 400;
+  font-size: 16px;
+  color: #222;
+  position: absolute;
+  top: 0;
+  left: -5px;
+}
+
+/* 모달 차트 툴팁 커스텀 */
+#chartjs-tooltip {
+  // width: 154px !important;
+  // height: 74px !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  // &::after {
+  //   content: '';
+  //   width: 10px;
+  //   height: 10px;
+  //   background-color: #e7ecf3;
+  //   position: absolute;
+  //   top: -5px;
+  //   transform: rotate(45deg);
+  // }
+}
+
+/* 스크롤 버튼 */
+.scroll-btn {
+  width: 19px;
+  height: 9px;
+  background-size: contain;
+  &.up {
+    background: url('/assets/icons/scroll-btn-up.svg') no-repeat center;
+  }
+  &.down {
+    background: url('/assets/icons/scroll-btn-down.svg') no-repeat center;
+  }
+}
+
+/* AI 챗봇 */
+.chatbot_icon_new {
+  width: 48px;
+  height: 52px;
+  transition: none;
+  > img {
+    width: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0px 0px 4px rgba(0, 0, 0, 0.2));
+    // box-shadow: 0px 0px 4px 2px #00000033;
+    transition: transform 0.1s ease;
+    &:hover {
+      transform: scale(1.1);
+    }
+  }
+  &.active {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background:
+      url(/assets/icons/chatbot-icon-close-new.svg) no-repeat center / 12px 12px,
+      linear-gradient(180deg, #37c1cc 0%, #334cca 100%);
+    box-shadow: 0px 0px 4px 2px #00000033;
+    > img {
+      display: none;
+    }
+  }
+}
+
+.chatbot_icon {
+  width: 45px;
+  height: 45px;
+  // background-color: variables.$primary-color;
+  background-color: #004f81;
+  border-radius: 50%;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0px 0px 4px 2px rgba(0, 0, 0, 0.2);
+  transition: 0.3s ease;
+  background: url(/assets/icons/chatbot-icon-new.svg) no-repeat center;
+}
+.chatbot_icon_img {
+  width: 100%;
+  height: 100%;
+  background: url(/assets/icons/chatbot-icon.svg) no-repeat center;
+  /* transition: 0.2s linear; */
+  background-size: 25px;
+}
+
+.chatbot_icon:active {
+  background-color: #fff;
+}
+
+.chatbot_icon:active > .chatbot_icon_img {
+  background: url(/assets/icons/chatbot-icon-close.svg) no-repeat center;
+}
+
+.chatbot_icon.active {
+  background-color: #fff;
+}
+
+.chatbot_icon.active > .chatbot_icon_img {
+  background: url(/assets/icons/chatbot-icon-close.svg) no-repeat center;
+}
+
+.chatbot_btn_wrap {
+  position: fixed;
+  right: 10px;
+  // bottom: 110px;
+  bottom: 80px;
+  // margin: 30px;
+  z-index: 9999;
+}
+
+/** 공통 wrapper */
+.chatbot_wrapper {
+  width: 430px;
+  height: 670px;
+  // max-height: 670px;
+  max-height: min(670px, calc(100vh - 200px)); /* 뷰포트 높이에 따라 조절 */
+  overflow: hidden;
+  /* overflow-y: auto; */
+  background-color: #fff;
+  border-radius: 16px;
+  box-shadow: 0px 0px 8px 3px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  position: fixed;
+  right: 0;
+  bottom: 140px;
+  margin: 20px;
+  animation: slideUp 0.3s ease-out forwards;
+  z-index: 9999;
+}
+
+.spinner-container {
+  margin-top: 20px;
+}
+
+.chatbot_modal_wrapper {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 1000;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: 0.25s linear 0s 1 normal none running opacity;
+}
+
+.modal_content {
+  width: 320px;
+  height: 190px;
+  background-color: #ffffff;
+  border-radius: 20px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* justify-content: center; */
+  justify-content: space-between;
+  gap: 45px;
+  box-sizing: border-box;
+  animation: 0.25s linear 0s 1 normal none running modal_animation;
+}
+
+.modal_closebtn {
+  position: absolute;
+  right: 21px;
+  top: 23px;
+}
+
+.modal_content > p {
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+  margin-top: 60px;
+  color: #222;
+}
+
+.modal_btn_wrap {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.modal_btn_wrap button {
+  width: 135px;
+  height: 46px;
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+}
+// .cancel_btn {
+//   background-color: #7fc9c5;
+// }
+// .confirm_btn {
+//   background-color: variables.$primary-color;
+// }
+
+@keyframes modal_animation {
+  0% {
+    transform: translate(0px, -20px);
+  }
+  100% {
+    transform: translate(0px, 0px);
+  }
+}
+
+@keyframes opacity {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes slideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* 챗봇 헤더 */
+.chatbot_header {
+  width: 100%;
+  height: 50px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.chatbot_header > .header_content_wrapper {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  /* justify-content: space-between; */
+  padding: 10px 20px;
+  position: relative;
+}
+.header_name_wrap {
+  margin: 0 auto;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  .header_icon {
+    width: 30px;
+    height: 30px;
+    background: url('/assets/icons/chatbot-icon.svg') variables.$primary-color
+      no-repeat center;
+    background-size: 18px;
+    border-radius: 50%;
+  }
+}
+.header_name_wrap > img {
+  width: 30px;
+  height: 30px;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.chatbot_header > .header_content_wrapper h2 {
+  text-align: center;
+  color: #222222;
+  font-size: 16px;
+  font-weight: 600;
+}
+.chatbot_header button {
+  background-color: transparent;
+}
+
+.chat_btn_left {
+  position: absolute;
+  left: 0;
+  margin: 10px 20px;
+}
+.chat_btn_right {
+  position: absolute;
+  right: 0;
+  margin: 10px 20px;
+}
+
+/* 채팅 */
+.msg_wrap {
+  width: 100%;
+  margin-bottom: 10px;
+  animation: slideUp 0.3s ease-out forwards;
+}
+
+/** 받는 채팅 메시지(AI 챗봇) */
+.receive_name_wrapper {
+  max-width: 251px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  .receiver_profile_img {
+    width: 30px;
+    height: 30px;
+    background: url('/assets/icons/chatbot-icon.svg') variables.$primary-color
+      no-repeat center;
+    background-size: 18px;
+    border-radius: 50%;
+  }
+}
+.receiver_name {
+  font-size: 14px;
+  line-height: 100%;
+  font-weight: 700;
+  color: #222;
+}
+.receive_msg {
+  max-width: 300px;
+  width: fit-content;
+  /* width: 100%; */
+  height: 100%;
+  /* height: fit-content; */
+  background-color: #f5f5f5;
+  border-radius: 20px;
+  padding: 13px 16px;
+  /* display: flex; */
+  /* align-items: center; */
+  margin: 10px 0 5px 0;
+  min-height: fit-content;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+}
+
+.msg_text {
+  color: #222;
+  font-size: 16px;
+  line-height: 21px;
+  letter-spacing: -0.5px;
+  height: 100%;
+  white-space: pre-wrap;
+  word-break: break-word;
+  display: inline-block;
+}
+.msg_time {
+  color: #666666;
+  font-size: 12px;
+}
+
+/** 보내는 채팅 메시지 */
+.send_msg_wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  /* max-width: 251px; */
+}
+.send_msg {
+  max-width: 300px;
+  /* width: 100%; */
+  height: 100%;
+  border-radius: 20px;
+  padding: 13px 16px;
+  margin: 0 0 5px 0;
+  min-height: fit-content;
+  box-sizing: border-box;
+  background-color: #6196a2;
+  display: flex;
+  align-items: center;
+  animation: slideUp 0.3s ease-out forwards;
+}
+.send_msg > .msg_text {
+  color: #ffffff;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.chatting_msg_wrapper {
+  width: 100%;
+  /* height: calc(100% - 50px - 70px); */
+  flex: 1;
+  overflow-y: auto;
+  padding: 0px 20px 0 20px;
+  box-sizing: border-box;
+  /* scrollbar-width: none; */
+  /* scrollbar-width: thin; */
+}
+.chatting_msg_wrapper::-webkit-scrollbar {
+  width: 2px;
+  /* padding: 3px; */
+}
+.chatting_msg_wrapper::-webkit-scrollbar-track {
+  background-color: transparent;
+  padding: 3px;
+  border-radius: 5px;
+}
+.chatting_msg_wrapper::-webkit-scrollbar-thumb {
+  width: 2px;
+  background-color: #999999;
+  border-radius: 5px;
+  border: 2px solid transparent;
+}
+.chatting_msg_wrapper::-webkit-scrollbar-button {
+  display: none;
+}
+
+.chat_date {
+  width: 100%;
+  text-align: center;
+  font-size: 14px;
+  color: #666666;
+  margin: 15px 0px;
+}
+
+/* 채팅 전송 input */
+.chat_send_input {
+  width: 100%;
+  // height: 50px;
+  min-height: 50px;
+  height: fit-content;
+  background-color: #ffffff;
+  border-top: 1px solid #c4c4c4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 0px;
+}
+
+.inputbox_wrapper {
+  // width: 330px;
+  width: 100%;
+  // height: 36px;
+  min-height: 36px;
+  height: fit-content;
+  margin: 0 15px;
+  background-color: #f8f8f8;
+  border: 1px solid #c4c4c4;
+  border-radius: 25px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: row;
+  // flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  // padding: 10px 15px;
+  box-sizing: border-box;
+}
+
+// .inputbox_wrapper > input[type='text'] {
+//   width: 100%;
+//   height: 100%;
+//   padding-left: 15px;
+//   margin-right: 10px;
+//   background: transparent;
+//   border: none;
+//   outline: none;
+//   color: #222;
+//   font-size: 14px;
+//   &::placeholder {
+//     color: #c3c4c6;
+//   }
+// }
+
+.inputbox_wrapper > textarea {
+  width: 100%;
+  // height: 14px;
+  // height: fit-content;
+  height: 36px;
+  background: transparent;
+  // background-color: #f8f8f8;
+  border: none;
+  outline: none;
+  color: #222;
+  font-size: 16px;
+  resize: none;
+  // padding: 11px 15px;
+  box-sizing: border-box;
+  // line-height: 1.4;
+  line-height: 100%;
+  // overflow: hidden;
+  overflow-y: auto;
+  padding: 10px 15px;
+  padding-right: 0px;
+  &::placeholder {
+    // color: #c3c4c6;
+    color: #444;
+  }
+  &::-webkit-scrollbar {
+    width: 3px;
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    background-color: rgba(0, 0, 0, 0.2);
+    border-radius: 3px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-button {
+    display: none; /* 화살표 버튼 제거 */
+  }
+}
+
+.inputbox_wrapper > .btns_wrap {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding-right: 15px;
+  padding-left: 5px;
+  height: fit-content;
+}
+
+.inputbox_wrapper > button {
+  position: absolute;
+  bottom: 10px;
+  width: 16px;
+  height: 16px;
+  background-color: transparent;
+  // margin-right: 10px;
+  &:first-of-type {
+    right: 41px;
+  }
+  &:last-of-type {
+    right: 15px;
+  }
+}
+
+/* 채팅방 리스트 */
+.chatbot_list {
+  width: 100%;
+  height: 100%;
+  /* position: relative; */
+  display: flex;
+  flex-direction: column;
+}
+
+.chatbot_list_content::-webkit-scrollbar {
+  width: 3px;
+  background: transparent;
+}
+
+.chatbot_list_content:hover::-webkit-scrollbar-thumb,
+.chatbot_list_content:active::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.2);
+  border-radius: 3px;
+}
+
+.chatbot_list_content::-webkit-scrollbar-track {
+  background: transparent;
+}
+.chatbot_list_content::-webkit-scrollbar-button {
+  display: none; /* 화살표 버튼 제거 */
+}
+
+.chatbot_list > .chat_before_list {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+
+.chatbot_list > .chat_before_list > img {
+  width: 120px;
+  height: 120px;
+}
+
+.chatbot_list > .chat_before_list > span {
+  font-size: 16px;
+  color: #a5a5a5;
+  text-align: center;
+  font-weight: 700;
+}
+
+button.chat_list_btn {
+  margin: 0 auto;
+  // width: 320px;
+  // width: 100%;
+  width: calc(100% - 40px);
+  height: 46px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 8px;
+  background: linear-gradient(to right, #66d9e2, #18afba);
+  position: absolute;
+  left: 50%;
+  bottom: 20px;
+  /* margin-bottom: 20px; */
+  transform: translateX(-50%);
+  overflow: hidden;
+  z-index: 100; /* 버튼이 항상 위에 표시되도록 */
+}
+
+button.chat_list_btn:hover::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.05); /* 10% 어두움 */
+  transition: background 0.3s ease;
+}
+
+button.chat_list_btn > span {
+  font-size: 16px;
+  color: #fff;
+  font-weight: 700;
+  line-height: 100%;
+}
+
+.chat_list_header {
+  width: 100%;
+  padding: 16px 20px 12px 20px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #f0f0f0;
+  background-color: #fff;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  flex-shrink: 0;
+
+  .chat_list_title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #333333;
+    margin: 0;
+    line-height: 1.2;
+  }
+
+  .chat_list_count {
+    font-size: 14px;
+    font-weight: 500;
+    color: #666666;
+    background-color: #f8f9fa;
+    padding: 4px 8px;
+    border-radius: 12px;
+    line-height: 1;
+  }
+}
+
+.chatbot_list_content {
+  flex: 1;
+  overflow-y: auto;
+  height: 0; /* flex로 높이 계산되도록 */
+  max-height: calc(100vh - 400px); /* 버튼이 있는 하단 영역 완전 제외 */
+  padding-bottom: 80px; /* 버튼 높이만큼 하단 패딩 */
+}
+
+ul.chat_list_ul {
+  // width: 340px;
+  width: 100%;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0px 10px;
+}
+
+li.chat_list_li {
+  /* width: 340px; */
+  width: 100%;
+  height: 62px;
+  margin: 0 auto;
+  padding: 0px 13px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  cursor: pointer;
+  border-radius: 16px;
+  margin: 8px 0;
+  position: relative;
+  background-color: #ffffff;
+  transition: background-color 0.2s ease;
+  .chatbot_profile_img {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    background: url('/assets/icons/chatbot-icon.svg') variables.$primary-color
+      no-repeat center;
+    background-size: 23px;
+    border-radius: 50%;
+  }
+}
+
+li.chat_list_li:hover {
+  background-color: #f6f6f6;
+}
+
+li.chat_list_li > .list_right_sec {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+
+li.chat_list_li > .list_right_sec > .right_top {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+li.chat_list_li > .list_right_sec > .right_top > .chatbot_name {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+li.chat_list_li > .list_right_sec > .right_top > .chatbot_time {
+  font-size: 14px;
+  color: #666666;
+}
+
+li.chat_list_li > .list_right_sec > .chat_msg {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 320px;
+  // width: 100%;
+  font-size: 16px;
+  line-height: 21px;
+  padding-right: 5px;
+  margin-top: 5px;
+}
+
+.list_hover_btn {
+  position: absolute;
+  right: 0;
+  top: 0;
+  margin: 14px;
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  background-color: #ffffff;
+  box-shadow: 0px 0px 4px 0px rgba(0, 0, 0, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  display: none;
+}
+
+li.chat_list_li:hover > .list_hover_btn {
+  display: flex;
+}
+
+/* 게시판 에디터 */
+.tox .tox-edit-area::before {
+  border-color: variables.$primary-color !important;
+  border-width: 1px !important;
+  border-radius: 8px !important;
+}
+
+ple-select {
+  position: relative;
+  // width: 200px;
+  width: 100%;
+  height: 42px;
+  &.disabled {
+    pointer-events: none;
+    cursor: default;
+    .simple-select__trigger {
+      background-color: #eee;
+      span {
+        color: #777;
+      }
+    }
+  }
+}
+
+.simple-select__trigger {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 16px;
+  border: 1px solid #c4c4c4;
+  border-radius: 8px;
+  background: white;
+  cursor: pointer;
+  transition: border-color 0.2s;
+  height: 100%;
+  user-select: none;
+  // span {
+  //   white-space: nowrap;
+  // }
+}
+
+.simple-select__trigger:hover {
+  border-color: #c4c4c4;
+}
+
+.simple-select.open .simple-select__trigger {
+  border-color: #c4c4c4;
+}
+
+.simple-select__arrow {
+  transition: transform 0.2s;
+  // font-size: 12px;
+  width: 18px;
+  height: 18px;
+  background: url('/assets/icons/ico_select.svg') no-repeat center;
+}
+
+.simple-select__options {
+  position: fixed;
+  background: white;
+  border: 1px solid #c4c4c4;
+  border-radius: 8px;
+  // box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  max-height: 200px;
+  overflow-y: auto;
+  z-index: 9999;
+  text-align: left;
+}
+
+.simple-select__option {
+  padding: 11px 14px;
+  cursor: pointer;
+  // transition: background-color 0.2s;
+  user-select: none;
+  border-bottom: 1px solid #d9d9d99d;
+  &:last-of-type {
+    border-bottom: none;
+  }
+}
+
+.simple-select__option:hover {
+  background-color: #eeeeee;
+}
+
+.simple-select__option.selected {
+  background-color: #eeeeee;
+  color: #222;
+}
+
+.direction-up {
+  .simple-select__options {
+    margin-top: -5px;
+  }
+}
+
+.direction-down {
+  .simple-select__options {
+    margin-top: 5px;
+  }
+}

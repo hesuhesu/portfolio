@@ -1,0 +1,416 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.orders.mapper.ManufacturerOrderMapper">
+
+    <!-- 제조사가 볼 수 있는 주문 목록 조회 (자사 제품이 포함된 주문만) -->
+    <select id="findOrdersByManufacturers" resultType="com.hanahearing.orders.dto.FindOrdersData">
+        SELECT DISTINCT
+            o.orders_id,
+            f.center_name AS centerName,
+            COALESCE(f.franchise_tel, '') AS franchiseTel,
+            u.name AS managerName,
+            o.created_at,
+            o.orders_at,
+            o.status,
+            o.order_code,
+            o.checked_by,
+            o.checked_at,
+            u2.name as checked_by_name,
+
+            <!-- 제조사별로 자사 제품만 필터링한 상품명 표시 -->
+            COALESCE(
+                (SELECT MIN(oi2.product_name)
+                 FROM orders_item oi2
+                 WHERE oi2.orders_id = o.orders_id
+                   AND oi2.manufacturer_id IN
+                   <foreach collection="manufacturerIds" item="id" open="(" separator="," close=")">
+                       #{id}
+                   </foreach>
+                   AND oi2.is_deleted = false)
+                || CASE
+                    WHEN (SELECT COUNT(*) FROM orders_item oi3
+                          WHERE oi3.orders_id = o.orders_id
+                            AND oi3.manufacturer_id IN
+                            <foreach collection="manufacturerIds" item="id" open="(" separator="," close=")">
+                                #{id}
+                            </foreach>
+                            AND oi3.is_deleted = false) > 1
+                    THEN ' 외 ' || ((SELECT COUNT(*) FROM orders_item oi3
+                                     WHERE oi3.orders_id = o.orders_id
+                                       AND oi3.manufacturer_id IN
+                                       <foreach collection="manufacturerIds" item="id" open="(" separator="," close=")">
+                                           #{id}
+                                       </foreach>
+                                       AND oi3.is_deleted = false) - 1) || '건'
+                    ELSE ''
+                   END,
+                '-'
+            ) AS orderProductSummary,
+
+            <!-- 고객명 -->
+            COALESCE(customer_names.names, '') AS customerNames,
+
+            <!-- 제조사별 수량 -->
+            (SELECT COALESCE(SUM(oi.quantity), 0)
+             FROM orders_item oi
+             WHERE oi.orders_id = o.orders_id
+               AND oi.manufacturer_id IN
+               <foreach collection="manufacturerIds" item="id" open="(" separator="," close=")">
+                   #{id}
+               </foreach>
+               AND oi.is_deleted = false) AS totalQuantity,
+
+            <!-- 제조사별 금액 (가격은 마스킹됨) -->
+            0 AS purchaseTotalAmount,
+
+            <!-- 처리된 상품 개수 (processed_at이 가장 최근인 상품) -->
+            (SELECT COALESCE(SUM(oi.quantity), 0) FROM orders_item oi
+             LEFT JOIN manufacturer_order_item_status mois
+                ON oi.orders_item_id = mois.orders_item_id AND mois.manufacturer_id = oi.manufacturer_id
+             WHERE oi.orders_id = o.orders_id
+               AND oi.manufacturer_id IN
+               <foreach collection="manufacturerIds" item="id" open="(" separator="," close=")">
+                   #{id}
+               </foreach>
+               AND oi.is_deleted = false
+               AND mois.processed_at IS NOT NULL
+               AND mois.processed_at >= COALESCE(mois.hold_at, '1970-01-01'::timestamp)
+               AND mois.processed_at >= COALESCE(mois.canceled_at, '1970-01-01'::timestamp)) AS processedCount,
+
+            <!-- 보류된 상품 개수 (hold_at이 가장 최근인 상품) -->
+            (SELECT COALESCE(SUM(oi.quantity), 0) FROM orders_item oi
+             LEFT JOIN manufacturer_order_item_status mois
+                ON oi.orders_item_id = mois.orders_item_id AND mois.manufacturer_id = oi.manufacturer_id
+             WHERE oi.orders_id = o.orders_id
+               AND oi.manufacturer_id IN
+               <foreach collection="manufacturerIds" item="id" open="(" separator="," close=")">
+                   #{id}
+               </foreach>
+               AND oi.is_deleted = false
+               AND mois.hold_at IS NOT NULL
+               AND mois.hold_at > COALESCE(mois.processed_at, '1970-01-01'::timestamp)
+               AND mois.hold_at >= COALESCE(mois.canceled_at, '1970-01-01'::timestamp)) AS holdCount,
+
+            <!-- 취소된 상품 개수 (canceled_at이 가장 최근인 상품) -->
+            (SELECT COALESCE(SUM(oi.quantity), 0) FROM orders_item oi
+             LEFT JOIN manufacturer_order_item_status mois
+                ON oi.orders_item_id = mois.orders_item_id AND mois.manufacturer_id = oi.manufacturer_id
+             WHERE oi.orders_id = o.orders_id
+               AND oi.manufacturer_id IN
+               <foreach collection="manufacturerIds" item="id" open="(" separator="," close=")">
+                   #{id}
+               </foreach>
+               AND oi.is_deleted = false
+               AND mois.canceled_at IS NOT NULL
+               AND mois.canceled_at > COALESCE(mois.processed_at, '1970-01-01'::timestamp)
+               AND mois.canceled_at > COALESCE(mois.hold_at, '1970-01-01'::timestamp)) AS canceledCount,
+
+            <!-- 미확인 상품 개수 (아무 상태도 설정되지 않은 상품) -->
+            (SELECT COALESCE(SUM(oi.quantity), 0) FROM orders_item oi
+             LEFT JOIN manufacturer_order_item_status mois
+                ON oi.orders_item_id = mois.orders_item_id AND mois.manufacturer_id = oi.manufacturer_id
+             WHERE oi.orders_id = o.orders_id
+               AND oi.manufacturer_id IN
+               <foreach collection="manufacturerIds" item="id" open="(" separator="," close=")">
+                   #{id}
+               </foreach>
+               AND oi.is_deleted = false
+               AND (mois.orders_item_id IS NULL
+                    OR (mois.processed_at IS NULL AND mois.hold_at IS NULL AND mois.canceled_at IS NULL))) AS unviewedCount,
+
+            <!-- 총 상품 개수 -->
+            (SELECT COALESCE(SUM(oi.quantity), 0) FROM orders_item oi
+             WHERE oi.orders_id = o.orders_id
+               AND oi.manufacturer_id IN
+               <foreach collection="manufacturerIds" item="id" open="(" separator="," close=")">
+                   #{id}
+               </foreach>
+               AND oi.is_deleted = false) AS totalItemCount
+
+        FROM orders o
+        LEFT JOIN franchise f ON o.franchise_id = f.franchise_id AND f.is_deleted = false
+        LEFT JOIN "user" u ON o.manager_id = u.user_id AND u.is_deleted = false
+        LEFT JOIN "user" u2 ON o.checked_by = u2.user_id AND u2.is_deleted = false
+
+        <!-- 고객명 조인 (제조사별 필터링) -->
+        LEFT JOIN (
+            SELECT oi.orders_id,
+                STRING_AGG(DISTINCT oid.customer_name, ', ' ORDER BY oid.customer_name) AS names
+            FROM orders_item oi
+            JOIN orders_item_document oid ON oi.orders_item_id = oid.orders_item_id
+            WHERE oid.customer_name IS NOT NULL
+                AND TRIM(oid.customer_name) != ''
+                AND oid.is_deleted = false
+                AND oi.manufacturer_id IN
+                <foreach collection="manufacturerIds" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+                AND oi.is_deleted = false
+            GROUP BY oi.orders_id
+        ) customer_names ON o.orders_id = customer_names.orders_id
+
+        LEFT JOIN (
+            SELECT
+                orders_id,
+                MIN(product_name) AS product_name,
+                COUNT(*) AS item_cnt
+            FROM orders_item
+            WHERE is_deleted = false
+            GROUP BY orders_id
+        ) oi_summary ON oi_summary.orders_id = o.orders_id
+
+        WHERE o.status != '0'
+            AND o.status != '3'
+            <!-- 제조사의 제품이 포함된 주문만 표시 -->
+            AND EXISTS (
+                SELECT 1
+                FROM orders_item oi
+                WHERE oi.orders_id = o.orders_id
+                    AND oi.manufacturer_id IN
+                    <foreach collection="manufacturerIds" item="id" open="(" separator="," close=")">
+                        #{id}
+                    </foreach>
+                    AND oi.is_deleted = false
+            )
+
+            <!-- 날짜 필터 -->
+            <if test="req.fromDate != null and req.fromDate != ''">
+                AND o.orders_at <![CDATA[>=]]> #{req.fromDate}::date
+            </if>
+            <if test="req.toDate != null and req.toDate != ''">
+                AND o.orders_at <![CDATA[<=]]> #{req.toDate}::date
+            </if>
+
+            <!-- 검색 키워드 필터 (제조사 제품에만 적용) -->
+            <if test="req.keyword != null and req.keyword != ''">
+                AND EXISTS (
+                    SELECT 1 FROM orders_item oi
+                    LEFT JOIN product p ON oi.product_id = p.product_id
+                    WHERE oi.orders_id = o.orders_id
+                        AND oi.manufacturer_id IN
+                        <foreach collection="manufacturerIds" item="id" open="(" separator="," close=")">
+                            #{id}
+                        </foreach>
+                        AND oi.is_deleted = false
+                        AND (
+                            REPLACE(p.product_name, ' ', '') ILIKE CONCAT('%', REPLACE(#{req.keyword}, ' ', ''), '%')
+                            OR EXISTS (
+                                SELECT 1 FROM unnest(string_to_array(p.alias, CHR(28))) AS kw
+                                WHERE REPLACE(kw, ' ', '') ILIKE CONCAT('%', REPLACE(#{req.keyword}, ' ', ''), '%')
+                            )
+                            OR REPLACE(p.product_name_kor, ' ', '') ILIKE CONCAT('%', REPLACE(#{req.keyword}, ' ', ''), '%')
+                        )
+                )
+            </if>
+
+            <!-- 주문 코드 필터 -->
+            <if test="req.orderCode != null and req.orderCode != ''">
+                AND o.order_code LIKE CONCAT('%', #{req.orderCode}, '%')
+            </if>
+
+            <!-- 가맹점 필터 (-1이면 전체, 아니면 해당 가맹점만) -->
+            <if test="req.franchiseId != null and req.franchiseId != -1">
+                AND o.franchise_id = #{req.franchiseId}
+            </if>
+
+        ORDER BY
+        <choose>
+            <when test="req.orderBy != null and req.orderBy != ''">
+                ${req.orderBy}
+            </when>
+            <otherwise>
+                o.created_at DESC
+            </otherwise>
+        </choose>
+        LIMIT #{req.limit} OFFSET #{req.offset}
+    </select>
+
+    <!-- 제조사 주문 목록의 총 개수 조회 -->
+    <select id="findOrdersByManufacturersSize" resultType="int">
+        SELECT COUNT(DISTINCT o.orders_id)
+        FROM orders o
+        WHERE o.status != '0'
+            AND o.status != '3'
+            AND EXISTS (
+                SELECT 1
+                FROM orders_item oi
+                WHERE oi.orders_id = o.orders_id
+                    AND oi.manufacturer_id IN
+                    <foreach collection="manufacturerIds" item="id" open="(" separator="," close=")">
+                        #{id}
+                    </foreach>
+                    AND oi.is_deleted = false
+            )
+
+            <if test="req.fromDate != null and req.fromDate != ''">
+                AND o.orders_at <![CDATA[>=]]> #{req.fromDate}::date
+            </if>
+            <if test="req.toDate != null and req.toDate != ''">
+                AND o.orders_at <![CDATA[<=]]> #{req.toDate}::date
+            </if>
+            <if test="req.keyword != null and req.keyword != ''">
+                AND EXISTS (
+                    SELECT 1 FROM orders_item oi
+                    LEFT JOIN product p ON oi.product_id = p.product_id
+                    WHERE oi.orders_id = o.orders_id
+                        AND oi.manufacturer_id IN
+                        <foreach collection="manufacturerIds" item="id" open="(" separator="," close=")">
+                            #{id}
+                        </foreach>
+                        AND oi.is_deleted = false
+                        AND (
+                            REPLACE(p.product_name, ' ', '') ILIKE CONCAT('%', REPLACE(#{req.keyword}, ' ', ''), '%')
+                            OR EXISTS (
+                                SELECT 1 FROM unnest(string_to_array(p.alias, CHR(28))) AS kw
+                                WHERE REPLACE(kw, ' ', '') ILIKE CONCAT('%', REPLACE(#{req.keyword}, ' ', ''), '%')
+                            )
+                            OR REPLACE(p.product_name_kor, ' ', '') ILIKE CONCAT('%', REPLACE(#{req.keyword}, ' ', ''), '%')
+                        )
+                )
+            </if>
+            <if test="req.orderCode != null and req.orderCode != ''">
+                AND o.order_code LIKE CONCAT('%', #{req.orderCode}, '%')
+            </if>
+
+            <!-- 가맹점 필터 (-1이면 전체, 아니면 해당 가맹점만) -->
+            <if test="req.franchiseId != null and req.franchiseId != -1">
+                AND o.franchise_id = #{req.franchiseId}
+            </if>
+    </select>
+
+    <!-- 특정 상품의 제조사 상태 조회 -->
+    <select id="getManufacturerItemStatus" resultType="com.hanahearing.domain.ManufacturerOrderItemStatus">
+        SELECT
+            manufacturer_order_item_status_id AS manufacturerOrderItemStatusId,
+            orders_item_id AS ordersItemId,
+            manufacturer_id AS manufacturerId,
+            user_id AS userId,
+            viewed_at AS viewedAt,
+            processed_at AS processedAt,
+            hold_at AS holdAt,
+            canceled_at AS canceledAt,
+            created_at AS createdAt,
+            updated_at AS updatedAt
+        FROM manufacturer_order_item_status
+        WHERE orders_item_id = #{ordersItemId}
+            AND manufacturer_id = #{manufacturerId}
+    </select>
+
+    <!-- 조회 시점 타임스탬프 업데이트 (upsert) -->
+    <insert id="upsertViewedAt">
+        INSERT INTO manufacturer_order_item_status (
+            orders_item_id,
+            manufacturer_id,
+            viewed_at,
+            created_at,
+            updated_at
+        ) VALUES (
+            #{ordersItemId},
+            #{manufacturerId},
+            CURRENT_TIMESTAMP,
+            CURRENT_TIMESTAMP,
+            CURRENT_TIMESTAMP
+        )
+        ON CONFLICT (orders_item_id, manufacturer_id)
+        DO UPDATE SET
+            viewed_at = COALESCE(manufacturer_order_item_status.viewed_at, CURRENT_TIMESTAMP),
+            updated_at = CURRENT_TIMESTAMP
+    </insert>
+
+    <!-- 처리 시점 타임스탬프 업데이트 (upsert) -->
+    <insert id="upsertProcessedAt">
+        INSERT INTO manufacturer_order_item_status (
+            orders_item_id,
+            manufacturer_id,
+            processed_at,
+            user_id,
+            created_at,
+            updated_at
+        ) VALUES (
+            #{ordersItemId},
+            #{manufacturerId},
+            CURRENT_TIMESTAMP,
+            #{userId},
+            CURRENT_TIMESTAMP,
+            CURRENT_TIMESTAMP
+        )
+        ON CONFLICT (orders_item_id, manufacturer_id)
+        DO UPDATE SET
+            user_id = EXCLUDED.user_id,
+            processed_at = CURRENT_TIMESTAMP,
+            updated_at = CURRENT_TIMESTAMP
+    </insert>
+
+    <!-- 보류 시점 타임스탬프 업데이트 (upsert) -->
+    <insert id="upsertHoldAt">
+        INSERT INTO manufacturer_order_item_status (
+            orders_item_id,
+            manufacturer_id,
+            hold_at,
+            user_id,
+            created_at,
+            updated_at
+        ) VALUES (
+            #{ordersItemId},
+            #{manufacturerId},
+            CURRENT_TIMESTAMP,
+            #{userId},
+            CURRENT_TIMESTAMP,
+            CURRENT_TIMESTAMP
+        )
+        ON CONFLICT (orders_item_id, manufacturer_id)
+        DO UPDATE SET
+            user_id = EXCLUDED.user_id,
+            hold_at = CURRENT_TIMESTAMP,
+            updated_at = CURRENT_TIMESTAMP
+    </insert>
+
+    <!-- 취소 시점 타임스탬프 업데이트 (upsert) -->
+    <insert id="upsertCanceledAt">
+        INSERT INTO manufacturer_order_item_status (
+            orders_item_id,
+            manufacturer_id,
+            canceled_at,
+            user_id,
+            cancel_reason,
+            created_at,
+            updated_at
+        ) VALUES (
+            #{ordersItemId},
+            #{manufacturerId},
+            CURRENT_TIMESTAMP,
+            #{userId},
+            #{cancelReason},
+            CURRENT_TIMESTAMP,
+            CURRENT_TIMESTAMP
+        )
+        ON CONFLICT (orders_item_id, manufacturer_id)
+        DO UPDATE SET
+            user_id = EXCLUDED.user_id,
+            canceled_at = CURRENT_TIMESTAMP,
+            cancel_reason = #{cancelReason},
+            updated_at = CURRENT_TIMESTAMP
+    </insert>
+
+    <!-- 주문 상품이 제조사에 의해 취소되었는지 확인 -->
+    <select id="isOrdersItemManufacturerCanceled" resultType="boolean">
+        SELECT EXISTS(
+            SELECT 1 FROM manufacturer_order_item_status
+            WHERE orders_item_id = #{ordersItemId}
+              AND canceled_at IS NOT NULL
+        )
+    </select>
+
+    <!-- 주문에 포함된 제조사 상품 ID 목록 조회 -->
+    <select id="findOrderItemIdsByManufacturer" resultType="long">
+        SELECT oi.orders_item_id
+        FROM orders_item oi
+        WHERE oi.orders_id = #{ordersId}
+            AND oi.manufacturer_id = #{manufacturerId}
+            AND oi.is_deleted = false
+    </select>
+
+</mapper>
+

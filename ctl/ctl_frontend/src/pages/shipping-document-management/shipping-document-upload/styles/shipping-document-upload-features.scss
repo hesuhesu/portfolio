@@ -1,0 +1,414 @@
+@use '../../../../styles/common/variables' as *;
+@use '../../../../styles/common/mixins' as *;
+
+// 3열 그리드 — 퍼블리시 ShipDocUploadPublish와 동일
+// minmax(0, 1fr): 긴 파일명 등 콘텐츠 때문에 열이 넓어지지 않도록 트랙 너비 고정
+.shipdoc-upload-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 340px;
+  gap: 20px;
+  width: 100%;
+  max-width: 100%;
+
+  > * {
+    min-width: 0;
+  }
+}
+
+.shipdoc-upload-file-input {
+  display: none;
+}
+
+.shipdoc-file-list-select-all {
+  flex-shrink: 0;
+}
+
+.shipdoc-upload-page {
+  // 경고/안내 문구 맨 앞 아이콘이 좌측에서 잘리는 케이스 방지
+  .grey_guide {
+    padding-left: 2px;
+
+    &::before {
+      flex: 0 0 16px;
+    }
+  }
+}
+
+.shipdoc-file-item__ocr-check {
+  flex-shrink: 0;
+  width: 20px;
+
+  &--placeholder {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+// 업로드 목록 — 종류별 그룹
+.shipdoc-file-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+
+  & + & {
+    margin-top: 8px;
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+  }
+
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: #282828;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+}
+
+// 긴 파일명·버튼이 줄바꿈으로 깨지지 않도록 (열 너비는 레이아웃에 맞춤)
+.upload_file_list {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.upload_file_list .file_item {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+
+  .shipdoc-file-item__left {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .shipdoc-file-item__meta {
+    min-width: 0;
+  }
+
+  .shipdoc-file-item__name {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .shipdoc-file-item__right {
+    flex-shrink: 0;
+  }
+}
+
+// 파일 종류 선택 모달
+// cm_mod 기본값(modal_body padding-bottom: 0) 때문에 하단 카드 테두리가 잘림 → 패딩 복구
+.modal_wrap .modal_contents .modal_body.shipdoc-category-modal-body {
+  padding-bottom: 20px;
+  overflow: visible;
+}
+
+.shipdoc-category-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  // active box-shadow·border가 overflow에 잘리지 않도록 여유
+  padding: 2px;
+  box-sizing: border-box;
+}
+
+.shipdoc-category-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-height: 72px;
+  padding: 14px 16px;
+  border: 1px solid #d8dce3;
+  border-radius: 8px;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+
+  &:hover {
+    border-color: #c5cad3;
+  }
+
+  &.is-active {
+    border-color: $primary-color;
+    background: rgba($primary-color, 0.04);
+    // 바깥 box-shadow는 overflow에 잘리므로 이중 border로 강조
+    border-width: 2px;
+    padding: 13px 15px;
+  }
+
+  &__label {
+    font-size: 15px;
+  }
+
+  &__desc {
+    font-size: 12px;
+    color: #8b93a1;
+    line-height: 1.35;
+    word-break: keep-all;
+  }
+}
+
+// 다중 파일 종류 지정 모달 — 행별 파일명 + select (m_lg + select 여유 너비)
+.modal_wrap .modal_contents.m_lg .modal_body.shipdoc-assign-categories-modal-body {
+  padding-bottom: 20px;
+  overflow: visible;
+}
+
+.shipdoc-assign-categories-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: min(52vh, 420px);
+  overflow-y: auto;
+  padding: 2px;
+  margin: 0;
+  list-style: none;
+}
+
+.shipdoc-assign-categories-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 14px;
+  border: 1px solid #d8dce3;
+  border-radius: 8px;
+  background: #fff;
+  box-sizing: border-box;
+
+  &__name {
+    min-width: 0;
+    font-size: 13px;
+    line-height: 1.4;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__select {
+    width: 200px;
+  }
+}
+
+// 선적서류 업로드 — 선택 파일·미리보기 전용 (features colocation)
+.upload_file_list .file_item.shipdoc-file-item--selected {
+  border: 2px solid $primary-color;
+  padding: 15px;
+}
+
+.upload_file_list .file_item.shipdoc-file-item--clickable {
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:hover:not(.shipdoc-file-item--selected) {
+    border-color: #c5cad3;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $primary-color;
+    outline-offset: 2px;
+  }
+}
+
+.shipdoc-doc-preview--pdf iframe {
+  width: 100%;
+  height: 480px;
+  border: none;
+  border-radius: 8px;
+  background-color: #fff;
+}
+
+.shipdoc-doc-preview--image img {
+  width: 100%;
+  max-height: 480px;
+  object-fit: contain;
+}
+
+// Tab2 Invoice 품목 목록 — 세로 스크롤
+.shipdoc-inv-lines-scroll {
+  max-height: 360px;
+  margin-bottom: 16px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+// Tab2 Invoice 품목 블록 — 품목명·필드 구분
+.shipdoc-inv-line-block {
+  position: relative;
+  margin-bottom: 12px;
+  padding: 16px 48px 16px 16px;
+  border: 1px solid #e0e4eb;
+  border-radius: 8px;
+  background-color: #fafbfc;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  &__remove {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 1;
+    flex-shrink: 0;
+  }
+
+  &__price-label {
+    white-space: nowrap;
+  }
+
+  &__name {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e8ebf0;
+  }
+
+  &__name-label {
+    white-space: nowrap;
+  }
+
+  &__name-input {
+    width: 100%;
+    max-width: 200px;
+  }
+}
+
+// BL·Invoice·P/L 복수 추출 — 아코디언
+.shipdoc-extract-accordion {
+  margin-bottom: 12px;
+  border: 1px solid #d0d5de;
+  border-radius: 8px;
+  background-color: #fff;
+  overflow: hidden;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  &__header-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+
+    &:has(.is-open) {
+      border-bottom: 1px solid #e8ebf0;
+    }
+  }
+
+  &__toggle {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    min-width: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+
+    // 접힘: 아래(▼) · 펼침: 위(▲)
+    &.is-open .shipdoc-extract-accordion__chevron {
+      transform: rotate(-135deg);
+    }
+  }
+
+  &__chevron {
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    margin-top: 1px;
+    border-right: 2px solid #808593;
+    border-bottom: 2px solid #808593;
+    transform: rotate(45deg);
+    transition: transform 0.15s ease;
+  }
+
+  &__title-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    min-width: 0;
+    text-align: left;
+  }
+
+  &__title {
+    font-weight: 700;
+    font-size: 14px;
+    color: #282828;
+  }
+
+  &__subtitle {
+    font-size: 12px;
+    color: #808593;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__delete {
+    flex-shrink: 0;
+  }
+
+  &__body {
+    padding: 16px 12px 12px;
+  }
+}
+
+// BL·Invoice·P/L 단일 그룹 — 평면 블록
+.shipdoc-extract-group-block {
+  margin-bottom: 20px;
+  padding: 16px;
+  border: 1px solid #d0d5de;
+  border-radius: 8px;
+  background-color: #fff;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  &__header {
+    margin-bottom: 20px;
+  }
+}
+
+.shipdoc-extract-add-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}

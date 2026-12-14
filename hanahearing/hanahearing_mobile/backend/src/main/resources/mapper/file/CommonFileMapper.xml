@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing_mobile.common.file.CommonFileMapper">
+    <select id="getCommonFiles" resultType="com.hanahearing_mobile.common.file.CommonFiles">
+        SELECT file_key    AS fileKey,
+               file_url    AS fileUrl,
+               file_org_name AS fileOrgName
+        FROM ${domain}
+        WHERE file_key = #{key}
+    </select>
+</mapper>

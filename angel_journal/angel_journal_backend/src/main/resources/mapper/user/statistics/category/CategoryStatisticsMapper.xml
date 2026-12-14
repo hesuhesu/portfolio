@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.healingsam.angeljournal.user.statistics.category.mapper.CategoryStatisticsMapper">
+
+    <!-- 증상 카테고리 목록 조회 -->
+    <select id="selectSymptomCategories" resultType="com.healingsam.angeljournal.user.statistics.all.dto.row.SymptomCategoryRow">
+        SELECT code AS categoryCode,
+               code_value AS categoryName
+        FROM commcode
+        WHERE category = 'SC'
+        ORDER BY code
+    </select>
+
+    <!-- 통계 데이터 조회 (기준별 동적 SQL) -->
+    <select id="selectStatistics" resultType="com.healingsam.angeljournal.user.statistics.category.dto.row.CategoryStatisticsRow">
+        SELECT
+            *
+        FROM
+            (
+                SELECT
+                    SUM(CASE WHEN r.gender = 'M' THEN 1 ELSE 0 END) AS male,
+                    SUM(CASE WHEN r.gender = 'F' THEN 1 ELSE 0 END) AS female,
+                    COUNT(*) AS total,
+                    CONCAT(r.grade, '-', r.class) AS row_key,
+                    CONCAT(r.grade, '-', r.class) AS row_label,
+                    r.grade,
+                    r.class
+                FROM
+                    (
+                        SELECT
+                            CASE dl.flag
+                                WHEN 'S' THEN s.gender
+                                WHEN 'ES' THEN ep.gender
+                                ELSE NULL
+                            END AS gender,
+                            CASE dl.flag WHEN 'S' THEN s.grade WHEN 'ES' THEN ep.grade END AS grade,
+                            CASE dl.flag WHEN 'S' THEN s.class WHEN 'ES' THEN ep.class END AS class,
+                            dl.flag
+                        FROM
+                            diary_log dl
+                                JOIN diary d ON
+                                d.oid = dl.diary_oid
+                                JOIN symptom_log sl ON
+                                    sl.diarylog_oid = dl.oid AND sl.dbsts = 'A'
+--                                 sl.idx = (
+--                                     SELECT
+--                                         IFNULL(idx, -1)
+--                                     FROM
+--                                         symptom_log sl2
+--                                     WHERE
+--                                         sl2.diarylog_oid = dl.oid
+--                                       AND sl2.dbsts = 'A'
+--                                     ORDER BY
+--                                         sl2.idx
+--                             LIMIT 1)
+                        LEFT JOIN student s ON
+                            s.oid = dl.patient_oid AND dl.flag = 'S' AND d.school_oid = s.school_oid AND d.school_sub = s.school_sub
+                        LEFT JOIN external_person ep ON ep.oid = dl.patient_oid AND dl.flag = 'ES' AND d.school_oid = ep.school_oid AND d.school_sub = ep.school_sub
+                WHERE
+                    dl.dbsts = 'A'
+                  AND d.ddate BETWEEN DATE_FORMAT(#{req.startDate}, '%Y-%m-%d') AND DATE_FORMAT(#{req.endDate}, '%Y-%m-%d')
+                  AND d.school_oid = #{req.schoolOid}
+                  <if test="req.schoolSub != null">
+                    AND d.school_sub = #{req.schoolSub}
+                  </if>
+                  <if test="req.symptomCategoryCode != null">
+                    AND sl.symp_catcode = #{req.symptomCategoryCode}
+                  </if>
+                  <if test="!req.symptomList.isEmpty()">
+                    AND (
+                        <foreach collection="req.symptomList" item="i" separator=" OR ">
+                            sl.symptom = #{i} OR sl.symptom LIKE CONCAT(#{i}, '(%')
+                        </foreach>
+                    )
+                  </if>
+            ) r
+            WHERE r.flag IN ('S'
+                <if test="req.externalStudentIncluded != null and req.externalStudentIncluded == true">
+                    , 'ES'
+                </if>
+            )
+            <choose>
+                <when test='req.genderRange.name() == "M"'>
+                    AND r.gender = 'M'
+                </when>
+                <when test='req.genderRange.name() == "F"'>
+                    AND r.gender = 'F'
+                </when>
+                <otherwise>
+                    AND r.gender IN ('M', 'F')
+                </otherwise>
+            </choose>
+        GROUP BY
+            r.grade,
+            r.class
+            ) a
+        ORDER BY
+            CASE
+                WHEN a.grade REGEXP '^[0-9]+$' THEN 0
+                ELSE 1
+            END,
+
+            CASE
+                WHEN a.grade REGEXP '^[0-9]+$' THEN a.grade + 0
+            END,
+
+            a.grade,
+
+            CASE
+                WHEN a.class REGEXP '^[0-9]+$' THEN 0
+                ELSE 1
+            END,
+            CASE
+                WHEN a.class REGEXP '^[0-9]+$' THEN a.class + 0
+            END, a.class
+    </select>
+
+</mapper>

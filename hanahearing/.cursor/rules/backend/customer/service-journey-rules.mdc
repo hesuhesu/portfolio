@@ -1,0 +1,160 @@
+---
+description: 서비스 여정 rule_type 정의와 자동 평가(Auto Rule Evaluator) 로직 레퍼런스
+globs:
+  - "hanahearing_backend/src/main/java/com/hanahearing/customer/service/servicejourney/reconcile/**/*.java"
+  - "hanahearing_backend/src/main/java/com/hanahearing/customer/service/servicejourney/ServiceJourneyAutoRuleEvaluator.java"
+  - "hanahearing_backend/src/main/resources/db/migration/V202604100002*.sql"
+alwaysApply: false
+---
+
+# rule_type & Auto Rule Evaluator 레퍼런스
+
+**역할**: `journey_checklist_item_template.rule_type`·`rule_param_int` 의미와 평가 조건을 한 곳에 모아 놓는다. 시드와 Evaluator `switch` 문자열은 **1:1 매핑**이다.
+
+- Evaluator 구현: [ServiceJourneyAutoRuleEvaluator.java](../../../hanahearing_backend/src/main/java/com/hanahearing/customer/service/servicejourney/reconcile/ServiceJourneyAutoRuleEvaluator.java)
+- 오디오그램 서포트: [ServiceJourneyAudiogramRuleSupport.java](../../../hanahearing_backend/src/main/java/com/hanahearing/customer/service/servicejourney/reconcile/ServiceJourneyAudiogramRuleSupport.java)
+- 컨텍스트 로더: [ServiceJourneyReconcileContextLoader.java](../../../hanahearing_backend/src/main/java/com/hanahearing/customer/service/servicejourney/reconcile/ServiceJourneyReconcileContextLoader.java)
+- 시드: `V202604100002__seed_service_journey_checklist_template.sql`
+
+## 1. rule_type 분류
+
+### 1.1 특수 상수
+
+| rule_type           | 의미                         | Evaluator 동작                    |
+| ------------------- | ---------------------------- | --------------------------------- |
+| `MANUAL_ONLY`       | 자동 평가 대상 아님          | `null` 리턴 — UI 수동 체크만 반영 |
+| `MONTHS_FROM_SALE`  | 예정일 계산용(체크엔 미반영) | `null` 리턴                       |
+| (알 수 없는 문자열) | 로그 경고 후 `null`          | 미평가로 취급                     |
+
+### 1.2 고객·동의 계열 (스텝 2)
+
+| rule_type                       | 조건                            | 데이터 소스                                     |
+| ------------------------------- | ------------------------------- | ----------------------------------------------- |
+| `CUSTOMER_TERMS_AGREED`         | `terms.agreedAt != null`        | `ctx.terms()`                                   |
+| `CUSTOMER_NAME_PRESENT`         | `customer.name` 비어있지 않음   | `ctx.customer()`                                |
+| `CUSTOMER_TYPE_PRESENT`         | `customer.type`                 | 〃                                              |
+| `CUSTOMER_BIRTH_PRESENT`        | `customer.birth != null`        | 〃                                              |
+| `CUSTOMER_GENDER_PRESENT`       | `customer.gender`               | 〃                                              |
+| `CUSTOMER_DISABILITY_PRESENT`   | `customer.disability`           | 〃                                              |
+| `CUSTOMER_CHARGE_USER_PRESENT`  | `customer.chargeUserId != null` | 〃                                              |
+| `CUSTOMER_PHONE_SMS_READY`      | 대표 휴대전화 + 포맷            | `ctx.customerPhoneSmsReady()`                   |
+| `K_APHAB_FORM_A_STEP2_COMPLETE` | Form A 응답 완료                | `ctx.kAphabFormAStep2Complete()`                |
+| `CUSTOMER_PROFILE_COMPLETE`     | 프로필 완성 여부                | `ctx.profileComplete()` — 시드엔 없고 계산 전용 |
+
+### 1.3 예약 계열 (스텝 1)
+
+| rule_type                          | 조건                                                          | 비고                |
+| ---------------------------------- | ------------------------------------------------------------- | ------------------- |
+| `RESERVE_EXISTS`                   | `reserves.status != 4` 하나 이상                              | status 4 = 취소     |
+| `RESERVE_VISIT_CONFIRMED`          | `reserves.status == 2` 하나 이상                              | status 2 = 방문확정 |
+| `NEW_CONSULT_RESERVE_SMS_RECORDED` | `ctx.newConsultReserveSmsRecorded()`                          | SMS 발송 기록       |
+| `RESERVE_PURPOSE_EXISTS`           | `ctx.activeReservePurposes()`에 `rule_param_int` purpose 포함 | 스텝8~11 예약 체크  |
+
+### 1.3.1 하나케어 앱 (스텝 8)
+
+| rule_type                       | 조건                                                                        | 데이터 소스                                            |
+| ---- | ---- | ---- |
+| `HANACARE_APP_OTP_LOGIN_EXISTS` | `mo_app_code_otp_history.used_at IS NOT NULL` 이력 1건 이상(OTP 발급+로그인 성공) | `ctx.hanacareAppOtpLoginExists()` (`existsHanacareAppOtpLoginForCustomer`) |
+
+### 1.4 오디오그램 계열 (스텝 3·4)
+
+| rule_type                                            | `rule_param_int`       | 조건                                                  |
+| ---------------------------------------------------- | ---------------------- | ----------------------------------------------------- |
+| `AUDIOGRAM_EXISTS`                                   | —                      | 좌·우 각 AC 포인트 ≥ `MIN_AC_POINTS_PER_SIDE=3`       |
+| `AUDIOGRAM_BC_PRESENT`                               | —                      | 좌·우 각 BC 포인트 ≥ `MIN_BC_POINTS_PER_SIDE=3`       |
+| `AUDIOGRAM_AC_MASKING_PTA_GAP`                       | —                      | `PTA_INTER_EAR_GAP_DB` 초과 간격 시 AC 마스킹 필수    |
+| `AUDIOGRAM_BC_MASKING_OR_REMARK`                     | —                      | BC 마스킹 기록 또는 비고 입력                         |
+| `AUDIOGRAM_SRT_BOTH`                                 | —                      | `rSrt>0 && lSrt>0`                                    |
+| `AUDIOGRAM_MCL_BOTH`                                 | —                      | `rMcl>0 && lMcl>0`                                    |
+| `AUDIOGRAM_UCL_BOTH`                                 | —                      | `rUcl>0 && lUcl>0`                                    |
+| `AUDIOGRAM_WRS_RULE`                                 | threshold dB (기본 20) | `wrsRuleSatisfied`                                    |
+| `AUDIOGRAM_SRS_RULE`                                 | threshold dB (기본 20) | `srsRuleSatisfied`                                    |
+| `AUDIOGRAM_AT_LEAST_TWO_WITHIN_ONE_YEAR_FROM_LATEST` | —                      | 최신 검사 기준 과거 1년 내 ≥2건 — 스텝 12 연 2회 검사 |
+
+### 1.5 상담·체험 (스텝 5·6)
+
+| rule_type                   | 조건                                                                                                                                       |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `CONSULTATION_CARP_PRESENT` | Complain·Action·Record·Plan 4개 필드 모두 1자 이상                                                                                         |
+| `EXPERIENCE_EXISTS`         | (1) `journey.experienceId` 존재 → 앵커 체험 평가 (2) 스텝 6 `context_id` 존재 → `existsExperienceForCustomer` (3) fallback `anyExperience` |
+| `ONSITE_EXPERIENCE_EXISTS`   | 같은 고객의 미취소 `experience_type='ONSITE'` 1건 이상 (`existsOnsiteExperienceForCustomer`). reconcile은 true만 반영. 마지막 ONSITE T 취소로 0건이면 `OnsiteExperienceChecklistHook`이 스텝6 「현장청음(카드생성)」만 해제하고 스텝 완료는 유지 |
+
+### 1.6 결제·서명·체험개시 (스텝 7) — 대표설정 무관·고객 단위
+
+| rule_type                         | 조건 |
+| --------------------------------- | ---- |
+| `EXPERIENCE_START_READY`          | 체험 없으면 true. 있으면 기간(start/end)+`price>0` 1건+ |
+| `PAYMENT_COMPLETED_BY_CONTEXT`    | `anyPaymentCompleted` — **판매** PAID 1건+(체험 제외) |
+| `STEP7_SIGNED_DOCS_BY_CONTEXT`    | `anyStep7Signed` — **판매** 서명 1건+(체험 제외) |
+| `STEP7_DOCS_DELIVERED_BY_CONTEXT` | `anyStep7DocsDelivered` — **판매** PDF 둘 다(체험 제외) |
+| `BENEFICIARY_OR_PTA_CONDITION`    | (시드에 없으면 미사용) `customer.isBeneficiary == true` |
+
+### 1.7 첨부 파일 (스텝 9·11)
+
+| rule_type        | `rule_param_int`   | 조건                                                             |
+| ---------------- | ------------------ | ---------------------------------------------------------------- |
+| `FILE_MIN_COUNT` | 최소 개수 (기본 1) | `attachmentByKey.get("{journeyStepId}:{templateItemId}") >= min` |
+
+### 1.8 최종 만족도 (스텝 12)
+
+| rule_type                  | 조건                         |
+| -------------------------- | ---------------------------- |
+| `K_IOI_HA_STEP12_COMPLETE` | `ctx.kIoiHaStep12Complete()` |
+
+## 2. rule_param_int 용도 매트릭스
+
+| rule_type                | `rule_param_int` 의미         | 기본값                 | 비고                                                        |
+| ------------------------ | ----------------------------- | ---------------------- | ----------------------------------------------------------- |
+| `FILE_MIN_COUNT`         | 최소 첨부 장수                | `1` (`≤0 이면 기본값`) | `DEFAULT_FILE_MIN_COUNT`                                    |
+| `AUDIOGRAM_WRS_RULE`     | 어음 점수 임계 dB             | `20.0`                 | `DEFAULT_WRS_SRS_THRESHOLD`                                 |
+| `AUDIOGRAM_SRS_RULE`     | 어음 점수 임계 dB             | `20.0`                 | 〃                                                          |
+| `MONTHS_FROM_SALE`       | 예정일 월 수                  | —                      | 체크 평가에는 미사용 (예정일 시드용)                        |
+| `RESERVE_PURPOSE_EXISTS` | `reserve.purpose` 코드 (1~11) | —                      | 스텝8=8, 9=4, 10=9·11(소리조절), 11=10 (시드 V202604100002) |
+| 그 외                    | —                             | —                      | `NULL` 유지                                                 |
+
+## 3. 평가 흐름
+
+### 3.1 reconcile 파이프라인
+
+1. `ServiceJourneyReconcileService.reconcileJourney(customerId, serviceJourneyId)`
+2. **조회**: `ServiceJourneyMapper.selectJourneyStepItemsForReconcile` → `List<ServiceJourneyItemReconcileRow>`
+3. **컨텍스트 로드**: `ServiceJourneyReconcileContextLoader` → `ServiceJourneyReconcileDomainContext`
+4. **평가**: 각 row 별 `ServiceJourneyAutoRuleEvaluator.evaluateItem(row, attachmentByKey, ctx)`
+   - `null` → 변경 없음
+   - `true/false` → `updateJourneyStepItemChecked` + `checked_by='AUTO'`
+
+### 3.2 AUTO vs USER 의 우선순위
+
+- reconcile은 **AUTO 결과로만 덮어씀** — 수동 체크(USER)와 독립
+- 체크리스트 PATCH 시 AUTO 요구 항목을 `checked=false`로 해제 시도하면 **400** (`itemRulesDemandChecked`)
+
+### 3.3 첨부 삭제 후 정합
+
+- `deleteStepAttachment` → `reconcileJourney` 자동 재실행 → `FILE_MIN_COUNT` 재평가 → AUTO 해제 가능
+
+## 4. 구현 시 주의사항
+
+- **switch 문자열과 시드 `rule_type` 는 반드시 동일** — 하나 바꿀 때 다른 쪽도 반드시 갱신
+- **`default → null`** — 알 수 없는 rule_type은 `log.debug` 후 미평가 처리 (시드 먼저 추가한 뒤 코드 반영 순서가 안전)
+- **예외 발생 시** `log.warn` + `null` 리턴 — reconcile 전체 실패시키지 않음
+- **DB 쓰기 금지**: Evaluator는 순수 판정만. 상태 변경은 reconcile Service 계층에서 처리
+- **MANUAL_ONLY + required_yn=TRUE** 조합은 유효 — 필수지만 자동 판정 없음 → UI 수동 체크 필요
+- **allow_manual_yn=FALSE** 항목(스텝 7 결제완료/서명)은 UI 수동 체크 차단 → 오직 AUTO 로만 완료 가능
+
+## 5. 시드 ↔ Evaluator 동기화 체크리스트
+
+신규 `rule_type` 추가 시:
+
+- [ ] Flyway 시드에 `INSERT ... ON CONFLICT DO NOTHING` 추가
+- [ ] [ServiceJourneyAutoRuleEvaluator.java](../../../hanahearing_backend/src/main/java/com/hanahearing/customer/service/servicejourney/reconcile/ServiceJourneyAutoRuleEvaluator.java) `switch` 에 케이스 추가
+- [ ] 필요 시 `ServiceJourneyReconcileDomainContext` 레코드 필드 추가
+- [ ] 필요 시 `ServiceJourneyReconcileContextLoader` 로드 로직 추가
+- [ ] 단위 테스트: `ServiceJourneyAutoRuleEvaluatorTest` / `ServiceJourneyAudiogramRuleSupportTest`
+- [ ] 프론트 UI 라벨 매핑 확인 (자동/수동 체크 구분)
+- [ ] [service-journey-steps.mdc](./service-journey-steps.mdc) 스텝별 표에 라벨 추가
+
+## 6. Cross-ref
+
+- [service-journey.mdc](./service-journey.mdc) — API 계약·아키텍처 정본
+- [service-journey-steps.mdc](./service-journey-steps.mdc) — 스텝 1~12 로직 요약
+- [service-journey-flyway.mdc](./service-journey-flyway.mdc) — 마이그레이션 체크리스트

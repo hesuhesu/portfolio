@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.user.mapper.TermsMapper">
+
+    <!-- 전체 약관 조회 -->
+    <select id="findAllTerms" resultType="com.hanahearing.domain.Terms">
+        SELECT terms_id as termsId,
+               title,
+               content,
+               version,
+               created_at as createdAt,
+               is_mandatory as isMandatory
+        FROM terms
+    </select>
+
+    <!-- 사용자의 약관 동의 기록 조회 (10개 필드만) -->
+    <select id="findUserTermsAgreements" resultType="com.hanahearing.domain.UserTermsAgreement">
+        SELECT
+            user_id as userId,
+            terms_id as termsId,
+            agreed_at as agreedAt,
+            agreed,
+            sign,
+            public_key as publicKey,
+            agreement_text_hash as agreementTextHash,
+            ip,
+            user_agent as userAgent,
+            terms_version as termsVersion
+        FROM user_terms_agreement
+        WHERE user_id = #{userId}
+    </select>
+
+    <!-- 약관 동의 저장 (확장된 컬럼 포함) - UPSERT -->
+    <insert id="insertUserTermsAgreementFull">
+        INSERT INTO user_terms_agreement (
+            user_id, terms_id, agreed_at,
+            franchise_id, franchise_name, login_id, email,
+            ip, user_agent, terms_version, title, content,
+            agreed, user_name, registration_number, sign,
+            public_key, agreement_text_hash
+        ) VALUES (
+            #{userId}, #{termsId}, #{agreedAt},
+            #{franchiseId}, #{franchiseName}, #{loginId}, #{email},
+            #{ip}, #{userAgent}, #{termsVersion}, #{title}, #{content},
+            #{agreed}, #{userName}, #{registrationNumber}, #{sign},
+            #{publicKey}, #{agreementTextHash}
+        )
+        ON CONFLICT (user_id, terms_id) DO UPDATE SET
+            agreed_at = EXCLUDED.agreed_at,
+            franchise_id = EXCLUDED.franchise_id,
+            franchise_name = EXCLUDED.franchise_name,
+            login_id = EXCLUDED.login_id,
+            email = EXCLUDED.email,
+            ip = EXCLUDED.ip,
+            user_agent = EXCLUDED.user_agent,
+            terms_version = EXCLUDED.terms_version,
+            title = EXCLUDED.title,
+            content = EXCLUDED.content,
+            agreed = EXCLUDED.agreed,
+            user_name = EXCLUDED.user_name,
+            registration_number = EXCLUDED.registration_number,
+            sign = EXCLUDED.sign,
+            public_key = EXCLUDED.public_key,
+            agreement_text_hash = EXCLUDED.agreement_text_hash
+    </insert>
+
+    <!-- 약관 동의 저장 (간소화 - 서명 정보 + IP/userAgent) - UPSERT -->
+    <insert id="insertUserTermsAgreementSimple">
+        INSERT INTO user_terms_agreement (
+            user_id, terms_id, agreed_at, agreed,
+            sign, public_key, agreement_text_hash,
+            ip, user_agent, terms_version
+        ) VALUES (
+            #{userId}, #{termsId}, #{agreedAt}, true,
+            #{sign}, #{publicKey}, #{agreementTextHash},
+            #{ip}, #{userAgent}, #{termsVersion}
+        )
+        ON CONFLICT (user_id, terms_id) DO UPDATE SET
+            agreed_at = EXCLUDED.agreed_at,
+            sign = EXCLUDED.sign,
+            public_key = EXCLUDED.public_key,
+            agreement_text_hash = EXCLUDED.agreement_text_hash,
+            ip = EXCLUDED.ip,
+            user_agent = EXCLUDED.user_agent,
+            terms_version = EXCLUDED.terms_version
+    </insert>
+
+</mapper>

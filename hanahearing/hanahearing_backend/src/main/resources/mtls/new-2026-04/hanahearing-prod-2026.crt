@@ -1,0 +1,88 @@
+Certificate:
+    Data:
+        Version: 1 (0x0)
+        Serial Number: 4110 (0x100e)
+        Signature Algorithm: sha256WithRSAEncryption
+        Issuer: C=KR, ST=Seoul, L=Jung-gu, O=Shinhan Bank, CN=Shinhan Bank OpenAPI Root CA
+        Validity
+            Not Before: Apr  8 02:50:57 2026 GMT
+            Not After : Feb  1 02:50:57 2028 GMT
+        Subject: C=KR, O=Hanahearing, CN=hanahearing-anos-api-client
+        Subject Public Key Info:
+            Public Key Algorithm: rsaEncryption
+                RSA Public-Key: (2048 bit)
+                Modulus:
+                    00:94:c8:04:78:25:7d:83:fd:94:02:7b:20:05:3b:
+                    1c:2f:c0:e3:7c:67:90:51:aa:31:09:c7:f0:ac:b5:
+                    53:c6:83:36:92:52:b7:d3:55:67:83:2e:6d:51:9d:
+                    a5:ae:fc:87:73:c0:48:f4:63:5f:6a:b0:22:ee:83:
+                    35:f2:e8:43:7c:99:11:eb:7c:9f:10:a9:00:84:6a:
+                    6d:a7:c9:ca:a0:39:75:ec:84:c6:5f:9e:2f:60:84:
+                    b0:de:50:71:4b:b4:6c:a6:af:d6:fc:3c:f0:ae:2f:
+                    8a:fa:22:1e:a2:f6:30:e7:31:01:83:aa:bf:f2:6a:
+                    48:b9:18:11:f5:9e:f5:61:17:eb:4a:26:ca:c6:df:
+                    cf:60:7d:5e:75:09:66:a1:f1:10:e8:ab:fa:d0:2f:
+                    55:df:14:6d:7d:ef:a9:2c:1f:01:08:b5:eb:ee:69:
+                    fc:75:aa:c4:31:24:2e:f0:15:b6:7b:54:f6:84:b5:
+                    4d:76:79:5d:2a:ae:02:26:be:c4:6e:1a:72:d6:2f:
+                    26:86:02:96:96:9c:68:49:99:e3:8c:2b:83:27:e7:
+                    6f:7e:fc:87:0b:3b:ad:44:1e:80:f4:e0:c7:ab:68:
+                    4c:a6:c1:59:de:22:92:f3:36:df:14:83:27:ed:50:
+                    1b:8e:d1:96:27:2b:23:e2:e0:0a:3f:b4:1d:f3:c9:
+                    2b:fb
+                Exponent: 65537 (0x10001)
+    Signature Algorithm: sha256WithRSAEncryption
+         ac:d4:ad:68:43:4a:83:2d:9c:f1:51:88:36:d6:d5:c5:ae:11:
+         1f:db:2d:48:34:e6:ce:40:54:d9:1c:dc:01:37:83:46:3d:3d:
+         72:6a:64:d3:30:18:13:6d:4b:f8:34:65:bb:91:f8:6d:93:40:
+         23:51:53:7e:4e:6a:49:b5:d6:cf:40:b6:92:ac:54:1c:77:72:
+         a8:11:4c:29:34:79:e0:41:35:cb:86:a3:b0:50:80:18:25:ce:
+         4f:00:34:5f:b4:36:e1:c6:36:0f:b2:9a:4f:b3:df:72:8d:d9:
+         46:98:f3:9b:e2:53:e1:20:49:4f:ba:92:1f:33:b8:f5:85:a7:
+         c2:95:a0:40:ad:46:4a:54:a6:49:e2:63:0c:51:f6:c5:59:29:
+         62:82:27:77:09:d4:e0:20:6e:30:63:36:69:05:e5:d7:a3:08:
+         4e:be:5b:30:17:66:96:d1:ed:03:0c:79:c1:10:e9:cb:81:fb:
+         c4:e5:02:e6:a9:a0:14:06:a7:25:f4:e4:db:32:04:c1:87:3c:
+         dd:52:71:80:3f:eb:66:2b:ce:e5:1c:7f:f2:da:8b:ab:ac:98:
+         e9:3e:b2:b3:d5:58:cb:7c:06:5c:2c:53:ae:c8:43:4c:30:c6:
+         96:14:e0:e0:64:d6:d9:c2:c5:60:37:eb:11:62:dd:3b:dc:81:
+         c6:31:7e:88:84:60:d9:4f:54:d3:70:c7:c7:87:ab:e3:20:b1:
+         c3:8e:bf:d0:a0:5c:54:67:a9:ca:0e:52:b6:11:4b:3b:08:1f:
+         cc:de:b7:91:bd:6e:33:1e:7e:10:3f:72:4a:b9:51:13:bb:2d:
+         fe:3f:9e:ce:ea:28:25:33:fa:9b:c4:40:4d:bd:66:19:48:09:
+         8d:ef:12:aa:70:1a:f2:d3:ca:76:a8:65:26:85:4c:c6:81:ab:
+         75:f5:5c:e8:40:66:d1:2b:06:38:c6:bb:fe:06:8d:52:32:88:
+         51:da:68:ba:f1:6c:63:b4:e1:4c:fd:39:fd:92:80:29:eb:b3:
+         05:0a:4f:7d:01:c9:be:bd:52:d5:c2:43:16:12:32:5d:43:3d:
+         26:e7:f1:5b:a4:66:3c:e5:9c:40:67:ef:9c:d7:cf:a6:ea:e1:
+         eb:6e:34:86:8b:49:25:f5:c6:c0:d1:f4:1c:c3:89:23:12:c7:
+         46:d6:fb:dd:d0:7a:a1:07:85:c5:24:d2:db:d7:c9:25:73:49:
+         8c:66:22:16:d7:06:85:1a:8b:61:c5:54:c3:ef:4e:07:9a:e1:
+         bd:95:db:8e:b9:21:18:e8:05:f8:20:51:0b:20:49:98:a5:25:
+         6c:b3:1e:4c:7b:3d:6c:e6:bf:8a:16:63:3d:ba:51:df:74:47:
+         a5:f2:11:ee:c5:18:ed:57
+-----BEGIN CERTIFICATE-----
+MIIEKzCCAhMCAhAOMA0GCSqGSIb3DQEBCwUAMG0xCzAJBgNVBAYTAktSMQ4wDAYD
+VQQIDAVTZW91bDEQMA4GA1UEBwwHSnVuZy1ndTEVMBMGA1UECgwMU2hpbmhhbiBC
+YW5rMSUwIwYDVQQDDBxTaGluaGFuIEJhbmsgT3BlbkFQSSBSb290IENBMB4XDTI2
+MDQwODAyNTA1N1oXDTI4MDIwMTAyNTA1N1owSTELMAkGA1UEBhMCS1IxFDASBgNV
+BAoMC0hhbmFoZWFyaW5nMSQwIgYDVQQDDBtoYW5haGVhcmluZy1hbm9zLWFwaS1j
+bGllbnQwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQCUyAR4JX2D/ZQC
+eyAFOxwvwON8Z5BRqjEJx/CstVPGgzaSUrfTVWeDLm1RnaWu/IdzwEj0Y19qsCLu
+gzXy6EN8mRHrfJ8QqQCEam2nycqgOXXshMZfni9ghLDeUHFLtGymr9b8PPCuL4r6
+Ih6i9jDnMQGDqr/yaki5GBH1nvVhF+tKJsrG389gfV51CWah8RDoq/rQL1XfFG19
+76ksHwEItevuafx1qsQxJC7wFbZ7VPaEtU12eV0qrgImvsRuGnLWLyaGApaWnGhJ
+meOMK4Mn529+/IcLO61EHoD04MeraEymwVneIpLzNt8UgyftUBuO0ZYnKyPi4Ao/
+tB3zySv7AgMBAAEwDQYJKoZIhvcNAQELBQADggIBAKzUrWhDSoMtnPFRiDbW1cWu
+ER/bLUg05s5AVNkc3AE3g0Y9PXJqZNMwGBNtS/g0ZbuR+G2TQCNRU35Oakm11s9A
+tpKsVBx3cqgRTCk0eeBBNcuGo7BQgBglzk8ANF+0NuHGNg+ymk+z33KN2UaY85vi
+U+EgSU+6kh8zuPWFp8KVoECtRkpUpkniYwxR9sVZKWKCJ3cJ1OAgbjBjNmkF5dej
+CE6+WzAXZpbR7QMMecEQ6cuB+8TlAuapoBQGpyX05NsyBMGHPN1ScYA/62YrzuUc
+f/Lai6usmOk+srPVWMt8BlwsU67IQ0wwxpYU4OBk1tnCxWA36xFi3TvcgcYxfoiE
+YNlPVNNwx8eHq+MgscOOv9CgXFRnqcoOUrYRSzsIH8zet5G9bjMefhA/ckq5URO7
+Lf4/ns7qKCUz+pvEQE29ZhlICY3vEqpwGvLTynaoZSaFTMaBq3X1XOhAZtErBjjG
+u/4GjVIyiFHaaLrxbGO04Uz9Of2SgCnrswUKT30Byb69UtXCQxYSMl1DPSbn8Vuk
+ZjzlnEBn75zXz6bq4etuNIaLSSX1xsDR9BzDiSMSx0bW+93QeqEHhcUk0tvXySVz
+SYxmIhbXBoUai2HFVMPvTgea4b2V2465IRjoBfggUQsgSZilJWyzHkx7PWzmv4oW
+Yz26Ud90R6XyEe7FGO1X
+-----END CERTIFICATE-----

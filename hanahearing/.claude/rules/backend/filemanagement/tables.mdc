@@ -1,0 +1,43 @@
+---
+description: "파일관리 모듈에서 참조하는 DB 테이블 목록 (동적 *_file + 코드에서 확인된 도메인 문자열)"
+globs: "hanahearing_backend/**/filemanagement/**/*.java","hanahearing_backend/**/resources/mapper/file/**/*.xml"
+alwaysApply: false
+---
+
+# 파일관리 — 테이블 참조
+
+Mapper 한 건(`FileMapper.xml`)은 **테이블명을 런타임 문자열로 받는** 패턴이다. 실제 테이블 집합은 각 비즈니스 모듈의 `{도메인}_file` DDL·엔티티와, URL 경로 `/hanahearingFile/{domain}/{key}` 의 `domain` 규약과 대응한다.
+
+## 테이블 목록
+
+| 테이블명 | 참조 위치 | 용도(한 줄) |
+|----------|-----------|-------------|
+| `${domain}` (동적) | FileMapper.xml (`getCommonFiles`) | 첫 인자는 Java에서 `{pathDomain}_file` 로 전달 (`CommonFileService`: `domain + "_file"`) |
+
+## Mapper 근거 (검증용)
+
+`FileMapper.xml` — `getCommonFiles`:
+
+- `FROM ${domain}`
+- `WHERE file_key = #{key}`
+
+## 코드에서 확인된 `{pathDomain}` → `{pathDomain}_file` 예시
+
+아래는 `CommonFileManager.getFileUrl("` 또는 동일 패턴의 **문자열 리터럴**이 등장하는 도메인 접두이다. DB에 반드시 동명 테이블이 있다고 가정할 수는 없으나, **`hanahearingFile/{domain}/…` 와 Mapper 조회 테이블명 규약**을 맞출 때 참고한다.
+
+| pathDomain (`/hanahearingFile/…`) | 근거 (대표) |
+|-----------------------------------|-------------|
+| `sale` | `SaleService.getFileUrl("sale", …)` |
+| `experience` | `ExperienceService.getFileUrl("experience", …)` |
+| `customer` | `CustomerService.getFileUrl("customer", …)` |
+| `product` | `ProductService.getFileUrl("product", …)` |
+| `repair` | `RepairService.getFileUrl("repair", …)` |
+| `user` | `UserService.getFileUrl("user", …)` |
+| `orders_item_document` | `OrdersService.getFileUrl("orders_item_document", …)` |
+| `manufacturer_logo` | `ProductTreeService.getFileUrl("manufacturer_logo", …)` |
+| `insurance_accessory`, `insurance_device` | `InsuranceAccessoryFileService` / `InsuranceDeviceFileService` (+ `ceo_stamp` 특례는 DB 미사용) |
+| `service_journey` | `ServiceJourneyAttachmentService` |
+| `call_recording`, `call_transcript` | `CallAiUploadService` 상수 |
+| `notices`, `resources`, `inquiry` | `BoardUtil.createFiles` — `boardType` 과 동일 문자열 |
+
+*(추가 도메인은 `getFileUrl("` / `hanahearingFile` grep 으로 보강 가능)*

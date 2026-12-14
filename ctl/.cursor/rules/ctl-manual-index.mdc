@@ -1,0 +1,32 @@
+---
+description: ctl 프론트엔드 manual 문서 인덱스 — 공통 UI·피드백 패턴 참고
+globs: ctl_frontend/**
+alwaysApply: false
+---
+
+# ctl manual 인덱스
+
+경로: `ctl_frontend/src/manual/` — 공통 기능·피드백 패턴 상세 가이드.  
+**`.cursor/rules`가 배치·API 연동을 규정하면, 구현 세부는 해당 manual을 읽고 따른다.**
+
+| 문서 | 언제 볼지 | 핵심 |
+|------|-----------|------|
+| `ctl_frontend/src/manual/useModal.md` | 모달·confirm·중첩 depth | `alertModal` / `errorModal` / `handleModal`, `ModalHost` |
+| `ctl_frontend/src/manual/api-feedback.md` | mutation 성공/실패 UX | hook `onSuccess`/`onError` + 모달·토스트 조합 |
+| `ctl_frontend/src/manual/toast.md` | 가벼운 완료 알림 | 모달과 구분, 전역 Toast |
+| `ctl_frontend/src/manual/global-loading.md` | 전역 스피너 | React Query `meta.showSpinner` |
+| `ctl_frontend/src/manual/navigation.md` | 화면 이동 | `useGoToNavigation`, `VITE_BASE_URL` |
+| `ctl_frontend/src/manual/format.md` | 숫자·전화·마스킹·시간 표시 | `common/utils/format.ts` |
+
+## 코드 위치 (빠른 참조)
+
+| 영역 | 경로 |
+|------|------|
+| 모달 | `common/hooks/useModal.ts`, `common/components/modal/` |
+| 토스트·로딩 state | `common/state/index.ts` |
+| 앱 셸 | `App.tsx` — `Toast`, `GlobalLoading`, `ModalHost` |
+
+## rules와의 관계
+
+- Hook 배치·mutation 모달 처리 위치 → `ctl-hooks-placement.mdc`
+- API 레이어 생성·이식 → `ctl-api-integration.mdc`, `src/scripts/generate-api-layer-manual.md`

@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ctl.dashboard.mapper.DashboardMapper">
+
+    <select id="summarizeDashboard" resultType="com.ctl.dashboard.dto.res.DashboardSummaryRes">
+        SELECT
+            COALESCE(SUM(CASE WHEN CAST(ps.validation_datetime AS DATE) = CURDATE() THEN 1 ELSE 0 END), 0) AS todayUploadCount,
+            COALESCE(SUM(CASE WHEN ps.status IN ('WAITING', 'REQUEST') THEN 1 ELSE 0 END), 0) AS reviewNeededCount,
+            COALESCE(SUM(CASE WHEN ps.status = 'REQUEST' THEN 1 ELSE 0 END), 0) AS approvalPendingCount,
+            COALESCE(SUM(CASE WHEN ps.status = 'COMPLETE' THEN 1 ELSE 0 END), 0) AS approvalCompleteCount
+        FROM progress_status ps
+    </select>
+
+    <resultMap id="dashboardWorkListItemMap" type="com.ctl.dashboard.dto.res.DashboardWorkListItemRes">
+        <id property="id" column="id"/>
+        <result property="degree" column="degree"/>
+        <result property="status" column="status"/>
+        <result property="billOfLandingNumber" column="bill_of_landing_number"/>
+        <result property="reviewNeededCount" column="review_needed_count"/>
+        <result property="isEmergency" column="is_emergency"/>
+        <result property="uploaderName" column="uploader_name"/>
+        <result property="riskScore" column="risk_score"/>
+        <result property="validationDatetime" column="validation_datetime"/>
+    </resultMap>
+
+    <sql id="dashboardWorkFromClause">
+        FROM progress_status ps
+        LEFT JOIN (
+            SELECT
+                progress_status_id,
+                COALESCE(SUM(CASE WHEN decision = 'OUT_OF_RANGE' THEN 1 ELSE 0 END), 0) AS review_needed_count
+            FROM rule_decision_result
+            GROUP BY progress_status_id
+        ) rdr ON rdr.progress_status_id = ps.id
+        LEFT JOIN member uploader_m ON ps.uploader_id = uploader_m.id
+        LEFT JOIN member_info uploader_mi ON uploader_m.member_info_id = uploader_mi.id
+    </sql>
+
+    <sql id="dashboardWorkWhereClause">
+        <where>
+            <if test="degree != null">
+                AND ps.degree = #{degree}
+            </if>
+            <if test="status != null">
+                AND ps.status = #{status}
+            </if>
+            <if test="isEmergency != null">
+                AND COALESCE(ps.is_emergency, 0) = #{isEmergency}
+            </if>
+            <if test="startDate != null">
+                AND CAST(ps.validation_datetime AS DATE) &gt;= #{startDate}
+            </if>
+            <if test="endDate != null">
+                AND CAST(ps.validation_datetime AS DATE) &lt;= #{endDate}
+            </if>
+            <if test="billOfLandingNumber != null and billOfLandingNumber != ''">
+                AND ps.bill_of_landing_number LIKE CONCAT('%', #{billOfLandingNumber}, '%')
+            </if>
+            <if test="searchFields != null and searchFields.size() &gt; 0">
+                <foreach collection="searchFields" item="field">
+                    AND ${field.column} LIKE CONCAT('%', #{field.value}, '%')
+                </foreach>
+            </if>
+        </where>
+    </sql>
+
+    <select id="countDashboardWorks" resultType="int">
+        SELECT COUNT(*)
+        <include refid="dashboardWorkFromClause"/>
+        <include refid="dashboardWorkWhereClause"/>
+    </select>
+
+    <select id="findDashboardWorks" resultMap="dashboardWorkListItemMap">
+        SELECT
+            ps.id,
+            ps.degree,
+            ps.status,
+            ps.bill_of_landing_number,
+            COALESCE(rdr.review_needed_count, 0) AS review_needed_count,
+            COALESCE(ps.is_emergency, 0) AS is_emergency,
+            uploader_mi.name AS uploader_name,
+            ps.risk_score,
+            ps.validation_datetime
+        <include refid="dashboardWorkFromClause"/>
+        <include refid="dashboardWorkWhereClause"/>
+        ORDER BY ${orderBy}
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+</mapper>

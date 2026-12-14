@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.van.mapper.RequestPaymentMapper">
+
+	<insert id="insertSalesPurchaseHistory" useGeneratedKeys="true"
+		keyProperty="salesPurchaseHistoryId">
+		INSERT INTO sales_purchase_history(franchise_id,
+		                                   type,
+		                                   details,
+		                                   content,
+		                                   ref_table_name,
+		                                   ref_table_pk,
+		                                   total_amount,
+		                                   occurred_at,
+		                                   registered_by,
+		                                   installment_month,
+		                                   approval_no,
+		                                   unique_no,
+		                                   payment_type,
+		                                   no_tax_amount,
+		                                   tax_amount)
+		VALUES (#{franchiseId},
+		        #{type},
+		        #{details},
+		        #{content},
+		        #{refTableName},
+		        #{refTablePk},
+		        #{totalAmount},
+		        #{occurredAt},
+		        #{registeredBy},
+		        #{installmentMonth},
+		        #{approvalNo},
+		        #{uniqueNo},
+		        #{paymentType},
+		        #{paidAmountNoTax},
+		        #{paidAmountTax})
+	</insert>
+
+	<update id="deleteSaleHistory">
+		UPDATE sales_purchase_history
+		SET is_deleted         = true,
+		    cancelled_at       = NOW(),
+		    is_cancel_skip_van = #{isCancelSkipVan}
+		WHERE sales_purchase_history_id = #{salesPurchaseHistoryId}
+	</update>
+
+	<select id="insertCancelSaleHistory">
+		INSERT INTO sales_purchase_history (franchise_id,
+		                                    type,
+		                                    details,
+		                                    content,
+		                                    ref_table_name,
+		                                    ref_table_pk,
+		                                    total_amount,
+		                                    occurred_at,
+		                                    registered_by,
+		                                    is_deleted,
+		                                    installment_month,
+		                                    approval_no,
+		                                    unique_no,
+		                                    payment_type,
+		                                    no_tax_amount,
+		                                    tax_amount,
+		                                    cancelled_at,
+		                                    is_cancel_skip_van)
+		SELECT h.franchise_id,
+		       #{type},
+		       h.details,
+		       concat(h.content, ' 취소(', TO_CHAR(h.occurred_at, 'YYYY-MM-DD HH24:MI'), ' 건)'),
+		       h.ref_table_name,
+		       h.ref_table_pk,
+		       -(h.total_amount),
+		       now(),
+		       #{userId},
+		       true,
+		       h.installment_month,
+		       h.approval_no,
+		       h.unique_no,
+		       h.payment_type,
+		       h.no_tax_amount,
+		       h.tax_amount,
+		       h.cancelled_at,
+		       #{isCancelSkipVan}
+		FROM sales_purchase_history h
+		WHERE h.sales_purchase_history_id = #{salesPurchaseHistoryId};
+	</select>
+
+	<select id="findHistoryByRef" resultType="map">
+		SELECT sales_purchase_history_id, content
+		FROM sales_purchase_history
+		WHERE ref_table_name = #{refTableName}
+		  AND ref_table_pk = #{refTablePk}
+		ORDER BY sales_purchase_history_id
+	</select>
+
+	<update id="updateHistoryContent">
+		UPDATE sales_purchase_history
+		SET content = #{content}
+		WHERE sales_purchase_history_id = #{salesPurchaseHistoryId}
+	</update>
+</mapper>

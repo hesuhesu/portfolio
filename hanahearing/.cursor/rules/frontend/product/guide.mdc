@@ -1,0 +1,120 @@
+---
+description: product — 상품 관리·분류·목록 필터·api/product·api/product-tree·재고 모달은 api/inventory·백엔드 product 교차 참조
+globs: "hanahearing_frontend/src/page/product/**/*.tsx","hanahearing_frontend/src/page/product/**/*.ts","hanahearing_frontend/src/api/product/**/*.ts","hanahearing_frontend/src/api/inventory/inventory.ts"
+alwaysApply: false
+---
+
+# product — 프론트엔드 가이드
+
+**라우트**: `RouterConfig.tsx` 에서 `PrivateLayout` 하위 `product/*` → [`page/product/Product.tsx`](../../../../hanahearing_frontend/src/page/product/Product.tsx).
+
+**네비게이션**: [`menuList.ts`](../../../../hanahearing_frontend/src/common/utils/menuList.ts)
+
+- **본부** (`menu2c`): 「상품관리」하위 — `product/management`, `product/category`.
+- **가맹** (`menu1e`): 「상품조회」 단일 항목 → `product/management` (분류 메뉴 없음).
+
+**백엔드 근거**: [`backend/product/guide.mdc`](../../backend/product/guide.mdc) — `ProductController`·`ProductTreeController`·`/api/product`·`/api/product-tree`.
+
+**재고 API 경계**: 목록 행의 **재고 조회·이력·상태 변경**은 `api/inventory` 이다. 요청/응답 타입 일부는 [`page/product/management/interface/inventory.ts`](../../../../hanahearing_frontend/src/page/product/management/interface/inventory.ts) 에 정의되어 [`api/inventory/inventory.ts`](../../../../hanahearing_frontend/src/api/inventory/inventory.ts) 와 공유한다 — 도메인 규칙 심화는 [`backend/inventory/guide.mdc`](../../backend/inventory/guide.mdc).
+
+---
+
+## 1. 라우팅 (`Product.tsx`)
+
+| 경로 | 컴포넌트 | 역할 |
+|------|-----------|------|
+| `product/management` | `management/list/ProductManagementList.tsx` | 상품 목록·검색·엑셀(HQ)·비활성·재고 모달 |
+| `product/management/:id` | `management/detail/ProductManagementDetail.tsx` | 상품 상세·수정·입고/판매 이력 탭 |
+| `product/management/create` | `management/create/ProductManagementCreate.tsx` | 상품 등록 |
+| `product/category` | `category/ProductCategory.tsx` | 상품분류 트리(제조사→플랫폼→유형→출력·배터리) |
+| `*` | `Navigate` → `not_found` | 그 외 경로 |
+
+---
+
+## 2. API — `src/api/product/management.ts` (`basePath`: `api/product`)
+
+| 함수 | HTTP | 경로 | 비고 |
+|------|------|------|------|
+| `getProductListApi` | GET | `/` (루트) | query에 **`pageNo: data.page`** 동시 전달(모달·목록 공통 페이지 정렬) |
+| `getProductListCategoryApi` | GET | `/category` | 제조사별 카테고리 옵션 |
+| `getProductListManufacturerApi` | GET | `/manufacturer` | 제조사 목록 |
+| `getProductListPlatformApi` | GET | `/platform` | `manufacturerId`, `categoryId` |
+| `getProductListTypeApi` | GET | `/type` | 동일 파라미터 패턴 |
+| `getProductListOutputApi` | GET | `/output` | 동일 |
+| `getProductListBatteryApi` | GET | `/battery` | 동일 |
+| `putProductListDisable` | PUT | `/disable` | `number[]` — 목록 일괄 비활성 |
+| `getProductDetailApi` | GET | `/{id}` | 실패 시 `throw err?.response.data` |
+| `getProductDetailIncomingListApi` | GET | `/incomingHistory` | 입고 이력(페이징 params) |
+| `getProductDetailSaleListApi` | GET | `/saleHistory` | 판매 이력 |
+| `putProductDetailDisableApi` | PUT | `/{id}/disable` | 단건 비활성 |
+| `postProductDetailApi` | POST | `/` (루트) | `FormData` 신규 |
+| `putProductDetailApi` | PUT | `/{productId}` | `FormData` 수정 |
+| `getProductExcelApi` | GET | `/excel/download/hq` | blob — HQ 상품 목록 엑셀 |
+
+---
+
+## 3. API — `src/api/product/category.ts` (`basePath`: `api/product-tree`)
+
+분류 노드 타입 키: `'manufacturer' \| 'platform' \| 'type' \| 'output' \| 'battery'`.
+
+| 함수 | HTTP | 경로 | 비고 |
+|------|------|------|------|
+| `getProductCategoryAllApi` | GET | `/all` | 트리 전체 |
+| `getProductCategoryApi` | GET | `/{key}/{id}` | 단건 조회 |
+| `putProductCategoryApi` | PUT | `/{key}/{id}` | JSON — 제조사는 아래 FormData 경로 우선 |
+| `putProductManufacturerApi` | PUT | `/manufacturer/{id}` | **`FormData`** (로고 등) |
+| `deleteProductCategoryApi` | DELETE | `/{key}/{id}` | |
+| `postProductCategoryApi` | POST | `/{key}` | JSON — 제조사는 `postProductManufacturerApi` |
+| `postProductManufacturerApi` | POST | `/manufacturer` | **`FormData`** 등록 |
+| `getProductCategoryExcelApi` | GET | `/excel` | blob — 분류 엑셀 |
+
+---
+
+## 4. API — 재고 모달 (`src/api/inventory/inventory.ts`)
+
+목록 모달에서 사용. `enabled: param.franchiseId !== 0` 패턴은 [`useGetInventory`](../../../../hanahearing_frontend/src/page/product/management/list/features/modal/hooks/useGetInventory.ts) 등에서 따른다.
+
+| 함수 | HTTP | 경로 | 주요 사용처 |
+|------|------|------|-------------|
+| `getInventoryApi` | GET | `api/inventory` | 재고 목록 모달 |
+| `getInventoryHistoryApi` | GET | `api/inventory/{inventoryId}/history` | 이력 모달 |
+| `postInventoryStatusApi` | POST | `api/inventory/status` | 재고 상태 변경 → 성공 시 `getInventory`·`getInventoryHistory` 무효화 [`usePostInventoryStatus`](../../../../hanahearing_frontend/src/page/product/management/list/features/modal/hooks/usePostInventoryStatus.ts) |
+| `getInventoryExcelDownloadApi` | GET | `api/inventory/excel-download` | blob |
+
+---
+
+## 5. 상태·훅 요약
+
+### 5.1 목록 (`ProductManagementList`)
+
+- 검색·페이지: `useDynamicSearchParams` + zod `ProductManagementListSearchParamSchema` → `searchParamsNavigation('product/management', …)`.
+- **`useGetProductList`**: [`useEffectiveFranchiseId`](../../../../hanahearing_frontend/src/common/hooks/useEffectiveFranchiseId.ts) 로 본부(role `1`)는 URL·`hqFranchiseIdAtom`, 가맹은 `franchiseIdAtom` 우선으로 API `franchiseId` 를 맞춤. `queryKey` 에 `pageNo` 반영(URL `page`와 정렬).
+- `franchiseId !== 0` 일 때 `useEffect` 로 폼·URL 에 `franchiseId` 동기화.
+- 페이지 제목: `jwt.role === '1'` → 「상품관리」, 아니면 「상품조회」.
+- 엑셀: `useGetProductListExcel` → **`getProductExcelApi`** (`/excel/download/hq`).
+- **마진율(본부)**: `ProductMarginPercents` — 원가(`*Margin`) / H프로 원가(`*PromotionCostMargin`) 분리. H프로 미적용 시 원가 %만.
+
+### 5.2 상세·등록
+
+- 상세 `ProductManagementDetail`: `useParams().id`, 수정 모드에서 `FormData`·`putProductDetailApi`, 비활성 `putProductDetailDisableApi`, 입고/판매 서브테이블은 각각 `incomingHistory` / `saleHistory` API.
+
+### 5.3 분류 (`ProductCategory`)
+
+- `useGetProductCategoryAll` 로 트리 로드·좌측 트리·우측 CRUD·제조사만 FormData 전용 API 주석대로 분기.
+
+### 5.4 보청기 구분 필터 (`chargingType`)
+
+- **코드**: `CH`(충전형), `BA`(배터리형), `''`→Zod `null`(전체). 옵션 **하드코딩** — [`Filter.tsx`](../../../../hanahearing_frontend/src/page/product/management/list/features/Filter.tsx).
+- **타입**: [`interface/list.ts`](../../../../hanahearing_frontend/src/page/product/management/interface/list.ts) `ProductManagementListSearchParamSchema`.
+- **API**: `getProductListApi` / `getProductExcelApi` query `chargingType`. 목록 응답 `productData`에는 필드 없음(필터만).
+- **재고 관리 모달**: [`InventoryListInner.tsx`](../../../../hanahearing_frontend/src/page/product/management/list/features/modal/features/InventoryListInner.tsx) — [`InventorySearchParam`](../../../../hanahearing_frontend/src/page/product/management/interface/inventory.ts), `GET api/inventory`.
+- **재고 선택 모달**: [`InventorySearchMode.tsx`](../../../../hanahearing_frontend/src/common/component/modal/common/inventory-select/InventorySearchMode.tsx) — [`SaleInventorySearchParam`](../../../../hanahearing_frontend/src/page/sales/interface/index.ts), 1행 지점명 오른쪽.
+- 장기 메모: [`memory/session-memory-product-charging-type.mdc`](../../memory/session-memory-product-charging-type.mdc).
+
+---
+
+## 6. 교차 참조
+
+- 백엔드 상품·분류·엑셀·파일: [`backend/product/guide.mdc`](../../backend/product/guide.mdc).
+- 재고·판매상태 백엔드: [`backend/inventory/guide.mdc`](../../backend/inventory/guide.mdc).
+- 가맹 ID 동작 공통: [`frontend/core/franchise-id-flow.mdc`](../core/franchise-id-flow.mdc).

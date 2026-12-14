@@ -1,0 +1,28 @@
+# Call AI 단순화 — 별도 이슈 백로그 (2026-05)
+
+Phase 1–2 simplify 완료 후 **의도적으로 보류**한 항목. 동작·지연·운영 영향이 있어 별도 PR/이슈로 진행한다.
+
+## 성능·비동기
+
+| 항목                                | 경로                                                        | 권장 방향                                       |
+| ----------------------------------- | ----------------------------------------------------------- | ----------------------------------------------- |
+| 업로드 HTTP 스레드 동기 분류        | `CallManagerRecordingController` → `classifyIfReady`        | `@Async` / 이벤트·큐, HTTP는 `requestId`만 반환 |
+| 분류 hot path 2차 LLM (Case Report) | `CallAiClassificationResultWriter` + `CaseReportLlmService` | pending 상세 lazy 또는 비동기 job               |
+| 복구 스케줄러 순차 배치             | `CallAiClassificationRecoveryService`                       | 큐 + 동시성 상한                                |
+| Google Sheets H열 전체 GET          | `CallAiGoogleSheetsClient.isPhoneAlreadyRegistered`         | batchGet/캐시/DB 중복 키                        |
+| 후보 고객 N+1                       | `CallAiCandidateCustomerFinder`                             | `customer_id IN (...)` 일괄 조회                |
+| 상담 컨텍스트 N+1                   | `CallAiCustomerConsultationContextBuilder`                  | 경량 쿼리 또는 product 일괄 IN                  |
+
+## 구조·레포 공통
+
+| 항목                                            | 비고                                              |
+| ----------------------------------------------- | ------------------------------------------------- |
+| `CallAiDraftAssembler` 책임 분할                | Normalizer / JsonCodec / PendingDetail (~318줄)   |
+| `ConsultationCapClassificationService` LLM JSON | `CallAiLlmJsonParser`를 `common`/`ai.core`로 승격 |
+| `Integer` 0/1 → boolean/enum                    | DB·Mapper·DTO 전파 필요                           |
+| Facade 제거                                     | Controller → application 직접 (팀 컨벤션 합의 후) |
+
+## 보류 정책 (통합하지 않음)
+
+- `CallAiReviewGuards` vs `AuthValidator` — 본부(9999)·role 정책 상이
+- `CallAiClassificationService` facade — Controller 단순화 유지

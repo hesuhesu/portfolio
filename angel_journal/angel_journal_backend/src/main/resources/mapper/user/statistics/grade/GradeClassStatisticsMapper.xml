@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.healingsam.angeljournal.user.statistics.grade.mapper.GradeClassStatisticsMapper">
+
+    <!-- 증상 카테고리 목록 조회 -->
+    <select id="selectSymptomCategories" resultType="com.healingsam.angeljournal.user.statistics.all.dto.row.SymptomCategoryRow">
+        SELECT code AS categoryCode,
+               code_value AS categoryName
+        FROM commcode
+        WHERE category = 'SC'
+        ORDER BY code
+    </select>
+
+    <select id="selectStatistic">
+        SELECT
+            r.*,
+            COUNT(*) AS visitCOunt
+        FROM (SELECT
+            SUBSTR(d.ddate, 1, 4) AS year,
+            SUBSTR(d.ddate, 6, 2) AS month,
+            c.code as categoryCode,
+            c.code_value AS categoryName,
+            d.school_oid AS schoolOid,
+            d.school_sub AS schoolSub,
+            dl.flag,
+            c.code_value AS symptomName,
+            CASE
+                WHEN dl.flag = 'S' THEN s.gender
+                WHEN dl.flag = 'W' THEN w.gender
+                WHEN dl.flag IN ('ES', 'EP') THEN ep.gender
+                ELSE NULL
+            END AS gender,
+            <choose>
+               <when test='aggregationBasis.name() == "GRADE"'>
+                   CASE dl.flag WHEN 'S' THEN s.grade WHEN 'ES' THEN ep.grade END AS gradeKey,
+                   CONCAT(CASE dl.flag WHEN 'S' THEN s.grade WHEN 'ES' THEN ep.grade END, '학년') AS gradeLabel
+               </when>
+               <when test='aggregationBasis.name() == "CLASS"'>
+                   CONCAT(CASE dl.flag WHEN 'S' THEN s.grade WHEN 'ES' THEN ep.grade END, '-', CASE dl.flag WHEN 'S' THEN s.class WHEN 'ES' THEN ep.class END) AS classKey,
+                   CONCAT(CASE dl.flag WHEN 'S' THEN s.grade WHEN 'ES' THEN ep.grade END, '학년 ', CASE dl.flag WHEN 'S' THEN s.class WHEN 'ES' THEN ep.class END, '반') AS classLabel
+               </when>
+               <when test='aggregationBasis.name() == "MONTH"'>
+                   CONCAT(SUBSTR(d.ddate, 1, 4), '-', CAST(SUBSTR(d.ddate, 6, 2) AS UNSIGNED)) AS monthKey,
+                   CONCAT(SUBSTR(d.ddate, 1, 4), '년 ', CAST(SUBSTR(d.ddate, 6, 2) AS UNSIGNED), '월') AS monthLabel
+               </when>
+           </choose>
+        FROM diary_log dl
+                 JOIN diary d ON
+            d.oid = dl.diary_oid
+                 JOIN symptom_log sl ON
+            sl.idx = (SELECT IFNULL(idx, -1)
+                      FROM symptom_log sl2
+                      WHERE sl2.dbsts = 'A'
+                        AND sl2.diarylog_oid = dl.oid
+                      ORDER BY sl2.idx
+            LIMIT 1)
+                JOIN commcode c ON c.idx = sl.symptom_oid
+                LEFT JOIN student s ON s.oid = dl.patient_oid AND dl.flag = 'S' AND d.school_oid = s.school_oid AND d.school_sub = s.school_sub
+                LEFT JOIN worker w ON w.oid = dl.patient_oid AND dl.flag = 'W' AND d.school_oid = w.school_oid
+                LEFT JOIN external_person ep ON ep.oid = dl.patient_oid AND dl.flag IN ('EP', 'ES') AND d.school_oid = ep.school_oid AND d.school_sub = ep.school_sub
+        WHERE
+            dl.dbsts = 'A'
+          AND d.school_oid = #{schoolOid}
+          AND d.school_sub = #{schoolSub}
+          AND d.ddate BETWEEN #{startDate} AND #{endDate}
+          AND COALESCE(s.oid, w.oid, ep.oid, NULL) IS NOT NULL
+         <choose>
+              <when test='aggregationBasis.name() == "MONTH"'>
+                  <choose>
+                    <when test='workerInclude != null and !workerInclude.included'>
+                        AND dl.flag IN ('S'
+                            <if test="externalStudentIncluded != null and externalStudentIncluded == true">
+                                , 'ES'
+                            </if>
+                            <if test="externalPersonIncluded != null and externalPersonIncluded == true">
+                                , 'EP'
+                            </if>
+                        )
+                    </when>
+                    <otherwise>
+                        AND dl.flag IN ('S', 'W'
+                            <if test="externalStudentIncluded != null and externalStudentIncluded == true">
+                                , 'ES'
+                            </if>
+                            <if test="externalPersonIncluded != null and externalPersonIncluded == true">
+                                , 'EP'
+                            </if>
+                        )
+                    </otherwise>
+                  </choose>
+              </when>
+              <otherwise>
+                  AND dl.flag IN ('S'
+                        <if test="externalStudentIncluded != null and externalStudentIncluded == true">
+                            , 'ES'
+                        </if>
+                  )
+              </otherwise>
+          </choose> ) r
+        <if test='aggregationBasis.name() == "GRADE"'>
+            WHERE r.gradeKey IS NOT NULL and r.gradeKey != ''
+        </if>
+        <if test='aggregationBasis.name() == "CLASS"'>
+            WHERE r.classKey IS NOT NULL and r.classKey != ''
+        </if>
+        GROUP BY r.categoryCode, r.gender,
+             <choose>
+                <when test='aggregationBasis.name() == "GRADE"'>
+                    r.gradeKey
+                </when>
+                <when test='aggregationBasis.name() == "CLASS"'>
+                    r.classKey
+                </when>
+                <when test='aggregationBasis.name() == "MONTH"'>
+                    r.year,
+                    r.monthKey
+                </when>
+            </choose>
+    </select>
+
+    <!-- 학년/반/월별 통계 조회 (기준별 동적 SQL) -->
+    <select id="selectGradeClassStatistics" resultType="com.healingsam.angeljournal.user.statistics.grade.dto.row.GradeClassStatisticsRow">
+        SELECT d.school_oid AS schoolOid,
+               d.school_sub AS schoolSub,
+               <choose>
+                   <when test='aggregationBasis.name() == "GRADE"'>
+                       COALESCE(st.grade, ep.grade) AS gradeKey,
+                       CONCAT(COALESCE(st.grade, ep.grade), '학년') AS gradeLabel,
+                   </when>
+                   <when test='aggregationBasis.name() == "CLASS"'>
+                       CONCAT(COALESCE(st.grade, ep.grade), '-', COALESCE(st.class, ep.class)) AS classKey,
+                       CONCAT(COALESCE(st.grade, ep.grade), '학년 ', COALESCE(st.class, ep.class), '반') AS classLabel,
+                   </when>
+                   <when test='aggregationBasis.name() == "MONTH"'>
+                       SUBSTR(d.ddate, 1, 7) AS monthKey,
+                       CONCAT(SUBSTR(d.ddate, 1, 4), '년 ', SUBSTR(d.ddate, 6, 2), '월') AS monthLabel,
+                   </when>
+               </choose>
+               SUBSTR(d.ddate, 1, 4) AS year,
+               SUBSTR(d.ddate, 6, 2) AS month,
+               sl.symp_catcode as categoryCode,
+               commcode.code_value AS categoryName,
+               sl.symptom AS symptomName,
+               dl.flag AS flag,
+               <choose>
+                   <when test='aggregationBasis.name() == "MONTH"'>
+                       NULL AS gender,
+                   </when>
+                   <otherwise>
+                       CASE
+                           WHEN COALESCE(st.gender, w.gender, ep.gender) = 'M' THEN 'M'
+                           WHEN COALESCE(st.gender, w.gender, ep.gender) = 'F' THEN 'F'
+                           ELSE NULL
+                       END AS gender,
+                   </otherwise>
+               </choose>
+               COUNT(DISTINCT dl.oid) AS visitCount
+        FROM diary_log dl
+        JOIN diary d ON dl.diary_oid = d.oid
+        JOIN symptom_log sl ON sl.idx = ( SELECT IFNULL(idx, -1) FROM symptom_log sll WHERE sll.diarylog_oid = dl.oid
+                                AND sll.dbsts = 'A' ORDER BY sll.idx ASC LIMIT 1)
+        JOIN commcode ON commcode.code = sl.symp_catcode AND commcode.category = 'SC'
+        LEFT JOIN student st ON dl.patient_oid = st.oid AND dl.flag = 'S'
+        LEFT JOIN worker w ON dl.patient_oid = w.oid AND dl.flag = 'W'
+        LEFT JOIN external_person ep ON dl.patient_oid = ep.oid AND dl.flag IN ('EP', 'ES')
+        WHERE dl.dbsts = 'A'
+          AND commcode.category = 'SC'
+          AND d.ddate BETWEEN #{startDate} AND #{endDate}
+          <if test='schoolOid != null'>
+              AND d.school_oid = #{schoolOid}
+          </if>
+          <if test='schoolSub != null'>
+              AND d.school_sub = #{schoolSub}
+          </if>
+        <!-- v2.1 신규: CLASS/MONTH 기준에서 성별 필터 -->
+        <if test='aggregationBasis.name() == "CLASS" and genderFilter != null and genderFilter.dbValue != null'>
+              AND CASE
+                    WHEN st.gender IS NOT NULL THEN st.gender
+                    ELSE w.gender
+                  END = #{genderFilter.dbValue}
+          </if>
+          <if test='aggregationBasis.name() == "MONTH" and genderFilter != null and genderFilter.dbValue != null'>
+              AND CASE
+                    WHEN st.gender IS NOT NULL THEN st.gender
+                    ELSE w.gender
+                  END = #{genderFilter.dbValue}
+          </if>
+          <!-- v2.1 신규: MONTH 기준에서 교직원 필터 -->
+          <choose>
+              <when test='aggregationBasis.name() == "MONTH"'>
+                  <choose>
+                    <when test='workerInclude != null and !workerInclude.included'>
+                        AND dl.flag IN ('S', 'ES', 'EP')
+                    </when>
+                    <otherwise>
+                        AND dl.flag IN ('S', 'W', 'ES', 'EP')
+                    </otherwise>
+                  </choose>
+              </when>
+              <otherwise>
+                  AND dl.flag IN ('S', 'ES')
+              </otherwise>
+          </choose>
+        GROUP BY
+            d.school_oid,
+            d.school_sub,
+            year,
+            month,
+            <choose>
+                <when test='aggregationBasis.name() == "GRADE"'>
+                    COALESCE(st.grade, w.grade, ep.grade),
+                    categoryName,
+                    symptomName,
+                    dl.flag,
+                    gender
+                </when>
+                <when test='aggregationBasis.name() == "CLASS"'>
+                    CONCAT(COALESCE(st.grade, w.grade, ep.grade), '-', COALESCE(st.class, w.class, ep.class)),
+                    categoryName,
+                    symptomName,
+                    dl.flag,
+                    gender
+                </when>
+                <when test='aggregationBasis.name() == "MONTH"'>
+                    monthKey,
+                    categoryName,
+                    symptomName,
+                    dl.flag
+                </when>
+            </choose>
+        ORDER BY
+            <choose>
+                <when test='aggregationBasis.name() == "GRADE"'>
+                    COALESCE(st.grade, w.grade, ep.grade) ASC, year ASC, month ASC, categoryName ASC, symptomName ASC
+                </when>
+                <when test='aggregationBasis.name() == "CLASS"'>
+                    CONCAT(COALESCE(st.grade, w.grade, ep.grade), '-', COALESCE(st.class, w.class, ep.class)) ASC, year ASC, month ASC, categoryName ASC, symptomName ASC
+                </when>
+                <otherwise>
+                    year ASC, month ASC, categoryName ASC, symptomName ASC
+                </otherwise>
+            </choose>
+    </select>
+
+</mapper>

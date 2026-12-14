@@ -1,0 +1,23 @@
+@use '../../../../styles/common/variables' as *;
+@use '../../../../styles/common/mixins' as *;
+
+// Tab1 — OCR 추출 컬럼 테이블
+.business-management-main-tab1 {
+  // OCR 필드 select — 긴 라벨 2줄 줄바꿈 방지, 말줄임
+  .ocr-column-field-select {
+    .simple-select__trigger {
+      .flex_row_center {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+      }
+
+      .flex_row_center > span {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+  }
+}

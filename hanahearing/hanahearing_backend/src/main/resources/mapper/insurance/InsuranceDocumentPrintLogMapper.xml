@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hanahearing.insurance.mapper.InsuranceDocumentPrintLogMapper">
+
+    <!-- 결과 맵 -->
+    <resultMap id="insuranceDocumentPrintLogMap" type="com.hanahearing.domain.InsuranceDocumentPrintLog">
+        <id column="insurance_document_print_log_id" property="insuranceDocumentPrintLogId"/>
+        <result column="insurance_document_id" property="insuranceDocumentId"/>
+        <result column="sale_id" property="saleId"/>
+        <result column="document_type" property="documentType" typeHandler="org.apache.ibatis.type.EnumTypeHandler"/>
+        <result column="printed_at" property="printedAt"/>
+        <result column="printed_by" property="printedBy"/>
+        <result column="printer_info" property="printerInfo"/>
+        <result column="created_at" property="createdAt"/>
+    </resultMap>
+
+    <!-- UPSERT (PostgreSQL) - 출력 이력 저장 또는 업데이트 -->
+    <insert id="upsertPrintLog" parameterType="com.hanahearing.domain.InsuranceDocumentPrintLog">
+        INSERT INTO insurance_document_print_log (
+            insurance_document_id,
+            sale_id,
+            document_type,
+            printed_at,
+            printed_by,
+            printer_info,
+            created_at
+        ) VALUES (
+            #{insuranceDocumentId},
+            #{saleId},
+            #{documentType},
+            #{printedAt},
+            #{printedBy},
+            #{printerInfo},
+            CURRENT_TIMESTAMP
+        )
+        ON CONFLICT (insurance_document_id, document_type)
+        DO UPDATE SET
+            sale_id = EXCLUDED.sale_id,
+            printed_at = EXCLUDED.printed_at,
+            printed_by = EXCLUDED.printed_by,
+            printer_info = EXCLUDED.printer_info
+    </insert>
+
+    <!-- 특정 보험의 문서별 최신 출력일 조회 -->
+    <select id="findLatestByInsuranceAndType" resultMap="insuranceDocumentPrintLogMap">
+        SELECT insurance_document_print_log_id, insurance_document_id, sale_id, document_type, printed_at, printed_by, printer_info, created_at
+        FROM insurance_document_print_log
+        WHERE insurance_document_id = #{insuranceDocumentId}
+          AND document_type = #{documentType}
+        ORDER BY printed_at DESC
+        LIMIT 1
+    </select>
+
+    <!-- 특정 보험의 모든 문서 출력 이력 조회 -->
+    <select id="findAllByInsuranceId" resultMap="insuranceDocumentPrintLogMap">
+        SELECT insurance_document_print_log_id, insurance_document_id, sale_id, document_type, printed_at, printed_by, printer_info, created_at
+        FROM insurance_document_print_log
+        WHERE insurance_document_id = #{insuranceDocumentId}
+        ORDER BY printed_at DESC
+    </select>
+
+    <!-- 표준계약서 최신 출력일 조회 -->
+    <select id="getStandardContractPrintDate" resultType="java.time.LocalDateTime">
+        SELECT printed_at
+        FROM insurance_document_print_log
+        WHERE insurance_document_id = #{insuranceDocumentId}
+          AND document_type = 'STANDARD_CONTRACT'
+        ORDER BY printed_at DESC
+        LIMIT 1
+    </select>
+
+    <!-- 지급청구서 최신 출력일 조회 -->
+    <select id="getPaymentClaimPrintDate" resultType="java.time.LocalDateTime">
+        SELECT printed_at
+        FROM insurance_document_print_log
+        WHERE insurance_document_id = #{insuranceDocumentId}
+          AND document_type = 'PAYMENT_CLAIM'
+        ORDER BY printed_at DESC
+        LIMIT 1
+    </select>
+
+</mapper>

@@ -1,0 +1,38 @@
+---
+description: "재고 모듈에서 참조하는 DB 테이블 목록"
+globs: "hanahearing_backend/**/inventory/**/*.java","hanahearing_backend/**/resources/mapper/inventory/**/*.xml"
+alwaysApply: false
+---
+
+# 재고 — 테이블 참조
+
+본 모듈의 Mapper XML에서 참조하는 DB 테이블 목록입니다. (모듈 내 영향 범위 파악용)
+
+## 테이블 목록
+
+| 테이블명 | 참조 위치 | 용도(한 줄) |
+|----------|-----------|-------------|
+| inventory | inventoryMapper.xml (findInventoryDatas, updateInventorySaleStatus, insertInventory 등) | 재고 마스터·상태·시리얼·입고연결 |
+| product | inventoryMapper.xml (findInventoryDatasFragment, selectEtcProduct) | 재고별 상품명·가격·타입 |
+| product_hearing_aid_detail | inventoryMapper.xml (findInventoryDatasFragment, selectEtcProduct) | 보청기 상세(타입·배터리·보증) |
+| hearing_aid_type | inventoryMapper.xml (findInventoryDatasFragment, selectEtcProduct) | 타입 코드명 |
+| incoming | inventoryMapper.xml (findInventoryDatasFragment) | 입고일·입고연결 |
+| manufacturer | inventoryMapper.xml (findInventoryDatasFragment, selectEtcProduct) | 제조사명 |
+| orders_item | inventoryMapper.xml (findInventoryDatasFragment, findInventoriesByOrdersItemId) | 주문품목·로열티 |
+| orders_item_document | inventoryMapper.xml (findInventoryDatasFragment) | 주문서 연결 |
+| experience_detail | inventoryMapper.xml (lateral 서브쿼리) | 체험-재고 연결 |
+| experience | inventoryMapper.xml (lateral 서브쿼리) | 체험 종료일·고객 연결 |
+| customer | inventoryMapper.xml (findInventoryDatasFragment) | 체험 고객명 |
+| hearing_aid_battery | inventoryMapper.xml (findInventoryDatasFragment, selectEtcProduct) | 배터리 코드명 |
+| sale_detail | inventoryMapper.xml (findInventoryDatasFragment) | 판매 연결·판매가능 여부 |
+| sale | inventoryMapper.xml (findInventoryDatasFragment) | 판매 상태(취소 여부) |
+| inventory_history | inventoryMapper.xml (countInventoryHistory, findInventoryHistory, insertInventoryHistory) | 재고 상태 변경 이력 |
+
+### Mapper·SQL 검증 근거
+
+- **목록/카운트** — `findInventoryDatas` / `countInventoryDatas` + 공유 `findInventoryDatasFragment`: `FROM inventory` → `product`, `product_hearing_aid_detail`, `hearing_aid_type`, `incoming`, `manufacturer`, `orders_item`, `orders_item_document`, `lateral`(`experience_detail`·`experience`), `customer`, `hearing_aid_battery`, `sale_detail`, `sale`; `WHERE` 에 `franchise_id`, `isIncludePending` 분기, `sale` 취소 연동 필터 등.
+- **이력** — `countInventoryHistory`, `findInventoryHistory`, `insertInventoryHistory`: `inventory_history`.
+- **갱신·삽입** — `updateInventorySaleStatus`, `updateInventoryType`, `updateInventorySide`, `updateSerialNumber`, `updateColor`, `clearIncomingId`: `inventory` 단일 테이블 `UPDATE`.
+- **조회·삽입** — `findInventoriesByOrdersItemId`, `insertInventory`, `insertInventoryList`: `inventory`.
+- **기타품목** — `selectEtcProduct`: `product` → `manufacturer`, `product_hearing_aid_detail`, `hearing_aid_type`, `hearing_aid_battery`.
+- **Java `@Select`** — `InventoryMapper.getInventoryById`: `inventory` 단일 행 (`InventoryMapper.java`).

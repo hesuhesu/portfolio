@@ -1,0 +1,4 @@
+.react-datepicker__input-container {
+  display: flex !important;
+  justify-content: end !important;
+}

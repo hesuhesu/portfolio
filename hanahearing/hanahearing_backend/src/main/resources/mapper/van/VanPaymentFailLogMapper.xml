@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hanahearing.van.mapper.VanPaymentFailLogMapper">
+
+	<insert id="insert" useGeneratedKeys="true" keyProperty="vanPaymentFailLogId"
+			keyColumn="van_payment_fail_log_id"
+			parameterType="com.hanahearing.domain.VanPaymentFailLog">
+		INSERT INTO van_payment_fail_log (
+			correlation_id,
+			phase,
+			domain_type,
+			sale_id,
+			experience_id,
+			repair_id,
+			franchise_id,
+			customer_id,
+			user_id,
+			payment_type,
+			operation,
+			paid_amount,
+			paid_amount_tax,
+			paid_amount_no_tax,
+			installment_month,
+			van_status_code,
+			van_reject_code,
+			approval_number,
+			unique_transaction_id,
+			exception_code,
+			error_message,
+			request_payload,
+			response_payload,
+			van_requested_at,
+			van_responded_at,
+			logged_at,
+			duration_ms,
+			client_source,
+			log_source
+		) VALUES (
+			#{correlationId},
+			#{phase},
+			#{domainType},
+			#{saleId},
+			#{experienceId},
+			#{repairId},
+			#{franchiseId},
+			#{customerId},
+			#{userId},
+			#{paymentType},
+			COALESCE(#{operation}, 'PAY'),
+			#{paidAmount},
+			#{paidAmountTax},
+			#{paidAmountNoTax},
+			#{installmentMonth},
+			#{vanStatusCode},
+			#{vanRejectCode},
+			#{approvalNumber},
+			#{uniqueTransactionId},
+			#{exceptionCode},
+			#{errorMessage},
+			#{requestPayload},
+			#{responsePayload},
+			#{vanRequestedAt},
+			#{vanRespondedAt},
+			COALESCE(#{loggedAt}, NOW()),
+			#{durationMs},
+			#{clientSource},
+			#{logSource}
+		)
+	</insert>
+
+	<select id="findFranchiseIdBySaleId" resultType="long">
+		SELECT franchise_id
+		FROM sale
+		WHERE sale_id = #{saleId}
+	</select>
+
+	<select id="findFranchiseIdByExperienceId" resultType="long">
+		SELECT franchise_id
+		FROM experience
+		WHERE experience_id = #{experienceId}
+	</select>
+
+	<select id="findFranchiseIdByRepairId" resultType="long">
+		SELECT franchise_id
+		FROM repair
+		WHERE repair_id = #{repairId}
+	</select>
+</mapper>

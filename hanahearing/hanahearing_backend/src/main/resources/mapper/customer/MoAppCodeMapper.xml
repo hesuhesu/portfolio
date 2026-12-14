@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hanahearing.customer.mobileappcode.mapper.MoAppCodeMapper">
+
+	<resultMap id="moAppCodeSummaryMap" type="com.hanahearing.customer.mobileappcode.dto.MoAppCodeSummary">
+		<id property="appCodeId" column="app_code_id"/>
+		<result property="code" column="code"/>
+		<result property="termsAgreedAt" column="terms_agreed_at"/>
+		<result property="tutorialEmaCompletedAt" column="tutorial_ema_completed_at"/>
+		<result property="tutorialGuideCompletedAt" column="tutorial_guide_completed_at"/>
+		<result property="createdAt" column="created_at"/>
+	</resultMap>
+
+	<select id="selectMoAppCodeByCustomerId" resultMap="moAppCodeSummaryMap">
+		SELECT app_code_id,
+		       code,
+		       terms_agreed_at,
+		       tutorial_ema_completed_at,
+		       tutorial_guide_completed_at,
+		       created_at
+		FROM mo_app_code
+		WHERE customer_id = #{customerId}
+		ORDER BY created_at DESC
+		LIMIT 1
+	</select>
+
+	<select id="selectMoAppCodeByCode" resultMap="moAppCodeSummaryMap">
+		SELECT app_code_id,
+		       code,
+		       terms_agreed_at,
+		       tutorial_ema_completed_at,
+		       tutorial_guide_completed_at,
+		       created_at
+		FROM mo_app_code
+		WHERE code = #{code}
+	</select>
+
+	<insert id="insertMoAppCode">
+		INSERT INTO mo_app_code (customer_id, code, created_at)
+		VALUES (#{customerId}, #{code}, now())
+	</insert>
+
+	<insert id="insertMoAppCodeOtpHistory">
+		INSERT INTO mo_app_code_otp_history (app_code_id, otp_issue_user_id, otp, created_at)
+		VALUES (#{appCodeId}, #{otpIssueUserId}, #{otp}, now())
+	</insert>
+
+</mapper>

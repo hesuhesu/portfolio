@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ctl.progress.mapper.WorkProgressMapper">
+
+    <resultMap id="workProgressListItemMap" type="com.ctl.progress.dto.res.WorkProgressListItemRes">
+        <id property="id" column="id"/>
+        <result property="invoiceNo" column="invoice_no"/>
+        <result property="billOfLandingNumber" column="bill_of_landing_number"/>
+        <result property="companyName" column="company_name"/>
+        <result property="degree" column="degree"/>
+        <result property="status" column="status"/>
+        <result property="isEmergency" column="is_emergency"/>
+        <result property="validationDatetime" column="validation_datetime"/>
+        <collection property="ruleDecisions.items"
+                    ofType="com.ctl.progress.dto.res.WorkProgressRuleDecisionItemRes"
+                    resultMap="workProgressRuleDecisionItemMap"
+                    notNullColumn="rule_id"/>
+    </resultMap>
+
+    <sql id="workProgressCompanyNameExpr">
+        ps.company_name
+    </sql>
+
+    <sql id="workProgressFromClause">
+        FROM progress_status ps
+    </sql>
+
+    <!-- 통계용 WHERE: status 드롭다운 제외(카드별 건수 유지). searchField·기간·등급·키워드는 목록과 동일 -->
+    <sql id="workProgressFilterWhereClause">
+        <where>
+            <if test="startDate != null">
+                AND CAST(ps.validation_datetime AS DATE) &gt;= #{startDate}
+            </if>
+            <if test="endDate != null">
+                AND CAST(ps.validation_datetime AS DATE) &lt;= #{endDate}
+            </if>
+            <if test="degree != null">
+                AND ps.degree = #{degree}
+            </if>
+            <if test="searchKeyword != null and searchKeyword != ''">
+                AND (
+                    ps.invoice_no LIKE CONCAT('%', #{searchKeyword}, '%')
+                    OR <include refid="workProgressCompanyNameExpr"/> LIKE CONCAT('%', #{searchKeyword}, '%')
+                )
+            </if>
+            <if test="searchFields != null and searchFields.size() &gt; 0">
+                <foreach collection="searchFields" item="field">
+                    AND ${field.column} LIKE CONCAT('%', #{field.value}, '%')
+                </foreach>
+            </if>
+        </where>
+    </sql>
+
+    <sql id="workProgressListWhereClause">
+        <where>
+            <if test="startDate != null">
+                AND CAST(ps.validation_datetime AS DATE) &gt;= #{startDate}
+            </if>
+            <if test="endDate != null">
+                AND CAST(ps.validation_datetime AS DATE) &lt;= #{endDate}
+            </if>
+            <if test="degree != null">
+                AND ps.degree = #{degree}
+            </if>
+            <if test="status != null">
+                AND ps.status = #{status}
+            </if>
+            <if test="searchKeyword != null and searchKeyword != ''">
+                AND (
+                    ps.invoice_no LIKE CONCAT('%', #{searchKeyword}, '%')
+                    OR <include refid="workProgressCompanyNameExpr"/> LIKE CONCAT('%', #{searchKeyword}, '%')
+                )
+            </if>
+            <if test="searchFields != null and searchFields.size() &gt; 0">
+                <foreach collection="searchFields" item="field">
+                    AND ${field.column} LIKE CONCAT('%', #{field.value}, '%')
+                </foreach>
+            </if>
+        </where>
+    </sql>
+
+    <select id="countWorkProgresses" resultType="int">
+        SELECT COUNT(*)
+        <include refid="workProgressFromClause"/>
+        <include refid="workProgressListWhereClause"/>
+    </select>
+
+    <select id="findWorkProgresses" resultMap="workProgressListItemMap">
+        SELECT
+            ps.id,
+            ps.invoice_no,
+            ps.bill_of_landing_number,
+            ps.company_name,
+            ps.degree,
+            ps.status,
+            ps.is_emergency,
+            ps.validation_datetime,
+            rdr.rule_id,
+            rdr.`condition`,
+            rdr.detail,
+            rdr.reason,
+            rdr.decision,
+            rdr.risk_score,
+            rdr.weight
+        FROM (
+            SELECT
+                ps.id,
+                ps.invoice_no,
+                ps.bill_of_landing_number,
+                <include refid="workProgressCompanyNameExpr"/> AS company_name,
+                ps.risk_score,
+                ps.degree,
+                ps.status,
+                ps.is_emergency,
+                ps.validation_datetime
+            <include refid="workProgressFromClause"/>
+            <include refid="workProgressListWhereClause"/>
+            ORDER BY ${orderBy}
+            LIMIT #{size} OFFSET #{offset}
+        ) ps
+        LEFT JOIN rule_decision_result rdr ON rdr.progress_status_id = ps.id
+        ORDER BY ${orderBy}, rdr.rule_id ASC
+    </select>
+
+    <select id="summarizeWorkProgresses" resultType="com.ctl.progress.dto.res.WorkProgressStatisticsRes">
+        SELECT
+            COUNT(*) AS total,
+            COALESCE(SUM(CASE WHEN ps.status = 'WAITING' THEN 1 ELSE 0 END), 0) AS waitingCount,
+            COALESCE(SUM(CASE WHEN ps.status = 'COMPLETE' THEN 1 ELSE 0 END), 0) AS completeCount,
+            COALESCE(SUM(CASE WHEN ps.status = 'AUTO' THEN 1 ELSE 0 END), 0) AS autoCount,
+            COALESCE(SUM(CASE WHEN ps.status = 'REQUEST' THEN 1 ELSE 0 END), 0) AS requestCount
+        <include refid="workProgressFromClause"/>
+        <include refid="workProgressFilterWhereClause"/>
+    </select>
+
+    <select id="existsById" resultType="boolean">
+        SELECT CASE WHEN COUNT(*) &gt; 0 THEN TRUE ELSE FALSE END
+        FROM progress_status
+        WHERE id = #{id}
+    </select>
+
+    <resultMap id="workProgressDetailInfoMap" type="com.ctl.progress.dto.res.WorkProgressDetailInfoRes">
+        <result property="invoiceNo" column="invoice_no"/>
+        <result property="billOfLandingNumber" column="bill_of_landing_number"/>
+        <result property="companyName" column="company_name"/>
+        <result property="validationDatetime" column="validation_datetime"/>
+        <result property="degree" column="degree"/>
+    </resultMap>
+
+    <!-- 업무 진행 현황 상세 — 상단 요약 정보 -->
+    <select id="findDetailInfoById" resultMap="workProgressDetailInfoMap">
+        SELECT
+            ps.invoice_no,
+            ps.bill_of_landing_number,
+            <include refid="workProgressCompanyNameExpr"/> AS company_name,
+            ps.validation_datetime,
+            ps.degree
+        <include refid="workProgressFromClause"/>
+        WHERE ps.id = #{id}
+    </select>
+
+    <resultMap id="workProgressRuleDecisionItemMap" type="com.ctl.progress.dto.res.WorkProgressRuleDecisionItemRes">
+        <id property="ruleId" column="rule_id"/>
+        <result property="condition" column="condition"/>
+        <result property="detail" column="detail"/>
+        <result property="reason" column="reason"/>
+        <result property="decision" column="decision"/>
+        <result property="riskScore" column="risk_score"/>
+        <result property="weight" column="weight"/>
+    </resultMap>
+
+    <!-- 업무 진행 현황 상세 — Rule별 판정 결과 (판정 시점 스냅샷) -->
+    <select id="findRuleDecisionsByProgressStatusId" resultMap="workProgressRuleDecisionItemMap">
+        SELECT
+            rdr.rule_id,
+            rdr.`condition`,
+            rdr.detail,
+            rdr.reason,
+            rdr.decision,
+            rdr.risk_score,
+            rdr.weight
+        FROM rule_decision_result rdr
+        WHERE rdr.progress_status_id = #{progressStatusId}
+        ORDER BY rdr.rule_id ASC
+    </select>
+
+</mapper>

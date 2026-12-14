@@ -1,0 +1,33 @@
+---
+description: "세금계산서 모듈에서 참조하는 DB 테이블 목록"
+globs: "hanahearing_backend/**/taxinvoice/**/*.java","hanahearing_backend/**/resources/mapper/taxinvoice/**/*.xml"
+alwaysApply: false
+---
+
+# 세금계산서 — 테이블 참조
+
+본 모듈의 Mapper XML에서 참조하는 DB 테이블 목록입니다. (모듈 내 영향 범위 파악용)
+
+## 테이블 목록
+
+| 테이블명 | 참조 위치 | 용도(한 줄) |
+|----------|-----------|-------------|
+| franchise_barobill | TaxInvoiceMapper.xml (`updateCorpNoFromFranchise`, `getBrobillInfoFromFranchise`, `selectAllBarobillFranchises`) | 가맹·본사 바로빌 cert/corp/contact 조회·corp 일괄 수정 |
+| orders | TaxInvoiceMapper.xml (`findOrdersBetweenDates`) | 기간별 미삭제 주문(자동 발행 스케줄 대상) |
+| system_setting | TaxInvoiceMapper.xml (`getTaxIssueDate`) | `tax_invoice_issue_day`(매월 발행일) |
+| barobill_tax_invoice_list | TaxInvoiceMapper.xml (`countTaxInvoiceListCache*`, `selectTaxInvoiceListCache`, `upsertTaxInvoiceListCache`, `deleteTaxInvoiceListCacheByPeriodExceptMgtKeys`) | 바로빌 목록 동기화 캐시(upsert·기간 정리) |
+
+---
+
+## Mapper XML 검증 근거 (`TaxInvoiceMapper.xml`)
+
+| 쿼리 id | 테이블 |
+|---------|--------|
+| `updateCorpNoFromFranchise` | franchise_barobill |
+| `getBrobillInfoFromFranchise` | franchise_barobill |
+| `selectAllBarobillFranchises` | franchise_barobill |
+| `findOrdersBetweenDates` | orders |
+| `getTaxIssueDate` | system_setting |
+| `countTaxInvoiceListCacheTotal`, `countTaxInvoiceListCache`, `selectTaxInvoiceListCache`, `upsertTaxInvoiceListCache`, `deleteTaxInvoiceListCacheByPeriodExceptMgtKeys` | barobill_tax_invoice_list |
+
+**타 모듈 테이블**: 발행 시 `TaxInvoiceService`가 `OrdersMapper`·`FranchiseMapper`·`TradeStatementMapper` 등을 사용 — 상세는 각 모듈 `tables.mdc`.

@@ -1,0 +1,136 @@
+@use '../common/variables';
+@use '../common/mixins';
+
+.splash_wrap {
+  background: linear-gradient(
+    191.97deg,
+    #ffffff 0%,
+    #c4e6f7 68.66%,
+    #c7e6fd 84.06%,
+    #ffffff 100%
+  );
+  width: 100%;
+  height: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  @include mixins.flex_center_center;
+  flex-direction: column;
+  .circle_wrap {
+    position: relative;
+
+    &::before {
+      position: absolute;
+      @include mixins.before_props(180px, 180px); // 160 → 180, 살짝 키움
+      background: radial-gradient(
+        52.81% 52.81% at 50% 50%,
+        #78b0dd 0.01%,
+        #b1cbe3 50.01%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      left: 50%;
+      top: 50%;
+      margin: -90px 0 0 -90px; // translate 대신 margin 중앙 정렬 (180/2 = 90)
+      z-index: 0; // ripple(1), splash_circle(5) 뒤
+      pointer-events: none;
+      animation: glow_breathe 3s ease-in-out infinite;
+    }
+
+    .ripple {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 130px;
+      height: 130px;
+      margin: -65px 0 0 -65px;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle,
+        rgba(106, 169, 221, 0.55) 0%,
+        rgba(156, 194, 230, 0.34) 55%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      z-index: 1;
+      pointer-events: none;
+      animation: ripple_pulse 2.6s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
+
+      &:nth-child(2) {
+        animation-delay: 0.85s;
+      }
+      &:nth-child(3) {
+        animation-delay: 1.7s;
+      }
+    }
+  }
+  .splash_circle {
+    position: relative;
+    width: 104px;
+    min-width: 104px;
+    height: 104px;
+    border-radius: 50%;
+    background-color: #fff;
+    box-shadow: 0px 0px 4px 0px #00000033;
+    @include mixins.flex_center_center;
+    z-index: 5;
+  }
+  img.logo {
+    width: 100%;
+    max-width: 186px;
+    object-fit: contain;
+  }
+  .splash_slogan {
+    font-weight: 500;
+    font-size: 20px;
+    line-height: 1.4;
+    letter-spacing: 16%;
+    color: #606876;
+    text-align: center;
+  }
+  .splash_text {
+    text-align: center;
+    font-size: 18px;
+    line-height: 1.4;
+    color: #606876;
+  }
+}
+
+@keyframes glow_breathe {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(0.85);
+    opacity: 0.5;
+  }
+}
+
+@keyframes ripple_pulse {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.8;
+  }
+  70% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .circle_wrap::before {
+    animation: none;
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  .circle_wrap .ripple {
+    animation: none;
+    opacity: 0;
+  }
+}

@@ -1,0 +1,179 @@
+/**
+ * @file my_table 컬럼 리사이즈 · 헤더 필터 행 스타일
+ */
+
+/* 드래그 중 텍스트 선택·커서 고정 */
+body.is-col-resizing {
+  cursor: col-resize !important;
+  user-select: none !important;
+
+  * {
+    cursor: col-resize !important;
+    user-select: none !important;
+  }
+}
+
+table.my_table {
+  > thead {
+    /* 필터 행이 있으면 thead 고정 높이 해제 (40px 고정이 간격 원인) */
+    &:has(> tr.table_column_filter_row) {
+      height: auto !important;
+    }
+
+    > tr:not(.table_column_filter_row) > th {
+      position: relative;
+      /* 좁은 너비에서 줄바꿈으로 헤더 높이가 늘어나 sticky 간격이 생기지 않게 */
+      white-space: nowrap;
+      height: 40px;
+      max-height: 40px;
+      box-sizing: border-box;
+      overflow: hidden;
+      text-overflow: ellipsis;
+
+      /* 우측 리사이즈 히트·시각 가이드 (DOM 노드 미삽입 → React reconcile 안전) */
+      &::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 6px;
+        height: 100%;
+        cursor: col-resize;
+        z-index: 6;
+      }
+
+      &:hover::after {
+        background: linear-gradient(
+          to left,
+          rgba(40, 40, 40, 0.12),
+          transparent 70%
+        );
+      }
+    }
+
+    > tr.table_column_filter_row {
+      > th {
+        /* Y 스크롤 시 컬럼명 헤더 바로 아래 고정 (attachColumnResize --my-table-header-h) */
+        position: sticky !important;
+        top: var(--my-table-header-h, 40px) !important;
+        z-index: 4;
+        height: 40px;
+        min-height: 40px;
+        max-height: 40px;
+        padding: 6px 8px;
+        vertical-align: middle;
+        background-color: #fafafa;
+        font-weight: 400;
+        box-sizing: border-box;
+        border-top: none;
+      }
+    }
+  }
+}
+
+.table_column_filter_cell {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+}
+
+.table_column_filter_input_wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+
+  .my_input {
+    width: 100%;
+    height: 28px;
+    min-height: 28px;
+    padding: 0 28px 0 8px;
+    font-size: 12px;
+    border-radius: 6px;
+  }
+
+  .table_column_filter_search_btn {
+    position: absolute;
+    top: 50%;
+    right: 2px;
+    transform: translateY(-50%);
+    z-index: 1;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    cursor: pointer;
+    opacity: 1;
+
+    /* ico_search.svg 가 흰색 → 평상시에도 보이도록 어둡게 */
+    &::before {
+      content: '';
+      display: block;
+      width: 14px;
+      height: 14px;
+      background: url('/assets/icons/ico_search.svg') no-repeat center;
+      background-size: contain;
+      filter: brightness(0) opacity(0.55);
+    }
+
+    &:hover {
+      background-color: rgba(0, 0, 0, 0.06);
+
+      &::before {
+        filter: brightness(0) opacity(0.85);
+      }
+    }
+  }
+}
+
+/**
+ * 본문 다건 시 Y 스크롤 — 컬럼명·필터 행 sticky
+ * 높이: 헤더 40 + 필터 40 + 본문 20행, 뷰포트보다 길면 뷰포트 기준으로 축소
+ */
+.table_wrap.table_y_scroll {
+  max-height: min(calc(40px + 40px + 40px * 20), calc(100vh - 280px));
+  overflow-y: auto;
+}
+
+/* 항목 수 select — 테두리·패딩으로 클릭 가능 UI 명시 */
+.simple-select.page_size_select {
+  width: fit-content;
+  min-width: 140px;
+
+  .simple-select__trigger {
+    height: 36px;
+    padding: 0 12px;
+    gap: 8px;
+    border: 1px solid #dcdcdc;
+    border-radius: 8px;
+    background-color: #fff;
+    box-sizing: border-box;
+    cursor: pointer;
+
+    span {
+      font-size: 14px;
+      font-weight: 500;
+      color: #282828;
+    }
+
+    &:hover {
+      border-color: #ababab;
+    }
+  }
+
+  &.open .simple-select__trigger {
+    border-color: #3878ff;
+  }
+
+  .simple-select__arrow {
+    width: 16px;
+    min-width: 16px;
+    height: 16px;
+    background: url('/assets/icons/ico_select.svg') no-repeat center;
+  }
+}

@@ -1,0 +1,7 @@
+---
+description: react-native 구현 지침
+globs: "**/*.{tsx,ts}"
+alwaysApply: false
+---
+WebView 중심 흐름 유지. 카메라/알림/파일 bridge는 requestId/version/action/payload/result/error 계약 정의. origin/action allowlist와 payload validation. 임의 URL/JS 실행 금지. Android/iOS 권한 거부/재요청 및 실기기 검증 기록.
+RN 프로젝트/bridge 파일에만 본 규칙을 적용한다.

@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ctl.progress.mapper.ProgressStatusMapper">
+
+    <select id="findByInvoiceNo" resultType="com.ctl.common.entity.ProgressStatus">
+        SELECT
+            id,
+            invoice_no AS invoiceNo,
+            bill_of_landing_number AS billOfLandingNumber,
+            company_id AS companyId,
+            company_name AS companyName,
+            risk_score AS riskScore,
+            degree,
+            status,
+            validation_datetime AS validationDate,
+            request_date AS requestDate,
+            approver_id AS approverId,
+            decision_log AS decisionLog,
+            uploader_id AS uploaderId,
+            is_emergency AS isEmergency
+        FROM progress_status
+        WHERE invoice_no = #{invoiceNo}
+        LIMIT 1
+    </select>
+
+    <select id="findCompleteOrAutoByInvoiceNo" resultType="com.ctl.common.entity.ProgressStatus">
+        SELECT
+            id,
+            invoice_no AS invoiceNo,
+            bill_of_landing_number AS billOfLandingNumber,
+            company_id AS companyId,
+            company_name AS companyName,
+            risk_score AS riskScore,
+            degree,
+            status,
+            validation_datetime AS validationDate,
+            request_date AS requestDate,
+            approver_id AS approverId,
+            decision_log AS decisionLog,
+            uploader_id AS uploaderId,
+            is_emergency AS isEmergency
+        FROM progress_status
+        WHERE invoice_no = #{invoiceNo}
+          AND status IN ('COMPLETE', 'AUTO')
+        ORDER BY id DESC
+        LIMIT 1
+    </select>
+
+    <select id="findExistingInvoiceNos" resultType="string">
+        SELECT invoice_no
+        FROM progress_status
+        WHERE invoice_no IN
+        <foreach collection="invoiceNos" item="invoiceNo" open="(" separator="," close=")">
+            #{invoiceNo}
+        </foreach>
+    </select>
+
+    <select id="existsCompletedByInvoiceNos" resultType="boolean">
+        SELECT CASE WHEN COUNT(*) > 0 THEN TRUE ELSE FALSE END
+        FROM progress_status
+        WHERE status = 'COMPLETE'
+        AND invoice_no IN
+        <foreach collection="invoiceNos" item="invoiceNo" open="(" separator="," close=")">
+            #{invoiceNo}
+        </foreach>
+    </select>
+
+    <insert id="insertProgressStatus" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO progress_status (
+            invoice_no,
+            bill_of_landing_number,
+            company_id,
+            company_name,
+            risk_score,
+            degree,
+            status,
+            validation_datetime,
+            uploader_id
+        ) VALUES (
+            #{invoiceNo},
+            #{billOfLandingNumber},
+            #{companyId},
+            #{companyName},
+            #{riskScore},
+            #{degree},
+            #{status},
+            NOW(),
+            #{uploaderId}
+        )
+    </insert>
+
+    <update id="updateProgressStatusAfterEvaluation">
+        UPDATE progress_status
+        SET
+            bill_of_landing_number = #{billOfLandingNumber},
+            company_id = #{companyId},
+            company_name = #{companyName},
+            risk_score = #{riskScore},
+            degree = #{degree},
+            status = #{status},
+            validation_datetime = NOW(),
+            uploader_id = #{uploaderId},
+            approver_id = NULL,
+            request_date = NULL,
+            is_emergency = 0
+        WHERE id = #{id}
+    </update>
+
+</mapper>

@@ -1,0 +1,61 @@
+---
+description: 상품 일괄적용(product bulk update) — product_name STRING 필드·스케줄 적용
+alwaysApply: false
+---
+
+# 상품 일괄적용 — 상품명(`product_name`)
+
+## 고정 사실
+
+- 허용 field_key에 **`product_name`** 포함. `value_type` = **`STRING`** (기존 BOOLEAN/BIGINT/DATE + STRING).
+- 정의: `ProductBulkUpdateFieldDefinitions.Field.PRODUCT_NAME`
+- 적용 SQL: `ProductBulkUpdateMapper.xml` → `updateProductBulkFields`의 `product_name`
+- Flyway: `V202607231500__product_bulk_update_value_type_string.sql` — `product_bulk_update_field` / `product_bulk_update_target_field` CHECK에 STRING 추가
+- 스케줄러(`ProductBulkUpdateScheduler`)·`TargetExecutor`는 필드 정의·mapper만 맞으면 **별도 분기 없음**
+
+## 프론트
+
+- `BulkUpdateFieldFormState.productName` → `buildBulkUpdateFields`에서 `{ fieldKey: 'product_name', valueType: 'STRING' }`
+- UI: `TargetProductTable` sticky 상품명 컬럼 — 등록/수정(`!readOnly`)에서 input 편집
+- 상세 복원: `parseBulkUpdateFields(fields, fallbackProductName)` — 구 데이터에 필드 없으면 스냅샷 사용
+
+## 목록 표시
+
+- 목록 API는 **첫 대상 상품**(`product_bulk_update_target_id` 최소)의 기간 필드를 반환.
+  - `manufacturerPromotionStartDate` / `EndDate`, `promotionStartDate` / `EndDate`
+  - target_field 우선, 없으면 legacy `product_bulk_update_field`
+- UI: 수행일·삭제 사이 **제조사기간 / 프로모션기간**. 둘 다 비면 `상시`, 있으면 `YYYY.MM.DD~YYYY.MM.DD`
+
+## UI 라벨 (상품관리·일괄적용)
+
+- **제조사 프로모션** → **H 프로모션** (가/여부/적용기간 포함)
+- **프로모션**(가맹) → **S 프로모션** (가/여부/적용기간·조회 필터 포함)
+- API·DB 필드명(`manufacturerPromotion*`, `promotion*`)은 유지, 표시 문구만 변경
+
+## 기간 검증
+
+- 시작·종료가 **둘 다** 있으면 시작 ≤ 종료 (프로모션 여부 true/false 무관).
+- BE: `ProductBulkUpdateFieldValidationSupport.isDateRangeConsistent`
+- FE: `getPromotionPeriodValidationError` — 등록/수정 제출 전 모달
+
+## 주의
+
+- `product_bulk_update_target.product_name`은 **표시용 스냅샷**. 실제 `product` 반영은 **fields의 `product_name`** 경로로만 됨.
+- 상세 조회 제조사/분류/보조금지원여부: 스냅샷 컬럼 없음. `findTargetsByBulkUpdateId`가 `product`+`manufacturer`/`product_category` JOIN으로 **실시간** 조회 → DTO `manufacturerName`/`categoryName`/`canSubsidy`. FE `mapDetailTargetToProduct`가 통과.
+- 대상 테이블 UI: **플랫폼** 컬럼 대신 **보조금지원여부**(`canSubsidy` → 지원/미지원).
+
+## 등록 화면 일괄적용 행 (템플릿)
+
+- 검색 버튼 옆 **일괄적용** → 목록 상단 템플릿 행 1개. 이미 있으면 추가하지 않음.
+- 좌측 고정(헤더·일괄적용 행·상품 행 공통): 선택 + **No. / 제조사 / 상품명 / 분류 / 보조금지원여부**. 그 오른쪽만 가로 스크롤.
+- **「일괄적용 내용」** 머지: **No. / 제조사 / 상품명 / 분류 / 보조금지원여부** (선택 제외). 가로·세로 가운데 정렬. 같은 구간 sticky.
+- 가격·프로모션 여부·적용기간 컬럼마다 적용 체크박스. 삭제 버튼에는 체크 없음.
+- **H/S 프로모션 적용 체크** 시 해당 **적용기간**도 자동 체크 (`toggleBulkApplyEnabledField`). 해제는 기간을 건드리지 않음.
+- Tab: 체크된(활성) 가격만 이동. 비활성 가격·체크·라디오·날짜·삭제 버튼은 패스 (`onKeyDown` + `tabIndex={-1}`).
+- 검색으로 상품 추가 시 「일괄적용 내용」 행 **자동 표시** (목록 맨 위).
+- **입력 중 아래 상품 행을 복사하지 않음** (비교용·적용 전 가격 유지). 검색 추가 시도 복사하지 않음.
+- 상세/수정: API `beforeFields`(product JOIN + change_log, 스키마 변경 없음) → 상품 행=적용 전, `deriveBulkApplyRowFromDetailTargets` → 상단 일괄적용 행=공통 after.
+- 일괄적용 행에서 **체크된 컬럼은 아래 상품 행 해당 입력을 disabled**. 해제하면 다시 수정 가능. 삭제 버튼은 잠그지 않음.
+- **즉시 적용 / 예약** 제출 시에만 체크된 컬럼을 payload 사본에 merge. 미체크는 각 상품 행 값 유지. 화면 state는 바꾸지 않음.
+- API 계약 변경 없음. `mergeTargetsForSubmit` → 기존 `targets[].fields`.
+- FE: `interface/bulkApplyRow.ts`, `useBulkApplyRow`, `BulkApplyTemplateRow`.

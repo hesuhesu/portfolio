@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.hqinvoicestatement.mapper.HqInvoiceStatementMapper">
+
+	<!--  청구서 조회 검색 -->
+	<select id="getInvoiceStatementList">
+
+		SELECT
+		s.hq_invoice_statement_id AS hqInvoiceStatementId,
+		s.franchise_id AS franchiseId,
+		f.center_name AS centerName,
+		s.statement_month AS statementMonth,
+		s.remark AS remark,
+		f.center_name || '_' || to_char(s.statement_month, 'YYYY"년_"FMMM"월_청구서"') AS invoiceName
+		FROM hq_invoice_statement s
+		LEFT JOIN franchise f ON f.franchise_id = s.franchise_id
+		<where>
+			<if test="franchiseId != null">
+				AND s.franchise_id = #{franchiseId}
+			</if>
+			<if test="fromDate != null and fromDate != ''">
+				AND s.statement_month::date <![CDATA[>=]]> #{fromDate}::date
+			</if>
+			<if test="toDate != null and toDate != ''">
+				AND s.statement_month::date <![CDATA[<=]]> #{toDate}::date
+			</if>
+		</where>
+
+		ORDER BY
+		<choose>
+			<when test="orderBy != null and orderBy != ''">${orderBy}</when>
+			<otherwise>s.hq_invoice_statement_id DESC</otherwise>
+		</choose>
+		<if test="limit != null and offset != null">
+			LIMIT #{limit} OFFSET #{offset}
+		</if>
+
+
+	</select>
+
+	<select id="getInvoiceStatementListCount">
+
+		SELECT
+		count(*)
+		FROM hq_invoice_statement s
+		LEFT JOIN franchise f ON f.franchise_id = s.franchise_id
+		<where>
+			<if test="franchiseId != null">
+				AND s.franchise_id = #{franchiseId}
+			</if>
+			<if test="fromDate != null and fromDate != ''">
+				AND s.statement_month::date <![CDATA[>=]]> #{fromDate}::date
+			</if>
+			<if test="toDate != null and toDate != ''">
+				AND s.statement_month::date <![CDATA[<=]]> #{toDate}::date
+			</if>
+
+		</where>
+	</select>
+
+
+	<!-- 신규 청구서 헤더 생성 -->
+	<insert id="insertInvoiceStatement" useGeneratedKeys="true" keyProperty="hqInvoiceStatementId">
+		INSERT INTO hq_invoice_statement (franchise_id, statement_month, total_amount, total_quantity,
+																			remark)
+		VALUES (#{franchiseId}, #{statementMonth}, #{totalAmount}, #{totalQuantity}, #{remark})
+	</insert>
+
+	<!-- 청구서 항목 생성 (스냅샷) -->
+	<insert id="insertInvoiceStatementItems">
+		INSERT INTO hq_invoice_statement_item (
+		hq_invoice_statement_id, hq_invoice_id, "type", brand, "content",
+		quantity, amount, invoice_date, paid_flag
+		)
+		VALUES
+		<foreach collection="list" item="item" separator=",">
+			(
+			#{item.hqInvoiceStatementId}, #{item.hqInvoiceId}, #{item.type},
+			#{item.brand}, #{item.content}, #{item.quantity}, #{item.amount},
+			#{item.invoiceDate}, #{item.paidFlag}
+			)
+		</foreach>
+	</insert>
+
+	<!-- 전월/해당월 미납 목록
+		 statementMonth는 '그 달의 1일'로 들어온다고 가정.
+		 조건: invoice_date < (statementMonth + 1 month)    -->
+	<select id="selectUnpaidInvoicesForMonth"
+		resultType="com.hanahearing.hqinvoicestatement.dto.UnpaidInvoiceRes">
+		SELECT h.hq_invoice_id AS hqInvoiceId,
+					 h.franchise_id  AS franchiseId,
+					 h.type          AS type,
+					 h.brand         AS brand,
+					 h.content       AS content,
+					 h.quantity      AS quantity,
+					 h.amount        AS amount,
+					 h.invoice_date  AS invoiceDate,
+					 h.paid_flag     AS paidFlag
+		FROM hq_invoice h
+		WHERE h.delete_flag = false
+			AND h.paid_flag = false
+			AND h.franchise_id = #{franchiseId}
+			AND h.invoice_date::date <![CDATA[<]]> (#{statementMonth}:: date + INTERVAL '1 month')
+
+	</select>
+
+
+	<!-- 청구서 상세 조회 -->
+	<!-- 헤더 조회 -->
+	<select id="selectStatementHeader" resultType="com.hanahearing.domain.HqInvoiceStatement">
+		SELECT hq_invoice_statement_id AS hqInvoiceStatementId,
+					 franchise_id            AS franchiseId,
+					 statement_month         AS statementMonth,
+					 total_amount            AS totalAmount,
+					 total_quantity          AS totalQuantity,
+					 paid_flag               AS paidFlag,
+					 paid_at                 AS paidAt,
+					 remark                  AS remark,
+					 issued_at               AS issuedAt,
+					 delete_flag             AS deleteFlag
+		FROM hq_invoice_statement
+		WHERE hq_invoice_statement_id = #{statementId}
+	</select>
+
+	<!-- 아이템 조회 -->
+	<select id="selectStatementItems" resultType="com.hanahearing.domain.HqInvoiceStatementItem">
+		SELECT hq_invoice_statement_item_id AS hqInvoiceStatementItemId,
+					 hq_invoice_statement_id      AS hqInvoiceStatementId,
+					 hq_invoice_id                AS hqInvoiceId,
+					 type                         AS type,
+					 brand                        AS brand,
+					 content                      AS content,
+					 quantity                     AS quantity,
+					 amount                       AS amount,
+					 invoice_date                 AS invoiceDate,
+					 paid_flag                    AS paidFlag
+		FROM hq_invoice_statement_item
+		WHERE hq_invoice_statement_id = #{statementId}
+		order by invoice_date desc
+	</select>
+
+
+	<select id="existsStatementFor">
+		SELECT *
+		FROM hq_invoice_statement
+		WHERE franchise_id = #{franchiseId}
+			AND statement_month = #{statementMonth}
+			AND delete_flag = false
+	</select>
+
+	<!-- 모든 가맹점(9999 제외) -->
+	<select id="selectActiveFranchiseIdsExcept9999">
+		SELECT f.franchise_id
+		FROM public.franchise f
+		WHERE f.is_deleted = false
+			AND f.franchise_id != 9999
+	</select>
+
+	<delete id="deleteStatement">
+		DELETE
+		FROM hq_invoice_statement
+		WHERE franchise_id = #{franchiseId}
+			AND statement_month = #{statementMonth}
+	</delete>
+
+	<delete id="deleteStatementItem">
+		DELETE
+		FROM hq_invoice_statement_item
+		WHERE hq_invoice_statement_id = #{hqInvoiceStatementId}
+	</delete>
+
+</mapper>

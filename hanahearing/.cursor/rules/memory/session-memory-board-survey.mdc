@@ -1,0 +1,65 @@
+---
+description: 게시판 설문(board/survey) — 로그인 후 프롬프트 게이트·가맹 전용·쿼리스트링 모달 플로우·옵션별 응답자 API·Jest·결과 UI (feature/설문조사 세션 고정)
+alwaysApply: false
+---
+
+# 게시판 설문(board survey) 세션 메모
+
+교차 정본: [`frontend/core/notice-modal-root-flow.mdc`](../frontend/core/notice-modal-root-flow.mdc)(공지 후 설문 게이트), [`backend/survey/guide.mdc`](../backend/survey/guide.mdc), [`frontend/board/guide.mdc`](../frontend/board/guide.mdc).
+
+## 브랜치·기준일
+
+- 브랜치: `feature/설문조사`
+- 기준일: **2026-05-13** (아래 커밋은 **시간순**)
+
+## 커밋 타임라인 (오늘)
+
+| 순서 | 해시(단축)  | 요약                                                                                                                                                                                                                                           |
+| ---- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | `1f09feaeb` | 작업중: `PostLoginModalGate`·`SurveyPromptChecker`·`SurveyPickModalInner`·`useGetSurveyPendingPrompt`·`NoticeChecker` 연동, `PrivateLayout` 배선, 컨텍스트 규칙(`context-survey`, `notice-modal-root-flow`, `board/guide`, `rules-index`) 초안 |
+| 2    | `a7b142e2e` | **가맹만** 설문 프롬프트: `SurveyPromptChecker`에서 JWT `role` `'2'`\|`'3'`일 때만 미참여 목록 쿼리 (`queryEnabled`) — 본부(1)·제조사(4) 제외                                                                                                  |
+| 3    | `afe1f936a` | `SurveyIntroModalInner` **삭제**, 인트로·라우팅·쿠키 흐름을 `SurveyPromptChecker`에 인라인 통합; `surveyPromptInputLocationState`, `SurveyPickModalInner`·`useGetSurveyPendingPrompt`·답변 푸터 훅 정리                                        |
+| 4    | `0fbe7e2a8` | **옵션별 응답자**: `GET /api/survey/{surveyId}/option-respondents` + `SurveyOptionRespondentData` + Mapper/SQL; 본사 결과 화면 `ResultList`·`SurveyOptionRespondentsModalInner`·`getSurveySurveyIdOptionRespondentsApi`                        |
+
+## 고정 경로 (프론트)
+
+| 역할                     | 경로                                                                                                                        |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| 공지 후 설문 게이트      | `hanahearing_frontend/src/common/component/survey/PostLoginModalGate.tsx`                                                   |
+| 미참여 안내·모달         | `hanahearing_frontend/src/common/component/survey/SurveyPromptChecker.tsx`                                                  |
+| 다건 선택 모달 Inner     | `hanahearing_frontend/src/common/component/survey/SurveyPickModalInner.tsx`                                                 |
+| 모달 플로우 쿼리 헬퍼    | `hanahearing_frontend/src/common/component/survey/surveyPromptQuery.ts` (`fromSurveyPrompt=1`, `openPendingPick=1`)         |
+| 레거시 입력 state 타입   | `hanahearing_frontend/src/common/component/survey/surveyPromptInputLocationState.ts` (타입만; 판별은 쿼리 우선)             |
+| pending 목록 훅          | `hanahearing_frontend/src/common/hooks/survey/useGetSurveyPendingPrompt.ts`                                                 |
+| 설문 답변 제출 mutation  | `hanahearing_frontend/src/page/board/survey/hooks/usePutSurveySurveyIdAnswer.ts` (연쇄 시 목록+트리거 URL 또는 answer 쿼리) |
+| 설문 입력·답변 푸터      | `page/board/survey/input/features/Footer.tsx`, `page/board/survey/answer/features/Footer.tsx` (모달 경로 취소·돌아가기)     |
+| 설문 API 래퍼            | `hanahearing_frontend/src/api/board/survey/index.ts`                                                                        |
+| 본사 집계·옵션 응답자 UI | `page/board/survey/result/features/ResultList.tsx`, `SurveyOptionRespondentsModalInner.tsx`, `BarChartHorizontal.jsx`       |
+
+## 모달 필수 설문 플로우 (메뉴와 분리·쿼리스트링)
+
+- **정본**: URL 쿼리 `surveyPromptQuery.ts`. 메뉴 진입은 쿼리 없음 → 기존 제출/뒤로가기 동작 유지.
+- 인트로 **확인** 후 설문 1건이어도 **항상** 선택 모달(`SurveyPickModalInner`) 경유 → 입력은 `board/survey/input/{id}?fromSurveyPrompt=1`.
+- 제출 성공·연쇄 ON: pending 있으면 `board/survey/management?fromSurveyPrompt=1&openPendingPick=1` replace → `SurveyPromptChecker`가 선택 모달 오픈 후 `management`로 쿼리 strip; pending 없으면 `board/survey/answer/{id}?fromSurveyPrompt=1` replace.
+- **ids 변경만으로 자동 픽 모달** 재오픈은 제거됨(제출 후 재안내는 `openPendingPick` URL만).
+- 상세·다이어그램: `hanahearing_frontend/docs/board-survey-prompt-modal-and-submit-flow.md`.
+
+## 고정 경로 (백엔드)
+
+| 역할                 | 경로                                                                                                |
+| -------------------- | --------------------------------------------------------------------------------------------------- |
+| REST                 | `hanahearing_backend/.../survey/controller/SurveyController.java`                                   |
+| 옵션 응답자 비즈니스 | `SurveyService.getSurveyOptionRespondents` — **role `'1'`(본사)만**, 아니면 `INVALID_AUTHORIZATION` |
+| DTO                  | `survey/dto/SurveyOptionRespondentData.java`                                                        |
+| SQL                  | `resources/mapper/survey/SurveyMapper.xml` (`findSurveyOptionRespondents` 등)                       |
+
+## 쿠키·역할 (프롬프트)
+
+- 스누즈 쿠키: `hanahearing_surveyPromptDismissed` — 값 `'true'`, 만료 **다음 오전 5시** (`getNext5AM()`), 상세는 `notice-modal-root-flow.mdc` §8.
+- **대상 역할**: 가맹 계정만(`role` `'2'` 또는 `'3'`). 본부·제조사는 미참여 목록 API 자체를 타지 않음.
+
+## 테스트
+
+- **Jest**: `surveyPromptQuery.test.ts`, `SurveyPromptChecker.test.tsx`, `page/board/survey/hooks/usePutSurveySurveyIdAnswer.test.tsx` — `npm test -- --watchAll=false --testPathPattern="surveyPromptQuery|usePutSurveySurveyIdAnswer|SurveyPromptChecker"` (14 tests).
+- 설문 체커 테스트는 `MemoryRouter` 대신 **`useSearchParams`만 mock** — Jest에서 `react-router-dom` 전체 import 시 `react-router/dom` 해석 이슈 회피(메모: `session-memory-frontend-jest.mdc`).
+- 전체 프론트 스위트 통과 시점 기준 **229** tests(설문 14 포함) — CI는 `npm test -- --watchAll=false`.

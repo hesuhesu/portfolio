@@ -1,0 +1,37 @@
+================dev================
+
+key md5값 확인
+openssl rsa -noout -modulus -in .\shinhanBankApiKey-dev.key | openssl md5
+
+csr md5값 확인
+openssl req -noout -modulus -in .\hanahearing-dev-2026.csr | openssl md5
+
+crt md5값 확인
+openssl x509 -noout -modulus -in .\hanahearing-dev-2026.crt | openssl md5
+
+p12 생성
+openssl pkcs12 -export -in .\hanahearing-dev-2026.crt -inkey .\shinhanBankApiKey-dev.key -out hanahearing-dev-2026.p12 -name "hanahearing-dev-2026"
+
+p12 검증
+openssl pkcs12 -info -in .\hanahearing-dev-2026.p12
+
+================dev================
+
+================prod================
+
+key md5값 확인
+openssl rsa -noout -modulus -in .\shinhanBankApiKey-prod.key | openssl md5
+
+csr md5값 확인
+openssl req -noout -modulus -in .\hanahearing-prod-2026.csr | openssl md5
+
+crt md5값 확인
+openssl x509 -noout -modulus -in .\hanahearing-prod-2026.crt | openssl md5
+
+p12 생성
+openssl pkcs12 -export -in .\hanahearing-prod-2026.crt -inkey .\shinhanBankApiKey-prod.key -out hanahearing-prod-2026.p12 -name "hanahearing-prod-2026"
+
+p12 검증
+openssl pkcs12 -info -in .\hanahearing-prod-2026.p12
+
+================prod================

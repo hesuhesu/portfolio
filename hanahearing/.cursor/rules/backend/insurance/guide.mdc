@@ -1,0 +1,122 @@
+---
+description: "보험(insurance) 도메인 — 보험서류·보조기기/기기 청구·팩스·적합차수·타 모듈 연동 요약"
+globs: "hanahearing_backend/**/insurance/**/*.java","hanahearing_backend/**/resources/mapper/insurance/**/*.xml"
+alwaysApply: false
+---
+
+# 보험(insurance) — 로직 요약 (L1)
+
+근거 코드: `com.hanahearing.insurance` (`controller`·`accessory`·`device`·`service`·`mapper`·`scheduler`), Mapper XML은 `mapper/insurance/**/*.xml`.
+
+**테이블 목록(L0)** 은 [`tables.mdc`](tables.mdc). **파일 저장·서빙 규약**은 [`filemanagement/guide.mdc`](../filemanagement/guide.mdc) 및 CommonFile 도메인 경로(`insurance_accessory` / `insurance_device`)를 따른다.
+
+---
+
+## 1. 역할 요약
+
+- **`insurance_document` 마스터**: 적합차수 통합 화면에서 검색·생성·일괄 수정·소프트 삭제 (`InsuranceDocumentService` + `InsuranceDocumentMapper`).
+- **보조기기(ACCESSORY)** 청구: 첨부·PDF(Jasper)·지급청구서·표준계약서·위임장·서명·출력 로그 (`InsuranceAccessoryController` / `InsuranceAccessoryService`).
+- **기기(DEVICE)** 청구: 첨부·적합관리청구서 1~4차·위임장·서명 (`InsuranceDeviceController` / `InsuranceDeviceService`).
+- **팩스**: 바로빌 FTP 업로드 후 팩스 API, `fax_resend_log`·가맹점 발신/수신 번호 보강; 기기 타입은 전송 전 **적합관리 일정 검증** 및 급여청구서 파일 포함 시 **차수 제출일 갱신** (`FaxController`, `FaxService`, `InsuranceDocumentService`).
+- **백그라운드**: `SENDING` 건 바로빌 상태 동기화 (`FaxResendLogSyncScheduler`).
+
+`InsuranceType` (`domain/enums/InsuranceType.java`): **`ACCESSORY` → CommonFile 도메인 `insurance_accessory`**, **`DEVICE` → `insurance_device`** (`getValue()`).
+
+---
+
+## 2. REST API — 컨트롤러별 베이스 경로
+
+| 클래스 | `@RequestMapping` | 비고 |
+|--------|-------------------|------|
+| `FittingOrderManagementController` | `/api/insurance/fitting-order-management` | 보험서류 CRUD·고객 구매 목록 |
+| `FaxController` | `/api/insurance` | 팩스 재전송·상태·가맹점 팩스번호 |
+| `InsuranceAccessoryController` | `/api/insurance/accessory` | 보조기기 청구 UI API |
+| `InsuranceDeviceController` | `/api/insurance/device` | 기기 청구 UI API |
+
+**권한**: 검색·상세·파일 등 대부분 `@PreAuthorize("@authValidator.validateFranchiseId…")` 또는 `validateAuthInsuranceDocumentId`. 일부 메서드(예: `InsuranceAccessoryController` 의 PDF 생성 POST, 위임장 PATCH 일부, 서명 POST)는 코드상 **`@PreAuthorize` 가 없음** — 변경 시 보안 검토 필요.
+
+---
+
+## 3. 적합차수 통합 (`FittingOrderManagementController` → `InsuranceDocumentService` / `FittingOrderManagementService`)
+
+| 메서드 | 경로 | 서비스 |
+|--------|------|--------|
+| POST | `/insurance-documents/search` | `InsuranceDocumentService.searchInsuranceDocuments` |
+| POST | `/insurance-documents` | `InsuranceDocumentService.createInsuranceDocument` |
+| PUT | `/insurance-documents` | `InsuranceDocumentService.updateInsuranceDocuments` |
+| DELETE | `/insurance-documents` | `InsuranceDocumentService.deleteInsuranceDocuments` |
+| GET | `/customer/{customerId}/purchased-products` | `FittingOrderManagementService.getCustomerPurchasedProducts` |
+
+**`searchInsuranceDocuments`**: 페이지·사이즈 기본값, `endDt` 가 있으면 **`endDt.plusDays(1)`** 로 상한 비교 (`InsuranceDocumentService`). 목록·건수는 `InsuranceDocumentMapper.searchInsuranceDocuments` / `searchInsuranceDocumentsCount`; DTO 마다 `calculateFields()`.
+
+**생성·수정**: `InsuranceDocument` 저장 후 **`CustomerMapper`** 로 해당 고객 **`isBeneficiary`** 동기화 (`CustomerRegisterRequest.from`).
+
+**삭제**: `softDeleteInsuranceDocuments` — 물리 삭제가 아닌 플래그 업데이트 패턴 (`InsuranceDocumentMapper`).
+
+**구매 제품 목록**: `InsuranceDocumentMapper.selectCustomerPurchasedProducts(customerId)` — `sale` / `sale_detail` / `product` 조인.
+
+---
+
+## 4. 보조기기 청구 (`InsuranceAccessoryService`)
+
+- **목록 검색**: 내부적으로 `InsuranceDocumentSearchReq` 로 **`InsuranceDocumentService.searchInsuranceDocuments`** 호출 후 `InsuranceAccessorySearchRes` 로 변환.
+- **상세·PDF·파일**: `InsuranceAccessoryMapper`, `InsuranceAccessoryFileService`, `InsuranceAccessoryPdfService`, `InsuranceDocumentPrintLogMapper`, **`InsuranceDocumentCleaner`** 등 조합.
+- **타 모듈**: **`SaleService`**, **`ProductService`**, **`FranchiseService`**, **`CustomerService`**, **`UserService`/`UserMapper`**, **`CommonFileManager`** (`filemanagement.manager`).
+
+출력 로그: `saveDocumentPrintLog` — `InsuranceDocumentPrintLog.DocumentType` (`STANDARD_CONTRACT` / `PAYMENT_CLAIM`).
+
+---
+
+## 5. 기기 청구 (`InsuranceDeviceService`)
+
+- **목록**: accessory 와 동일하게 **`InsuranceDocumentService.searchInsuranceDocuments`** 위임 후 응답 변환.
+- **적합관리청구서 차수**: `resolveFileTypes` / `findClaimByDegree` 가 **1~4차** 에 대해 서로 다른 `InsuranceDeviceFileType`·Mapper 조회 메서드로 매핑 (`InsuranceDeviceMapper`).
+- **타 모듈**: **`SaleService`**, **`ProductService`**, **`FranchiseService`**, **`CustomerService`**, **`OrdersMapper`**, **`UserService`/`UserMapper`**, 파일·PDF·정리 서브서비스 (`InsuranceDeviceFileService`, `InsuranceDevicePdfService`, `InsuranceDeviceDocumentCleaner`).
+
+---
+
+## 6. 팩스 (`FaxController` · `FaxService` · `FaxFittingOrderService`)
+
+### 6.1 재전송 POST `/{insuranceId}/franchise/{franchiseId}/fax`
+
+- **ACCESSORY**: `FaxService.sendFaxWithLogging("insurance_accessory", fileKeys, …)`.
+- **DEVICE**: 먼저 **`InsuranceDocumentService.validateDeviceFaxTransmission(insuranceId)`** — 4차 입금 완료 시 `ALL_ORDERS_COMPLETED`, 판매일·이전 차수 제출일 기준 **1년 경과** 미만이면 `NOT_ELIGIBLE_YET` (메시지에 차수별 안내). 이후 `sendFaxWithLogging("insurance_device", …)`.  
+  전송 파일에 적합관리 급여청구서가 포함되면 **`InsuranceDocumentService.checkSuitableManagementClaimFile`** → true 이면 **`updateSuitableManagementOrder(insuranceId)`** (미완료 차수의 `submitDt1`~`4` 순차 갱신, `InsuranceDocumentMapper.updateSubmitDt*`).
+
+`sendKey` 가 `-\d{5}` 형태면 **`FAX_TRANSIT_ERROR`** (`FaxController`).
+
+### 6.2 `FaxService.sendFax` / `sendFaxWithLogging`
+
+- 첨부: **`CommonFileService.getResource(domain, fileKey)`** 로 스트림 수집 후 FTP 업로드(`BarobilFax`), 바로빌 **`taxInvoiceMapper.getBrobillInfoFromFranchise(9999)`** 인증값으로 `BarobillApiService.fax.sendFaxFromFTPEx`.
+- 재전송 로그: **`FaxResendLogMapper.insertLog`**; 가맹점 **`FranchiseMapper.getFranchiseDetail`**, **`FranchiseFaxMapper.getFax`** 로 발신·수신 번호 set.
+- 실패 시 **`faxResendLogMapper.updateStatus`** (있을 때).
+
+### 6.3 상태 GET `/{insuranceId}/franchise/{franchiseId}/fax?sendKey=`
+
+- **`FaxFittingOrderService.getFaxStatusWithFittingOrder`**: 먼저 **`FaxService.getFaxStatus(sendKey)`** 로 바로빌 조회 및 **`fax_resend_log`** 갱신 → `fax_fitting_order_log` 에 `sendKey` 로 행 있으면 피팅 차수·상태 반환, 없으면 **`fax_resend_log`** 만으로 응답 (`NOT_FOUND_FAX_LOG` 가능).
+
+### 6.4 가맹점 팩스번호
+
+- GET/PUT `/franchise/{franchiseId}/fax-number` → **`FranchiseFaxMapper`** 조회·INSERT/UPDATE.
+
+### 6.5 `FaxService.getFaxStatus` (상태 코드 요지)
+
+바로빌 `SendState` / `SendResult`: 전송중(0~2)은 `FAX_SENDING` 예외로 상위에 “아직 진행 중” 전달; 완료(3) 시 `SendResult == "802"` 만 성공으로 **`fax_resend_log` COMPLETED**; 그 외 실패. `sendDT` 가 **1일 이전** 이면 실패 처리.
+
+---
+
+## 7. 스케줄러 (`FaxResendLogSyncScheduler`)
+
+- **`@Scheduled(cron = "0 0 * * * *")`** — 매시 정각, `faxResendLogMapper.findSendingLogsForSync(200)` 건마다 **`FaxService.getFaxStatus`**. (클래스 주석의 “30분”과 cron 은 불일치 — **코드 cron 이 정본**.)
+
+---
+
+## 8. 타 패키지 → insurance 직접 의존
+
+`grep` 기준 **다른 도메인에서 `com.hanahearing.insurance` 를 import 하는 생산 코드는 거의 없음** — 보험 플로우 진입은 주로 프론트·위 API. 반대로 insurance 는 **customer·sale·product·franchise·filemanagement·user·orders** 등을 **다수 호출**한다.
+
+---
+
+## 9. 테스트·정리용 코드
+
+`src/test/java/com/hanahearing/insurance/**` 에 통합·단위 테스트·헬퍼 다수 — API/팩스/파일 동작 확인 시 참고.

@@ -1,0 +1,537 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hanahearing.customer.mapper.CallAiClassificationMapper">
+
+	<select id="selectRequestByDbid"
+		resultType="com.hanahearing.customer.dto.callai.CallAiClassificationDto$RequestRow">
+		SELECT
+			r.call_ai_classification_request_id AS requestId,
+			r.customer_id AS customerId,
+			r.franchise_id AS franchiseId,
+			c.name AS customerName,
+			c.alias AS customerAlias,
+			f.center_name AS franchiseName,
+			r.dbid AS dbid,
+			r.call_id AS callId,
+			r.record_id AS recordId,
+			r.caller AS caller,
+			r.callee AS callee,
+			r.call_started_at AS callStartedAt,
+			r.call_ended_at AS callEndedAt,
+			r.matched_phone_number AS matchedPhoneNumber,
+			r.customer_resolution_status AS customerResolutionStatus,
+			r.audio_file_domain AS audioFileDomain,
+			r.audio_file_key AS audioFileKey,
+			r.audio_uploaded_at AS audioUploadedAt,
+			r.transcript_file_domain AS transcriptFileDomain,
+			r.transcript_file_key AS transcriptFileKey,
+			r.transcript_uploaded_at AS transcriptUploadedAt,
+			r.gpt_status AS gptStatus,
+			r.gpt_requested_at AS gptRequestedAt,
+			r.gpt_completed_at AS gptCompletedAt,
+			r.review_status AS reviewStatus,
+			r.created_at AS createdAt,
+			r.updated_at AS updatedAt
+		FROM call_ai_classification_request r
+		LEFT JOIN customer c ON c.customer_id = r.customer_id
+		LEFT JOIN franchise f ON f.franchise_id = r.franchise_id
+		WHERE r.dbid = #{dbid}
+	</select>
+
+	<select id="selectRequestById"
+		resultType="com.hanahearing.customer.dto.callai.CallAiClassificationDto$RequestRow">
+		SELECT
+			r.call_ai_classification_request_id AS requestId,
+			r.customer_id AS customerId,
+			r.franchise_id AS franchiseId,
+			c.name AS customerName,
+			c.alias AS customerAlias,
+			f.center_name AS franchiseName,
+			r.dbid AS dbid,
+			r.call_id AS callId,
+			r.record_id AS recordId,
+			r.caller AS caller,
+			r.callee AS callee,
+			r.call_started_at AS callStartedAt,
+			r.call_ended_at AS callEndedAt,
+			r.matched_phone_number AS matchedPhoneNumber,
+			r.customer_resolution_status AS customerResolutionStatus,
+			r.audio_file_domain AS audioFileDomain,
+			r.audio_file_key AS audioFileKey,
+			r.audio_uploaded_at AS audioUploadedAt,
+			r.transcript_file_domain AS transcriptFileDomain,
+			r.transcript_file_key AS transcriptFileKey,
+			r.transcript_uploaded_at AS transcriptUploadedAt,
+			r.gpt_status AS gptStatus,
+			r.gpt_requested_at AS gptRequestedAt,
+			r.gpt_completed_at AS gptCompletedAt,
+			r.review_status AS reviewStatus,
+			r.created_at AS createdAt,
+			r.updated_at AS updatedAt
+		FROM call_ai_classification_request r
+		LEFT JOIN customer c ON c.customer_id = r.customer_id
+		LEFT JOIN franchise f ON f.franchise_id = r.franchise_id
+		WHERE r.call_ai_classification_request_id = #{requestId}
+	</select>
+
+	<insert id="insertRequest" useGeneratedKeys="true" keyProperty="requestId">
+		INSERT INTO call_ai_classification_request (
+			customer_id, franchise_id, dbid, call_id, record_id, caller, callee,
+			call_started_at, call_ended_at,
+			matched_phone_number, customer_resolution_status,
+			audio_file_domain, transcript_file_domain,
+			gpt_status, review_status, created_at, updated_at
+		) VALUES (
+			#{customerId}, #{franchiseId}, #{dbid}, #{callId}, #{recordId}, #{caller}, #{callee},
+			#{callStartedAt}, #{callEndedAt},
+			#{matchedPhoneNumber}, #{customerResolutionStatus},
+			'call_recording', 'call_transcript',
+			'WAITING_FILES', 'WAITING_FILES', NOW(), NOW()
+		)
+	</insert>
+
+	<update id="updateRequestBaseInfo">
+		UPDATE call_ai_classification_request
+		SET customer_id = #{customerId},
+			franchise_id = #{franchiseId},
+			call_id = #{callId},
+			record_id = #{recordId},
+			caller = #{caller},
+			callee = #{callee},
+			call_started_at = COALESCE(#{callStartedAt}, call_started_at),
+			call_ended_at = COALESCE(#{callEndedAt}, call_ended_at),
+			matched_phone_number = #{matchedPhoneNumber},
+			customer_resolution_status = #{customerResolutionStatus},
+			updated_at = NOW()
+		WHERE call_ai_classification_request_id = #{requestId}
+	</update>
+
+	<update id="updateRequestCustomerResolution">
+		UPDATE call_ai_classification_request
+		SET customer_id = #{customerId},
+			matched_phone_number = #{matchedPhoneNumber},
+			customer_resolution_status = #{customerResolutionStatus},
+			review_status = CASE
+				WHEN #{customerId} IS NULL THEN 'WAITING_CUSTOMER_RESOLUTION'
+				ELSE 'PENDING_REVIEW'
+			END,
+			gpt_status = CASE
+				WHEN gpt_status = 'PENDING_REVIEW' AND #{customerId} IS NULL THEN 'PENDING_REVIEW'
+				WHEN gpt_status = 'PENDING_REVIEW' AND #{customerId} IS NOT NULL THEN 'PENDING_REVIEW'
+				ELSE gpt_status
+			END,
+			updated_at = NOW()
+		WHERE call_ai_classification_request_id = #{requestId}
+	</update>
+
+	<update id="updateAudioUpload">
+		UPDATE call_ai_classification_request
+		SET audio_file_key = #{fileKey},
+			audio_uploaded_at = #{uploadedAt},
+			updated_at = NOW()
+		WHERE call_ai_classification_request_id = #{requestId}
+	</update>
+
+	<update id="updateTranscriptUpload">
+		UPDATE call_ai_classification_request
+		SET transcript_file_key = #{fileKey},
+			transcript_uploaded_at = #{uploadedAt},
+			updated_at = NOW()
+		WHERE call_ai_classification_request_id = #{requestId}
+	</update>
+
+	<update id="refreshReadyStatus">
+		<!-- audio/transcript가 모두 있어야 READY_FOR_CLASSIFICATION으로 승격한다. -->
+		UPDATE call_ai_classification_request
+		SET gpt_status = CASE
+				WHEN audio_file_key IS NOT NULL AND transcript_file_key IS NOT NULL
+					THEN 'READY_FOR_CLASSIFICATION'
+				ELSE 'WAITING_FILES'
+			END,
+			review_status = CASE
+				WHEN audio_file_key IS NOT NULL AND transcript_file_key IS NOT NULL
+					AND review_status = 'WAITING_FILES'
+					THEN 'WAITING_FILES'
+				ELSE review_status
+			END,
+			updated_at = NOW()
+		WHERE call_ai_classification_request_id = #{requestId}
+			AND gpt_status IN ('WAITING_FILES', 'READY_FOR_CLASSIFICATION')
+	</update>
+
+	<update id="markClassifyingIfEligible">
+		<!-- 중복 실행 방지: READY/FAILED 상태에서만 CLASSIFYING 점유를 허용한다. -->
+		UPDATE call_ai_classification_request
+		SET gpt_status = 'CLASSIFYING',
+			gpt_requested_at = #{requestedAt},
+			updated_at = NOW()
+		WHERE call_ai_classification_request_id = #{requestId}
+			AND gpt_status IN ('READY_FOR_CLASSIFICATION', 'FAILED')
+			AND audio_file_key IS NOT NULL
+			AND transcript_file_key IS NOT NULL
+	</update>
+
+	<update id="updateRequestPendingReview">
+		<!-- 분류 완료 후 고객 해소 여부에 따라 review 대기 상태를 갈라서 관리한다. -->
+		UPDATE call_ai_classification_request
+		SET gpt_status = 'PENDING_REVIEW',
+			review_status = CASE
+				WHEN customer_id IS NULL THEN 'WAITING_CUSTOMER_RESOLUTION'
+				WHEN customer_resolution_status = 'RESOLVED' THEN 'PENDING_REVIEW'
+				ELSE 'WAITING_CUSTOMER_RESOLUTION'
+			END,
+			gpt_completed_at = #{completedAt},
+			updated_at = NOW()
+		WHERE call_ai_classification_request_id = #{requestId}
+			AND gpt_status = 'CLASSIFYING'
+	</update>
+
+	<update id="updateRequestFailed">
+		UPDATE call_ai_classification_request
+		SET gpt_status = 'FAILED',
+			review_status = 'FAILED',
+			gpt_completed_at = #{completedAt},
+			updated_at = NOW()
+		WHERE call_ai_classification_request_id = #{requestId}
+			AND gpt_status = 'CLASSIFYING'
+	</update>
+
+	<update id="updateRequestRejected">
+		UPDATE call_ai_classification_request
+		SET gpt_status = 'REJECTED',
+			review_status = 'REJECTED',
+			updated_at = NOW()
+		WHERE call_ai_classification_request_id = #{requestId}
+	</update>
+
+	<update id="updateRequestNoActionRequired">
+		UPDATE call_ai_classification_request
+		SET gpt_status = 'PENDING_REVIEW',
+			review_status = 'NO_ACTION_REQUIRED',
+			gpt_completed_at = #{completedAt},
+			updated_at = NOW()
+		WHERE call_ai_classification_request_id = #{requestId}
+			AND gpt_status = 'CLASSIFYING'
+	</update>
+
+	<update id="updateRequestConfirmed">
+		UPDATE call_ai_classification_request
+		SET gpt_status = 'CONFIRMED',
+			review_status = 'CONFIRMED',
+			updated_at = NOW()
+		WHERE call_ai_classification_request_id = #{requestId}
+	</update>
+
+	<insert id="insertRecordingFile">
+		INSERT INTO call_recording_file (
+			file_key, file_url, file_org_name,
+			customer_id, dbid, request_id, reserve_id, consultation_id,
+			created_at, updated_at
+		) VALUES (
+			#{fileKey}, #{fileUrl}, #{fileOrgName},
+			#{customerId}, #{dbid}, #{requestId}, #{reserveId}, #{consultationId},
+			NOW(), NOW()
+		)
+	</insert>
+
+	<insert id="insertTranscriptFile">
+		INSERT INTO call_transcript_file (
+			file_key, file_url, file_org_name,
+			customer_id, dbid, request_id, reserve_id, consultation_id,
+			created_at, updated_at
+		) VALUES (
+			#{fileKey}, #{fileUrl}, #{fileOrgName},
+			#{customerId}, #{dbid}, #{requestId}, #{reserveId}, #{consultationId},
+			NOW(), NOW()
+		)
+	</insert>
+
+	<select id="selectTranscriptFileByKey"
+		resultType="com.hanahearing.customer.dto.callai.CallAiClassificationDto$FileRow">
+		SELECT
+			file_key AS fileKey,
+			file_url AS fileUrl,
+			file_org_name AS fileOrgName,
+			customer_id AS customerId,
+			dbid AS dbid,
+			request_id AS requestId,
+			reserve_id AS reserveId,
+			consultation_id AS consultationId
+		FROM call_transcript_file
+		WHERE file_key = #{fileKey}
+	</select>
+
+	<select id="selectTranscriptFilesByRequestId"
+		resultType="com.hanahearing.customer.dto.callai.CallAiClassificationDto$FileRow">
+		SELECT
+			file_key AS fileKey,
+			file_url AS fileUrl,
+			file_org_name AS fileOrgName,
+			customer_id AS customerId,
+			dbid AS dbid,
+			request_id AS requestId,
+			reserve_id AS reserveId,
+			consultation_id AS consultationId
+		FROM call_transcript_file
+		WHERE request_id = #{requestId}
+		ORDER BY created_at ASC
+	</select>
+
+	<update id="updateRecordingFileLinksByRequestId">
+		UPDATE call_recording_file
+		SET reserve_id = COALESCE(#{reserveId}, reserve_id),
+			consultation_id = COALESCE(#{consultationId}, consultation_id),
+			updated_at = NOW()
+		WHERE request_id = #{requestId}
+	</update>
+
+	<update id="updateRecordingFileCustomerByRequestId">
+		UPDATE call_recording_file
+		SET customer_id = #{customerId},
+			updated_at = NOW()
+		WHERE request_id = #{requestId}
+	</update>
+
+	<update id="updateTranscriptFileLinksByRequestId">
+		UPDATE call_transcript_file
+		SET reserve_id = COALESCE(#{reserveId}, reserve_id),
+			consultation_id = COALESCE(#{consultationId}, consultation_id),
+			updated_at = NOW()
+		WHERE request_id = #{requestId}
+	</update>
+
+	<update id="updateTranscriptFileCustomerByRequestId">
+		UPDATE call_transcript_file
+		SET customer_id = #{customerId},
+			updated_at = NOW()
+		WHERE request_id = #{requestId}
+	</update>
+
+	<select id="selectResultByRequestId"
+		resultType="com.hanahearing.customer.dto.callai.CallAiClassificationDto$ResultRow">
+		SELECT
+			call_ai_classification_result_id AS resultId,
+			request_id AS requestId,
+			customer_id AS customerId,
+			dbid AS dbid,
+			is_reservation AS isReservation,
+			is_consultation AS isConsultation,
+			classification_reason AS classificationReason,
+			gpt_model AS gptModel,
+			prompt_version AS promptVersion,
+			raw_response_json::text AS rawResponseJson,
+			reservation_draft_json::text AS reservationDraftJson,
+			consultation_draft_json::text AS consultationDraftJson,
+			review_status AS reviewStatus,
+			confirmed_reserve_id AS confirmedReserveId,
+			confirmed_consultation_id AS confirmedConsultationId,
+			rejected_reason AS rejectedReason,
+			failure_code AS failureCode,
+			failure_message AS failureMessage,
+			retry_count AS retryCount,
+			google_sheet_row_number AS googleSheetRowNumber,
+			created_at AS createdAt,
+			updated_at AS updatedAt
+		FROM call_ai_classification_result
+		WHERE request_id = #{requestId}
+	</select>
+
+	<insert id="insertResult">
+		INSERT INTO call_ai_classification_result (
+			request_id, customer_id, dbid,
+			is_reservation, is_consultation, classification_reason,
+			gpt_model, prompt_version,
+			raw_response_json, reservation_draft_json, consultation_draft_json,
+			review_status, confirmed_reserve_id, confirmed_consultation_id,
+			rejected_reason, failure_code, failure_message, retry_count,
+			created_at, updated_at
+		) VALUES (
+			#{requestId}, #{customerId}, #{dbid},
+			#{isReservation}, #{isConsultation}, #{classificationReason},
+			#{gptModel}, #{promptVersion},
+			CAST(#{rawResponseJson} AS jsonb),
+			CAST(#{reservationDraftJson} AS jsonb),
+			CAST(#{consultationDraftJson} AS jsonb),
+			#{reviewStatus}, #{confirmedReserveId}, #{confirmedConsultationId},
+			#{rejectedReason}, #{failureCode}, #{failureMessage}, #{retryCount},
+			NOW(), NOW()
+		)
+	</insert>
+
+	<update id="updateResultSuccess">
+		UPDATE call_ai_classification_result
+		SET is_reservation = #{isReservation},
+			is_consultation = #{isConsultation},
+			classification_reason = #{classificationReason},
+			gpt_model = #{gptModel},
+			prompt_version = #{promptVersion},
+			raw_response_json = CAST(#{rawResponseJson} AS jsonb),
+			reservation_draft_json = CAST(#{reservationDraftJson} AS jsonb),
+			consultation_draft_json = CAST(#{consultationDraftJson} AS jsonb),
+			review_status = #{reviewStatus},
+			failure_code = NULL,
+			failure_message = NULL,
+			rejected_reason = NULL,
+			updated_at = NOW()
+		WHERE request_id = #{requestId}
+	</update>
+
+	<update id="updateResultGoogleSheetRowNumber">
+		UPDATE call_ai_classification_result
+		SET google_sheet_row_number = #{googleSheetRowNumber},
+			updated_at = NOW()
+		WHERE request_id = #{requestId}
+	</update>
+
+	<update id="updateResultFailure">
+		UPDATE call_ai_classification_result
+		SET is_reservation = #{isReservation},
+			is_consultation = #{isConsultation},
+			classification_reason = #{classificationReason},
+			gpt_model = #{gptModel},
+			prompt_version = #{promptVersion},
+			raw_response_json = CAST(#{rawResponseJson} AS jsonb),
+			reservation_draft_json = CAST(#{reservationDraftJson} AS jsonb),
+			consultation_draft_json = CAST(#{consultationDraftJson} AS jsonb),
+			review_status = #{reviewStatus},
+			failure_code = #{failureCode},
+			failure_message = #{failureMessage},
+			retry_count = #{retryCount},
+			updated_at = NOW()
+		WHERE request_id = #{requestId}
+	</update>
+
+	<update id="updateResultRejected">
+		UPDATE call_ai_classification_result
+		SET review_status = 'REJECTED',
+			rejected_reason = #{reason},
+			updated_at = NOW()
+		WHERE request_id = #{requestId}
+	</update>
+
+	<update id="updateResultDismissReservationSide">
+		UPDATE call_ai_classification_result
+		SET is_reservation = 0,
+			rejected_reason = COALESCE(#{reason}, rejected_reason),
+			updated_at = NOW()
+		WHERE request_id = #{requestId}
+			AND is_reservation = 1
+			AND confirmed_reserve_id IS NULL
+	</update>
+
+	<update id="updateResultDismissConsultationSide">
+		UPDATE call_ai_classification_result
+		SET is_consultation = 0,
+			rejected_reason = COALESCE(#{reason}, rejected_reason),
+			updated_at = NOW()
+		WHERE request_id = #{requestId}
+			AND is_consultation = 1
+			AND confirmed_consultation_id IS NULL
+	</update>
+
+	<update id="updateResultNoActionRequired">
+		UPDATE call_ai_classification_result
+		SET review_status = 'NO_ACTION_REQUIRED',
+			updated_at = NOW()
+		WHERE request_id = #{requestId}
+	</update>
+
+	<update id="updateResultConfirmed">
+		UPDATE call_ai_classification_result
+		SET review_status = 'CONFIRMED',
+			confirmed_reserve_id = #{reserveId},
+			confirmed_consultation_id = #{consultationId},
+			updated_at = NOW()
+		WHERE request_id = #{requestId}
+	</update>
+
+	<update id="updateResultConfirmedIdsOnly">
+		UPDATE call_ai_classification_result
+		SET confirmed_reserve_id = #{reserveId},
+			confirmed_consultation_id = #{consultationId},
+			updated_at = NOW()
+		WHERE request_id = #{requestId}
+	</update>
+
+	<update id="updateResultCustomerByRequestId">
+		UPDATE call_ai_classification_result
+		SET customer_id = #{customerId},
+			updated_at = NOW()
+		WHERE request_id = #{requestId}
+	</update>
+
+	<select id="selectPendingList"
+		resultType="com.hanahearing.customer.dto.callai.CallAiClassificationDto$PendingListItemResponse">
+		SELECT
+			r.call_ai_classification_request_id AS requestId,
+			r.customer_id AS customerId,
+			c.name AS customerName,
+			c.alias AS customerAlias,
+			r.franchise_id AS franchiseId,
+			f.center_name AS franchiseName,
+			r.dbid AS dbid,
+			coalesce(rs.is_reservation, 0) AS isReservation,
+			coalesce(rs.is_consultation, 0) AS isConsultation,
+			rs.confirmed_reserve_id AS confirmedReserveId,
+			rs.confirmed_consultation_id AS confirmedConsultationId,
+			r.customer_resolution_status AS customerResolutionStatus,
+			r.review_status AS reviewStatus,
+			r.call_started_at AS callStartedAt,
+			r.created_at AS createdAt,
+			r.updated_at AS updatedAt
+		FROM call_ai_classification_request r
+		LEFT JOIN call_ai_classification_result rs ON rs.request_id = r.call_ai_classification_request_id
+		LEFT JOIN customer c ON c.customer_id = r.customer_id
+		LEFT JOIN franchise f ON f.franchise_id = r.franchise_id
+		WHERE r.review_status IN ('WAITING_CUSTOMER_RESOLUTION', 'PENDING_REVIEW')
+			AND r.franchise_id IN
+			<foreach collection="franchiseIds" item="fid" open="(" separator="," close=")">
+				#{fid}
+			</foreach>
+		ORDER BY r.call_started_at DESC NULLS LAST,
+			r.created_at DESC,
+			r.call_ai_classification_request_id DESC
+	</select>
+
+	<select id="selectStaleClassifyingRequestIds" resultType="long">
+		SELECT call_ai_classification_request_id
+		FROM call_ai_classification_request
+		WHERE gpt_status = 'CLASSIFYING'
+			AND gpt_requested_at IS NOT NULL
+			AND gpt_requested_at &lt; #{staleBefore}
+		ORDER BY gpt_requested_at ASC
+		LIMIT #{limit}
+	</select>
+
+	<update id="releaseStaleClassifyingByIds">
+		UPDATE call_ai_classification_request
+		SET gpt_status = 'READY_FOR_CLASSIFICATION',
+			updated_at = NOW()
+		WHERE call_ai_classification_request_id IN
+		<foreach collection="requestIds" item="id" open="(" separator="," close=")">
+			#{id}
+		</foreach>
+			AND gpt_status = 'CLASSIFYING'
+	</update>
+
+	<select id="selectRetryableFailedRequestIds" resultType="long">
+		SELECT r.call_ai_classification_request_id
+		FROM call_ai_classification_request r
+		INNER JOIN call_ai_classification_result rs
+			ON rs.request_id = r.call_ai_classification_request_id
+		WHERE r.gpt_status = 'FAILED'
+			AND r.audio_file_key IS NOT NULL
+			AND r.transcript_file_key IS NOT NULL
+			AND rs.retry_count &lt; #{maxRetryCount}
+			AND rs.failure_code IN
+			<foreach collection="failureCodes" item="fc" open="(" separator="," close=")">
+				#{fc}
+			</foreach>
+		ORDER BY r.updated_at ASC
+		LIMIT #{limit}
+	</select>
+
+</mapper>

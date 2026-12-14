@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.healingsam.angeljournal.owner.adminsettings.medicine.mapper.AdminMedicineMapper">
+
+    <!-- 대상별 약품 투여 통계 조회 -->
+    <select id="selectMedicineUsageByTarget" resultType="com.healingsam.angeljournal.owner.adminsettings.medicine.dto.res.AdminMedicineTreatmentDto">
+        SELECT
+            dl.patient_oid AS patientOid,
+            CASE
+                WHEN #{target} = 'W' THEN w.gender
+                ELSE st.gender
+            END AS gender,
+            CASE
+                WHEN #{target} = 'W' OR #{target} = 'C' THEN NULL
+                ELSE st.school_sub
+            END AS schoolSub,
+            COUNT(tl.idx) AS treatmentCount
+        FROM treatment_log tl
+        INNER JOIN diary_log dl ON tl.diarylog_oid = dl.oid
+        INNER JOIN diary d ON dl.diary_oid = d.oid
+        INNER JOIN school sc ON d.school_oid = sc.oid
+        LEFT JOIN student st ON dl.patient_oid = st.oid AND dl.flag = 'S'
+        LEFT JOIN worker w ON dl.patient_oid = w.oid AND dl.flag = 'W'
+        WHERE tl.dbsts = 'A'
+            AND dl.dbsts = 'A'
+            AND d.school_oid = sc.oid
+            AND d.ddate BETWEEN STR_TO_DATE(#{request.startDate}, '%Y%m%d') AND STR_TO_DATE(#{request.endDate}, '%Y%m%d')
+            <!-- 약품 필터링 -->
+            <if test="request.medicineOid != null">
+                AND tl.medicine_oid = #{request.medicineOid}
+            </if>
+            <!-- 대상 필터링 -->
+            <if test='target == "SPECIAL"'>
+                AND st.special_yn = 'Y'
+                AND st.school_sub IN ('K', 'E', 'M', 'H')
+            </if>
+            <if test='target == "TOCARE"'>
+                AND ((dl.flag = 'S' AND st.tocare_yn = 'Y')
+                     OR (dl.flag = 'W' AND w.tocare_yn = 'Y'))
+            </if>
+            <if test='target == "W"'>
+                AND dl.flag = 'W'
+            </if>
+            <if test='target == "K" or target == "E" or target == "M" or target == "H"'>
+                AND dl.flag = 'S'
+                AND st.school_sub = #{target}
+            </if>
+            <if test='target == "C"'>
+                AND dl.flag = 'W'
+                AND w.category = 'E'
+            </if>
+            <!-- 지역 필터링 -->
+            <if test='request.region != null and request.region != "ALL" and request.region != ""'>
+                AND sc.region01 LIKE CONCAT('%', (
+                    SELECT code_value
+                    FROM commcode cmc
+                    WHERE cmc.category = 'REGION'
+                    AND cmc.code = #{request.region}
+                ), '%')
+            </if>
+            <if test='request.regionKeyword != null and request.regionKeyword != ""'>
+                AND (sc.region01 LIKE CONCAT('%', #{request.regionKeyword}, '%')
+                     OR sc.region02 LIKE CONCAT('%', #{request.regionKeyword}, '%'))
+            </if>
+        GROUP BY dl.patient_oid, gender, schoolSub
+        ORDER BY dl.patient_oid
+    </select>
+
+    <!-- 약품 투여 기록이 있는 학교 수 조회 -->
+    <select id="selectSchoolCountByMedicineUsage" resultType="int">
+        SELECT COUNT(DISTINCT sc.oid)
+        FROM treatment_log tl
+        INNER JOIN diary_log dl ON tl.diarylog_oid = dl.oid
+        INNER JOIN diary d ON dl.diary_oid = d.oid
+        INNER JOIN school sc ON d.school_oid = sc.oid
+        WHERE tl.dbsts = 'A'
+            AND dl.dbsts = 'A'
+            AND d.ddate BETWEEN STR_TO_DATE(#{request.startDate}, '%Y%m%d') AND STR_TO_DATE(#{request.endDate}, '%Y%m%d')
+            <!-- 약품 필터링 -->
+            <if test="request.medicineOid != null">
+                AND tl.medicine_oid = #{request.medicineOid}
+            </if>
+            <!-- 지역 필터링 -->
+            <if test='request.region != null and request.region != "ALL" and request.region != ""'>
+                AND sc.region01 LIKE CONCAT('%', (
+                    SELECT code_value
+                    FROM commcode cmc
+                    WHERE cmc.category = 'REGION'
+                    AND cmc.code = #{request.region}
+                ), '%')
+            </if>
+            <if test='request.regionKeyword != null and request.regionKeyword != ""'>
+                AND (sc.region01 LIKE CONCAT('%', #{request.regionKeyword}, '%')
+                     OR sc.region02 LIKE CONCAT('%', #{request.regionKeyword}, '%'))
+            </if>
+    </select>
+
+    <!-- 약품 투여 학생 수를 성별로 조회 -->
+    <select id="selectStudentCountByGenderForMedicine" resultType="com.healingsam.angeljournal.owner.adminsettings.medicine.dto.res.MedicineUsageStudentCountRes">
+        SELECT
+            COALESCE(SUM(CASE WHEN sub.gender = 'M' THEN sub.cnt ELSE 0 END), 0) AS maleCount,
+            COALESCE(SUM(CASE WHEN sub.gender = 'F' THEN sub.cnt ELSE 0 END), 0) AS femaleCount
+        FROM (
+            SELECT
+                st.gender,
+                COUNT(DISTINCT st.oid) AS cnt
+            FROM treatment_log tl
+            INNER JOIN diary_log dl ON tl.diarylog_oid = dl.oid
+            INNER JOIN diary d ON dl.diary_oid = d.oid
+            INNER JOIN school sc ON d.school_oid = sc.oid
+            INNER JOIN student st ON dl.patient_oid = st.oid AND dl.flag = 'S'
+            WHERE tl.dbsts = 'A'
+                AND dl.dbsts = 'A'
+                AND d.ddate BETWEEN STR_TO_DATE(#{request.startDate}, '%Y%m%d') AND STR_TO_DATE(#{request.endDate}, '%Y%m%d')
+                <!-- 약품 필터링 -->
+                <if test="request.medicineOid != null">
+                    AND tl.medicine_oid = #{request.medicineOid}
+                </if>
+                <!-- 지역 필터링 -->
+                <if test='request.region != null and request.region != "ALL" and request.region != ""'>
+                    AND sc.region01 LIKE CONCAT('%', (
+                        SELECT code_value
+                        FROM commcode cmc
+                        WHERE cmc.category = 'REGION'
+                        AND cmc.code = #{request.region}
+                    ), '%')
+                </if>
+                <if test='request.regionKeyword != null and request.regionKeyword != ""'>
+                    AND (sc.region01 LIKE CONCAT('%', #{request.regionKeyword}, '%')
+                         OR sc.region02 LIKE CONCAT('%', #{request.regionKeyword}, '%'))
+                </if>
+            GROUP BY st.gender
+        ) sub
+    </select>
+
+</mapper>
