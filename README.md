@@ -1,26 +1,20 @@
 # Portfolio
 
-지구소프트에서 진행한 프로젝트 모음입니다.  
-각 폴더는 당시 저장소의 프론트/백엔드 코드를 담고 있습니다.
+지구소프트에서 진행한 프로젝트 모음입니다.
 
-| 폴더 | 프로젝트 |
-|---|---|
-| `hanahearing/` | 하나히어링 1·2차 |
-| `taekwondo-gym/` | 태권도 GYM |
-| `angel_journal/` | 천사일지 |
-| `construction_site_material_ordering_system/` | 자재발주 시스템 |
-| `straumann/` | 스트라우만 |
-| `ctl/` | 관세법인 CTL |
-| (로컬 미포함) | 우정사업본부 / VOC — 현재 이 저장소 작업본에 `voc/` 폴더 없음 |
-
-공통 프론트 패턴은 React + TypeScript, 서버 상태는 TanStack Query, 전역 상태는 Jotai 계열입니다.  
-백엔드가 있는 과제는 Spring Boot + Maven + MyBatis, 응답은 `{ code, message, result }` 형식입니다.
-
-개발 파이프라인 키트 v6는 `cursor-pipeline-kit-v6/` 폴더에 원본과 동일하게 들어 있습니다.
+| 폴더 | 프로젝트 | 소스 |
+|---|---|---|
+| `hanahearing/` | 하나히어링 가맹점 오더 및 매출액 관리 프로그램 구축 | [GitHub](https://github.com/hesuhesu/portfolio/tree/main/hanahearing) |
+| `taekwondo-gym/` | 태권도 GYM | [GitHub](https://github.com/hesuhesu/portfolio/tree/main/taekwondo-gym) |
+| `angel_journal/` | 천사일지 보건교사 관리 시스템 | [GitHub](https://github.com/hesuhesu/portfolio/tree/main/angel_journal) |
+| `construction_site_material_ordering_system/` | 건설현장 자재발주 서비스 구축 | [GitHub](https://github.com/hesuhesu/portfolio/tree/main/construction_site_material_ordering_system) |
+| `straumann/` | 거래처 장부 조회 웹사이트 개발 | [GitHub](https://github.com/hesuhesu/portfolio/tree/main/straumann) |
+| `ctl/` | OCR 및 Rule엔진 기반 통관 데이터 자동 검증 | [GitHub](https://github.com/hesuhesu/portfolio/tree/main/ctl) |
+| — | 우정사업본부 | 소스코드 직접 이관으로 외부 반출 없음 |
 
 ---
 
-## 1. 하나히어링 1, 2차 개발
+## 1. 하나히어링 가맹점 오더 및 매출액 관리 프로그램 구축
 
 - **연계/소속회사**: - / 지구소프트
 - **주요 업무**: 프론트엔드
@@ -28,17 +22,10 @@
 - **기술 스택**: React + TS + Webpack(CRA) / Spring + Maven / PostgreSQL
 - **업무 기간**: 2025.03 ~ 2025.06 (약 4개월)
 - **개발 인원**: 4명
+- **github 소스코드**: https://github.com/hesuhesu/portfolio/tree/main/hanahearing
 - **상세 내용**: 보청기 판매회사 ‘하나히어링’ 내부 ERP / CRM 시스템
 - **해결 과제**: 기존 state로만 관리하던 프로젝트에서 react-query 사용 후 공통 hook 추가 + 폴더 구조 개편
-
-### 코드 기준 분석
-
-- 프론트: `hanahearing/hanahearing_frontend` — CRA(`react-scripts`), `@tanstack/react-query` 5.x
-- 백엔드: `hanahearing/hanahearing_backend` — Spring Boot 3.4.4, Java 21, MyBatis, PostgreSQL, JWT(RS256)
-- 도메인: 고객, 주문, 입고, 재고, 판매, 보험, SMS, 서비스여정 등 가맹 ERP
-- 프론트 구조: `src/page/{도메인}` + `src/common/hooks` + API hook. 목록/상세 조회는 `useQuery`, 쓰기는 `useMutation`
-- 백엔드 계층: Controller → Service → Mapper → XML. 권한은 `@AuthenticationPrincipal User` + 가맹 ID
-- 이후 2차에서 모바일(`hanahearing_mobile`)·콜매니저 연동이 붙었고, 본 저장소에는 그 코드도 함께 들어 있음
+- **스토리보드**: `hanahearing/하나히어링_스토리보드(ERP).pptx`, `hanahearing/하나히어링_스토리보드(CRM).pptx`
 
 ---
 
@@ -48,43 +35,30 @@
 - **주요 업무**: 프론트엔드
 - **담당 역할**: 프론트엔드 파트 전체 + 퍼블리싱 수정
 - **기술 스택**: React + TS + Vite
-- **업무 기간**: 2025.08 ~ 2026.10 (약 3개월)
+- **업무 기간**: 2025.08 ~ 2025.10 (약 3개월)
 - **개발 인원**: 3명
+- **github 소스코드**: https://github.com/hesuhesu/portfolio/tree/main/taekwondo-gym
 - **상세 내용**: 태권도 관장을 타깃한 운영관리 SaaS 프로젝트
-- **해결 과제**: 기존 CRA에서 Vite로 번들러 수정 후 빌드 속도 향상 + SVG 속 태권도 띠 색을 바꿀 수 있게 공통 컴포넌트 생성
-
-### 코드 기준 분석
-
-- 웹: `taekwondo-gym/taekwondo_frontend` — Vite, React Query, Jotai, i18n
-- 모바일 웹: `taekwondo-gym/taekwondo_mobile` — 동일 Vite 계열
-- 이 저장소에는 Java 백엔드 폴더가 없음. 프론트 중심 과제
-- 도메인: 수련생, 승급/심사, 출석, 일정(FullCalendar), 운영 관리
-- 승급 화면에서 띠 타입(단색/줄/혼합)과 색을 다루는 UI가 있고, SVG 색 치환용 공통 컴포넌트로 띠 표현을 맞춤
+- **해결 과제**: 기존 프로세스인 CRA에서 Vite로 번들러 수정 후 빌드 속도 향상 + SVG 파일 속 태권도 띠 색을 수정할 수 있게 공통 컴포넌트 생성
 
 ---
 
-## 3. 천사일지
+## 3. 천사일지 보건교사 관리 시스템
 
 - **연계/소속회사**: 힐링샘 / 지구소프트
 - **주요 업무**: 프론트엔드
 - **담당 역할**: 프론트엔드 파트 전체 + 퍼블리싱 수정
 - **기술 스택**: React + TS + Vite / Spring + Maven / MariaDB
-- **업무 기간**: 2026.11 ~ 2026.02 (약 4개월)
+- **업무 기간**: 2025.11 ~ 2026.02 (약 4개월)
 - **개발 인원**: 3명
+- **github 소스코드**: https://github.com/hesuhesu/portfolio/tree/main/angel_journal
 - **상세 내용**: 보건교사 일지 작성 프로그램. 학생 보건 출입 확인 및 진단, 약품 재고 입고 및 처리, 나이스 학교 연동 계정관리
-- **해결 과제**: 무한스크롤 각 페이지 렌더링 속도 개선. 한 스크롤당 500행 열람 요청. 일반 상태 관리 → `react-window` 적용 후 평균 렌더링 5초 → 1.8초
-
-### 코드 기준 분석
-
-- 프론트: `angel_journal/angel_journal_frontend` — Vite, React Query, `react-window` `List`
-- 백엔드: `angel_journal/angel_journal_backend` — Spring Boot 3.5.6, MyBatis, MariaDB 멀티테넌트, JWT(RS256), Redis
-- 가상 스크롤: `src/page/basic-data/tab1/features/List.tsx`에서 `react-window`로 대량 행만 그림
-- 백엔드 도메인: 학생/증상/투약/일지/통계/커뮤니티, 운영자 설정(`owner`)
-- 실시간: 진료 대기 SSE. 대량 목록 UX는 프론트 가상화 + 백엔드 조회 API 조합
+- **해결 과제**: 무한스크롤 각 페이지 렌더링 속도 개선. 고객이 한 스크롤당 500개 행 열람 요청. 일반 상태 관리 → `react-window` 라이브러리 사용 후 평균 렌더링 속도 5초에서 1.8초로 개선
+- **스토리보드**: `angel_journal/힐링샘_스토리보드_v1.pptx`
 
 ---
 
-## 4. 자재발주 시스템
+## 4. 건설현장 자재발주 서비스 구축
 
 - **연계/소속회사**: - / 지구소프트
 - **주요 업무**: PL
@@ -92,60 +66,40 @@
 - **기술 스택**: React + TS + Vite / Spring + Maven / MariaDB
 - **업무 기간**: 2026.02 ~ 2026.04 (약 3개월)
 - **개발 인원**: 3명
-- **상세 내용**: 회사-현장별 자재 관리 SaaS
-- **해결 과제**: 체험하기 페이지. 가계정 로그인이 아니라 실제 서비스와 같은 동작으로 체험 흐름을 구성
-
-### 코드 기준 분석
-
-- 프론트: `material_frontend` — Vite, React Query, 랜딩/체험하기 라우트 분리(데스크탑·모바일)
-- 백엔드: `material_backend` — Spring Boot 3.3.5, MyBatis, JWT, 현장 노출 권한(`SitePermissionService`)
-- 흐름: 회사/현장/팀 → 자재 마스터 → 자재요청 → 구매/발주 → 알림·대시보드
-- 단가·합계는 권한에 따라 `비공개` 처리
-- 스키마 변경은 Flyway가 아니라 `material_backend/추가개발 sql` 수동 스크립트
-- 체험하기는 랜딩 CTA 이후 실제 화면 라우트로 진입하도록 구성
+- **github 소스코드**: https://github.com/hesuhesu/portfolio/tree/main/construction_site_material_ordering_system
+- **상세 내용**: 회사-현장별 자재 관리 프로젝트(SaaS)
+- **해결 과제**: 체험하기 페이지가 존재함. 실제 서비스에서 작동하는 동작 모두를 가계정 로그인 방식이 아닌 실제 서비스처럼 작동하도록 로직 구성. Swagger UI의 OpenAPI 명세를 기반 api, interface, hook 자동 생성 스크립트 최초 버전 추가
+- **스토리보드**: `construction_site_material_ordering_system/자제발주시스템_스토리보드.pptx`
 
 ---
 
-## 5. 스트라우만
+## 5. 거래처 장부 조회 웹사이트 개발
 
 - **연계/소속회사**: - / 지구소프트
 - **주요 업무**: 프론트엔드 + 서브 백엔드
 - **담당 역할**: 유저관리, 고객사 관리 CRUD + 프론트엔드 파트 전체
 - **기술 스택**: React + TS + Vite / Spring + Maven / MariaDB
-- **업무 기간**: 2026.05 ~ 2026.06 (약 1개월)
+- **업무 기간**: 2026.05 ~ 2026.06 (약 2개월)
 - **개발 인원**: 2명
-- **상세 내용**: 치과 용품 판매업체 ‘스트라우만’ 내부 ERP
-- **해결 과제**: 저장된 이미지 위에 글자 삽입(세금계산서의 사업주명~금액 등). AI 판별이 어려워 좌표 기반 수작업 컴파일에 가깝게 진행
-
-### 코드 기준 분석
-
-- 프론트: `straumann_frontend` — Vite, 거래/잔액/세금/계약/게시판
-- 백엔드: `straumann_backend` — Spring Boot 3.3.5, MyBatis, HMAC JWT, OpenPDF
-- 권한: `VendorScopeService`로 거래처 조회 범위 제한
-- 세금계산서: 업로드·목록 API + PDF/이미지 위에 필드 좌표로 텍스트를 올리는 출력 흐름
-- 조회 중심 B2B 포털. 이후 자재발주 백엔드 템플릿과 골격이 유사함
+- **github 소스코드**: https://github.com/hesuhesu/portfolio/tree/main/straumann
+- **상세 내용**: 치과 용품 판매업체 ‘스트라우만’ 내부 ERP 시스템
+- **해결 과제**: 저장된 이미지를 기준으로 글자를 삽입하는 작업 진행(세금계산서 속 사업주명 ~ 금액 등). AI가 판별하지 못해 거의 수작업으로 컴파일 진행
+- **스토리보드**: `straumann/스트라우만_스토리보드v3.0.pptx`
 
 ---
 
-## 6. 관세법인 CTL
+## 6. OCR 및 Rule엔진 기반 통관 데이터 자동 검증
 
 - **연계/소속회사**: - / 지구소프트
 - **주요 업무**: 프론트엔드
-- **담당 역할**: (미기입)
+- **담당 역할**: 계정관리 CRUD + 프론트엔드 파트 전체
 - **기술 스택**: React + TS + Vite / Spring + Maven / MariaDB
-- **업무 기간**: YYYY. ~ YYYY. (약 2개월)
+- **업무 기간**: 2026.07 ~ 2026.08 (약 2개월)
 - **개발 인원**: 2명
-- **상세 내용**: 선적 관리 업체 ‘씨티엘’ 내부 선적 서류 관리 + OCR 자동 문서 판별(ChatGPT/OpenAI 키로 분석)
-- **해결 과제**: (미기입)
-
-### 코드 기준 분석
-
-- 프론트: `ctl_frontend` — Vite, 문서/OCR 컬럼 매핑, 진행·승인 화면
-- 백엔드: `ctl_backend` — Spring Boot 3.4.2, MyBatis, HMAC JWT, 메뉴 비트 권한(`@RequireMenuPermission`)
-- OCR: `OcrService` 등이 `OpenAiClient`로 선적서류 추출·검증·마크다운 변환
-- 파이프라인: 서류 업로드 → OCR → 수입신고/사전검증 → 원본 비교 → 승인
-- 메일: 데일리 리포트 IMAP 수집 스케줄
-- 담당 역할·기간·해결 과제는 README 초안 기준으로 비어 있음. 코드상 프론트는 OCR 결과 확인·템플릿 컬럼·업무 화면 쪽이 중심
+- **github 소스코드**: https://github.com/hesuhesu/portfolio/tree/main/ctl
+- **상세 내용**: 선적 관리 업체 ‘씨티엘’ 내부 선적 서류 관리 프로그램 + OCR을 적용한 자동 문서 판별기(OCR은 ChatGPT key를 활용하여 분석하도록 설계)
+- **해결 과제**: Swagger UI의 OpenAPI 명세를 기반 api, interface, hook 자동 생성 스크립트 최종 버전 추가
+- **스토리보드**: `ctl/씨티엘_스토리보드 v3.1.pptx`
 
 ---
 
@@ -153,27 +107,18 @@
 
 - **연계/소속회사**: kmac / 지구소프트
 - **주요 업무**: 프론트엔드 + 서브 백엔드
-- **담당 역할**: 계정관리 CRUD, 프로젝트 관리(전 프로젝트 × 월별 응답) 1차 설계, 프론트엔드 파트 전체
+- **담당 역할**: 계정관리 CRUD, 프로젝트 관리(전 프로젝트 × 월별 응답 프로젝트 관리) 1차 설계, 프론트엔드 파트 전체
 - **기술 스택**: React + TS + Vite / Spring + Maven / MariaDB
 - **업무 기간**: 2026.08 ~ 2026.09 (약 2개월)
 - **개발 인원**: 2명
-- **상세 내용**: 한국능률협회컨설팅(KMAC)과 연계. AI로 고객 응답을 분석하고 시각화
-- **해결 과제**: 기존 테이블 생성 방식 → 필터·정렬·디자인이 적용되는 신규 테이블 컴포넌트화
-
-### 코드 기준 분석
-
-- 대응 저장소는 보통 `voc/` (`kmac_frontend`, `kmac_backend`)
-- **현재 이 portfolio 작업본에는 `voc` 폴더가 없음.** GitHub에도 해당 gitlink가 올라가 있지 않음
-- 과제 성격: VOC/응답 수집, 프로젝트·월별 응답 관리, 계정, AI 분석 결과 시각화
-- 테이블 컴포넌트화는 목록 화면 공통 패턴(필터, 정렬, 페이지)을 한 컴포넌트로 묶는 방향
+- **github 소스코드**: 소스코드 직접 이관으로 외부 반출 없음
+- **상세 내용**: 한국능률협회컨설팅 ‘KMAC’와 연계하여 AI로 고객의 응답을 분석하고 응답에 대해 시각화하여 분석한 프로젝트
+- **해결 과제**: 기존 테이블 생성 방식 → 필터와 정렬, 디자인도 적용되는 신규 테이블 컴포넌트화 도입
 
 ---
 
-## GitHub에서 보는 방법
+## 참고
 
-원격: `https://github.com/hesuhesu/portfolio`
-
-프로젝트 폴더는 일반 파일로 올라가 있습니다. 예: `https://github.com/hesuhesu/portfolio/tree/main/hanahearing`
-
-`node_modules`, `target`, 로그, WAR, `application*.yml` 같은 비밀/대용량 파일은 `.gitignore`로 제외했습니다.  
-`https://hesuhesu.github.io/portfolio/` 는 GitHub Pages가 꺼져 있으면 404입니다. 코드 확인은 저장소 URL을 사용하면 됩니다.
+- **태권도 GYM**: 어셈브릭스 제공 Figma 속 기획서에 내용이 담겨 있어 소스 코드 외 기록이 없습니다.
+- **우정사업본부**: 파견 후 소스코드 직접 이관으로 기록이 없습니다. 화면은 시연 시 테스트 서버에서 확인 가능합니다.
+- 상기 2건을 제외한 프로젝트는 GitHub에 소스 코드와 스토리보드가 함께 있습니다.
